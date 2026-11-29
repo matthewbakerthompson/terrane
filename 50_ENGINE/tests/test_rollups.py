@@ -226,6 +226,10 @@ class TestTheServer(unittest.TestCase):
             import server as server_module
             importlib.reload(server_module)
             server_module.REPO_ROOT = root
+            # Put back as found: the suite run whole is one process, and a
+            # later test that imports the server would read this sandbox,
+            # gone by then (test_search's index came back empty on CI).
+            self.addCleanup(importlib.reload, server_module)
             schema = server_module.api_schema({}, None)
             self.assertIn("MarTech", schema["companyDomains"])
             entity = server_module.api_entity({"id": ["CAP-ACQ-01"]}, None)

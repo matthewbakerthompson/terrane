@@ -54,7 +54,14 @@ class TestTheIndex(unittest.TestCase):
 
     def test_the_app_serves_it(self) -> None:
         sys.path.insert(0, str(REPO / "80_APP" / "app"))
+        import importlib
+
         import server
+        # The repository's own estate, said rather than assumed: run whole in
+        # one process, the suite hands this test the module as the last test
+        # to point it at a sandbox left it.
+        importlib.reload(server)
+        server.REPO_ROOT = REPO
         self.assertEqual(server.api_search_index({}, None), INDEXES["card issuer"])
         self.assertIn(("GET", "/api/search/index"), server.ROUTES)
         shim = (REPO / "80_APP" / "web" / "static-shim.js").read_text(encoding="utf-8")
