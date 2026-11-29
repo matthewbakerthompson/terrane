@@ -1,0 +1,31 @@
+view_id: capability-investment
+title: Capability Investment
+category: Business
+section: Capability assessment
+kind: map
+up: capability-map
+description: >
+  The capability map colored by the open work packages that change a system
+  realizing each capability: where the money is going. A package that builds
+  new systems shows only once those systems are said to realize a capability.
+layout: TB
+node_label: name
+renderers: [mermaid]
+
+# The capability map's own domains, colored by one dimension:
+# BA-03 section 6 has a heat map say one thing at a time.
+group_by: [parent_capability_id]
+
+scope:
+  include:
+    - type: capabilities
+      where:
+        capability_level: [L1]
+
+edges: []
+
+style:
+  color_by: investment
+
+limits:
+  max_nodes: 200

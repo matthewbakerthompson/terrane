@@ -48,11 +48,13 @@ flowchart LR
     SYS_CUST360_PIPELINE["Customer 360 Pipeline<br/>[Snowflake Data Cloud +1]"]
     SYS_AML["Financial crimes platform"]
     SYS_RECON["Reconciliation platform"]
+    SYS_REWARDS["Rewards ledger"]
     SYS_STATEMENTS["Statement Generation"]
     SYS_FRAUD_DETECT["Transaction fraud<br/>detection"]
   end
 
   SYS_AUTH_SWITCH -.->|"masters"| DA_TRANSACTION
+  SYS_REWARDS -->|"Read"| DA_TRANSACTION
   SYS_CREDIT_DATA -->|"Read"| DA_TRANSACTION
   SYS_FRAUD_DETECT -->|"Read"| DA_TRANSACTION
   SYS_RECON -->|"Read"| DA_TRANSACTION
@@ -86,7 +88,7 @@ flowchart LR
   class DA_TRANSACTION s_data_assets__restricted;
   class POL_RECORDS s_policies__default;
   class P_COMPLIANCE_007,P_DISPUTE_001,P_FRAUD_001,P_FRAUD_007,P_NETWORK_RECON_001,P_PAYMENTS_001,P_PAYMENTS_002,P_PAYMENTS_010,P_SERVICING_001,P_STMT_GEN_001,P_TPS_002 s_processes__default;
-  class SYS_AML,SYS_AUTH_SWITCH,SYS_CARDSVC_API,SYS_CREDIT_DATA,SYS_CUST360_PIPELINE,SYS_FRAUD_DETECT,SYS_MOBILE,SYS_RECON,SYS_STATEMENTS s_systems__default;
+  class SYS_AML,SYS_AUTH_SWITCH,SYS_CARDSVC_API,SYS_CREDIT_DATA,SYS_CUST360_PIPELINE,SYS_FRAUD_DETECT,SYS_MOBILE,SYS_RECON,SYS_REWARDS,SYS_STATEMENTS s_systems__default;
   classDef boundary1 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
   class grp_Control,grp_Data_Asset,grp_Policy,grp_Process,grp_System boundary1;
 ```
@@ -112,4 +114,4 @@ The same view as the app draws it, written beside the Mermaid by `terrane render
 | 2.6px | Restricted |
 | 1.1px | default |
 
-24 entities, 24 relationships. Generated from the model; edit the model, not this file.
+25 entities, 25 relationships. Generated from the model; edit the model, not this file.

@@ -6,7 +6,7 @@
     terrane --version
     terrane validate                 quality gates, exit 1 on any error
     terrane render                   Mermaid, SVG and Structurizr output for every view
-    terrane export csv|backstage|json
+    terrane export csv|backstage|json|archimate|drawio|plantuml|excel|csdm
     terrane impact ID                what is affected if this changes
     terrane cmdb drift --export FILE
     terrane new system|product ...
@@ -415,20 +415,22 @@ def _render(args: argparse.Namespace, scratch: Optional[Path]) -> int:
     # repository; when it is, the report renders with everything else and
     # the staleness check covers it.
     drift_summary = None
-    sample = root / "60_SOURCES" / "servicenow" / "sample_cmdb_ci_export.csv"
-    if sample.exists():
+    samples = cmdb_module.sample_exports(root)
+    if samples:
+        # One export per table, as a list export is: the business
+        # applications, and since 2026-11-25 the capabilities, information
+        # objects and technology service offerings.
         sot_file = root / "60_SOURCES" / "servicenow" / "field_sot.yaml"
         drift = cmdb_module.reconcile(
             model,
-            cmdb_module.read_ci_export(sample),
+            cmdb_module.read_ci_exports(samples),
             field_sot=cmdb_module.load_field_sot(sot_file) if sot_file.exists() else {},
-            export_path="60_SOURCES/servicenow/sample_cmdb_ci_export.csv",
+            export_path=", ".join("60_SOURCES/servicenow/%s" % p.name for p in samples),
         )
         cmdb_dir = out_dir / "cmdb"
         written.append(cmdb_module.write_drift_markdown(drift, cmdb_dir / "drift_report.md", model))
         written.append(cmdb_module.write_drift_csv(drift, cmdb_dir / "drift.csv"))
-        linked = drift.counts.get("LINKED_OK", 0) + drift.counts.get("ATTR_MISMATCH", 0)
-        drift_summary = (linked, len(model.all_of("systems")))
+        drift_summary = (drift.coverage or {}).get("systems")
 
     # The organization's libraries, by what each adds and replaces: the
     # catalogs mark each record, and the index says what came from where.
@@ -704,8 +706,9 @@ def _render_index(model, graphs, flow_ids=(), library=None, drift=None, librarie
         lines.append("## Reconciliation")
         lines.append("")
         lines.append(
-            "| [ServiceNow drift report](cmdb/drift_report.md) | %d of %d systems reconciled to a "
-            "CI in the sample export; read-only, regenerated with the rest |" % drift
+            "| [ServiceNow drift report](cmdb/drift_report.md) | %d of %d systems linked to a "
+            "CI in the sample exports, and the capabilities, business objects and technology services "
+            "kind by kind; read-only, regenerated with the rest |" % drift
         )
         lines.append("")
     lines.append("## Model contents")
@@ -763,6 +766,16 @@ def cmd_export(args: argparse.Namespace) -> int:
         written, notes = export_plantuml(model, views, out_dir / "plantuml", Palette(model.config.get("palette")))
         for note in notes:
             print("note: %s" % note)
+    elif args.target == "csdm":
+        # The way out to ServiceNow: a CSV per CSDM table and one of CI
+        # relationships, for an import set. Files out, never a write in.
+        from .csdm import CsdmError, export_csdm
+
+        try:
+            written = export_csdm(model, root, out_dir / "csdm")
+        except CsdmError as exc:
+            print("error: %s" % exc, file=sys.stderr)
+            return 2
     else:
         written = [exports.export_json(model, out_dir / "model.json")]
     for path in written:
@@ -774,23 +787,28 @@ def cmd_export(args: argparse.Namespace) -> int:
 
 def cmd_cmdb(args: argparse.Namespace) -> int:
     root, model, _views = _load(args)
-    export_path = Path(args.export)
-    if not export_path.exists():
-        print("CI export not found: %s" % export_path, file=sys.stderr)
+    paths = [Path(p) for p in args.export]
+    missing = [str(p) for p in paths if not p.exists()]
+    if missing:
+        print("CI export not found: %s" % ", ".join(missing), file=sys.stderr)
         return 2
-    rows = cmdb_module.read_ci_export(export_path)
+    rows = cmdb_module.read_ci_exports(paths)
     sot_path = Path(args.field_sot) if args.field_sot else root / "60_SOURCES" / "servicenow" / "field_sot.yaml"
     field_sot = cmdb_module.load_field_sot(sot_path)
     result = cmdb_module.reconcile(
-        model, rows, field_sot=field_sot, export_path=str(export_path)
+        model, rows, field_sot=field_sot, export_path=", ".join(str(p) for p in paths)
     )
     out_dir = Path(args.out) if args.out else root / "70_ARTIFACTS" / "cmdb"
     md = cmdb_module.write_drift_markdown(result, out_dir / "drift_report.md", model)
     csv_path = cmdb_module.write_drift_csv(result, out_dir / "drift.csv")
 
-    print("Read %d CI record(s) from %s" % (len(rows), export_path))
+    print("Read %d CI record(s) from %s" % (len(rows), ", ".join(str(p) for p in paths)))
+    for type_name, (linked, total) in (result.coverage or {}).items():
+        print("  %-20s %d of %d linked" % (type_name, linked, total))
+    if result.set_aside:
+        print("  %s" % cmdb_module.set_aside_sentence(result.set_aside))
     for category in sorted(result.counts):
-        print("  %-16s %d" % (category, result.counts[category]))
+        print("  %-20s %d" % (category, result.counts[category]))
     print("")
     print(md)
     print(csv_path)
@@ -1089,14 +1107,15 @@ def cmd_schema(args: argparse.Namespace) -> int:
 def cmd_refresh(args: argparse.Namespace) -> int:
     """Everything CI's freshness check regenerates, in the order it runs
     it, and the test seed after: render (the Mermaid, the SVG and the
-    Structurizr workspace), schema, the seven exports, then the CSVs copied
+    Structurizr workspace), schema, the eight exports, then the CSVs copied
     into 90_EXAMPLE/csv, relations included, where that folder exists. One
-    command, so a round cannot forget one of the nine;
+    command, so a round cannot forget one of the ten;
     a round that ran render and the CSV export alone failed CI on the
     Backstage catalog and the JSON."""
     root_args = ["--root", args.root] if args.root else []
     for step in (["render"], ["schema"], ["export", "csv"], ["export", "backstage"], ["export", "json"],
-                 ["export", "archimate"], ["export", "drawio"], ["export", "plantuml"], ["export", "excel"]):
+                 ["export", "archimate"], ["export", "drawio"], ["export", "plantuml"], ["export", "excel"],
+                 ["export", "csdm"]):
         print("== terrane %s" % " ".join(step))
         code = main(root_args + step)
         if code:
@@ -1562,14 +1581,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_render.set_defaults(func=cmd_render)
 
     p_export = sub.add_parser("export", help="export the model to another format")
-    p_export.add_argument("target", choices=("csv", "backstage", "json", "archimate", "drawio", "plantuml", "excel"))
+    p_export.add_argument("target", choices=("csv", "backstage", "json", "archimate", "drawio", "plantuml", "excel",
+                                             "csdm"))
     p_export.add_argument("--out", help="output directory")
     p_export.set_defaults(func=cmd_export)
 
     p_cmdb = sub.add_parser("cmdb", help="ServiceNow CMDB reconciliation")
     cmdb_sub = p_cmdb.add_subparsers(dest="cmdb_command", required=True)
     p_drift = cmdb_sub.add_parser("drift", help="compare the model to a CI export")
-    p_drift.add_argument("--export", required=True, help="path to a cmdb_ci CSV export")
+    p_drift.add_argument("--export", required=True, action="append",
+                         help="path to a CI CSV export, one per table; repeatable")
     p_drift.add_argument("--field-sot", help="path to field_sot.yaml")
     p_drift.add_argument("--out", help="output directory")
     p_drift.set_defaults(func=cmd_cmdb)
@@ -1774,7 +1795,7 @@ def build_parser() -> argparse.ArgumentParser:
                              "the connections among them and a page per slide; read back by terrane draw, the same pages")
     p_pack.set_defaults(func=cmd_pack)
 
-    p_refresh = sub.add_parser("refresh", help="render, schema, the seven exports and the test seed, in one go")
+    p_refresh = sub.add_parser("refresh", help="render, schema, the eight exports and the test seed, in one go")
     p_refresh.add_argument("--no-seed", action="store_true", help="leave 90_EXAMPLE/csv as it is")
     p_refresh.set_defaults(func=cmd_refresh)
     return parser

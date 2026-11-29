@@ -10,7 +10,7 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_PART_04{{"Client Service Level &<br/>Performance Management"}}
+    CAP_PART_04{{"Client Service Level<br/>Management"}}
   end
 
   subgraph grp_Control["Control"]

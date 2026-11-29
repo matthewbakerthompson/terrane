@@ -1,9 +1,9 @@
 @startuml
-' Finance, Treasury & Settlement Accounting — Frameworks, Controls, Systems
+' Financial Management — Frameworks, Controls, Systems
 ' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
 !include <C4/C4_Deployment>
 
-title Finance, Treasury & Settlement Accounting — Frameworks, Controls, Systems
+title Financial Management — Frameworks, Controls, Systems
 
 AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
 AddElementTag("controls", $bgColor="#fca5a5", $borderColor="#b91c1c", $fontColor="#0f172a", $legendText="control")
@@ -12,20 +12,20 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_FIN_05, "Accounts Payable & Procurement Finance", "Pay suppliers and control discretionary spend.", $tags="capabilities")
-  ' aac CAP_FIN_05: company_domain="Cross-Functional Services"
-  System(CAP_FIN_06, "Cash & Settlement Reconciliation", "Reconcile cash and settlement positions daily.", $tags="capabilities")
-  ' aac CAP_FIN_06: company_domain="Cross-Functional Services"
-  System(CAP_FIN, "Finance, Treasury & Settlement Accounting", "Finance, Treasury & Settlement Accounting. Level 0 enterprise capability domain (Enable tier).", $tags="capabilities")
+  System(CAP_FIN_05, "Accounts Payable Management", "Pay suppliers and control discretionary spend.", $tags="capabilities")
+  ' aac CAP_FIN_05: company_domain=""
+  System(CAP_FIN_06, "Cash Reconciliation", "Reconcile cash and settlement positions daily.", $tags="capabilities")
+  ' aac CAP_FIN_06: company_domain=""
+  System(CAP_FIN, "Financial Management", "The ability to keep the books and the money: the ledger, revenue accounting, liquidity, regulatory reports, payables and reconciliation.", $tags="capabilities")
   ' aac CAP_FIN: company_domain="Cross-Functional Services"
-  System(CAP_FIN_03, "Funding & Liquidity Management", "Manage funding positions and liquidity.", $tags="capabilities")
-  ' aac CAP_FIN_03: company_domain="Cross-Functional Services"
-  System(CAP_FIN_01, "General Ledger & Financial Close", "Operate the general ledger and close the books.", $tags="capabilities")
-  ' aac CAP_FIN_01: company_domain="Cross-Functional Services"
-  System(CAP_FIN_02, "Interchange & Revenue Accounting", "Account for interchange, fees, and servicing revenue.", $tags="capabilities")
-  ' aac CAP_FIN_02: company_domain="Cross-Functional Services"
-  System(CAP_FIN_04, "Regulatory & Financial Reporting", "Produce regulatory and external financial reporting.", $tags="capabilities")
-  ' aac CAP_FIN_04: company_domain="Cross-Functional Services"
+  System(CAP_FIN_01, "General Ledger Management", "Operate the general ledger and close the books.", $tags="capabilities")
+  ' aac CAP_FIN_01: company_domain=""
+  System(CAP_FIN_03, "Liquidity Management", "Manage funding positions and liquidity.", $tags="capabilities")
+  ' aac CAP_FIN_03: company_domain=""
+  System(CAP_FIN_04, "Regulatory Report Management", "Produce regulatory and external financial reporting.", $tags="capabilities")
+  ' aac CAP_FIN_04: company_domain=""
+  System(CAP_FIN_02, "Revenue Accounting", "Account for interchange, fees, and servicing revenue.", $tags="capabilities")
+  ' aac CAP_FIN_02: company_domain=""
 }
 Boundary(b_Control, "Control") {
   System(CTL_CHARGEOFF_TIME, "Charge-off timing to policy", "Charge-off executes at the policy timing aligned to regulatory guidance, with exceptions approved and documented.", $tags="controls")
@@ -42,7 +42,7 @@ Boundary(b_Control, "Control") {
   ' aac CTL_FUNDING_CONF: company_domain=""
 }
 Boundary(b_Framework, "Framework") {
-  System(FW_APQC, "APQC Process Classification Framework", "A cross-industry process taxonomy. Used here for the enabling tier, where a card-specific name adds nothing: finance, HR and corporate services look much the same in any industry, and inventing local names for them costs comparability for no benefit.", $tags="frameworks")
+  System(FW_APQC, "APQC Process Classification Framework", "A cross-industry process taxonomy. Used here for the corporate functions, where a card-specific name adds nothing: finance, HR and corporate services look much the same in any industry, and inventing local names for them costs comparability for no benefit.", $tags="frameworks")
   ' aac FW_APQC: company_domain=""
   System(FW_BIAN, "BIAN", "The Banking Industry Architecture Network's service landscape. A reference model of banking service domains, organized into business areas. Strong on what a bank does and deliberately silent on how it is run.", $tags="frameworks")
   ' aac FW_BIAN: company_domain=""
@@ -83,15 +83,15 @@ Boundary(b_System, "System") {
   System(SYS_DATA_INGEST, "Enterprise Data Ingestion Hub", "Landing zone and ingestion orchestration for inbound file and event feeds before they reach the warehouse. Built with Service Bus · Snowflake Data Cloud.", $tags="systems")
   ' aac SYS_DATA_INGEST: company_domain="Data and Analytics"; hosting="Azure"; technology="Service Bus · Snowflake Data Cloud"
   System(SYS_GL, "General ledger", "General ledger and financial accounting.", $tags="systems")
-  ' aac SYS_GL: company_domain=""
+  ' aac SYS_GL: company_domain="Finance"
   System(SYS_RECON, "Reconciliation platform", "Automated reconciliation and exception management.", $tags="systems")
-  ' aac SYS_RECON: company_domain=""
+  ' aac SYS_RECON: company_domain="Finance"
   System(SYS_REG_REPORTING, "Regulatory Reporting Engine", "Planned replacement for the spreadsheet-based regulatory reporting process, sourcing from the warehouse rather than from the ledger directly. Built with AKS · Snowflake Data Cloud.", $tags="systems")
   ' aac SYS_REG_REPORTING: company_domain="Risk and Compliance"; hosting="Azure"; technology="AKS · Snowflake Data Cloud"
   System(SYS_REWARDS, "Rewards ledger", "Rewards accrual ledger and redemption.", $tags="systems")
-  ' aac SYS_REWARDS: company_domain=""
+  ' aac SYS_REWARDS: company_domain="Card Issuing"
   System(SYS_TREASURY, "Treasury management", "Treasury, funding, and liquidity management.", $tags="systems")
-  ' aac SYS_TREASURY: company_domain=""
+  ' aac SYS_TREASURY: company_domain="Finance"
 }
 
 Rel(CAP_FIN_01, CAP_FIN, "part of")
@@ -110,8 +110,8 @@ Rel(CAP_FIN_03, FW_BIAN, "Operations and Execution > Account Management > Positi
 ' aac rel: source="CAP_FIN_03"; target="FW_BIAN"; label="Operations and Execution > Account Management > Position Management"; relation="capability_references_framework"; ref="Operations and Execution > Account Management > Position Management"
 Rel(CAP_FIN_04, FW_BIAN, "Risk and Compliance > Regulations and Compliance > Regulatory Reporting")
 ' aac rel: source="CAP_FIN_04"; target="FW_BIAN"; label="Risk and Compliance > Regulations and Compliance > Regulatory Reporting"; relation="capability_references_framework"; ref="Risk and Compliance > Regulations and Compliance > Regulatory Reporting"
-Rel(CAP_FIN_05, FW_APQC, "8.0 Manage Financial Resources")
-' aac rel: source="CAP_FIN_05"; target="FW_APQC"; label="8.0 Manage Financial Resources"; relation="capability_references_framework"; ref="8.0 Manage Financial Resources"
+Rel(CAP_FIN_05, FW_APQC, "9.0 Manage Financial Resources")
+' aac rel: source="CAP_FIN_05"; target="FW_APQC"; label="9.0 Manage Financial Resources"; relation="capability_references_framework"; ref="9.0 Manage Financial Resources"
 Rel(CAP_FIN_06, FW_BIAN, "Operations and Execution > Account Management > Account Reconciliation")
 ' aac rel: source="CAP_FIN_06"; target="FW_BIAN"; label="Operations and Execution > Account Management > Account Reconciliation"; relation="capability_references_framework"; ref="Operations and Execution > Account Management > Account Reconciliation"
 Rel(P_INTERCHANGE_POST_001, CAP_FIN_02, "supported by")

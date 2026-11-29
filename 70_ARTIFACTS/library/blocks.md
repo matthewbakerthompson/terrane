@@ -16,6 +16,7 @@ The handfuls of components that always arrive together, and what each cloud call
 | [Event tier](#event-tier) | Integration | 3 | Event fan-out |
 | [File exchange](#file-exchange) | Integration | 3 | Partner file exchange, Regulatory file furnishing with reconciliation |
 | [Private egress to SaaS](#private-egress-to-saas) | Integration | 3 | Private egress to a bought service |
+| [Side-by-side extension](#side-by-side-extension) | Integration | 4 | Clean core |
 | [Account baseline](#account-baseline) | Network | 5 | Workload account baseline |
 | [Hybrid connectivity](#hybrid-connectivity) | Network | 2 | Hybrid return path |
 | [Public API tier](#public-api-tier) | Network | 3 | API front door, Strangler facade over a system being replaced |
@@ -43,7 +44,7 @@ The voice self-service in front of the contact center, the gateway through which
 |---|---|---|---|---|---|
 | Conversational AI (`conversational-ai`) | Amazon Lex | Microsoft Copilot Studio | Dialogflow CX and Customer Engagement Suite |  | Kore.ai |
 | API gateway (`api-gateway`) | Amazon API Gateway | Azure API Management | Apigee |  |  |
-| Event bus (`event-bus`) | Amazon EventBridge | Azure Event Grid | Eventarc |  |  |
+| Event bus (`event-bus`) | Amazon EventBridge | Azure Event Grid | Eventarc |  | Solace PubSub+ Cloud or SAP Advanced Event Mesh |
 
 **Connections.** Conversational AI → API gateway; Conversational AI → Event bus.
 
@@ -128,7 +129,7 @@ Landing, pipeline, warehouse and the reporting on top. Four components because t
 |---|---|---|---|---|---|
 | Object store (`object-store`) | Amazon S3 | Azure Blob Storage | Cloud Storage | MinIO or a NAS |  |
 | Data pipeline (`etl`) | AWS Glue | Azure Data Factory | Dataflow |  | dbt or Fivetran |
-| Data warehouse (`warehouse`) | Amazon Redshift | Azure Synapse | BigQuery |  | Snowflake |
+| Data warehouse (`warehouse`) | Amazon Redshift | Azure Synapse | BigQuery |  | Snowflake or SAP Datasphere |
 | Business intelligence (`bi`) | Amazon QuickSight | Power BI | Looker |  |  |
 
 **Connections.** Object store → Data pipeline; Data pipeline → Data warehouse; Data warehouse → Business intelligence.
@@ -234,7 +235,7 @@ A stream, a bus and the functions that react. What changes here is ownership: on
 | Component | AWS | Azure | GCP | On-prem | SaaS |
 |---|---|---|---|---|---|
 | Event stream (`event-stream`) | Amazon Kinesis or MSK | Azure Event Hubs | Pub/Sub |  | Confluent Kafka |
-| Event bus (`event-bus`) | Amazon EventBridge | Azure Event Grid | Eventarc |  |  |
+| Event bus (`event-bus`) | Amazon EventBridge | Azure Event Grid | Eventarc |  | Solace PubSub+ Cloud or SAP Advanced Event Mesh |
 | Function (`function`) | AWS Lambda | Azure Functions | Cloud Functions |  |  |
 
 **Connections.** Event bus → Event stream; Event stream → Function.
@@ -280,6 +281,28 @@ A gateway of ours, a private path out, and federated identity. This is the whole
 | Identity provider (`identity-provider`) | AWS IAM Identity Center | Microsoft Entra ID | Cloud Identity |  | Okta or Ping Identity |
 
 **Connections.** API gateway → Private egress; API gateway → Identity provider.
+
+**Defaults.** `network_zone: Private-App`.
+
+<a id="side-by-side-extension"></a>
+## Side-by-side extension
+
+`side-by-side-extension` · Integration
+
+What a bought core is extended with when it is kept clean: a platform beside it for the extension to run on, the integration platform its calls to the core go through, the event broker the core's business events arrive on, and the identity both trust. Nothing of it runs inside the core.
+
+![Side-by-side extension](svg/block--side-by-side-extension.svg)
+
+*The block's components, each with the services it resolves to, and the connections between them.*
+
+| Component | AWS | Azure | GCP | On-prem | SaaS |
+|---|---|---|---|---|---|
+| Extension platform (`extension-platform`) |  | Azure App Service |  |  | SAP Business Technology Platform, Salesforce Platform or Oracle Cloud Infrastructure |
+| Integration platform (`ipaas`) |  | Azure Integration Services |  |  | MuleSoft, Boomi, Workato or SAP Integration Suite |
+| Event bus (`event-bus`) | Amazon EventBridge | Azure Event Grid | Eventarc |  | Solace PubSub+ Cloud or SAP Advanced Event Mesh |
+| Identity provider (`identity-provider`) | AWS IAM Identity Center | Microsoft Entra ID | Cloud Identity |  | Okta or Ping Identity |
+
+**Connections.** Extension platform → Integration platform; Extension platform → Event bus; Extension platform → Identity provider.
 
 **Defaults.** `network_zone: Private-App`.
 

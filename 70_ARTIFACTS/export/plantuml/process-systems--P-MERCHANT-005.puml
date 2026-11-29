@@ -12,8 +12,8 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_MERCH_03, "Merchant Boarding & Network Sponsorship", "Board approved merchants and sponsor them into the card networks under the bank's licenses.", $tags="capabilities")
-  ' aac CAP_MERCH_03: company_domain="Merchant Services"
+  System(CAP_MERCH_03, "Merchant Boarding", "Board approved merchants and sponsor them into the card networks under the bank's licenses.", $tags="capabilities")
+  ' aac CAP_MERCH_03: company_domain=""
 }
 Boundary(b_Control, "Control") {
   System(CTL_MERCH_SCREEN, "Merchant screening before boarding", "No merchant is boarded before the business and its owners clear sanctions and the networks' terminated-merchant file.", $tags="controls")
@@ -29,7 +29,7 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System_Ext(SYS_MERCH_ACQ, "Merchant acquiring platform", "Processor platform for merchant boarding, clearing, settlement, reserves, fees and statements. Built with external.", $tags="systems")
-  ' aac SYS_MERCH_ACQ: company_domain=""; hosting="External"; technology="external"
+  ' aac SYS_MERCH_ACQ: company_domain="Payments"; hosting="External"; technology="external"
   System(SYS_MERCHANT_WEB, "Merchant Portal Web", "Customer-facing front end for Merchant Portal. Built with AKS.", $tags="systems")
   ' aac SYS_MERCHANT_WEB: company_domain="Payments"; hosting="Azure"; technology="AKS"
 }

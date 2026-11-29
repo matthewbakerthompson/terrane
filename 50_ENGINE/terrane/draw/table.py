@@ -215,6 +215,15 @@ def _count_el(m: Metrics, x: float, cy: float, count: int) -> Tuple[str, float]:
             + text_el(x + w / 2, cy + 3.8, label, 10.5, 600, ink, anchor="middle")), w
 
 
+def _coverage_parts(phrase: str) -> Tuple[str, str, str]:
+    """"76 of 341 service domains" as ("76 of 341", " ", "service domains");
+    three blanks for none."""
+    words = str(phrase or "").split(" ", 3)
+    if len(words) < 4 or words[1] != "of":
+        return "", "", ""
+    return " ".join(words[:3]), " ", words[3]
+
+
 def render_matrix_svg(graph, grid, *, metrics: Optional[Metrics] = None, sheet_: bool = True,
                       font_loader: Optional[IconLoader] = None, font_url_prefix: str = "", model_name: str = "",
                       date: str = "") -> str:
@@ -291,6 +300,19 @@ def render_matrix_svg(graph, grid, *, metrics: Optional[Metrics] = None, sheet_:
         out.append(text_el(cx, y + 19, str(column.total) if column.total else "—", 11.5, 600,
                            INK if column.total else INK_SOFT, anchor="middle"))
     y += 30
+    # How much of each framework the map reaches, as the app's row says it:
+    # "76 of 341" over "service domains". Nothing under one with no outline.
+    if any(column.coverage for column in columns):
+        out.append(text_el(CELL_PAD_X, y + 15, "Of the framework", 11, 600, INK_2))
+        for i, column in enumerate(columns):
+            numbers, _, noun = _coverage_parts(column.coverage)
+            if not numbers:
+                continue
+            cx = NAME_W + col_w * i + col_w / 2
+            out.append(text_el(cx, y + 15, numbers, 11, 600, INK, anchor="middle"))
+            for k, line in enumerate(m.wrap(noun, col_w - 6, "Geist", 400, 9.5)[:2]):
+                out.append(text_el(cx, y + 28 + k * 11, line, 9.5, 400, INK_SOFT, anchor="middle"))
+        y += 48
     x = CELL_PAD_X
     for mark in sorted({cell.mark for cell in grid.cells.values() if cell.mark}, key=lambda k: (mark_rank(k), k)):
         out.append(_mark_el(x + 5, y + 12, mark))

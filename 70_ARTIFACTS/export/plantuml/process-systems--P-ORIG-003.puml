@@ -13,7 +13,7 @@ AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor=
 
 Boundary(b_Capability, "Capability") {
   System(CAP_ORIG_03, "Application Fraud Screening", "Detect synthetic, stolen, and first-party application fraud.", $tags="capabilities")
-  ' aac CAP_ORIG_03: company_domain="Originations"
+  ' aac CAP_ORIG_03: company_domain=""
 }
 Boundary(b_Control, "Control") {
   System(CTL_APP_INTAKE, "Application completeness and disclosure", "Applications are complete and required disclosures delivered before decisioning; incomplete files route to cure with notice-of-incompleteness timing honored.", $tags="controls")
@@ -31,9 +31,9 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System(SYS_APPFRAUD, "Application fraud screening", "Application fraud and identity risk screening.", $tags="systems")
-  ' aac SYS_APPFRAUD: company_domain=""
+  ' aac SYS_APPFRAUD: company_domain="Risk and Compliance"
   System(SYS_ORIG_DECISION, "Originations decision engine", "Application processing and credit decision execution.", $tags="systems")
-  ' aac SYS_ORIG_DECISION: company_domain=""
+  ' aac SYS_ORIG_DECISION: company_domain="Card Issuing"
 }
 
 Rel(P_ORIG_003, SYS_APPFRAUD, "Primary")

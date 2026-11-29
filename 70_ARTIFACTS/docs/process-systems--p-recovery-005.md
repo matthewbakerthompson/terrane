@@ -10,8 +10,8 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_FIN_02{{"Interchange & Revenue<br/>Accounting"}}
-    CAP_COLL_05{{"Recovery, Agency & Debt<br/>Sale Management"}}
+    CAP_COLL_05{{"Charged-Off Debt Recovery"}}
+    CAP_FIN_02{{"Revenue Accounting"}}
   end
 
   subgraph grp_Process["Process"]

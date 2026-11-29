@@ -28,21 +28,23 @@ Boundary(b_Collections, "Collections") {
   ' aac SYS_COLLECT_API: company_domain="Collections"; hosting="Azure"; technology="AKS · Collections Workspace Cache"
   System(SYS_COLLECT_WEB, "Collections Workspace Web", "Browser front end for Collections Workspace. Built with AKS.", $tags="systems")
   ' aac SYS_COLLECT_WEB: company_domain="Collections"; hosting="Azure"; technology="AKS"
+  System_Ext(SYS_LEGAL_MATTER, "Legal matter management", "Tracks litigation, outside counsel, filings, judgments and legal placements. Built with SaaS.", $tags="systems")
+  ' aac SYS_LEGAL_MATTER: company_domain="Collections"; hosting="SaaS"; technology="SaaS"
+  System(SYS_DIALER, "Outbound contact platform", "Outbound dialer and contact campaign execution.", $tags="systems")
+  ' aac SYS_DIALER: company_domain="Collections"
 }
 Boundary(b_Enterprise_Platform, "Enterprise Platform") {
   System(OI_IDENTITY_API, "Customer Identity API", "Customer authentication and the profile behind it, for every product that signs a customer in. Built with HTTPS.", $tags="offered_interfaces")
   ' aac OI_IDENTITY_API: company_domain="Enterprise Platform"; technology="HTTPS"
   System(SYS_IDENTITY_SVC, "Customer Identity Service", "Shared platform service: Customer Identity Service. Built with AKS.", $tags="systems")
   ' aac SYS_IDENTITY_SVC: company_domain="Enterprise Platform"; hosting="Azure"; technology="AKS"
+  System(SYS_DOC, "Document management and archive", "Document generation, management, and archive.", $tags="systems")
+  ' aac SYS_DOC: company_domain="Enterprise Platform"
 }
-System(SYS_DOC, "Document management and archive", "Document generation, management, and archive.", $tags="systems")
-' aac SYS_DOC: company_domain=""
-System(SYS_LOAN_SVC, "Installment loan servicing platform", "System of record for installment loans: boarding, billing, payment posting, payoff quotes, deferrals and ancillary product refunds.", $tags="systems")
-' aac SYS_LOAN_SVC: company_domain=""
-System_Ext(SYS_LEGAL_MATTER, "Legal matter management", "Tracks litigation, outside counsel, filings, judgments and legal placements. Built with SaaS.", $tags="systems")
-' aac SYS_LEGAL_MATTER: company_domain=""; hosting="SaaS"; technology="SaaS"
-System(SYS_DIALER, "Outbound contact platform", "Outbound dialer and contact campaign execution.", $tags="systems")
-' aac SYS_DIALER: company_domain=""
+Boundary(b_Lending, "Lending") {
+  System(SYS_LOAN_SVC, "Installment loan servicing platform", "System of record for installment loans: boarding, billing, payment posting, payoff quotes, deferrals and ancillary product refunds.", $tags="systems")
+  ' aac SYS_LOAN_SVC: company_domain="Lending"
+}
 
 Rel(SYS_COLLECT_API, SYS_DIALER, "Collections Platform to Outbound Contact Platform", "FileTransfer", $tags="scheduled-file")
 ' aac rel: source="SYS_COLLECT_API"; target="SYS_DIALER"; label="Collections Platform to Outbound Contact Platform"; interface_id="INT-COLLECT-DIALER"; kind="scheduled-file"; integration_style="Batch"; auth_method="MutualTLS"; frequency="Daily"; direction="Outbound"; patterns="contact-center-integration"

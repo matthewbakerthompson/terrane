@@ -22,4 +22,9 @@ running anything. That convenience is the only reason it is in version control.
 | `export/csv/` | `terrane export csv` — metamodel v2 layout |
 | `export/backstage/` | `terrane export backstage` — catalog entities |
 | `export/model.json` | `terrane export json` — the whole resolved model |
+| `export/archimate.xml` | `terrane export archimate` — elements, relationships and every picture view, for Archi |
+| `export/estate.drawio` | `terrane export drawio` — every picture view as a page |
+| `export/plantuml/` | `terrane export plantuml` — every picture view as C4-PlantUML |
+| `export/estate.xlsx` | `terrane export excel` — a sheet per type, the relations on one more |
+| `export/csdm/` | `terrane export csdm` — a CSV per ServiceNow CSDM table and one of CI relationships, for an import set; its README says what each holds and what was left out |
 | `cmdb/` | `terrane cmdb drift` — reconciliation report |

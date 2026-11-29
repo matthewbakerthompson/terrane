@@ -12,12 +12,12 @@ AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor=
 AddElementTag("work_packages", $bgColor="#ccfbf1", $borderColor="#0d9488", $fontColor="#0f172a", $legendText="work package")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_BILL_04_03, "Rewards Delivery", "Deliver redeemed value to the cardholder or partner.", $tags="capabilities")
-  ' aac CAP_BILL_04_03: company_domain="Servicing"
-  System(CAP_BILL_04, "Rewards Earn, Accrual & Redemption", "Operate the rewards ledger, accrual, and redemption.", $tags="capabilities")
+  System(CAP_BILL_04, "Rewards Account Management", "Operate the rewards ledger, accrual, and redemption.", $tags="capabilities")
   ' aac CAP_BILL_04: company_domain="Servicing"
+  System(CAP_BILL_04_03, "Rewards Delivery", "Deliver redeemed value to the cardholder or partner.", $tags="capabilities")
+  ' aac CAP_BILL_04_03: company_domain=""
   System(CAP_BILL_04_02, "Rewards Redemption", "Execute redemptions across cash, credit, and partner channels.", $tags="capabilities")
-  ' aac CAP_BILL_04_02: company_domain="Servicing"
+  ' aac CAP_BILL_04_02: company_domain=""
 }
 Boundary(b_Data_Asset, "Data Asset") {
   SystemDb(DA_REWARDS_OPERATIONAL, "Rewards Redemption operational data", "Operational records held by Rewards Redemption.", $tags="data_assets")

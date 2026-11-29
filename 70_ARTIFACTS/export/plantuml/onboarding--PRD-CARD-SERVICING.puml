@@ -58,9 +58,9 @@ Boundary(b_On_prem, "On-prem") {
   ' aac OI_LEDGER_QUEUE: company_domain="Card Issuing"; technology="MQ"
 }
 System(SYS_MOBILE, "Cardholder mobile application", "Cardholder mobile self-service.", $tags="systems")
-' aac SYS_MOBILE: company_domain=""
+' aac SYS_MOBILE: company_domain="Servicing"
 System(SYS_IVR, "IVR and self-service voice", "Interactive voice response and voice self-service.", $tags="systems")
-' aac SYS_IVR: company_domain=""
+' aac SYS_IVR: company_domain="Servicing"
 
 Rel(SYS_MOBILE, OI_CARDSVC_API, "Cardholder Mobile to Card Servicing API", "HTTPS", $tags="api-call")
 ' aac rel: source="SYS_MOBILE"; target="OI_CARDSVC_API"; label="Cardholder Mobile to Card Servicing API"; interface_id="INT-MOBILE-CARDSVC"; kind="api-call"; integration_style="Request-response"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; patterns="api-front-door"; offered_interface_id="OI-CARDSVC-API"

@@ -54,7 +54,10 @@ ELEMENT_TYPES: Dict[str, Tuple[str, str]] = {
     "businessactor": ("actors", "Person"), "businessrole": ("actors", "Role"),
     "businesscollaboration": ("actors", "Organization"), "stakeholder": ("actors", "Person"),
     "applicationcomponent": ("systems", ""), "applicationcollaboration": ("systems", ""),
-    "dataobject": ("data_assets", ""), "businessobject": ("data_assets", ""), "artifact": ("data_assets", ""),
+    "dataobject": ("data_assets", ""), "artifact": ("data_assets", ""),
+    # What the business keeps records about, not the store that keeps them:
+    # it was read as a data asset until business objects were a type.
+    "businessobject": ("business_objects", ""),
     "capability": ("capabilities", ""),
     "businessprocess": ("processes", ""), "businessfunction": ("processes", ""),
     "businessinteraction": ("processes", ""),
@@ -339,7 +342,9 @@ def sketch_from_archimate(text: str, name: str = "Imported from ArchiMate") -> T
 
     # Records, in the model's order, with ids made from the names, or kept
     # where the engine itself wrote the file.
-    exported = "architecture-as-code" in model.documentation
+    # Its own export says so: "by Terrane" since 1.3.0, by the repository's
+    # name in the files 1.0 to 1.2 wrote, which still come back.
+    exported = any(mark in model.documentation for mark in ("by Terrane", "architecture-as-code"))
     mids: Dict[str, str] = {}
     taken: Dict[str, int] = {}
     left_out: Dict[str, int] = {}

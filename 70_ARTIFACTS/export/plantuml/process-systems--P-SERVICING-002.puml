@@ -10,8 +10,8 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_BILL_03, "Statement Delivery & Archive", "Deliver statements by print and electronic channels, and retain and retrieve them.", $tags="capabilities")
-  ' aac CAP_BILL_03: company_domain="Servicing"
+  System(CAP_BILL_03, "Statement Delivery", "Deliver statements by print and electronic channels, and retain and retrieve them.", $tags="capabilities")
+  ' aac CAP_BILL_03: company_domain=""
 }
 Boundary(b_Process, "Process") {
   System(P_SERVICING_002, "Deliver and archive statement", "Deliver the statement by the cardholder's elected channel and retain it for retrieval. Delivery honors the e-consent election and postal fallback; the archived statement is the legal record retrieved for disputes and subpoenas.", $tags="processes")
@@ -19,7 +19,7 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System(SYS_DOC, "Document management and archive", "Document generation, management, and archive.", $tags="systems")
-  ' aac SYS_DOC: company_domain=""
+  ' aac SYS_DOC: company_domain="Enterprise Platform"
   System(SYS_STATEMENTS, "Statement Generation", "Composes, renders and dispatches customer statements.", $tags="systems")
   ' aac SYS_STATEMENTS: company_domain="Servicing"; hosting="On-prem"
 }

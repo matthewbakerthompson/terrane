@@ -1,19 +1,20 @@
 %%{init: {'flowchart': {'curve': 'basis'}} }%%
 flowchart LR
-  %% Collections & Recovery — Frameworks, Controls, Systems
+  %% Collection Management — Frameworks, Controls, Systems
   %% Generated from the model by `terrane render`. Do not edit by hand.
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_COLL_06{{"Bankruptcy, Deceased &<br/>Legal Account Handling"}}
+    CAP_COLL_06{{"Account Legal Status<br/>Management"}}
     CAP_COLL_04{{"Charge-off Processing"}}
-    CAP_COLL{{"Collections & Recovery"}}
+    CAP_COLL_05{{"Charged-Off Debt Recovery"}}
+    CAP_COLL{{"Collection Management"}}
     CAP_COLL_07{{"Collections Compliance<br/>Oversight"}}
-    CAP_COLL_08{{"Credit Bureau Reporting &<br/>Dispute Handling"}}
-    CAP_COLL_01{{"Delinquency Segmentation &<br/>Treatment Strategy"}}
+    CAP_COLL_08{{"Credit Bureau Reporting"}}
+    CAP_COLL_09{{"Credit Report Dispute<br/>Resolution"}}
+    CAP_COLL_03{{"Debt Resolution Management"}}
+    CAP_COLL_01{{"Delinquency Treatment<br/>Strategy"}}
     CAP_COLL_02{{"Outbound Contact<br/>Operations"}}
-    CAP_COLL_03{{"Payment Arrangement &<br/>Settlement Offers"}}
-    CAP_COLL_05{{"Recovery, Agency & Debt<br/>Sale Management"}}
   end
 
   subgraph grp_Control["Control"]
@@ -73,6 +74,7 @@ flowchart LR
   CAP_COLL_06 -->|"part of"| CAP_COLL
   CAP_COLL_07 -->|"part of"| CAP_COLL
   CAP_COLL_08 -->|"part of"| CAP_COLL
+  CAP_COLL_09 -->|"part of"| CAP_COLL
   CAP_COLL -->|"Aligned to"| FW_BIAN
   CAP_COLL_01 -->|"Operations and Executio…"| FW_BIAN
   CAP_COLL_02 -->|"Sales and Service #gt;…"| FW_BIAN
@@ -82,6 +84,7 @@ flowchart LR
   CAP_COLL_06 -->|"Sales and Service #gt;…"| FW_BIAN
   CAP_COLL_07 -->|"Risk and Compliance #gt…"| FW_BIAN
   CAP_COLL_08 -->|"Sales and Service #gt;…"| FW_BIAN
+  CAP_COLL_09 -->|"Sales and Service #gt;…"| FW_BIAN
   P_DELQ_001 -->|"supported by"| CAP_COLL_01
   P_COLLECTIONS_001 -->|"supported by"| CAP_COLL_01
   P_COLLECTIONS_002 -->|"supported by"| CAP_COLL_02
@@ -89,7 +92,7 @@ flowchart LR
   P_COLLECTIONS_003 -->|"supported by"| CAP_COLL_03
   P_COLLECTIONS_004 -->|"supported by"| CAP_COLL_04
   P_COLLECTIONS_005 -->|"supported by"| CAP_COLL_08
-  P_COLLECTIONS_006 -->|"supported by"| CAP_COLL_08
+  P_COLLECTIONS_006 -->|"supported by"| CAP_COLL_09
   P_COLLECTIONS_007 -->|"supported by"| CAP_COLL_07
   P_RECOVERY_001 -->|"supported by"| CAP_COLL_05
   P_RECOVERY_002 -->|"supported by"| CAP_COLL_05
@@ -119,10 +122,11 @@ flowchart LR
   CAP_COLL_07 -->|"governed by"| CTL_CONTACT_LIM
   CAP_COLL_07 -->|"governed by"| CTL_FDCPA_NOTICE
   CAP_COLL_08 -->|"governed by"| CTL_BUREAU_ACC
-  CAP_COLL_08 -->|"governed by"| CTL_METRO2_RECON
+  CAP_COLL_09 -->|"governed by"| CTL_METRO2_RECON
   SYS_COLLECT_API -->|"realizes"| CAP_COLL
   SYS_COLLECT_WEB -->|"realizes"| CAP_COLL
   SYS_BUREAU_GW -->|"realizes"| CAP_COLL_08
+  SYS_BUREAU_GW -->|"realizes"| CAP_COLL_09
   SYS_COLLECT_API -->|"realizes"| CAP_COLL_01
   SYS_COLLECT_API -->|"realizes"| CAP_COLL_02
   SYS_COLLECT_API -->|"realizes"| CAP_COLL_03
@@ -140,7 +144,7 @@ flowchart LR
   classDef s_frameworks__frameworks fill:#d9f99d,stroke:#4d7c0f,color:#0f172a,stroke-width:1.4px;
   classDef s_processes__processes fill:#bae6fd,stroke:#0369a1,color:#0f172a,stroke-width:1.4px;
   classDef s_systems__systems fill:#c7d6ff,stroke:#4338ca,color:#0f172a,stroke-width:1.4px;
-  class CAP_COLL,CAP_COLL_01,CAP_COLL_02,CAP_COLL_03,CAP_COLL_04,CAP_COLL_05,CAP_COLL_06,CAP_COLL_07,CAP_COLL_08 s_capabilities__capabilities;
+  class CAP_COLL,CAP_COLL_01,CAP_COLL_02,CAP_COLL_03,CAP_COLL_04,CAP_COLL_05,CAP_COLL_06,CAP_COLL_07,CAP_COLL_08,CAP_COLL_09 s_capabilities__capabilities;
   class CTL_BUREAU_ACC,CTL_CHARGEOFF_TIME,CTL_CLIENT_SLA,CTL_CONTACT_LIM,CTL_FDCPA_NOTICE,CTL_METRO2_RECON,CTL_TREATMENT_APPR s_controls__controls;
   class FW_BIAN s_frameworks__frameworks;
   class P_COLLECTIONS_001,P_COLLECTIONS_002,P_COLLECTIONS_003,P_COLLECTIONS_004,P_COLLECTIONS_005,P_COLLECTIONS_006,P_COLLECTIONS_007,P_COLLECTIONS_008,P_COLLECTIONS_009,P_COLLECTIONS_010,P_DELQ_001,P_LENDING_011,P_RECOVERY_001,P_RECOVERY_002,P_RECOVERY_003,P_RECOVERY_004,P_RECOVERY_005,P_RECOVERY_006 s_processes__processes;

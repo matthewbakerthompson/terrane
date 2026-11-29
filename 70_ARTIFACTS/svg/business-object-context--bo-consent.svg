@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1263.85" height="560.1" viewBox="0 0 1263.85 560.1" font-family="Geist, system-ui, sans-serif" data-layout="elk">
+<title>Customer Consent — What Manages, Keeps and Uses It</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g class="head"><text x="28" y="52" font-size="24" font-weight="600" fill="#101828">Customer Consent — What Manages, Keeps and Uses It</text>
+<text x="1235.85" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   6 nodes · 6 edges</text>
+<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One business object in full: the capabilities that manage it, the stores that hold it and the system that masters each, the systems that read or write those stores or use it directly, and the</text>
+<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">broader object it is a kind of. Where the business's word meets the data.</text>
+<line x1="28" y1="112" x2="1235.85" y2="112" stroke="#d2dae5" stroke-width="1"/></g>
+<g class="drawing" transform="translate(19.05 99.05)">
+<g class="boundary" data-id="grp::Business Object">
+<rect x="762.5" y="29.7" width="452.8" height="88.6" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="819.75" y="47.11" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Business Object</text>
+</g>
+<g class="boundary" data-id="grp::Capability">
+<rect x="411.93" y="24.45" width="202.54" height="87.1" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="453.93" y="41.86" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Capability</text>
+</g>
+<g class="boundary" data-id="grp::Data Asset">
+<rect x="391.9" y="139.7" width="222.6" height="104.6" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="433.9" y="157.1" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Data Asset</text>
+</g>
+<g class="boundary" data-id="grp::System">
+<rect x="10.45" y="124.45" width="221.1" height="197.1" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="40.25" y="141.85" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
+</g>
+<g class="edge" data-id="e0::BO-CONSENT::BO-CUSTOMER">
+<title>a kind of</title>
+<path d="M935.8 74 L1038.48 74" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M1042 74 L1032.43 78.78 L1032.43 69.22 Z" fill="#7b8798"/>
+</g>
+<g class="edge-label" data-edge="e0::BO-CONSENT::BO-CUSTOMER">
+<rect x="965.76" y="78.5" width="46.29" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
+<text x="988.9" y="90.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">a kind of</text>
+</g>
+<g class="edge" data-id="e1::CAP-SEC-05::BO-CONSENT">
+<title>manages</title>
+<path d="M588.2 68 L617.2 68 L759.8 68 L785.28 68" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M788.8 68 L779.23 72.78 L779.23 63.22 Z" fill="#7b8798"/>
+</g>
+<g class="edge-label" data-edge="e1::CAP-SEC-05::BO-CONSENT">
+<rect x="664.13" y="45.5" width="48.74" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
+<text x="688.5" y="57.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">manages</text>
+</g>
+<g class="edge" data-id="e2::DA-CUSTOMER-CONSENT::BO-CONSENT">
+<title>holds</title>
+<path d="M588.2 192 L617.2 192 L625.2 192 A8 8 0 0 0 633.2 184 L633.2 90 A10 10 0 0 1 643.2 80 L759.8 80 L785.28 80" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M788.8 80 L779.23 84.78 L779.23 75.22 Z" fill="#7b8798"/>
+</g>
+<g class="edge-label" data-edge="e2::DA-CUSTOMER-CONSENT::BO-CONSENT">
+<rect x="672.64" y="86.5" width="31.72" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
+<text x="688.5" y="98.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">holds</text>
+</g>
+<g class="edge" data-id="e3::SYS-CRM::DA-CUSTOMER-CONSENT">
+<title>masters</title>
+<path d="M206 171 L235 171 L312.1 171 L357.2 171 A4 4 0 0 1 361.2 175 L361.2 175 A4 4 0 0 0 365.2 179 L389.2 179 L414.68 179" fill="none" stroke="#7b8798" stroke-width="1.6" stroke-dasharray="6 3"/>
+<path d="M418.2 179 L408.63 183.78 L408.63 174.22 Z" fill="#7b8798"/>
+</g>
+<g class="edge" data-id="e4::SYS-CRM::DA-CUSTOMER-CONSENT">
+<title>ReadWrite</title>
+<path d="M206 192 L235 192 L389.2 192 L414.68 192" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M418.2 192 L408.63 196.78 L408.63 187.22 Z" fill="#7b8798"/>
+</g>
+<g class="edge-label" data-edge="e4::SYS-CRM::DA-CUSTOMER-CONSENT">
+<rect x="284.71" y="198.5" width="54.78" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
+<text x="312.1" y="210.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">ReadWrite</text>
+</g>
+<g class="edge" data-id="e5::SYS-MARKETING::DA-CUSTOMER-CONSENT">
+<title>Read</title>
+<path d="M206 264.5 L234.91 265 A10 10 0 0 0 235.09 265 L351.2 265 A10 10 0 0 0 361.2 255 L361.2 215 A10 10 0 0 1 371.2 205 L389.2 205 L414.68 205" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M418.2 205 L408.63 209.78 L408.63 200.22 Z" fill="#7b8798"/>
+</g>
+<g class="edge-label" data-edge="e5::SYS-MARKETING::DA-CUSTOMER-CONSENT">
+<rect x="297.06" y="271.5" width="30.09" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
+<text x="312.1" y="283.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Read</text>
+</g>
+<g class="node" data-id="BO-CONSENT" data-type="business_objects">
+<title>Customer Consent</title>
+<rect x="788.8" y="56" width="147" height="36" fill="#8cd8bb" stroke="#059669" stroke-width="2.6"/>
+<text x="858.3" y="78.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Customer Consent</text>
+<svg x="917.8" y="61" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+</g>
+<g class="node" data-id="BO-CUSTOMER" data-type="business_objects">
+<title>Customer</title>
+<rect x="1042" y="56" width="147" height="36" fill="#8cd8bb" stroke="#059669" stroke-width="2.6"/>
+<text x="1111.5" y="78.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Customer</text>
+<svg x="1171" y="61" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+</g>
+<g class="node" data-id="CAP-SEC-05" data-type="capabilities">
+<title>Privacy Management</title>
+<path d="M475.7 50 L438.2 68 L475.7 86 L550.7 86 L588.2 68 L550.7 50 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.1"/>
+<text x="513.2" y="72.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Privacy Management</text>
+</g>
+<g class="node" data-id="DA-CUSTOMER-CONSENT" data-type="data_assets">
+<title>Customer privacy choice record</title>
+<path d="M418.2 168.6 Q426.7 166 460.7 166 L545.7 166 Q579.7 166 588.2 168.6 L588.2 215.4 Q579.7 218 545.7 218 L460.7 218 Q426.7 218 418.2 215.4 Z" fill="#70c9a7" stroke="#047857" stroke-width="2.6"/>
+<text x="499.2" y="190.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Customer privacy</text>
+<text x="499.2" y="202.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">choice record</text>
+<svg x="570.2" y="171" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#047857" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
+</g>
+<g class="node" data-id="SYS-CRM" data-type="systems">
+<title>Dynamics 365 Customer Service</title>
+<rect x="36" y="150" width="170" height="63" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.1"/>
+<text x="117" y="174.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Dynamics 365</text>
+<text x="117" y="186.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Customer Service</text>
+<text x="121" y="207.5" font-size="8" font-weight="500" fill="#5b6577" text-anchor="middle">Microsoft</text>
+<svg x="188" y="155" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
+</g>
+<g class="node" data-id="SYS-MARKETING" data-type="systems">
+<title>Campaign management</title>
+<rect x="36" y="233" width="170" height="63" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.1"/>
+<text x="117" y="262.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Campaign</text>
+<text x="117" y="274.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">management</text>
+<svg x="188" y="238" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
+</g>
+</g>
+<g class="foot"><line x1="28" y1="436.1" x2="1235.85" y2="436.1" stroke="#d2dae5" stroke-width="1"/>
+<text x="28" y="460.1" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">TYPE</text>
+<g transform="translate(67.2 449.1)" fill="#d1fae5" stroke="#059669" stroke-width="1.4"><rect x="1" y="1" width="18" height="12"/></g>
+<text x="93.2" y="460.1" font-size="12" font-weight="400" fill="#343d50">business object · 2</text>
+<g transform="translate(213.04 449.1)" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"><path d="M5 1h10l4 6-4 6H5L1 7z"/></g>
+<text x="239.04" y="460.1" font-size="12" font-weight="400" fill="#343d50">capability · 1</text>
+<g transform="translate(323.34 449.1)" fill="#a7f3d0" stroke="#047857" stroke-width="1.4"><path d="M3 1h14c1.5 0 2 1 2 2v8c0 1-.5 2-2 2H3c-1.5 0-2-1-2-2V3c0-1 .5-2 2-2z"/></g>
+<text x="349.34" y="460.1" font-size="12" font-weight="400" fill="#343d50">data asset · 1</text>
+<g transform="translate(437.45 449.1)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
+<text x="463.45" y="460.1" font-size="12" font-weight="400" fill="#343d50">system · 2</text>
+<text x="28" y="482.1" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">CLASSIFICATION</text>
+<g transform="translate(130.2 471.1)" fill="#8cd8bb" stroke="#059669" stroke-width="2.6"><rect x="1" y="1" width="18" height="12"/></g>
+<text x="156.2" y="482.1" font-size="12" font-weight="400" fill="#343d50">Restricted · 3</text>
+<g transform="translate(246.6 471.1)" fill="#d1fae5" stroke="#059669" stroke-width="1.1"><rect x="1" y="1" width="18" height="12"/></g>
+<text x="272.6" y="482.1" font-size="12" font-weight="400" fill="#343d50">not recorded · 3</text>
+<text x="28" y="504.1" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">LINES</text>
+<g transform="translate(73.5 493.1)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="99.5" y="504.1" font-size="12" font-weight="400" fill="#343d50">capability manages business object</text>
+<g transform="translate(313 493.1)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="339" y="504.1" font-size="12" font-weight="400" fill="#343d50">data asset holds business object</text>
+<g transform="translate(536.13 493.1)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="562.13" y="504.1" font-size="12" font-weight="400" fill="#343d50">parent business object</text>
+<g transform="translate(704.76 493.1)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6" stroke-dasharray="6 3"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="730.76" y="504.1" font-size="12" font-weight="400" fill="#343d50">masters</text>
+<g transform="translate(793.02 493.1)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="819.02" y="504.1" font-size="12" font-weight="400" fill="#343d50">reads / writes</text>
+<text x="28" y="538.1" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · business-object-context--bo-consent · edit the model, not the picture</text></g>
+</svg>

@@ -159,7 +159,11 @@ class TestLevels(unittest.TestCase):
         self.assertGreater(up[0]["nodes"], up[1]["nodes"])
 
     def test_a_system_no_domain_names_skips_that_level(self) -> None:
-        loose = next(r for r in self.model.all_of("systems") if not r.get("company_domain"))
+        # Every system of the card issuer has named a domain since
+        # 2026-11-25, so one is made loose here, for this test alone.
+        loose = self.model.all_of("systems")[0]
+        domain = loose.pop("company_domain", None)
+        self.addCleanup(lambda: domain is None or loose.__setitem__("company_domain", domain))
         up = levels.way_up(self.model, self.views, self.by_id["system-architecture"], {"system": loose["system_id"]})
         self.assertEqual([lv["viewId"] for lv in up], ["application-landscape"])
 

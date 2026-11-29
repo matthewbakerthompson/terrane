@@ -94,7 +94,7 @@ class TestTheBoundaries(unittest.TestCase):
         groups = [e["data"] for e in payload["elements"] if e["data"].get("isGroup")]
         self.assertTrue(groups)
         for group in groups:
-            self.assertIn(group["field"], ("capability_tier", "parent_capability_id"))
+            self.assertEqual(group["field"], "parent_capability_id")
             if group["field"] == "parent_capability_id":
                 self.assertEqual(self.model.get("capabilities", group["stored"])["name"], group["value"])
         payload = server._graph_payload(self.model, drawable(self.model, _view(self.views, "data-and-processes")), palette)
@@ -162,7 +162,7 @@ class TestThePlan(unittest.TestCase):
     def test_an_imported_record_says_where_it_is_changed(self) -> None:
         graph = resolve(self.model, _view(self.views, "capability-map"))
         found = regroup.boundaries(graph)
-        node = [n for n in graph.nodes if len(n.groups) == 2][0]
+        node = [n for n in graph.nodes if n.groups][0]
         other = [b for p, b in found.items() if b.field == "parent_capability_id" and p != node.groups][0]
         plan = regroup.plan(self.model, self.views, node.key, [other])
         self.assertIn("Imported from", plan.blocked)
@@ -200,9 +200,9 @@ class TestTheEndpoint(unittest.TestCase):
 
     def test_it_says_the_change_by_name_and_marks_the_drawing_on_screen(self) -> None:
         graph = resolve(self.model, _view(load_views(seeded_root() / "30_VIEWS"), "capability-map"))
-        node = [n for n in graph.nodes if len(n.groups) == 2][0]
+        node = [n for n in graph.nodes if n.groups][0]
         got = self.server.api_regroup_options(None, {
-            "id": node.key, "into": [{"field": "capability_tier", "value": node.record["capability_tier"]}],
+            "id": node.key, "into": [{"field": "parent_capability_id", "value": node.record["parent_capability_id"]}],
             "view": "capability-map",
         })
         self.assertEqual((got["changes"], got["drawings"], got["blocked"]), ([], [], None))

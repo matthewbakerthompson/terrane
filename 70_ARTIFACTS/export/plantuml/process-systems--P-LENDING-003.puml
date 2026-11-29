@@ -13,9 +13,9 @@ AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor=
 
 Boundary(b_Capability, "Capability") {
   System(CAP_LEND_02_01, "Dealer Application Intake", "Take applications keyed by the dealer, check them for completeness, and verify identity before the decision.", $tags="capabilities")
-  ' aac CAP_LEND_02_01: company_domain="Lending"
-  System(CAP_LEND_02, "Indirect Application & Underwriting", "Receive applications through dealers, decision them against credit policy, and return terms while the buyer is at the point of sale.", $tags="capabilities")
-  ' aac CAP_LEND_02: company_domain="Lending"
+  ' aac CAP_LEND_02_01: company_domain=""
+  System(CAP_LEND_02, "Indirect Loan Origination", "Receive applications through dealers, decision them against credit policy, and return terms while the buyer is at the point of sale.", $tags="capabilities")
+  ' aac CAP_LEND_02: company_domain=""
 }
 Boundary(b_Control, "Control") {
   System(CTL_APP_INTAKE, "Application completeness and disclosure", "Applications are complete and required disclosures delivered before decisioning; incomplete files route to cure with notice-of-incompleteness timing honored.", $tags="controls")
@@ -35,13 +35,13 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System(SYS_APPFRAUD, "Application fraud screening", "Application fraud and identity risk screening.", $tags="systems")
-  ' aac SYS_APPFRAUD: company_domain=""
+  ' aac SYS_APPFRAUD: company_domain="Risk and Compliance"
   System_Ext(SYS_DEALER_PORTAL, "Dealer portal", "Where dealers submit applications, see decisions and stipulations, upload contracts, and track funding and reserve. Built with SaaS.", $tags="systems")
-  ' aac SYS_DEALER_PORTAL: company_domain=""; hosting="SaaS"; technology="SaaS"
+  ' aac SYS_DEALER_PORTAL: company_domain="Lending"; hosting="SaaS"; technology="SaaS"
   System(SYS_KYC, "Identity verification", "Identity verification and customer identification program checks.", $tags="systems")
-  ' aac SYS_KYC: company_domain=""
+  ' aac SYS_KYC: company_domain="Risk and Compliance"
   System(SYS_LOS, "Indirect loan origination system", "Takes dealer applications, runs the credit decision and counteroffers, and carries the contract package to funding.", $tags="systems")
-  ' aac SYS_LOS: company_domain=""
+  ' aac SYS_LOS: company_domain="Lending"
 }
 
 Rel(P_LENDING_003, SYS_LOS, "Primary")

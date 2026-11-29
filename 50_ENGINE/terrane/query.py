@@ -11,11 +11,12 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
+from . import assessment, rollup
 from .archetype import ArchetypeError, substitute
 from .loader import load_folder
 from .model import Model
 from .palette import ORDINAL
-from .schema import ENTITY_TYPES, NETWORK_ZONES, RELATION_TYPES
+from .schema import ENTITY_TYPES, NETWORK_ZONES, RELATION_TYPES, SCALED_FIELDS, maturity_of
 
 #: Edges that are not relation tables: system-to-system through an interface
 #: entity, and the data asset's system of record foreign key.
@@ -78,6 +79,20 @@ class ViewGraph(NamedTuple):
     #: How many of the things the scope matched the view's limit left off;
     #: 0 when nothing was cut.
     cut: int = 0
+    #: The model the view was resolved against, for what a drawing reads
+    #: beyond the edges drawn: the frameworks grid counts each framework's
+    #: coverage from every placement, where the graph keeps one edge per
+    #: capability and framework, against an outline in the estate's library.
+    model: Optional[Any] = None
+    #: A landscape drawn from an outline: the boxes with nothing in them,
+    #: which are drawn as gaps rather than left out.
+    gaps: frozenset = frozenset()
+    #: Above the outline's counted level, how much of each box is reached,
+    #: "3 of 6 categories", by the box's path.
+    covers: Optional[Dict[Tuple[str, ...], str]] = None
+    #: How much of the framework the drawn things reach, "17 of 26
+    #: categories", for the head in place of a count of boxes.
+    coverage: str = ""
 
 
 
@@ -470,9 +485,11 @@ def bind(
         # A view about one framework groups by that framework's paths: the
         # group_by names the parameter as the scope does.
         group_by = [substitute(field, ids) for field in view.group_by]
+        # And its style names the framework whose outline it is drawn from.
+        style = substitute(view.style, ids) if view.style else view.style
     except ArchetypeError as exc:
         raise ViewError(str(exc))
-    return view._replace(scope=scope, title=title, description=description, group_by=group_by)
+    return view._replace(scope=scope, title=title, description=description, group_by=group_by, style=style)
 
 
 def render_targets(model: Model, view: View) -> List[Tuple[str, str]]:
@@ -829,7 +846,10 @@ def _value_or_said(model: Model, record: dict, key: str):
     `relation@target`, so a filter can ask for the capabilities a framework
     places as easily as for the ones with a field set."""
     said = _through(model, record, key)
-    return said if said is not None else record.get(key, "")
+    if said is not None:
+        return said
+    value = rollup.value_of(model, record, key)
+    return "" if value is None else value
 
 
 def _select(model: Model, clauses: Sequence[dict]) -> Set[Tuple[str, str]]:
@@ -1007,14 +1027,22 @@ def _through(model: Model, record: dict, key: str) -> Optional[str]:
     return "; ".join(sorted(values))
 
 
-def _one_group(record: dict, field: str, model: Optional[Model] = None) -> str:
+def _one_group(record: dict, field: str, model: Optional[Model] = None,
+               said: Optional[Dict[str, Dict[str, str]]] = None) -> str:
     if field == "type":
         return ENTITY_TYPES[record["_type"]].label.title()
+    # A dimension the model works out (`assessment.py`), handed in worked out
+    # for the whole table: every capability has a word, the empty one too.
+    if said is not None and field in said:
+        entity_type = ENTITY_TYPES.get(record.get("_type") or "")
+        key = str(record.get(entity_type.pk) or "") if entity_type else ""
+        return said[field].get(key) or "Unassigned"
     if model is not None:
         said = _through(model, record, field)
         if said is not None:
             return said or "Unassigned"
-    value = record.get(field)
+    # A capability's roll-up is its parent's when it says none (rollup.py).
+    value = rollup.value_of(model, record, field)
     if value in (None, ""):
         return "Unassigned"
     # A reference field holds an id. The boundary wants the name: nobody reads
@@ -1032,7 +1060,8 @@ def _one_group(record: dict, field: str, model: Optional[Model] = None) -> str:
 
 
 def _group_levels(
-    record: dict, group_by: Sequence[str], model: Optional[Model] = None
+    record: dict, group_by: Sequence[str], model: Optional[Model] = None,
+    said: Optional[Dict[str, Dict[str, str]]] = None,
 ) -> Tuple[Tuple[str, str], ...]:
     """The boundary levels one record sits in, outermost first, each as the
     field it came from and the value it has.
@@ -1053,7 +1082,7 @@ def _group_levels(
     """
     levels: List[Tuple[str, str]] = []
     for field in group_by:
-        value = _one_group(record, field, model)
+        value = _one_group(record, field, model, said)
         if value == "Unassigned":
             continue
         if levels and levels[-1][1] == value:
@@ -1070,7 +1099,8 @@ def _groups_of(
 
 
 def _sort_key(record: dict, order_by: Optional[str], label: str) -> Tuple[int, str]:
-    raw = str(record.get(order_by) or "") if order_by else ""
+    value = record.get(order_by) if order_by else None
+    raw = "" if value in (None, "") else str(value)
     if not raw:
         return (10 ** 9, label.lower())
     digits = re.match(r"\s*(\d+)", raw)
@@ -1112,7 +1142,7 @@ def resolve(model: Model, view: View) -> ViewGraph:
     # A diagram drawn on the canvas with nothing from the estate on it yet,
     # only shapes of its own, draws those and nothing of the model.
     if not include and not view.scope.get("pin") and view.annotations:
-        return ViewGraph(view, [], [], [], notes)
+        return ViewGraph(view, [], [], [], notes, model=model)
     if not include and not pinned:
         raise ViewError("view %s has no scope.include" % view.view_id)
 
@@ -1178,6 +1208,10 @@ def resolve(model: Model, view: View) -> ViewGraph:
 
     keep: Set[str] = {entity_id for _type, entity_id in ordered}
     color_by = view.style.get("color_by")
+    # Worked out once for the view, never written onto a record: a record
+    # that carried them would be a second copy, and regroup and the writers
+    # would take them for fields.
+    said = assessment.tables(model, [str(color_by or "")] + [str(f) for f in view.group_by])
     nodes: List[Node] = []
     for type_name, entity_id in ordered:
         record = model.get(type_name, entity_id)
@@ -1189,9 +1223,16 @@ def resolve(model: Model, view: View) -> ViewGraph:
         # entry is a legend that says nothing.
         if color_by == "type":
             style_key = type_name
+        elif color_by in said:
+            style_key = said[color_by].get(entity_id) or "default"
+        elif color_by in SCALED_FIELDS:
+            # A rating is a number, and 0 (None) is a rating: read through
+            # `or "default"` it was falsy and drew as unrated.
+            level = maturity_of(record.get(color_by))
+            style_key = "default" if level is None else str(level)
         else:
-            style_key = str(record.get(color_by) or "default") if color_by else type_name
-        levels = _group_levels(record, view.group_by, model)
+            style_key = str(rollup.value_of(model, record, color_by) or "default") if color_by else type_name
+        levels = _group_levels(record, view.group_by, model, said)
         nodes.append(
             Node(
                 key=entity_id,
@@ -1225,9 +1266,56 @@ def resolve(model: Model, view: View) -> ViewGraph:
             "become a landscape: narrow the scope, or mark it `kind: map`."
             % (counted, DIAGRAM_MAX_NODES)
         )
+    drawn = _outline_landscape(model, view, nodes)
+    if drawn is not None:
+        nodes, groups, gaps, covers, coverage = drawn
+        return ViewGraph(view=view, nodes=nodes, edges=edges, groups=groups, notes=notes, cut=cut, model=model,
+                         gaps=gaps, covers=covers, coverage=coverage)
+    # The company's order of its roll-ups, on a map of capabilities grouped
+    # by them that names no order of its own (rollup.lanes).
+    view = view._replace(lanes=rollup.lanes(model, view))
     return ViewGraph(
-        view=view, nodes=nodes, edges=edges, groups=group_paths(nodes, view.lanes), notes=notes, cut=cut
+        view=view, nodes=nodes, edges=edges, groups=group_paths(nodes, view.lanes), notes=notes, cut=cut,
+        model=model,
     )
+
+
+def _outline_landscape(model: Model, view: "View", nodes: List[Node]):
+    """A view whose `style.outline` names a framework with an outline is
+    drawn from the outline: every box of it down to the view's depth, in the
+    framework's own order, the empty ones kept as gaps, each capability in
+    the box of its first placement the outline reads. Until 2026-11-24 a
+    landscape drew only the boxes its placements named, sorted as text, so
+    the CRI Profile's Respond, with nothing placed, was not there at all and
+    APQC's 10.0 came before 7.0. A framework with no outline is drawn from
+    its paths as before; None says so."""
+    framework_id = str((view.style or {}).get("outline") or "").strip()
+    if not framework_id or "{" in framework_id:
+        return None
+    record = model.get("frameworks", framework_id)
+    if record is None:
+        return None
+    from .outlines import OutlineError, landscape, load_outlines, outline_of
+
+    try:
+        outline = outline_of(record, load_outlines(model.root))
+    except OutlineError:
+        return None
+    if outline is None:
+        return None
+    keys = {node.key for node in nodes}
+    placements: Dict[str, List[str]] = {}
+    for row in model.relation_rows("capability_references_framework"):
+        if str(row.get("framework_id") or "") == framework_id and str(row.get("capability_id") or "") in keys:
+            placements.setdefault(str(row["capability_id"]), []).append(str(row.get("ref") or ""))
+    depth = max(1, len(view.group_by))
+    drawn = landscape(outline, placements, depth)
+    fields = tuple(view.group_by)
+    regrouped = []
+    for node in nodes:
+        path = drawn.homes.get(node.key, ())
+        regrouped.append(node._replace(groups=path, group_fields=fields[:len(path)]))
+    return regrouped, drawn.groups, drawn.gaps, drawn.covers, drawn.coverage
 
 
 #: The edge kind joining an offered interface to the system that offers it.

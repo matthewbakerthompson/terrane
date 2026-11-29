@@ -37,7 +37,7 @@ Export the model to another format.
 
 | Argument | What it is |
 |---|---|
-| `target` | one of: csv, backstage, json, archimate, drawio, plantuml, excel |
+| `target` | one of: csv, backstage, json, archimate, drawio, plantuml, excel, csdm |
 | `--out OUT` | output directory |
 
 ## terrane cmdb
@@ -50,7 +50,7 @@ Compare the model to a CI export.
 
 | Argument | What it is |
 |---|---|
-| `--export EXPORT` | path to a cmdb_ci CSV export |
+| `--export EXPORT` | path to a CI CSV export, one per table; repeatable |
 | `--field-sot FIELD_SOT` | path to field_sot.yaml |
 | `--out OUT` | output directory |
 
@@ -92,7 +92,7 @@ Scaffold a new model entry.
 
 | Argument | What it is |
 |---|---|
-| `entity_type` | one of: actors, architecture_change_requests, capabilities, controls, data_assets, flows, frameworks, interfaces, offered_interfaces, org_units, policies, processes, products, roadmaps, systems, tech_services, value_stream_stages, value_streams, work_packages |
+| `entity_type` | one of: actors, architecture_change_requests, business_objects, capabilities, controls, data_assets, flows, frameworks, interfaces, offered_interfaces, org_units, policies, processes, products, roadmaps, systems, tech_services, value_stream_stages, value_streams, work_packages |
 | `id` | the identifier, e.g. SYS-CARDS-WEB |
 | `--archetype ARCHETYPE` | build this instance from an archetype |
 | `--set SET` | field=value, repeatable |
@@ -144,7 +144,7 @@ The records a query finds, best first, and by which words.
 | Argument | What it is |
 |---|---|
 | `query` | words of a name, an id, a description or a tag |
-| `--type TYPE` | only records of this type; one of: actors, architecture_change_requests, capabilities, controls, data_assets, flows, frameworks, interfaces, offered_interfaces, org_units, policies, processes, products, roadmaps, systems, tech_services, value_stream_stages, value_streams, work_packages |
+| `--type TYPE` | only records of this type; one of: actors, architecture_change_requests, business_objects, capabilities, controls, data_assets, flows, frameworks, interfaces, offered_interfaces, org_units, policies, processes, products, roadmaps, systems, tech_services, value_stream_stages, value_streams, work_packages |
 | `--limit LIMIT` | how many to list (default 10; 0 for all) |
 
 ## terrane impact
@@ -235,7 +235,7 @@ The review pack: a slide per view, with the model's numbers on the cover.
 
 ## terrane refresh
 
-Render, schema, the seven exports and the test seed, in one go.
+Render, schema, the eight exports and the test seed, in one go.
 
 | Argument | What it is |
 |---|---|

@@ -13,21 +13,21 @@ AddElementTag("work_packages", $bgColor="#ccfbf1", $borderColor="#0d9488", $font
 
 Boundary(b_Capability, "Capability") {
   System(CAP_PAY_01, "Authorization Processing", "Decision and respond to real-time authorization requests.", $tags="capabilities")
-  ' aac CAP_PAY_01: company_domain="Servicing"
-  System(CAP_RGOV_07, "Financial Crimes & BSA/AML Compliance", "Operate the KYC/CIP program, transaction monitoring, sanctions screening, and regulatory filing.", $tags="capabilities")
-  ' aac CAP_RGOV_07: company_domain="Cross-Functional Services"
-  System(CAP_MERCH_02_02, "Merchant Screening & Brand Risk", "Screen merchants and their owners against sanctions and the networks' terminated-merchant file, and review prohibited business types.", $tags="capabilities")
-  ' aac CAP_MERCH_02_02: company_domain="Merchant Services"
-  System(CAP_MERCH_02, "Merchant Underwriting & Risk Vetting", "Underwrite merchants against credit and brand risk appetite — the specialty-vertical appetite is the differentiator.", $tags="capabilities")
-  ' aac CAP_MERCH_02: company_domain="Merchant Services"
-  System(CAP_PAY, "Payments & Transaction Processing", "Payments & Transaction Processing. Level 0 enterprise capability domain (Core tier).", $tags="capabilities")
-  ' aac CAP_PAY: company_domain="Servicing"
+  ' aac CAP_PAY_01: company_domain=""
+  System(CAP_RGOV_07, "Financial Crime Compliance", "Operate the KYC/CIP program, transaction monitoring, sanctions screening, and regulatory filing.", $tags="capabilities")
+  ' aac CAP_RGOV_07: company_domain=""
+  System(CAP_MERCH_02_02, "Merchant Screening", "Screen merchants and their owners against sanctions and the networks' terminated-merchant file, and review prohibited business types.", $tags="capabilities")
+  ' aac CAP_MERCH_02_02: company_domain=""
+  System(CAP_MERCH_02, "Merchant Underwriting", "Underwrite merchants against credit and brand risk appetite — the specialty-vertical appetite is the differentiator.", $tags="capabilities")
+  ' aac CAP_MERCH_02: company_domain=""
   System(CAP_RGOV_07_01, "Sanctions Screening", "Screen customers, merchants and transactions against sanctions lists and watchlists.", $tags="capabilities")
-  ' aac CAP_RGOV_07_01: company_domain="Cross-Functional Services"
+  ' aac CAP_RGOV_07_01: company_domain=""
   System(CAP_PAY_01_04, "Stand-In Processing", "Decision under network stand-in when the host is unavailable.", $tags="capabilities")
-  ' aac CAP_PAY_01_04: company_domain="Servicing"
+  ' aac CAP_PAY_01_04: company_domain=""
+  System(CAP_PAY, "Transaction Management", "The ability to authorize, clear, post and settle card transactions, and to take and apply the payments cardholders make.", $tags="capabilities")
+  ' aac CAP_PAY: company_domain="Servicing"
   System(CAP_PAY_01_05, "Transaction Switching", "Route authorization traffic between networks and the host.", $tags="capabilities")
-  ' aac CAP_PAY_01_05: company_domain="Servicing"
+  ' aac CAP_PAY_01_05: company_domain=""
 }
 Boundary(b_Data_Asset, "Data Asset") {
   SystemDb(DA_AUTH_LOG, "Authorization log", "Every authorization request and response, with the decision, the reason and whether stand-in answered.", $tags="data_assets")

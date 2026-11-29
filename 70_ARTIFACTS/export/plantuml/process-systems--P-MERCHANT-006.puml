@@ -13,9 +13,9 @@ AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor=
 
 Boundary(b_Capability, "Capability") {
   System(CAP_MERCH_04_01, "Merchant Funding", "Net fees, chargebacks and holds from the day's volume, and fund each merchant.", $tags="capabilities")
-  ' aac CAP_MERCH_04_01: company_domain="Merchant Services"
-  System(CAP_MERCH_04, "Merchant Settlement & Funding", "Clear and settle merchant card volume and fund merchant accounts daily, with reserves where risk requires them.", $tags="capabilities")
-  ' aac CAP_MERCH_04: company_domain="Merchant Services"
+  ' aac CAP_MERCH_04_01: company_domain=""
+  System(CAP_MERCH_04, "Merchant Settlement", "Clear and settle merchant card volume and fund merchant accounts daily, with reserves where risk requires them.", $tags="capabilities")
+  ' aac CAP_MERCH_04: company_domain=""
 }
 Boundary(b_Control, "Control") {
   System(CTL_DAILY_RECON, "Daily settlement and clearing reconciliation", "Network settlement, clearing files, and interchange postings reconcile to network totals daily; unreconciled variances stop downstream posting.", $tags="controls")
@@ -35,13 +35,13 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System(SYS_GL, "General ledger", "General ledger and financial accounting.", $tags="systems")
-  ' aac SYS_GL: company_domain=""
+  ' aac SYS_GL: company_domain="Finance"
   System_Ext(SYS_MERCH_ACQ, "Merchant acquiring platform", "Processor platform for merchant boarding, clearing, settlement, reserves, fees and statements. Built with external.", $tags="systems")
-  ' aac SYS_MERCH_ACQ: company_domain=""; hosting="External"; technology="external"
+  ' aac SYS_MERCH_ACQ: company_domain="Payments"; hosting="External"; technology="external"
   System(SYS_RECON, "Reconciliation platform", "Automated reconciliation and exception management.", $tags="systems")
-  ' aac SYS_RECON: company_domain=""
+  ' aac SYS_RECON: company_domain="Finance"
   System(SYS_TREASURY, "Treasury management", "Treasury, funding, and liquidity management.", $tags="systems")
-  ' aac SYS_TREASURY: company_domain=""
+  ' aac SYS_TREASURY: company_domain="Finance"
 }
 
 Rel(P_MERCHANT_006, SYS_MERCH_ACQ, "Primary")

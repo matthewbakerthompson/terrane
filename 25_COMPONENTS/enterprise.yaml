@@ -24,6 +24,7 @@
   providers:
     SaaS: SAP S/4HANA Cloud, Oracle Fusion Cloud ERP or Workday Financial Management
     Azure: Dynamics 365 Finance and Supply Chain
+    On-prem: SAP S/4HANA, SAP ECC or Oracle E-Business Suite
   defaults:
     network_zone: Public
 
@@ -553,6 +554,27 @@
   defaults:
     network_zone: Public
 
+- component_type_id: supply-chain-planning
+  name: Supply chain planning
+  aliases:
+    - demand planning
+    - supply planning
+    - sales and operations planning
+    - S&OP
+    - inventory optimization
+    - demand forecasting
+  category: Enterprise
+  group: Operations and supply chain
+  applies_to: systems
+  shape: round-tag
+  subnet: false
+  description: >
+    The forecast, the supply plan that answers it, and the consensus between them: what to make, buy and stock, and where, months ahead of the orders that will prove it right or wrong.
+  providers:
+    SaaS: Kinaxis Maestro, o9, Blue Yonder Planning or SAP Integrated Business Planning
+  defaults:
+    network_zone: Public
+
 - component_type_id: transport-management
   name: Transportation management
   aliases:
@@ -930,10 +952,30 @@
   providers:
     Azure: Power Apps
     GCP: AppSheet
-    SaaS: ServiceNow App Engine, OutSystems or Mendix
+    SaaS: ServiceNow App Engine, OutSystems, Mendix or SAP Build
   defaults:
     service_category: Enterprise
     network_zone: Private-App
+
+- component_type_id: process-intelligence
+  name: Process intelligence
+  aliases:
+    - process mining
+    - process modeling
+    - process analytics
+    - process discovery
+    - conformance checking
+  category: Enterprise
+  group: Work and collaboration
+  applies_to: systems
+  shape: round-tag
+  subnet: false
+  description: >
+    How the work actually runs, read off the trail the applications leave, beside the process as it was drawn. Bought before a transformation to find the variants, and kept after it to see whether the new process is the one being followed.
+  providers:
+    SaaS: Celonis, SAP Signavio or UiPath Process Mining
+  defaults:
+    network_zone: Public
 
 - component_type_id: rpa
   name: Process automation

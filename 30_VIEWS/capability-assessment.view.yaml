@@ -1,0 +1,38 @@
+view_id: capability-assessment
+title: Importance Against Maturity
+category: Business
+section: Capability assessment
+kind: map
+up: capability-map
+description: >
+  Each capability placed by its strategic importance read against its
+  maturity, the grid BA-03 section 4.3 draws guidance from:
+  Invest and Protect for what the business competes on, Remediate and
+  Sustain for what it must do well, Buy or outsource and Rationalize for
+  what must simply work. The two axes are never merged into one score. A
+  capability is Not rated until its owner rates its maturity; its importance
+  is a straw man until leadership confirms it.
+layout: TB
+node_label: name
+renderers: [mermaid]
+
+# The guidance as the bands, in the grid's reading order, and the domains
+# inside each. Colored by the importance word recorded, which for the two
+# words from other methods (Advantage, Parity) is not the grid's own row.
+group_by: [assessment, parent_capability_id]
+lanes:
+  assessment: [Invest, Protect, Remediate, Sustain, Buy or outsource, Rationalize, Not rated]
+
+scope:
+  include:
+    - type: capabilities
+      where:
+        capability_level: [L1]
+
+edges: []
+
+style:
+  color_by: strategic_importance
+
+limits:
+  max_nodes: 200

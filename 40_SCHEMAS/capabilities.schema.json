@@ -126,6 +126,14 @@
             "null"
           ]
         },
+        "source_key": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
         "owner_org_id": {
           "type": "string",
           "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$"
@@ -133,7 +141,16 @@
         "maturity_level": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 5
+          "maximum": 5,
+          "description": "0 None, 1 Initial, 2 Repeatable, 3 Defined, 4 Managed, 5 Optimized"
+        },
+        "maturity_basis": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
         },
         "parent_capability_id": {
           "type": "string",
@@ -147,13 +164,6 @@
             "L3"
           ]
         },
-        "capability_tier": {
-          "enum": [
-            "Direct",
-            "Core",
-            "Enable"
-          ]
-        },
         "strategic_importance": {
           "enum": [
             "Differentiating",
@@ -161,6 +171,14 @@
             "Advantage",
             "Parity",
             "Commodity"
+          ]
+        },
+        "cmdb_ci_sys_id": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
           ]
         },
         "parameters": {
@@ -427,6 +445,14 @@
               "null"
             ]
           },
+          "source_key": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
           "owner_org_id": {
             "type": "string",
             "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$"
@@ -434,7 +460,16 @@
           "maturity_level": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 5
+            "maximum": 5,
+            "description": "0 None, 1 Initial, 2 Repeatable, 3 Defined, 4 Managed, 5 Optimized"
+          },
+          "maturity_basis": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
           },
           "parent_capability_id": {
             "type": "string",
@@ -448,13 +483,6 @@
               "L3"
             ]
           },
-          "capability_tier": {
-            "enum": [
-              "Direct",
-              "Core",
-              "Enable"
-            ]
-          },
           "strategic_importance": {
             "enum": [
               "Differentiating",
@@ -462,6 +490,14 @@
               "Advantage",
               "Parity",
               "Commodity"
+            ]
+          },
+          "cmdb_ci_sys_id": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
             ]
           },
           "parameters": {

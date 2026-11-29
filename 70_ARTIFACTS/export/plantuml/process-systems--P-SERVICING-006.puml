@@ -11,10 +11,10 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_SERV_05, "Complaint Capture & Resolution", "Capture, classify, resolve, and evidence complaints.", $tags="capabilities")
-  ' aac CAP_SERV_05: company_domain="Servicing"
-  System(CAP_RGOV_06, "Complaint Oversight & UDAAP Management", "Aggregate, analyze, and act on complaint signal for unfair practice risk.", $tags="capabilities")
-  ' aac CAP_RGOV_06: company_domain="Cross-Functional Services"
+  System(CAP_SERV_05, "Complaint Management", "Capture, classify, resolve, and evidence complaints.", $tags="capabilities")
+  ' aac CAP_SERV_05: company_domain=""
+  System(CAP_RGOV_06, "Complaint Oversight", "Aggregate, analyze, and act on complaint signal for unfair practice risk.", $tags="capabilities")
+  ' aac CAP_RGOV_06: company_domain=""
 }
 Boundary(b_Control, "Control") {
   System(CTL_COMPLAINT_REG, "Complaint regulatory routing", "Complaints are classified to taxonomy, resolved to SLA, and routed to regulators where required; executive and regulator complaints carry expedited handling.", $tags="controls")
@@ -26,11 +26,11 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System(SYS_CONTACT, "Contact center platform", "Contact center routing, voice, and digital channels.", $tags="systems")
-  ' aac SYS_CONTACT: company_domain=""
+  ' aac SYS_CONTACT: company_domain="Servicing"
   System_Ext(SYS_CRM, "Dynamics 365 Customer Service", "Contact center desktop and case management for servicing agents. Built with Microsoft.", $tags="systems")
   ' aac SYS_CRM: company_domain="Servicing"; hosting="SaaS"; technology="Microsoft"
   System(SYS_GRC, "Governance, risk and compliance platform", "Policy, control, issue, and risk register management.", $tags="systems")
-  ' aac SYS_GRC: company_domain=""
+  ' aac SYS_GRC: company_domain="Risk and Compliance"
 }
 
 Rel(P_SERVICING_006, SYS_CRM, "Primary")

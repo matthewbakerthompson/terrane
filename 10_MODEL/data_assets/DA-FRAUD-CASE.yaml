@@ -1,0 +1,18 @@
+# Drafted on 2026-11-25 as the store a business object of the card issuer's
+# is kept in, where the model held none: a straw-man for its data owner to
+# confirm or correct. Who reads and writes it is in
+# relations/enterprise_stores.yaml.
+data_asset_id: DA-FRAUD-CASE
+name: Fraud case file
+description: "Each suspected fraud case from the alert or claim that opened it: the accounts, cards and transactions involved, investigation notes, the confirmed fraud type, the loss written off, what was recovered, and the network fraud reports filed. Fraud Operations relies on it for loss reporting and for tuning detection."
+status: Proposed
+togaf_layer: Data
+architecture_domain: Data
+company_domain: Servicing
+data_owner_org_id: ORG-FRAUD
+data_steward_org_id: ORG-DATAGOV
+source_of_truth: SYS-DISPUTES-SAAS
+classification: Restricted
+risk_level: High
+pii_flag: "Yes"
+pii_types: Name;Address;Account number;Card number;Device data

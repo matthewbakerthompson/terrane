@@ -1,0 +1,86 @@
+correlation_id,name,short_description,service_classification,parent,managed_by_group
+TS-AWS-AGENTCORE,Amazon Bedrock AgentCore,"Where agents run, with their tools, memory and identity, inside the account.",Technical Service,service_category@AI,Technology
+TS-AWS-ALB,Application Load Balancer,Terminates TLS and routes to the application tier.,Technical Service,service_category@Network,Technology
+TS-AWS-APIGW,Amazon API Gateway,The managed front door every AWS-hosted API is published through.,Technical Service,service_category@Integration,Technology
+TS-AWS-BEDROCK,Amazon Bedrock,"Managed access to foundation models (Amazon Nova, Claude, Llama and others) inside the account's own data boundary.",Technical Service,service_category@AI,Technology
+TS-AWS-BEDROCK-GUARDRAILS,Amazon Bedrock Guardrails,"The content filters, personal data redaction and denied topics every model call in the account goes through.",Technical Service,service_category@AI,Technology
+TS-AWS-CLOUDFRONT,Amazon CloudFront and WAF,Edge distribution and the web application firewall in front of it.,Technical Service,service_category@Network,Technology
+TS-AWS-CLOUDWATCH,Amazon CloudWatch,"Metrics, logs and alarms for every workload in the landing zone.",Technical Service,service_category@Operations,Technology
+TS-AWS-COGNITO,Amazon Cognito,Customer sign-up and sign-in for every product's customers.,Technical Service,service_category@Security,Technology
+TS-AWS-EKS,Amazon EKS,Managed Kubernetes running the containerized workloads.,Technical Service,service_category@Compute,Technology
+TS-AWS-KMS,AWS KMS,Customer managed keys for data at rest.,Technical Service,service_category@Security,Technology
+TS-AWS-MSK,Amazon MSK,Managed Kafka carrying domain events between products.,Technical Service,service_category@Integration,Technology
+TS-AWS-OPENSEARCH,Amazon OpenSearch Service,"Managed search with vector indexes, where a product's retrieval index is kept.",Technical Service,service_category@AI,Technology
+TS-AWS-ORG,AWS Organizations,"Account vending, service control policies and consolidated billing.",Technical Service,service_category@Governance,Technology
+TS-AWS-RDS,Amazon RDS for PostgreSQL,"Managed relational database, Multi-AZ, encrypted with a customer managed key.",Technical Service,service_category@Data,Technology
+TS-AWS-S3,Amazon S3,"Object storage for landing zones, artifacts and archives.",Technical Service,service_category@Data,Technology
+TS-AWS-SECRETS,AWS Secrets Manager,Application credentials and rotation.,Technical Service,service_category@Security,Technology
+TS-AWS-SQS,Amazon SQS,"Managed queues between a product's own services, where a message is owed to one consumer rather than published to any.",Technical Service,service_category@Integration,Technology
+TS-AWS-TEXTRACT,Amazon Textract,"Reads documents into text, forms and tables.",Technical Service,service_category@AI,Technology
+TS-AZURE-AI-SEARCH,Azure AI Search,"Managed search with vector indexes, where a product's retrieval index is kept, and the organization's search across its documents.",Technical Service,service_category@AI,Technology
+TS-AZURE-AKS,Azure Kubernetes Service,Managed Kubernetes hosting the containerized estate.,Technical Service,service_category@Compute,Technology
+TS-AZURE-APIM,Azure API Management,The API gateway every internal and partner API is published through.,Technical Service,service_category@Integration,Technology
+TS-AZURE-BLOB,Azure Blob Storage,"Object storage for every product's documents and extracts, encrypted with the customer managed key.",Technical Service,service_category@Storage,Technology
+TS-AZURE-DOC-INTELLIGENCE,Azure AI Document Intelligence,"Reads documents into text, forms and tables.",Technical Service,service_category@AI,Technology
+TS-AZURE-EVENTHUBS,Azure Event Hubs,Managed event streaming carrying a product's domain events to the workers that consume them.,Technical Service,service_category@Integration,Technology
+TS-AZURE-EXTERNAL-ID,Microsoft Entra External ID,Customer sign-up and sign-in for every product's customers.,Technical Service,service_category@Security,Technology
+TS-AZURE-FOUNDRY,Microsoft Foundry,"Managed access to foundation models (OpenAI, Microsoft MAI, Claude and others), formerly Azure OpenAI Service and Azure AI Foundry.",Technical Service,service_category@AI,Technology
+TS-AZURE-KEYVAULT,Azure Key Vault,"Secret, key and certificate management.",Technical Service,service_category@Security,Technology
+TS-AZURE-MONITOR,Azure Monitor,"Metrics, logs and alerts for the Azure-hosted estate.",Technical Service,service_category@Operations,Technology
+TS-AZURE-PRIVATELINK,Azure Private Link,"Private endpoints to bought services, so the only path our data takes to a vendor never touches the public internet.",Technical Service,service_category@Network,Technology
+TS-AZURE-SERVICEBUS,Azure Service Bus,Enterprise messaging backbone for domain events.,Technical Service,service_category@Integration,Technology
+TS-AZURE-SQL,Azure SQL Database,Managed relational database for operational datastores.,Technical Service,service_category@Data,Technology
+TS-CARDSVC-BACKUP,Card Servicing Backup and recovery,"Copies that survive the thing they came from. The recovery objective is a property of this, not of the database.",Technical Service,service_category@Operations,Digital Servicing
+TS-CARDSVC-CACHE,Card Servicing Cache,"In-memory key-value store. Also, in most estates, an accidental database with no backup.",Technical Service,service_category@Data,Digital Servicing
+TS-CARDSVC-DNS,Card Servicing DNS,"Name resolution and, in practice, the failover mechanism of last resort.",Technical Service,service_category@Network,Digital Servicing
+TS-CARDSVC-WAF,Card Servicing Web application firewall,Request inspection at the edge. Blocks the traffic nobody wrote a test for.,Technical Service,service_category@Security,Digital Servicing
+TS-COLLECT-BACKUP,Collections Workspace Backup and recovery,"Copies that survive the thing they came from. The recovery objective is a property of this, not of the database.",Technical Service,service_category@Operations,Collections
+TS-COLLECT-CACHE,Collections Workspace Cache,"In-memory key-value store. Also, in most estates, an accidental database with no backup.",Technical Service,service_category@Data,Collections
+TS-COLLECT-DNS,Collections Workspace DNS,"Name resolution and, in practice, the failover mechanism of last resort.",Technical Service,service_category@Network,Collections
+TS-COLLECT-WAF,Collections Workspace Web application firewall,Request inspection at the edge. Blocks the traffic nobody wrote a test for.,Technical Service,service_category@Security,Collections
+TS-COLLIBRA,Collibra,Governance catalog and the intended system of record for metadata.,Technical Service,service_category@Governance,Data Engineering
+TS-ENTRA-ID,Microsoft Entra ID,Workforce and customer identity provider.,Technical Service,service_category@Security,Technology
+TS-GCP-APIGEE,Apigee,The API gateway every internal and partner API on Google Cloud is published through; dealer and merchant integrations terminate here.,Technical Service,service_category@Integration,Technology
+TS-GCP-BACKUP-DR,Backup and DR Service,"Scheduled backups of the datastores and disks in the zone, retained in a second region.",Technical Service,service_category@Operations,Technology
+TS-GCP-BIGQUERY,BigQuery,"Serverless warehouse; one dataset per data product, customer-managed keys, authorized views for the semantic layer.",Technical Service,service_category@Data,Technology
+TS-GCP-CLOUD-ARMOR,Cloud Armor,Web application firewall and DDoS protection in front of every external load balancer.,Technical Service,service_category@Security,Technology
+TS-GCP-CLOUD-CDN,Cloud CDN,"Edge caching for the static parts of a product's channel, in front of the external load balancer.",Technical Service,service_category@Network,Technology
+TS-GCP-CLOUD-LB,Cloud Load Balancing,Global external and regional internal load balancers; the external ones carry Cloud Armor.,Technical Service,service_category@Network,Technology
+TS-GCP-CLOUD-SQL,Cloud SQL for PostgreSQL,"Managed PostgreSQL with regional high availability, the product datastore of the zone.",Technical Service,service_category@Data,Technology
+TS-GCP-COMPOSER,Cloud Composer,"Managed Airflow, the schedule a data product's jobs run on.",Technical Service,service_category@Integration,Technology
+TS-GCP-DATAFLOW,Dataflow,"Managed batch and streaming jobs, the curation engine of a data product on this side.",Technical Service,service_category@Data,Technology
+TS-GCP-DOCUMENT-AI,Document AI,"Reads documents into text, forms and tables.",Technical Service,service_category@AI,Technology
+TS-GCP-GCS,Cloud Storage,"Object storage, one bucket per product with uniform access and customer-managed keys.",Technical Service,service_category@Storage,Technology
+TS-GCP-GEMINI-PLATFORM,Gemini Enterprise Agent Platform,"Managed access to foundation models (Gemini, Gemma, Claude and others) through Model Garden, formerly Vertex AI.",Technical Service,service_category@AI,Technology
+TS-GCP-GKE,Google Kubernetes Engine,"Managed Kubernetes for the containerized estate on Google Cloud, an Autopilot cluster per workload project.",Technical Service,service_category@Compute,Technology
+TS-GCP-IDENTITY-PLATFORM,Identity Platform,Customer sign-up and sign-in for every product's customers.,Technical Service,service_category@Security,Technology
+TS-GCP-KMS,Cloud KMS,"Customer-managed encryption keys for every datastore in the zone, one key ring per workload project.",Technical Service,service_category@Security,Technology
+TS-GCP-LOOKER,Looker,The governed semantic layer and the dashboards over BigQuery.,Technical Service,service_category@Data,Technology
+TS-GCP-MANAGED-KAFKA,Managed Service for Apache Kafka,"Ordered, replayable event streams for the products that need to re-read what happened; the stream kind of the landing zone.",Technical Service,service_category@Integration,Technology
+TS-GCP-MEMORYSTORE,Memorystore for Redis,Managed Redis for the session and lookup caches a product keeps beside its datastore.,Technical Service,service_category@Data,Technology
+TS-GCP-MODEL-ARMOR,Model Armor,The prompt and response screening every model call in the project goes through.,Technical Service,service_category@AI,Technology
+TS-GCP-MONITORING,Cloud Monitoring,"Metrics, logs and traces for everything in the organization, the Cloud Operations suite scoped per workload project.",Technical Service,service_category@Operations,Technology
+TS-GCP-PSC,Private Service Connect,"Private endpoints to Google services and to vendors who publish one, so nothing of ours reaches them over the internet.",Technical Service,service_category@Network,Technology
+TS-GCP-PUBSUB,Pub/Sub,"The enterprise bus on Google Cloud, topics and subscriptions with at-least-once delivery; the queue kind of the landing zone.",Technical Service,service_category@Integration,Technology
+TS-GCP-SECRET-MANAGER,Secret Manager,"Application secrets, read by workload identity rather than by key.",Technical Service,service_category@Security,Technology
+TS-GCP-VECTOR-SEARCH,Vector Search,"Managed vector indexes, where a product's retrieval index is kept.",Technical Service,service_category@AI,Technology
+TS-IDENTITY-DNS,Customer Identity Service DNS,"Name resolution and, in practice, the failover mechanism of last resort.",Technical Service,service_category@Network,Technology
+TS-IDENTITY-WAF,Customer Identity Service Web application firewall,Request inspection at the edge. Blocks the traffic nobody wrote a test for.,Technical Service,service_category@Security,Technology
+TS-LENDING-BACKUP,Installment Lending Backup and recovery,"Copies that survive the thing they came from. The recovery objective is a property of this, not of the database.",Technical Service,service_category@Operations,Product Management
+TS-LENDING-CACHE,Installment Lending Cache,"In-memory key-value store. Also, in most estates, an accidental database with no backup.",Technical Service,service_category@Data,Product Management
+TS-LENDING-DNS,Installment Lending DNS,"Name resolution and, in practice, the failover mechanism of last resort.",Technical Service,service_category@Network,Product Management
+TS-LENDING-WAF,Installment Lending Web application firewall,Request inspection at the edge. Blocks the traffic nobody wrote a test for.,Technical Service,service_category@Security,Product Management
+TS-MERCHANT-BACKUP,Merchant Portal Backup and recovery,"Copies that survive the thing they came from. The recovery objective is a property of this, not of the database.",Technical Service,service_category@Operations,Merchant Services
+TS-MERCHANT-CACHE,Merchant Portal Cache,"In-memory key-value store. Also, in most estates, an accidental database with no backup.",Technical Service,service_category@Data,Merchant Services
+TS-MERCHANT-DNS,Merchant Portal DNS,"Name resolution and, in practice, the failover mechanism of last resort.",Technical Service,service_category@Network,Merchant Services
+TS-MERCHANT-WAF,Merchant Portal Web application firewall,Request inspection at the edge. Blocks the traffic nobody wrote a test for.,Technical Service,service_category@Security,Merchant Services
+TS-POSFIN-BACKUP,Point-of-Sale Finance Backup and recovery,"Copies that survive the thing they came from. The recovery objective is a property of this, not of the database.",Technical Service,service_category@Operations,Consumer Lending
+TS-POSFIN-CACHE,Point-of-Sale Finance Cache,"In-memory key-value store. Also, in most estates, an accidental database with no backup.",Technical Service,service_category@Data,Consumer Lending
+TS-POSFIN-DNS,Point-of-Sale Finance DNS,"Name resolution and, in practice, the failover mechanism of last resort.",Technical Service,service_category@Network,Consumer Lending
+TS-POSFIN-WAF,Point-of-Sale Finance Web application firewall,Request inspection at the edge. Blocks the traffic nobody wrote a test for.,Technical Service,service_category@Security,Consumer Lending
+TS-REWARDS-BACKUP,Rewards Redemption Backup and recovery,"Copies that survive the thing they came from. The recovery objective is a property of this, not of the database.",Technical Service,service_category@Operations,Rewards Operations
+TS-REWARDS-CACHE,Rewards Redemption Cache,"In-memory key-value store. Also, in most estates, an accidental database with no backup.",Technical Service,service_category@Data,Rewards Operations
+TS-REWARDS-DNS,Rewards Redemption DNS,"Name resolution and, in practice, the failover mechanism of last resort.",Technical Service,service_category@Network,Rewards Operations
+TS-REWARDS-WAF,Rewards Redemption Web application firewall,Request inspection at the edge. Blocks the traffic nobody wrote a test for.,Technical Service,service_category@Security,Rewards Operations
+TS-SERVICENOW,ServiceNow,Service management and the configuration management database. The CMDB is the intended long-term system of record for the application inventory and is not trusted for that purpose yet. See AAC-06.,Technical Service,service_category@Governance,Technology
+TS-SNOWFLAKE,Snowflake,The enterprise warehouse and analytics compute.,Technical Service,service_category@Data,Data Engineering

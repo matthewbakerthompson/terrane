@@ -9,43 +9,63 @@ AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontC
 
 Boundary(b_1_0_Develop_Vision_and_Strategy, "1.0 Develop Vision and Strategy") {
   System(CAP_STRAT_03, "Business Performance Management", "Set, track, and act on enterprise performance indicators.", $tags="capabilities")
-  ' aac CAP_STRAT_03: company_domain="Cross-Functional Services"
-  System(CAP_STRAT_05, "Merger, Acquisition & Portfolio Transaction", "Evaluate and integrate acquired portfolios and servicing books.", $tags="capabilities")
-  ' aac CAP_STRAT_05: company_domain="Cross-Functional Services"
+  ' aac CAP_STRAT_03: company_domain=""
+  System(CAP_STRAT_05, "Portfolio Transaction Management", "Evaluate, buy, sell and integrate card portfolios, servicing books and whole businesses.", $tags="capabilities")
+  ' aac CAP_STRAT_05: company_domain=""
 }
-Boundary(b_11_0_Manage_External_Relationships, "11.0 Manage External Relationships") {
-  System(CAP_PART_04, "Client Service Level & Performance Management", "Manage delivery against contracted service levels and report performance.", $tags="capabilities")
-  ' aac CAP_PART_04: company_domain="Cross-Functional Services"
-  System(CAP_PART_05, "Co-Brand & Program Partner Management", "Manage co-brand and program partner economics and obligations.", $tags="capabilities")
-  ' aac CAP_PART_05: company_domain="Cross-Functional Services"
-  System(CAP_CORP_05, "Corporate Communications", "Manage internal and external communications.", $tags="capabilities")
-  ' aac CAP_CORP_05: company_domain="Cross-Functional Services"
-  System(CAP_CORP_03, "Legal & Contract Counsel", "Provide legal advice and contracting support.", $tags="capabilities")
-  ' aac CAP_CORP_03: company_domain="Cross-Functional Services"
-  System(CAP_PART_03, "Servicing Client Origination & Contracting", "Win and contract third-party servicing engagements.", $tags="capabilities")
-  ' aac CAP_PART_03: company_domain="Cross-Functional Services"
+Boundary(b_2_0_Develop_and_Manage_Products_and_Services, "2.0 Develop and Manage Products and Services") {
 }
-Boundary(b_12_0_Develop_and_Manage_Business_Capabilities, "12.0 Develop and Manage Business Capabilities") {
-  System(CAP_STRAT_04, "Enterprise Architecture & Change Portfolio", "Govern the shape of the estate and the pipeline of change.", $tags="capabilities")
-  ' aac CAP_STRAT_04: company_domain="Cross-Functional Services"
+Boundary(b_3_0_Market_and_Sell_Products_and_Services, "3.0 Market and Sell Products and Services") {
 }
-Boundary(b_6_0_Develop_and_Manage_Human_Capital, "6.0 Develop and Manage Human Capital") {
-  System(CAP_CORP_02, "Learning, Licensing & Certification", "Train the workforce and maintain required certifications.", $tags="capabilities")
-  ' aac CAP_CORP_02: company_domain="Cross-Functional Services"
-  System(CAP_CORP_01, "Workforce Management & HR", "Hire, pay, and manage people.", $tags="capabilities")
-  ' aac CAP_CORP_01: company_domain="Cross-Functional Services"
+Boundary(b_4_0_Manage_Supply_Chain_for_Physical_Products, "4.0 Manage Supply Chain for Physical Products") {
 }
-Boundary(b_8_0_Manage_Financial_Resources, "8.0 Manage Financial Resources") {
-  System(CAP_FIN_05, "Accounts Payable & Procurement Finance", "Pay suppliers and control discretionary spend.", $tags="capabilities")
-  ' aac CAP_FIN_05: company_domain="Cross-Functional Services"
+Boundary(b_5_0_Deliver_Services, "5.0 Deliver Services") {
 }
-Boundary(b_9_0_Acquire__Construct_and_Manage_Assets, "9.0 Acquire, Construct and Manage Assets") {
-  System(CAP_CORP_04, "Facilities & Workplace Operations", "Operate sites and workplace services.", $tags="capabilities")
-  ' aac CAP_CORP_04: company_domain="Cross-Functional Services"
+Boundary(b_6_0_Manage_Customer_Service, "6.0 Manage Customer Service") {
 }
-Boundary(b_9_2_Perform_Revenue_Accounting, "9.2 Perform Revenue Accounting") {
+Boundary(b_7_0_Develop_and_Manage_Human_Capital, "7.0 Develop and Manage Human Capital") {
+  System(CAP_CORP_07, "Compensation Management", "Set pay and incentives, run payroll and benefits, and keep incentive plans within conduct rules.", $tags="capabilities")
+  ' aac CAP_CORP_07: company_domain=""
+  System(CAP_CORP_02, "Competency Management", "Train the workforce and maintain required certifications.", $tags="capabilities")
+  ' aac CAP_CORP_02: company_domain=""
+  System(CAP_CORP_01, "Employee Lifecycle Management", "Hire, pay, and manage people.", $tags="capabilities")
+  ' aac CAP_CORP_01: company_domain=""
+  System(CAP_CORP_06, "Workforce Planning", "Plan the headcount, skills and locations the enterprise needs, and the hiring and moves that get it there.", $tags="capabilities")
+  ' aac CAP_CORP_06: company_domain=""
+}
+Boundary(b_8_0_Manage_Information_Technology__IT_, "8.0 Manage Information Technology (IT)") {
+}
+Boundary(b_9_0_Manage_Financial_Resources, "9.0 Manage Financial Resources") {
+  System(CAP_FIN_05, "Accounts Payable Management", "Pay suppliers and control discretionary spend.", $tags="capabilities")
+  ' aac CAP_FIN_05: company_domain=""
   System(CAP_PART_05_02, "Partner Revenue Share Settlement", "Calculate and settle the partner's share of program revenue and its rewards funding.", $tags="capabilities")
-  ' aac CAP_PART_05_02: company_domain="Cross-Functional Services"
+  ' aac CAP_PART_05_02: company_domain=""
+}
+Boundary(b_10_0_Acquire__Construct__and_Manage_Assets, "10.0 Acquire, Construct, and Manage Assets") {
+  System(CAP_CORP_04, "Facility Operations", "Operate sites and workplace services.", $tags="capabilities")
+  ' aac CAP_CORP_04: company_domain="Cross-Functional Services"
+  System(CAP_FACILITY_02, "Real Estate Management", "Acquire, lease and dispose of the enterprise's sites to the space it needs.", $tags="capabilities")
+  ' aac CAP_FACILITY_02: company_domain=""
+}
+Boundary(b_11_0_Manage_Enterprise_Risk__Compliance__Remediation__and_Resiliency, "11.0 Manage Enterprise Risk, Compliance, Remediation, and Resiliency") {
+}
+Boundary(b_12_0_Manage_External_Relationships, "12.0 Manage External Relationships") {
+  System(CAP_PART_04, "Client Service Level Management", "Manage delivery against contracted service levels and report performance.", $tags="capabilities")
+  ' aac CAP_PART_04: company_domain=""
+  System(CAP_PART_05, "Co-Brand Partner Management", "Manage co-brand and program partner economics and obligations.", $tags="capabilities")
+  ' aac CAP_PART_05: company_domain=""
+  System(CAP_CORP_05, "Corporate Communications", "Manage internal and external communications.", $tags="capabilities")
+  ' aac CAP_CORP_05: company_domain=""
+  System(CAP_CORP_03, "Legal Counsel", "Provide legal advice and contracting support.", $tags="capabilities")
+  ' aac CAP_CORP_03: company_domain="Cross-Functional Services"
+  System(CAP_LEGAL_01, "Litigation Management", "Defend and bring the lawsuits and arbitrations the enterprise is party to, through counsel, and hold the legal reserves.", $tags="capabilities")
+  ' aac CAP_LEGAL_01: company_domain=""
+  System(CAP_PART_03, "Servicing Client Contracting", "Win and contract third-party servicing engagements.", $tags="capabilities")
+  ' aac CAP_PART_03: company_domain=""
+}
+Boundary(b_13_0_Develop_and_Manage_Business_Capabilities, "13.0 Develop and Manage Business Capabilities") {
+  System(CAP_STRAT_04, "Enterprise Architecture Management", "Govern the shape of the estate and the pipeline of change.", $tags="capabilities")
+  ' aac CAP_STRAT_04: company_domain=""
 }
 
 SHOW_LEGEND()

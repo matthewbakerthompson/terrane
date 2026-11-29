@@ -1,0 +1,30 @@
+view_id: rationalization-map
+title: Rationalization (TIME)
+category: Application
+section: Landscape
+kind: map
+description: >
+  Every assessed system in the four TIME boxes, Invest, Tolerate, Migrate and
+  Eliminate, shaded by criticality. Check the Migrate and Eliminate boxes for
+  heavy borders: a critical system that is leaving needs a successor and a
+  work package, and the rationalization report says which have neither.
+layout: LR
+node_label: name
+renderers: [mermaid]
+
+group_by: time_disposition
+
+scope:
+  include:
+    - type: systems
+      where:
+        time_disposition: [Invest, Tolerate, Migrate, Eliminate]
+
+edges:
+  - via: interfaces
+
+style:
+  color_by: criticality
+
+limits:
+  max_nodes: 120

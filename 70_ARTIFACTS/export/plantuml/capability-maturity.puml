@@ -1,0 +1,408 @@
+@startuml
+' Capability Maturity
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Capability Maturity
+
+AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
+
+Boundary(b_Campaign_Management, "Campaign Management") {
+  System(CAP_ACQ_03, "Campaign Execution", "Execute acquisition campaigns across direct mail, digital, partner, and inbound channels.", $tags="capabilities")
+  ' aac CAP_ACQ_03: company_domain=""
+  System(CAP_ACQ_05, "Campaign Performance Analysis", "Measure response, approval, and vintage economics of acquisition activity.", $tags="capabilities")
+  ' aac CAP_ACQ_05: company_domain=""
+  System(CAP_ACQ_04, "Marketing Material Review", "Review creative and offers for regulatory adequacy before release.", $tags="capabilities")
+  ' aac CAP_ACQ_04: company_domain=""
+  System(CAP_ACQ_02, "Offer Management", "Construct and govern firm offers of credit and pre-screen criteria.", $tags="capabilities")
+  ' aac CAP_ACQ_02: company_domain=""
+  System(CAP_ACQ_01, "Prospect Management", "Source, permission, and manage prospect data.", $tags="capabilities")
+  ' aac CAP_ACQ_01: company_domain=""
+}
+Boundary(b_Card_Account_Management, "Card Account Management") {
+  System(CAP_SERV_11, "Account Closure", "Close an account and settle its final balance, rewards and notices.", $tags="capabilities")
+  ' aac CAP_SERV_11: company_domain="Servicing"
+  System(CAP_ORIG_06, "Account Establishment", "Open the account and issue credentials.", $tags="capabilities")
+  ' aac CAP_ORIG_06: company_domain="Originations"
+  System(CAP_SERV_02, "Account Maintenance", "Execute cardholder-requested account changes.", $tags="capabilities")
+  ' aac CAP_SERV_02: company_domain="Servicing"
+  System(CAP_SERV_10, "Account Product Change", "Move an account to another product, up or down, with its balances, rewards and notices carried over.", $tags="capabilities")
+  ' aac CAP_SERV_10: company_domain="Servicing"
+  System(CAP_SERV_07, "Hardship Program Management", "Operate hardship, forbearance, and payment assistance programs.", $tags="capabilities")
+  ' aac CAP_SERV_07: company_domain="Servicing"
+}
+Boundary(b_Card_Management, "Card Management") {
+  System(CAP_ORIG_07, "Card Production", "Produce, personalize, and deliver physical and digital cards.", $tags="capabilities")
+  ' aac CAP_ORIG_07: company_domain="Originations"
+  System(CAP_PAY_07, "Card Token Management", "Manage tokens, primary account numbers, and credential lifecycle.", $tags="capabilities")
+  ' aac CAP_PAY_07: company_domain="Servicing"
+  System(CAP_ORIG_08, "Digital Wallet Provisioning", "Provision credentials into wallets and tokenized environments.", $tags="capabilities")
+  ' aac CAP_ORIG_08: company_domain="Originations"
+}
+Boundary(b_Client_Program_Management, "Client Program Management") {
+  System(CAP_TPS_04, "Client Billing", "Bill servicing fees and manage revenue recognition.", $tags="capabilities")
+  ' aac CAP_TPS_04: company_domain=""
+  System(CAP_TPS_05, "Client Oversight Support", "Support client and client-regulator oversight activity.", $tags="capabilities")
+  ' aac CAP_TPS_05: company_domain=""
+  System(CAP_TPS_01, "Client Program Setup", "Configure platform, product, and treatment for a client program.", $tags="capabilities")
+  ' aac CAP_TPS_01: company_domain=""
+  System(CAP_TPS_03, "Client Reporting", "Deliver contracted reporting and data feeds to clients.", $tags="capabilities")
+  ' aac CAP_TPS_03: company_domain=""
+  System(CAP_TPS_06, "Client-Directed Change Management", "Intake, price, and deliver client-requested change.", $tags="capabilities")
+  ' aac CAP_TPS_06: company_domain=""
+  System(CAP_TPS_02, "Portfolio Conversion", "Convert client portfolios onto and off the servicing platform.", $tags="capabilities")
+  ' aac CAP_TPS_02: company_domain=""
+}
+Boundary(b_Collection_Management, "Collection Management") {
+  System(CAP_COLL_06, "Account Legal Status Management", "Handle accounts under legal protection or in estate.", $tags="capabilities")
+  ' aac CAP_COLL_06: company_domain=""
+  System(CAP_COLL_04, "Charge-off Processing", "Execute charge-off on policy timing with the correct accounting effect.", $tags="capabilities")
+  ' aac CAP_COLL_04: company_domain=""
+  System(CAP_COLL_05, "Charged-Off Debt Recovery", "Place, manage, and settle with agencies, and execute debt sales.", $tags="capabilities")
+  ' aac CAP_COLL_05: company_domain=""
+  System(CAP_COLL_07, "Collections Compliance Oversight", "Assure conformance with debt collection, contact, and state-law requirements.", $tags="capabilities")
+  ' aac CAP_COLL_07: company_domain=""
+  System(CAP_COLL_08, "Credit Bureau Reporting", "Furnish account data to the credit bureaus each cycle, accurately and on time.", $tags="capabilities")
+  ' aac CAP_COLL_08: company_domain=""
+  System(CAP_COLL_09, "Credit Report Dispute Resolution", "Investigate and answer consumers' disputes of what the issuer furnished, within the bureaus' deadlines.", $tags="capabilities")
+  ' aac CAP_COLL_09: company_domain=""
+  System(CAP_COLL_03, "Debt Resolution Management", "Negotiate and administer arrangements and settlements.", $tags="capabilities")
+  ' aac CAP_COLL_03: company_domain=""
+  System(CAP_COLL_01, "Delinquency Treatment Strategy", "Decide which accounts are contacted, how, and when.", $tags="capabilities")
+  ' aac CAP_COLL_01: company_domain=""
+  System(CAP_COLL_02, "Outbound Contact Operations", "Execute dialer, digital, and letter treatment.", $tags="capabilities")
+  ' aac CAP_COLL_02: company_domain=""
+}
+Boundary(b_Compliance_Management, "Compliance Management") {
+  System(CAP_RGOV_06, "Complaint Oversight", "Aggregate, analyze, and act on complaint signal for unfair practice risk.", $tags="capabilities")
+  ' aac CAP_RGOV_06: company_domain=""
+  System(CAP_RGOV_03, "Compliance Testing", "Test whether controls operate as designed and report the result.", $tags="capabilities")
+  ' aac CAP_RGOV_03: company_domain=""
+  System(CAP_RGOV_09, "Fair Lending Monitoring", "Test credit decisions, pricing and dealer markup for disparities, and remediate what the testing finds.", $tags="capabilities")
+  ' aac CAP_RGOV_09: company_domain=""
+  System(CAP_RGOV_07, "Financial Crime Compliance", "Operate the KYC/CIP program, transaction monitoring, sanctions screening, and regulatory filing.", $tags="capabilities")
+  ' aac CAP_RGOV_07: company_domain=""
+  System(CAP_RGOV_02, "Regulatory Change Management", "Detect, interpret, and land regulatory change across the enterprise.", $tags="capabilities")
+  ' aac CAP_RGOV_02: company_domain=""
+  System(CAP_RGOV_05, "Regulatory Examination Management", "Coordinate regulatory examinations and the responses to what they find.", $tags="capabilities")
+  ' aac CAP_RGOV_05: company_domain=""
+}
+Boundary(b_Credit_Application_Management, "Credit Application Management") {
+  System(CAP_ORIG_05, "Adverse Action Notification", "Produce compliant decline and counter-offer notices.", $tags="capabilities")
+  ' aac CAP_ORIG_05: company_domain=""
+  System(CAP_ORIG_02, "Applicant Identity Verification", "Verify applicant identity and satisfy customer identification obligations.", $tags="capabilities")
+  ' aac CAP_ORIG_02: company_domain=""
+  System(CAP_ORIG_01, "Application Capture", "Accept applications across web, mobile, phone, mail, and partner channels.", $tags="capabilities")
+  ' aac CAP_ORIG_01: company_domain=""
+  System(CAP_ORIG_03, "Application Fraud Screening", "Detect synthetic, stolen, and first-party application fraud.", $tags="capabilities")
+  ' aac CAP_ORIG_03: company_domain=""
+  System(CAP_ORIG_04, "Application Underwriting", "Execute the credit decision against the approved strategy.", $tags="capabilities")
+  ' aac CAP_ORIG_04: company_domain=""
+}
+Boundary(b_Credit_Management, "Credit Management") {
+  System(CAP_CRED_06, "Authorization Strategy Management", "Set the rules governing real-time authorization decisions.", $tags="capabilities")
+  ' aac CAP_CRED_06: company_domain=""
+  System(CAP_CRED_03, "Credit Line Management", "Set initial lines and manage increases, decreases, and reallocation.", $tags="capabilities")
+  ' aac CAP_CRED_03: company_domain=""
+  System(CAP_CRED_05, "Credit Loss Forecasting", "Forecast credit losses and set the allowance.", $tags="capabilities")
+  ' aac CAP_CRED_05: company_domain=""
+  System(CAP_CRED_02, "Credit Model Development", "Build, document, and validate credit and fraud models.", $tags="capabilities")
+  ' aac CAP_CRED_02: company_domain=""
+  System(CAP_CRED_01, "Credit Strategy Management", "Own the credit decision strategy and its cutoffs.", $tags="capabilities")
+  ' aac CAP_CRED_01: company_domain=""
+  System(CAP_CRED_07, "Periodic Account Review", "Perform periodic account-level risk review and reissue decisions.", $tags="capabilities")
+  ' aac CAP_CRED_07: company_domain=""
+  System(CAP_CRED_04, "Portfolio Risk Monitoring", "Monitor vintage, roll rate, and segment performance across the portfolio.", $tags="capabilities")
+  ' aac CAP_CRED_04: company_domain=""
+}
+Boundary(b_Customer_Management, "Customer Management") {
+  System(CAP_SERV_05, "Complaint Management", "Capture, classify, resolve, and evidence complaints.", $tags="capabilities")
+  ' aac CAP_SERV_05: company_domain=""
+  System(CAP_SERV_04, "Correspondence Management", "Generate and deliver required and elective communications.", $tags="capabilities")
+  ' aac CAP_SERV_04: company_domain=""
+  System(CAP_SERV_01, "Customer Contact Management", "Receive and route contacts across voice, chat, and messaging.", $tags="capabilities")
+  ' aac CAP_SERV_01: company_domain=""
+  System(CAP_SERV_09, "Customer Retention", "Keep customers who ask to close their accounts, with the offers policy allows.", $tags="capabilities")
+  ' aac CAP_SERV_09: company_domain=""
+  System(CAP_SERV_03, "Digital Self-Service", "Enable cardholders to self-serve in web and mobile channels.", $tags="capabilities")
+  ' aac CAP_SERV_03: company_domain=""
+  System(CAP_SERV_06, "Servicing Knowledge Management", "Equip agents with current, compliant guidance.", $tags="capabilities")
+  ' aac CAP_SERV_06: company_domain=""
+  System(CAP_SERV_08, "Servicing Quality Monitoring", "Monitor and score servicing interactions for quality and compliance.", $tags="capabilities")
+  ' aac CAP_SERV_08: company_domain=""
+}
+Boundary(b_Data_Management, "Data Management") {
+  System(CAP_DATA_06, "AI/ML Model Operations", "Deploy, monitor, and retire models in production.", $tags="capabilities")
+  ' aac CAP_DATA_06: company_domain=""
+  System(CAP_DATA_04, "Business Intelligence", "Serve reporting and analysis to the business.", $tags="capabilities")
+  ' aac CAP_DATA_04: company_domain=""
+  System(CAP_DATA_08, "Data Architecture Management", "Define the enterprise's data domains, flows and standards, and the target state they move toward.", $tags="capabilities")
+  ' aac CAP_DATA_08: company_domain=""
+  System(CAP_DATA_01, "Data Governance", "Own data policy, ownership, and stewardship across the enterprise.", $tags="capabilities")
+  ' aac CAP_DATA_01: company_domain=""
+  System(CAP_DATA_02, "Data Integration", "Acquire and integrate internal and third-party data.", $tags="capabilities")
+  ' aac CAP_DATA_02: company_domain=""
+  System(CAP_DATA_09, "Data Model Management", "Design and keep the conceptual, logical and physical models of the enterprise's data.", $tags="capabilities")
+  ' aac CAP_DATA_09: company_domain=""
+  System(CAP_DATA_03, "Data Quality Management", "Define, measure, and remediate data quality.", $tags="capabilities")
+  ' aac CAP_DATA_03: company_domain=""
+  System(CAP_DATA_11, "Database Management", "Run the databases and data platforms: provision, back up, restore, tune and retire them.", $tags="capabilities")
+  ' aac CAP_DATA_11: company_domain=""
+  System(CAP_DATA_10, "Master Data Management", "Keep one trusted record of each party, product and code set, and share it with every system that needs it.", $tags="capabilities")
+  ' aac CAP_DATA_10: company_domain=""
+  System(CAP_DATA_05, "Metadata Management", "Maintain the governed catalog, metadata, and lineage.", $tags="capabilities")
+  ' aac CAP_DATA_05: company_domain=""
+  System(CAP_DATA_07, "Records Management", "Retain and dispose of records to the retention schedule.", $tags="capabilities")
+  ' aac CAP_DATA_07: company_domain=""
+}
+Boundary(b_Deposit_Management, "Deposit Management") {
+  System(CAP_DEP_03, "Brokered CD Program Management", "Issue and administer CDs through broker-dealer networks: allocations, settlement, and broker relationships. A primary funding channel.", $tags="capabilities")
+  ' aac CAP_DEP_03: company_domain=""
+  System(CAP_DEP_02, "Deposit Account Opening", "Open and fund consumer deposit accounts directly: identity, disclosures, initial funding.", $tags="capabilities")
+  ' aac CAP_DEP_02: company_domain=""
+  System(CAP_DEP_04, "Deposit Account Servicing", "Accrue and pay interest, process maturities and renewals, and handle early withdrawal within terms.", $tags="capabilities")
+  ' aac CAP_DEP_04: company_domain=""
+  System(CAP_DEP_05, "Deposit Insurance Administration", "FDIC insurance administration, interest reporting, escheatment, and deposit-side regulatory obligations.", $tags="capabilities")
+  ' aac CAP_DEP_05: company_domain=""
+  System(CAP_DEP_01, "Deposit Product Management", "Define and price CD and savings products: terms, rates, disclosures, and the rate sheet cadence.", $tags="capabilities")
+  ' aac CAP_DEP_01: company_domain=""
+}
+Boundary(b_Dispute_Management, "Dispute Management") {
+  System(CAP_FRAUD_04, "Chargeback Management", "Execute network chargeback and representment cycles.", $tags="capabilities")
+  ' aac CAP_FRAUD_04: company_domain="Servicing"
+  System(CAP_FRAUD_03, "Dispute Intake", "Take dispute claims and apply provisional credit within regulatory timers.", $tags="capabilities")
+  ' aac CAP_FRAUD_03: company_domain="Servicing"
+}
+Boundary(b_Facility_Management, "Facility Management") {
+  System(CAP_CORP_04, "Facility Operations", "Operate sites and workplace services.", $tags="capabilities")
+  ' aac CAP_CORP_04: company_domain="Cross-Functional Services"
+  System(CAP_FACILITY_01, "Physical Security Management", "Control who enters each site, and secure the premises, the people and the equipment in them.", $tags="capabilities")
+  ' aac CAP_FACILITY_01: company_domain=""
+  System(CAP_FACILITY_02, "Real Estate Management", "Acquire, lease and dispose of the enterprise's sites to the space it needs.", $tags="capabilities")
+  ' aac CAP_FACILITY_02: company_domain=""
+}
+Boundary(b_Financial_Management, "Financial Management") {
+  System(CAP_FIN_05, "Accounts Payable Management", "Pay suppliers and control discretionary spend.", $tags="capabilities")
+  ' aac CAP_FIN_05: company_domain=""
+  System(CAP_FIN_06, "Cash Reconciliation", "Reconcile cash and settlement positions daily.", $tags="capabilities")
+  ' aac CAP_FIN_06: company_domain=""
+  System(CAP_FIN_01, "General Ledger Management", "Operate the general ledger and close the books.", $tags="capabilities")
+  ' aac CAP_FIN_01: company_domain=""
+  System(CAP_FIN_03, "Liquidity Management", "Manage funding positions and liquidity.", $tags="capabilities")
+  ' aac CAP_FIN_03: company_domain=""
+  System(CAP_FIN_04, "Regulatory Report Management", "Produce regulatory and external financial reporting.", $tags="capabilities")
+  ' aac CAP_FIN_04: company_domain=""
+  System(CAP_FIN_02, "Revenue Accounting", "Account for interchange, fees, and servicing revenue.", $tags="capabilities")
+  ' aac CAP_FIN_02: company_domain=""
+}
+Boundary(b_Fraud_Management, "Fraud Management") {
+  System(CAP_FRAUD_06, "Account Takeover Response", "Respond to account takeover and identity theft events.", $tags="capabilities")
+  ' aac CAP_FRAUD_06: company_domain=""
+  System(CAP_FRAUD_08, "First-Party Fraud Management", "Detect and act on credit abuse by account holders themselves: bust-out, synthetic identities and payment fraud.", $tags="capabilities")
+  ' aac CAP_FRAUD_08: company_domain=""
+  System(CAP_FRAUD_02, "Fraud Case Investigation", "Investigate and adjudicate fraud cases.", $tags="capabilities")
+  ' aac CAP_FRAUD_02: company_domain=""
+  System(CAP_FRAUD_05, "Fraud Loss Recovery", "Recover and account for fraud losses.", $tags="capabilities")
+  ' aac CAP_FRAUD_05: company_domain=""
+  System(CAP_FRAUD_07, "Network Fraud Reporting", "Meet network fraud reporting thresholds and obligations.", $tags="capabilities")
+  ' aac CAP_FRAUD_07: company_domain=""
+  System(CAP_FRAUD_01, "Transaction Fraud Detection", "Detect fraudulent transactions in flight and set detection strategy.", $tags="capabilities")
+  ' aac CAP_FRAUD_01: company_domain=""
+}
+Boundary(b_Information_Security_Management, "Information Security Management") {
+  System(CAP_SEC_01, "Access Management", "Govern who can access what, and evidence it.", $tags="capabilities")
+  ' aac CAP_SEC_01: company_domain=""
+  System(CAP_SEC_10, "Cyber Incident Recovery", "Restore systems and data affected by a cybersecurity incident, and confirm their integrity.", $tags="capabilities")
+  ' aac CAP_SEC_10: company_domain=""
+  System(CAP_SEC_06, "Cyber Risk Management", "Identify, assess and treat cybersecurity risk to the appetite the board has set.", $tags="capabilities")
+  ' aac CAP_SEC_06: company_domain=""
+  System(CAP_SEC_04, "Data Protection", "Protect data at rest and in transit, and keep cardholder data in scope.", $tags="capabilities")
+  ' aac CAP_SEC_04: company_domain=""
+  System(CAP_SEC_09, "Network Security", "Protect networks and environments from unauthorized access and use, and keep them resilient.", $tags="capabilities")
+  ' aac CAP_SEC_09: company_domain=""
+  System(CAP_SEC_08, "Platform Security", "Harden and maintain the configuration of hardware, software and services to the security baseline.", $tags="capabilities")
+  ' aac CAP_SEC_08: company_domain=""
+  System(CAP_SEC_05, "Privacy Management", "Operate privacy obligations including consumer rights requests.", $tags="capabilities")
+  ' aac CAP_SEC_05: company_domain=""
+  System(CAP_SEC_11, "Security Assessment", "Test controls through assessments, penetration tests and exercises, and act on what they find.", $tags="capabilities")
+  ' aac CAP_SEC_11: company_domain=""
+  System(CAP_SEC_07, "Security Awareness", "Train the workforce to recognize and report threats, and test that the training holds.", $tags="capabilities")
+  ' aac CAP_SEC_07: company_domain=""
+  System(CAP_SEC_02, "Threat Management", "Detect and respond to security events.", $tags="capabilities")
+  ' aac CAP_SEC_02: company_domain=""
+  System(CAP_SEC_03, "Vulnerability Management", "Find and remediate technical exposure.", $tags="capabilities")
+  ' aac CAP_SEC_03: company_domain=""
+}
+Boundary(b_Legal_Matter_Management, "Legal Matter Management") {
+  System(CAP_CORP_03, "Legal Counsel", "Provide legal advice and contracting support.", $tags="capabilities")
+  ' aac CAP_CORP_03: company_domain="Cross-Functional Services"
+  System(CAP_LEGAL_01, "Litigation Management", "Defend and bring the lawsuits and arbitrations the enterprise is party to, through counsel, and hold the legal reserves.", $tags="capabilities")
+  ' aac CAP_LEGAL_01: company_domain=""
+}
+Boundary(b_Loan_Management, "Loan Management") {
+  System(CAP_LEND_04, "Collateral Management", "Perfect and track liens and titles on financed assets across state regimes; release on payoff.", $tags="capabilities")
+  ' aac CAP_LEND_04: company_domain=""
+  System(CAP_LEND_01, "Dealer Program Management", "Recruit, contract, monitor, and manage the dealer network that originates recreation loans, including program terms and dealer performance.", $tags="capabilities")
+  ' aac CAP_LEND_01: company_domain=""
+  System(CAP_LEND_07, "Dealer Reserve Administration", "Administer the dealer's reserve on each loan and the protection products sold with it, including refunds when a loan ends early.", $tags="capabilities")
+  ' aac CAP_LEND_07: company_domain=""
+  System(CAP_LEND_02, "Indirect Loan Origination", "Receive applications through dealers, decision them against credit policy, and return terms while the buyer is at the point of sale.", $tags="capabilities")
+  ' aac CAP_LEND_02: company_domain=""
+  System(CAP_LEND_05, "Installment Loan Servicing", "Bill, post, and service fixed-term installment loans: payments, payoffs, extensions, and customer contact.", $tags="capabilities")
+  ' aac CAP_LEND_05: company_domain=""
+  System(CAP_LEND_03, "Loan Boarding", "Board approved loans, verify stipulations and documentation, and fund the dealer.", $tags="capabilities")
+  ' aac CAP_LEND_03: company_domain=""
+  System(CAP_LEND_06, "Repossession Management", "Recover, recondition, and remarket collateral on defaulted loans; manage deficiency balances.", $tags="capabilities")
+  ' aac CAP_LEND_06: company_domain=""
+}
+Boundary(b_Merchant_Management, "Merchant Management") {
+  System(CAP_MERCH_01, "ISO Program Management", "Recruit, contract, and oversee ISOs and agents who bring merchant volume; manage program economics and liability.", $tags="capabilities")
+  ' aac CAP_MERCH_01: company_domain=""
+  System(CAP_MERCH_03, "Merchant Boarding", "Board approved merchants and sponsor them into the card networks under the bank's licenses.", $tags="capabilities")
+  ' aac CAP_MERCH_03: company_domain=""
+  System(CAP_MERCH_05, "Merchant Chargeback Processing", "Work chargebacks from the acquiring side: represent on behalf of merchants and pass losses to the right party.", $tags="capabilities")
+  ' aac CAP_MERCH_05: company_domain=""
+  System(CAP_MERCH_06, "Merchant Exposure Monitoring", "Monitor merchant transaction behavior, credit exposure, and collusion or bust-out patterns across the portfolio.", $tags="capabilities")
+  ' aac CAP_MERCH_06: company_domain=""
+  System(CAP_MERCH_07, "Merchant Servicing", "Bill merchant fees, deliver statements, pay ISO residuals and answer merchant and ISO questions.", $tags="capabilities")
+  ' aac CAP_MERCH_07: company_domain=""
+  System(CAP_MERCH_04, "Merchant Settlement", "Clear and settle merchant card volume and fund merchant accounts daily, with reserves where risk requires them.", $tags="capabilities")
+  ' aac CAP_MERCH_04: company_domain=""
+  System(CAP_MERCH_02, "Merchant Underwriting", "Underwrite merchants against credit and brand risk appetite — the specialty-vertical appetite is the differentiator.", $tags="capabilities")
+  ' aac CAP_MERCH_02: company_domain=""
+}
+Boundary(b_Partner_Management, "Partner Management") {
+  System(CAP_PART_02, "Card Network Relationship", "Manage network membership, rules, and mandate adoption.", $tags="capabilities")
+  ' aac CAP_PART_02: company_domain=""
+  System(CAP_PART_04, "Client Service Level Management", "Manage delivery against contracted service levels and report performance.", $tags="capabilities")
+  ' aac CAP_PART_04: company_domain=""
+  System(CAP_PART_05, "Co-Brand Partner Management", "Manage co-brand and program partner economics and obligations.", $tags="capabilities")
+  ' aac CAP_PART_05: company_domain=""
+  System(CAP_PART_03, "Servicing Client Contracting", "Win and contract third-party servicing engagements.", $tags="capabilities")
+  ' aac CAP_PART_03: company_domain=""
+  System(CAP_PART_01, "Sponsor Bank Relationship", "Manage the sponsor bank relationship that issues the cards, and its obligations.", $tags="capabilities")
+  ' aac CAP_PART_01: company_domain=""
+}
+Boundary(b_Product_Management, "Product Management") {
+  System(CAP_PROD_01, "Product Design", "Define product features, eligibility, and operating parameters.", $tags="capabilities")
+  ' aac CAP_PROD_01: company_domain=""
+  System(CAP_PROD_05, "Product Lifecycle Management", "Launch, amend, sunset, and migrate products through their lifecycle.", $tags="capabilities")
+  ' aac CAP_PROD_05: company_domain=""
+  System(CAP_PROD_02, "Product Pricing", "Set and maintain rate, fee, and pricing structures across products.", $tags="capabilities")
+  ' aac CAP_PROD_02: company_domain=""
+  System(CAP_PROD_03, "Product Terms Management", "Author, version, and control cardholder agreements and disclosures.", $tags="capabilities")
+  ' aac CAP_PROD_03: company_domain=""
+  System(CAP_PROD_04, "Rewards Program Design", "Define earn, accrual, and redemption economics for rewards programs.", $tags="capabilities")
+  ' aac CAP_PROD_04: company_domain=""
+}
+Boundary(b_Reward_Management, "Reward Management") {
+  System(CAP_BILL_04, "Rewards Account Management", "Operate the rewards ledger, accrual, and redemption.", $tags="capabilities")
+  ' aac CAP_BILL_04: company_domain="Servicing"
+}
+Boundary(b_Risk_Management, "Risk Management") {
+  System(CAP_RGOV_10, "Internal Audit", "Independently test the enterprise's controls and governance, and report to the audit committee.", $tags="capabilities")
+  ' aac CAP_RGOV_10: company_domain=""
+  System(CAP_RGOV_04, "Issue Management", "Track findings and issues to evidenced closure.", $tags="capabilities")
+  ' aac CAP_RGOV_04: company_domain=""
+  System(CAP_RGOV_08, "Model Risk Governance", "Independently validate and monitor models in production use.", $tags="capabilities")
+  ' aac CAP_RGOV_08: company_domain=""
+  System(CAP_RGOV_11, "Policy Management", "Author, approve, version and attest the enterprise's policies.", $tags="capabilities")
+  ' aac CAP_RGOV_11: company_domain=""
+  System(CAP_RGOV_01, "Risk Appetite Management", "Define the risk appetite and the limits that hold the enterprise to it.", $tags="capabilities")
+  ' aac CAP_RGOV_01: company_domain=""
+}
+Boundary(b_Statement_Management, "Statement Management") {
+  System(CAP_BILL_05, "Balance Adjustment", "Apply goodwill credits, fee reversals, and billing corrections.", $tags="capabilities")
+  ' aac CAP_BILL_05: company_domain=""
+  System(CAP_BILL_06, "Credit Balance Refund", "Refund credit balances on request or after the regulatory period, and report and remit unclaimed balances to the states.", $tags="capabilities")
+  ' aac CAP_BILL_06: company_domain=""
+  System(CAP_BILL_01, "Finance Charge Assessment", "Calculate interest, fees, and minimum payment.", $tags="capabilities")
+  ' aac CAP_BILL_01: company_domain=""
+  System(CAP_BILL_03, "Statement Delivery", "Deliver statements by print and electronic channels, and retain and retrieve them.", $tags="capabilities")
+  ' aac CAP_BILL_03: company_domain=""
+  System(CAP_BILL_02, "Statement Generation", "Cut billing cycles and generate statements.", $tags="capabilities")
+  ' aac CAP_BILL_02: company_domain=""
+}
+Boundary(b_Strategy_Management, "Strategy Management") {
+  System(CAP_STRAT_03, "Business Performance Management", "Set, track, and act on enterprise performance indicators.", $tags="capabilities")
+  ' aac CAP_STRAT_03: company_domain=""
+  System(CAP_CORP_05, "Corporate Communications", "Manage internal and external communications.", $tags="capabilities")
+  ' aac CAP_CORP_05: company_domain=""
+  System(CAP_STRAT_04, "Enterprise Architecture Management", "Govern the shape of the estate and the pipeline of change.", $tags="capabilities")
+  ' aac CAP_STRAT_04: company_domain=""
+  System(CAP_STRAT_02, "Investment Planning", "Decide which portfolios and programs receive capital and change capacity.", $tags="capabilities")
+  ' aac CAP_STRAT_02: company_domain=""
+  System(CAP_STRAT_01, "Market Analysis", "Understand market, competitor, and portfolio economics to inform strategy.", $tags="capabilities")
+  ' aac CAP_STRAT_01: company_domain=""
+  System(CAP_STRAT_05, "Portfolio Transaction Management", "Evaluate, buy, sell and integrate card portfolios, servicing books and whole businesses.", $tags="capabilities")
+  ' aac CAP_STRAT_05: company_domain=""
+}
+Boundary(b_Technology_Management, "Technology Management") {
+  System(CAP_TECH_11, "Availability Management", "Design and run services to the availability the business has agreed, and show that they meet it.", $tags="capabilities")
+  ' aac CAP_TECH_11: company_domain=""
+  System(CAP_TECH_06, "Enterprise Integration Management", "Operate the integration and API estate.", $tags="capabilities")
+  ' aac CAP_TECH_06: company_domain=""
+  System(CAP_TECH_02, "Infrastructure Management", "Run the technology estate.", $tags="capabilities")
+  ' aac CAP_TECH_02: company_domain=""
+  System(CAP_TECH_08, "Quality Engineering", "Prove that a change does what it claims before and after it reaches production: test strategy, automation, performance, acceptance, defects, and release certification.", $tags="capabilities")
+  ' aac CAP_TECH_08: company_domain=""
+  System(CAP_TECH_13, "Service Catalog Management", "Publish the technology services the business can order, and what each one includes.", $tags="capabilities")
+  ' aac CAP_TECH_13: company_domain=""
+  System(CAP_TECH_09, "Service Configuration Management", "Keep an accurate record of the services, the configuration items they run on, and how they depend on each other.", $tags="capabilities")
+  ' aac CAP_TECH_09: company_domain=""
+  System(CAP_TECH_05, "Service Continuity Management", "Recover the business to committed objectives.", $tags="capabilities")
+  ' aac CAP_TECH_05: company_domain=""
+  System(CAP_TECH_01, "Solution Delivery", "Build and change software.", $tags="capabilities")
+  ' aac CAP_TECH_01: company_domain=""
+  System(CAP_TECH_04, "Technology Change Management", "Move change into production safely.", $tags="capabilities")
+  ' aac CAP_TECH_04: company_domain=""
+  System(CAP_TECH_10, "Technology Event Management", "Watch services and infrastructure, and act on the events that matter before users notice.", $tags="capabilities")
+  ' aac CAP_TECH_10: company_domain=""
+  System(CAP_TECH_14, "Technology Financial Management", "Budget, account for and charge back the cost of technology services.", $tags="capabilities")
+  ' aac CAP_TECH_14: company_domain=""
+  System(CAP_TECH_12, "Technology Service Level Management", "Agree service levels with the business for each technology service, and report against them.", $tags="capabilities")
+  ' aac CAP_TECH_12: company_domain=""
+  System(CAP_TECH_03, "Technology Service Support", "Detect, triage, and resolve service incidents.", $tags="capabilities")
+  ' aac CAP_TECH_03: company_domain=""
+  System(CAP_TECH_07, "Workplace Technology Management", "Equip and support the workforce with workplace technology.", $tags="capabilities")
+  ' aac CAP_TECH_07: company_domain=""
+}
+Boundary(b_Transaction_Management, "Transaction Management") {
+  System(CAP_PAY_01, "Authorization Processing", "Decision and respond to real-time authorization requests.", $tags="capabilities")
+  ' aac CAP_PAY_01: company_domain=""
+  System(CAP_PAY_02, "Card Clearing", "Receive and validate the card networks' clearing files.", $tags="capabilities")
+  ' aac CAP_PAY_02: company_domain=""
+  System(CAP_PAY_08, "Card Transaction Posting", "Post cleared transactions to accounts, on the day they clear.", $tags="capabilities")
+  ' aac CAP_PAY_08: company_domain=""
+  System(CAP_PAY_03, "Cardholder Payment Management", "Accept and apply cardholder payments across all channels.", $tags="capabilities")
+  ' aac CAP_PAY_03: company_domain=""
+  System(CAP_PAY_06, "Network Reconciliation", "Reconcile network, processor, and internal ledgers.", $tags="capabilities")
+  ' aac CAP_PAY_06: company_domain=""
+  System(CAP_PAY_05, "Network Settlement", "Settle positions with networks and account for interchange.", $tags="capabilities")
+  ' aac CAP_PAY_05: company_domain=""
+  System(CAP_PAY_04, "Returned Payment Management", "Process returns, reversals, and associated fees.", $tags="capabilities")
+  ' aac CAP_PAY_04: company_domain=""
+}
+Boundary(b_Vendor_Management, "Vendor Management") {
+  System(CAP_TPRM_03, "Ongoing Vendor Risk Monitoring", "Monitor supplier risk through the life of the relationship.", $tags="capabilities")
+  ' aac CAP_TPRM_03: company_domain=""
+  System(CAP_TPRM_02, "Vendor Contract Management", "Contract suppliers and hold them to commitments.", $tags="capabilities")
+  ' aac CAP_TPRM_02: company_domain=""
+  System(CAP_TPRM_01, "Vendor Due Diligence", "Select and diligence suppliers.", $tags="capabilities")
+  ' aac CAP_TPRM_01: company_domain=""
+  System(CAP_TPRM_04, "Vendor Exit Planning", "Maintain exit and continuity plans for critical suppliers.", $tags="capabilities")
+  ' aac CAP_TPRM_04: company_domain=""
+}
+Boundary(b_Workforce_Management, "Workforce Management") {
+  System(CAP_CORP_07, "Compensation Management", "Set pay and incentives, run payroll and benefits, and keep incentive plans within conduct rules.", $tags="capabilities")
+  ' aac CAP_CORP_07: company_domain=""
+  System(CAP_CORP_02, "Competency Management", "Train the workforce and maintain required certifications.", $tags="capabilities")
+  ' aac CAP_CORP_02: company_domain=""
+  System(CAP_CORP_01, "Employee Lifecycle Management", "Hire, pay, and manage people.", $tags="capabilities")
+  ' aac CAP_CORP_01: company_domain=""
+  System(CAP_CORP_06, "Workforce Planning", "Plan the headcount, skills and locations the enterprise needs, and the hiring and moves that get it there.", $tags="capabilities")
+  ' aac CAP_CORP_06: company_domain=""
+}
+
+SHOW_LEGEND()
+@enduml

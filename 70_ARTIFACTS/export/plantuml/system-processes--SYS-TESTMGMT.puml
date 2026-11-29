@@ -10,18 +10,26 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_SEC_04, "Data Protection & Cryptography", "Protect data at rest and in transit, and manage keys and cardholder data scope.", $tags="capabilities")
-  ' aac CAP_SEC_04: company_domain="Cross-Functional Services"
-  System(CAP_TECH_02, "Platform & Infrastructure Operations", "Run the technology estate.", $tags="capabilities")
-  ' aac CAP_TECH_02: company_domain="Technology"
-  System(CAP_TECH_08, "Quality Engineering & Testing", "Prove that a change does what it claims before and after it reaches production: test strategy, automation, performance, acceptance, defects, and release certification.", $tags="capabilities")
-  ' aac CAP_TECH_08: company_domain="Technology"
-  System(CAP_TECH_04, "Release & Change Management", "Move change into production safely.", $tags="capabilities")
-  ' aac CAP_TECH_04: company_domain="Technology"
-  System(CAP_TECH_01, "Solution Delivery & Engineering", "Build and change software.", $tags="capabilities")
-  ' aac CAP_TECH_01: company_domain="Technology"
+  System(CAP_TECH_04_01, "Change Enablement", "Authorize change with risk assessed and rollback ready.", $tags="capabilities")
+  ' aac CAP_TECH_04_01: company_domain=""
+  System(CAP_SEC_04, "Data Protection", "Protect data at rest and in transit, and keep cardholder data in scope.", $tags="capabilities")
+  ' aac CAP_SEC_04: company_domain=""
+  System(CAP_TECH_02, "Infrastructure Management", "Run the technology estate.", $tags="capabilities")
+  ' aac CAP_TECH_02: company_domain=""
+  System(CAP_TECH_08, "Quality Engineering", "Prove that a change does what it claims before and after it reaches production: test strategy, automation, performance, acceptance, defects, and release certification.", $tags="capabilities")
+  ' aac CAP_TECH_08: company_domain=""
+  System(CAP_TECH_04_02, "Release Management", "Package changes into releases the business can absorb.", $tags="capabilities")
+  ' aac CAP_TECH_04_02: company_domain=""
+  System(CAP_TECH_01_01, "Software Development", "Design, build, and maintain application software through its lifecycle.", $tags="capabilities")
+  ' aac CAP_TECH_01_01: company_domain=""
+  System(CAP_TECH_01, "Solution Delivery", "Build and change software.", $tags="capabilities")
+  ' aac CAP_TECH_01: company_domain=""
+  System(CAP_TECH_04, "Technology Change Management", "Move change into production safely.", $tags="capabilities")
+  ' aac CAP_TECH_04: company_domain=""
 }
 Boundary(b_Process, "Process") {
+  System(P_TECH_013, "Assess and authorize a normal change", "Assess a proposed production change for risk, impact, test evidence, and back-out plan, then approve, reject, or reschedule it through the change advisory board or a delegated approver. Standard changes run on pre-approved models; anything that touches cardholder data, payments processing, or a freeze window needs the board's recorded decision.", $tags="processes")
+  ' aac P_TECH_013: company_domain=""
   System(P_QE_002, "Build and maintain the automated regression suite", "Author, review, and prune automated tests so the regression suite stays fast, trusted, and aligned to current behavior.", $tags="processes")
   ' aac P_QE_002: company_domain=""
   System(P_QE_008, "Certify a release for production", "Assess test results, open defects, and exit criteria, and issue or withhold the quality certification the change authority relies on.", $tags="processes")
@@ -40,12 +48,16 @@ Boundary(b_Process, "Process") {
   ' aac P_APPDEV_004: company_domain=""
   System(P_QE_005, "Run user acceptance testing with the business", "Prepare scripts and data, run acceptance with business owners, and obtain their sign-off or documented rejection.", $tags="processes")
   ' aac P_QE_005: company_domain=""
+  System(P_TECH_014, "Set the release calendar and freeze windows", "Group approved changes into scheduled releases, set the calendar around business events such as the holiday peak, statement cycles, and the card networks' twice-yearly mandate dates, and agree go and no-go criteria with the business. The calendar that leaves this process is published as the change calendar, so a change scheduled into a freeze is stopped at approval, and it tells operations, servicing, and marketing what changes when.", $tags="processes")
+  ' aac P_TECH_014: company_domain=""
+  System(P_APPDEV_010, "Upgrade application runtimes and frameworks", "Plan and carry out upgrades of the language runtimes, frameworks, and libraries an application depends on before vendor support ends. An application left on an unsupported runtime stops getting security fixes; the upgrade plan that leaves this process goes into the backlog and the lifecycle view EA keeps.", $tags="processes")
+  ' aac P_APPDEV_010: company_domain=""
   System(P_QE_009, "Verify a release in production", "Run post-deployment checks and smoke tests in production, confirm monitoring is green, and trigger rollback if criteria fail.", $tags="processes")
   ' aac P_QE_009: company_domain=""
 }
 Boundary(b_System, "System") {
   System_Ext(SYS_TESTMGMT, "Test management and automation", "Test case management, automated test execution, and results. Built with SaaS.", $tags="systems")
-  ' aac SYS_TESTMGMT: company_domain=""; hosting="SaaS"; technology="SaaS"
+  ' aac SYS_TESTMGMT: company_domain="Enterprise Platform"; hosting="SaaS"; technology="SaaS"
 }
 
 Rel(P_QE_001, SYS_TESTMGMT, "Primary")
@@ -68,6 +80,12 @@ Rel(P_QE_009, SYS_TESTMGMT, "Supporting")
 ' aac rel: source="P_QE_009"; target="SYS_TESTMGMT"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_APPDEV_004, SYS_TESTMGMT, "Supporting")
 ' aac rel: source="P_APPDEV_004"; target="SYS_TESTMGMT"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_APPDEV_010, SYS_TESTMGMT, "Supporting")
+' aac rel: source="P_APPDEV_010"; target="SYS_TESTMGMT"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_TECH_013, SYS_TESTMGMT, "Supporting")
+' aac rel: source="P_TECH_013"; target="SYS_TESTMGMT"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_TECH_014, SYS_TESTMGMT, "Supporting")
+' aac rel: source="P_TECH_014"; target="SYS_TESTMGMT"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_QE_001, CAP_TECH_08, "supports")
 ' aac rel: source="P_QE_001"; target="CAP_TECH_08"; label="supports"; relation="process_supports_capability"
 Rel(P_QE_002, CAP_TECH_08, "supports")
@@ -100,6 +118,12 @@ Rel(P_APPDEV_004, CAP_TECH_01, "supports")
 ' aac rel: source="P_APPDEV_004"; target="CAP_TECH_01"; label="supports"; relation="process_supports_capability"
 Rel(P_APPDEV_004, CAP_TECH_04, "supports")
 ' aac rel: source="P_APPDEV_004"; target="CAP_TECH_04"; label="supports"; relation="process_supports_capability"
+Rel(P_APPDEV_010, CAP_TECH_01_01, "supports")
+' aac rel: source="P_APPDEV_010"; target="CAP_TECH_01_01"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_013, CAP_TECH_04_01, "supports")
+' aac rel: source="P_TECH_013"; target="CAP_TECH_04_01"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_014, CAP_TECH_04_02, "supports")
+' aac rel: source="P_TECH_014"; target="CAP_TECH_04_02"; label="supports"; relation="process_supports_capability"
 
 SHOW_LEGEND()
 @enduml

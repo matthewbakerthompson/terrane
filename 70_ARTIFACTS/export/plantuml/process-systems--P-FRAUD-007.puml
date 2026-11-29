@@ -12,8 +12,8 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_FRAUD_08, "First-Party Fraud & Bust-Out Management", "Detect and act on credit abuse by account holders themselves: bust-out, synthetic identities and payment fraud.", $tags="capabilities")
-  ' aac CAP_FRAUD_08: company_domain="Servicing"
+  System(CAP_FRAUD_08, "First-Party Fraud Management", "Detect and act on credit abuse by account holders themselves: bust-out, synthetic identities and payment fraud.", $tags="capabilities")
+  ' aac CAP_FRAUD_08: company_domain=""
 }
 Boundary(b_Control, "Control") {
   System(CTL_FRAUD_SLA, "Fraud alert handling service level", "Fraud alerts are actioned within the loss-budget SLA with disposition quality sampling; Reg E liability decisions are documented per case.", $tags="controls")
@@ -35,11 +35,11 @@ Boundary(b_System, "System") {
   System(SYS_CORE_LEDGER, "Core Card Ledger", "The mainframe card ledger holding balances, limits, postings and interest. Everything else in the estate is downstream of this.", $tags="systems")
   ' aac SYS_CORE_LEDGER: company_domain="Card Issuing"; hosting="On-prem"
   System(SYS_CREDIT_DATA, "Credit data and decisioning environment", "Credit data, analytics, and decisioning environment. Built with Snowflake Data Cloud.", $tags="systems")
-  ' aac SYS_CREDIT_DATA: company_domain=""; technology="Snowflake Data Cloud"
+  ' aac SYS_CREDIT_DATA: company_domain="Data and Analytics"; technology="Snowflake Data Cloud"
   System(SYS_MODEL, "Model platform", "Model development, deployment, and monitoring.", $tags="systems")
-  ' aac SYS_MODEL: company_domain=""
+  ' aac SYS_MODEL: company_domain="Data and Analytics"
   System(SYS_FRAUD_DETECT, "Transaction fraud detection", "Real-time transaction fraud scoring and alerting.", $tags="systems")
-  ' aac SYS_FRAUD_DETECT: company_domain=""
+  ' aac SYS_FRAUD_DETECT: company_domain="Risk and Compliance"
 }
 
 Rel(P_FRAUD_007, SYS_FRAUD_DETECT, "Primary")

@@ -10,7 +10,7 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_MERCH_05{{"Acquiring Chargeback<br/>Processing"}}
+    CAP_MERCH_05{{"Merchant Chargeback<br/>Processing"}}
   end
 
   subgraph grp_Data_Asset["Data Asset"]

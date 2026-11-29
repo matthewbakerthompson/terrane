@@ -14,11 +14,11 @@ flowchart LR
     CAP_PAY_01{{"Authorization Processing"}}
     CAP_CRED_06{{"Authorization Strategy<br/>Management"}}
     CAP_PAY_01_01{{"Credential Authentication"}}
-    CAP_PAY_01_03{{"Credit & Limit Check"}}
-    CAP_FRAUD_08{{"First-Party Fraud &<br/>Bust-Out Management"}}
+    CAP_PAY_01_03{{"Credit Limit Check"}}
+    CAP_FRAUD_08{{"First-Party Fraud<br/>Management"}}
     CAP_FRAUD_02{{"Fraud Case Investigation"}}
-    CAP_MERCH_06{{"Merchant Monitoring &<br/>Exposure Management"}}
-    CAP_FRAUD_01{{"Transaction Fraud<br/>Detection & Strategy"}}
+    CAP_MERCH_06{{"Merchant Exposure<br/>Monitoring"}}
+    CAP_FRAUD_01{{"Transaction Fraud<br/>Detection"}}
     CAP_PAY_01_05{{"Transaction Switching"}}
   end
 

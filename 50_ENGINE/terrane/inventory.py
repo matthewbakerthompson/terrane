@@ -27,6 +27,27 @@ What it does not do is guess.
   mapped to something the metamodel does not list, a column the file does not
   have -- is refused whole before anything is read, with every problem in one
   message, rather than discovered row by row.
+
+A portfolio tool's export says more than one record per row, and four keys
+read the rest of it (AAC-15; `60_SOURCES/leanix/` is the worked example):
+
+* `relations` reads a column of names as relation rows: an application's
+  "IT Components" cell, `Oracle Database 19c;SAP NetWeaver 7.5`, is two
+  `system_uses_tech_service` rows. A name that resolves to nothing holds
+  that row back and not the record, since the record is right without it.
+* `each` makes a record per name in a column: a LeanIX interface has one
+  provider and many consumers, and the model's interface joins two systems,
+  so an interface with three consumers is three interfaces, each named for
+  its consumer and given an id from both names.
+* `skip_rows` passes over rows under the header that are not records:
+  LeanIX writes each column's translation under its technical key.
+* `path_separator` reads a hierarchical display name, `Sales / Order
+  Management`, by its last part when the whole does not resolve: the tool
+  names a child with its parents, the model names it alone.
+
+A date in a field the model keeps as a quarter -- a lifecycle phase, a work
+package's start -- is read as the quarter it falls in, and said once: a
+portfolio exports days and the model plans in quarters.
 """
 
 from __future__ import annotations
@@ -37,16 +58,31 @@ import unicodedata
 from pathlib import Path
 from typing import Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
+from .lifecycle import LIFECYCLE_FIELDS
 from .loader import read_data_file
 from .model import Model
-from .schema import ENTITY_TYPES, EntityType, field_map
+from .schema import ENTITY_TYPES, RELATION_TYPES, EntityType, RelationType, field_map
 
 ID_PATTERN = re.compile(r"^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$")
 _PREFIX = re.compile(r"^[A-Z][A-Z0-9]*-?$")
 
 #: The keys a type's entry may have. Anything else is a typo, and a typo in a
 #: mapping is a column silently not read.
-TYPE_KEYS = ("file", "sheet", "code", "id", "columns", "ignore", "values", "defaults")
+TYPE_KEYS = ("file", "sheet", "code", "id", "columns", "ignore", "values", "defaults",
+             "relations", "each", "skip_rows", "separator", "path_separator")
+
+#: The fields the model keeps as `YYYY-Qn`, which take a `YYYY-MM-DD` and keep
+#: its quarter.
+QUARTER_FIELDS = frozenset(LIFECYCLE_FIELDS + ("start_date", "end_date"))
+_DAY = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
+
+
+def quarter_of(text: str) -> Optional[str]:
+    """`2027-07-01` as `2027-Q3`, or None for anything that is not a day."""
+    m = _DAY.match(str(text or "").strip())
+    if not m or not 1 <= int(m.group(2)) <= 12:
+        return None
+    return "%s-Q%d" % (m.group(1), (int(m.group(2)) - 1) // 3 + 1)
 ID_FROM = ("name", "code")
 
 #: Made by expanding a shape, never brought in; the plain importer drops them
@@ -76,6 +112,30 @@ class TypeMap(NamedTuple):
     #: The sheet of a workbook the rows are on; None for a CSV, or for the
     #: first sheet with a header row.
     sheet: Optional[str] = None
+    #: Column to the relation its names are rows of.
+    relations: Optional[Dict[str, "RelationMap"]] = None
+    #: The column whose names each make a record of their own.
+    each: Optional[str] = None
+    #: Rows under the header that are not records.
+    skip_rows: int = 0
+    #: What divides the names in a cell.
+    separator: str = ";"
+    #: What divides a display name's parents from its own name.
+    path_separator: Optional[str] = None
+    #: The tool the codes are from, said once at the top of the mapping.
+    source: str = ""
+
+
+class RelationMap(NamedTuple):
+    """A column whose names are rows of a relation, this record at one end."""
+
+    relation: RelationType
+    #: The relation's column this record's id goes in, and the other's.
+    own_column: str
+    other_column: str
+    other_type: str
+    #: The relation's qualifier and the value every row read here carries.
+    qualifier: Optional[Tuple[str, str]] = None
 
 
 class Mapped(NamedTuple):
@@ -87,6 +147,8 @@ class Mapped(NamedTuple):
     conflicts: List[str]
     #: How many rows the held lines hold back, for a count beside them.
     held_rows: int = 0
+    #: Relation name to its rows, read from `relations` columns.
+    relations: Optional[Dict[str, List[dict]]] = None
 
 
 def fold(value: object) -> str:
@@ -99,6 +161,33 @@ def slug(value: str) -> str:
     anything not a letter or a digit a separator."""
     text = unicodedata.normalize("NFKD", str(value)).encode("ascii", "ignore").decode("ascii")
     return re.sub(r"[^A-Z0-9]+", "-", text.upper()).strip("-")
+
+
+def source_tag(source: str) -> str:
+    """A tool's name as the front of its keys: `LeanIX` as `leanix`."""
+    return slug(source).lower()
+
+
+def is_servicenow(source: str) -> bool:
+    return source_tag(source).replace("-", "") == "servicenow"
+
+
+def code_home(entity_type: EntityType, source: str) -> str:
+    """The field a row's code is kept in: a ServiceNow sys_id in
+    `cmdb_ci_sys_id` where the kind has one, which is where the reconcile
+    reads it, and any other tool's id in `source_key`."""
+    if is_servicenow(source) and "cmdb_ci_sys_id" in field_map(entity_type):
+        return "cmdb_ci_sys_id"
+    return "source_key"
+
+
+def code_value(entity_type: EntityType, source: str, code: str) -> str:
+    """The code as its field keeps it: a sys_id as it is, any other tool's
+    id behind the tool's name, `leanix:6c1a...`, so two tools' ids that
+    happen to be equal are not one key."""
+    if code_home(entity_type, source) == "cmdb_ci_sys_id":
+        return code
+    return "%s:%s" % (source_tag(source), code)
 
 
 def _scalar(value: object, where: str, problems: List[str]) -> Optional[str]:
@@ -189,9 +278,11 @@ def _unquoted_words(text: str) -> List[str]:
     return problems
 
 
-def load_mapping(path: Path) -> Dict[str, TypeMap]:
+def load_mapping(path: Path, default_source: str = "") -> Dict[str, TypeMap]:
     """The mapping file, checked against the metamodel; raises `MappingError`
-    naming every problem at once."""
+    naming every problem at once. `default_source` is the tool a mapping
+    that names none is read as: the Sources page's, for a mapping it kept
+    before a mapping named its tool."""
     path = Path(path)
     if not path.is_file():
         raise MappingError("no mapping file at %s" % path)
@@ -201,10 +292,10 @@ def load_mapping(path: Path) -> Dict[str, TypeMap]:
         # depends on which reader read it.
         raise MappingError("%s cannot be applied:\n%s" % (
             path.name, "\n".join("  - %s" % p for p in unquoted)))
-    return parse_mapping(read_data_file(path), path.name)
+    return parse_mapping(read_data_file(path), path.name, default_source)
 
 
-def parse_mapping(data: object, label: str = "the mapping") -> Dict[str, TypeMap]:
+def parse_mapping(data: object, label: str = "the mapping", default_source: str = "") -> Dict[str, TypeMap]:
     """A mapping given as data, checked as a file's is: the app's Sources
     builds one from what a person chose, and the file it keeps is this
     written out."""
@@ -212,9 +303,15 @@ def parse_mapping(data: object, label: str = "the mapping") -> Dict[str, TypeMap
         raise MappingError("%s: a mapping is a list of kinds of record, each with its columns" % label)
     problems: List[str] = []
     out: Dict[str, TypeMap] = {}
+    source = ""
     for key, spec in data.items():
         key = str(key)
         if key == "description":
+            continue
+        if key == "source":
+            source = _scalar(spec, "source", problems) or ""
+            if source and not source_tag(source):
+                problems.append("source: %r has no ASCII letter or digit to name the tool by" % source)
             continue
         entity_type = ENTITY_TYPES.get(key)
         if entity_type is None:
@@ -226,12 +323,22 @@ def parse_mapping(data: object, label: str = "the mapping") -> Dict[str, TypeMap
         type_map = _type_map(entity_type, spec, problems)
         if type_map is not None:
             out[key] = type_map
+    source = source or default_source
+    coded = [k for k, t in out.items() if t.code]
+    if coded and not source:
+        # Not defaulted: a sys_id kept as another tool's key is a CI the
+        # reconcile cannot find, and another tool's id kept as a sys_id is
+        # a link to nothing that silences `cmdb.unlinked`.
+        problems.append("%s name%s a code column and not the tool the codes are from; say it once at the top: "
+                        "`source: ServiceNow` keeps a sys_id in cmdb_ci_sys_id, where the reconcile reads it, "
+                        "and any other name (`source: LeanIX`) keeps the tool's ids in source_key"
+                        % (" and ".join(coded), "s" if len(coded) == 1 else ""))
     if not out and not problems:
         problems.append("it names no kind of record to import")
     if problems:
         raise MappingError("%s cannot be applied:\n%s" % (
             label, "\n".join("  - %s" % p for p in problems)))
-    return out
+    return {k: t._replace(source=source) for k, t in out.items()}
 
 
 def _type_map(entity_type: EntityType, spec: dict, problems: List[str]) -> Optional[TypeMap]:
@@ -375,9 +482,80 @@ def _type_map(entity_type: EntityType, spec: dict, problems: List[str]) -> Optio
             continue
         defaults[field_name] = value
 
+    separator = _scalar(spec.get("separator", ";"), "%s separator" % name, problems) or ";"
+    path_separator = _scalar(spec.get("path_separator"), "%s path_separator" % name, problems) or None
+    if path_separator and spec.get("path_separator") != path_separator:
+        # Kept as written: LeanIX's is a slash with a space either side, and
+        # trimming it would split names that only contain a slash.
+        path_separator = str(spec.get("path_separator"))
+
+    skip_rows = 0
+    raw_skip = spec.get("skip_rows", 0)
+    if isinstance(raw_skip, bool) or not isinstance(raw_skip, int) or raw_skip < 0:
+        problems.append("%s skip_rows: expected a count of rows, like 1" % name)
+    else:
+        skip_rows = raw_skip
+
+    each = _scalar(spec.get("each"), "%s each" % name, problems) or None
+    if each:
+        targets = columns.get(each, [])
+        if len(targets) != 1 or not fields.get(targets[0]) or not fields[targets[0]].ref:
+            problems.append("%s each: %s has to be a column read into one reference field" % (name, each))
+        if prefix is None:
+            problems.append("%s each: a record per name needs an id rule, so each one has an id of its own" % name)
+
+    relations: Dict[str, RelationMap] = {}
+    raw_relations = spec.get("relations") or {}
+    if not isinstance(raw_relations, dict):
+        problems.append("%s relations: expected `inventory column: relation` lines" % name)
+        raw_relations = {}
+    for column, rule in raw_relations.items():
+        column = _scalar(column, "%s relations" % name, problems)
+        if not column:
+            continue
+        where = "%s relations %s" % (name, column)
+        if column in columns or column in ignore or column == code:
+            problems.append("%s: %s is read twice" % (where, column))
+            continue
+        rule = rule if isinstance(rule, dict) else {"relation": rule}
+        relation_name = _scalar(rule.get("relation"), where, problems) or ""
+        relation = RELATION_TYPES.get(relation_name)
+        if relation is None:
+            problems.append("%s: %r is not a relation the model holds" % (where, relation_name))
+            continue
+        if relation.left == name and relation.right == name:
+            problems.append("%s: %s joins a %s to a %s, so which end this one is cannot be told"
+                            % (where, relation_name, entity_type.label, entity_type.label))
+            continue
+        if relation.left == name:
+            own, other, other_type = relation.left_column, relation.right_column, relation.right
+        elif relation.right == name:
+            own, other, other_type = relation.right_column, relation.left_column, relation.left
+        else:
+            problems.append("%s: %s joins %s to %s, and neither end is a %s"
+                            % (where, relation_name, relation.left, relation.right, entity_type.label))
+            continue
+        qualifier = None
+        for key in rule:
+            if key not in ("relation", relation.qualifier):
+                problems.append("%s: %s is not part of a relation rule (relation%s)"
+                                % (where, key, ", " + relation.qualifier if relation.qualifier else ""))
+        if relation.qualifier:
+            said = _scalar(rule.get(relation.qualifier), "%s %s" % (where, relation.qualifier), problems)
+            if not said:
+                # Not defaulted: which way the data goes, or what a process
+                # does with a system, is the inventory's to say or the
+                # mapping's to decide, never the importer's.
+                problems.append("%s: every %s row has a %s; say what these are (%s: ...)"
+                                % (where, relation_name, relation.qualifier, relation.qualifier))
+                continue
+            qualifier = (relation.qualifier, said)
+        relations[column] = RelationMap(relation, own, other, other_type, qualifier)
+
     if len(problems) > before:
         return None
-    return TypeMap(entity_type, file_name, code, prefix, id_from, columns, ignore, values, defaults, sheet)
+    return TypeMap(entity_type, file_name, code, prefix, id_from, columns, ignore, values, defaults, sheet,
+                   relations, each, skip_rows, separator, path_separator)
 
 
 # ---------------------------------------------------------------------------
@@ -391,11 +569,21 @@ class _Row(NamedTuple):
     labels: List[str]  # how the report names it: its code, or its file and line
     raw: Dict[str, str]  # field to the inventory's own value, unmapped
     code: str
+    #: Relation column to its cell, read after the record is made.
+    links: Optional[Dict[str, str]] = None
 
 
-def _read(path: Path, sheet: Optional[str] = None) -> Tuple[List[str], List[Tuple[int, Dict[str, str]]]]:
+def _read(path: Path, sheet: Optional[str] = None, skip_rows: int = 0
+          ) -> Tuple[List[str], List[Tuple[int, Dict[str, str]]]]:
     """A file's header and its rows, each with the line or row number a
-    person would look for it at. A workbook is read a sheet at a time."""
+    person would look for it at. A workbook is read a sheet at a time, and
+    `skip_rows` rows under the header are passed over, blank or not."""
+    header, rows = _read_all(path, sheet, skip_rows)
+    return header, rows
+
+
+def _read_all(path: Path, sheet: Optional[str], skip_rows: int
+              ) -> Tuple[List[str], List[Tuple[int, Dict[str, str]]]]:
     if path.suffix.lower() == ".xlsx":
         from .excel_import import ExcelError, sheet_table
 
@@ -404,14 +592,14 @@ def _read(path: Path, sheet: Optional[str] = None) -> Tuple[List[str], List[Tupl
         except ExcelError as exc:
             raise MappingError("%s: %s" % (path.name, exc)) from exc
         rows = [(number, {h: (values[i] if i < len(values) else "") for i, h in enumerate(header) if h})
-                for number, values in body if any(v for v in values)]
+                for number, values in body[skip_rows:] if any(v for v in values)]
         return header, rows
     with path.open("r", encoding="utf-8-sig", newline="") as handle:
         reader = csv.reader(handle)
         header = [h.strip() for h in next(reader, [])]
         rows = []
         for number, values in enumerate(reader, start=2):
-            if not any(v.strip() for v in values):
+            if number - 2 < skip_rows or not any(v.strip() for v in values):
                 continue
             rows.append((number, {h: (values[i].strip() if i < len(values) else "")
                                   for i, h in enumerate(header) if h}))
@@ -443,10 +631,10 @@ def apply(mapping: Dict[str, TypeMap], source: Path, model: Model,
             if not path.is_file():
                 problems.append("%s: %s is not in %s" % (type_name, type_map.file, source))
                 continue
-            files[key] = _read(path, type_map.sheet)
+            files[key] = _read(path, type_map.sheet, type_map.skip_rows)
         header = files[key][0]
-        missing = [c for c in list(type_map.columns) + ([type_map.code] if type_map.code else [])
-                   if c not in header]
+        missing = [c for c in list(type_map.columns) + list(type_map.relations or {})
+                   + ([type_map.code] if type_map.code else []) if c not in header]
         if missing:
             problems.append("%s: %s has no %s column%s (it has %s)" % (
                 type_name, type_map.file, _named_list(["%r" % c for c in missing]),
@@ -461,6 +649,7 @@ def apply(mapping: Dict[str, TypeMap], source: Path, model: Model,
         for type_map in wanted.values():
             if (type_map.file, type_map.sheet) == (file_name, sheet):
                 read.update(type_map.columns)
+                read.update(type_map.relations or {})
                 read.update(type_map.ignore)
                 if type_map.code:
                     read.add(type_map.code)
@@ -481,6 +670,7 @@ def apply(mapping: Dict[str, TypeMap], source: Path, model: Model,
                 for target in targets:
                     raw[target] = values.get(column, "")
             code = values.get(type_map.code, "") if type_map.code else ""
+            links = {column: values.get(column, "") for column in (type_map.relations or {})}
             if type_map.prefix is not None:
                 basis = code if type_map.id_from == "code" else raw.get("name", "")
                 tail = slug(basis)
@@ -490,8 +680,25 @@ def apply(mapping: Dict[str, TypeMap], source: Path, model: Model,
             if not entity_id:
                 nameless += 1
                 continue
-            rows.append(_Row(type_name, entity_id, [code or "%s line %d" % (type_map.file, number)],
-                             raw, code))
+            label = code or "%s line %d" % (type_map.file, number)
+            if not type_map.each:
+                rows.append(_Row(type_name, entity_id, [label], raw, code, links))
+                continue
+            target = type_map.columns[type_map.each][0]
+            names = split_names(values.get(type_map.each, ""), type_map.separator)
+            if not names:
+                # Left one record, so the empty field is held as any
+                # required field is, rather than the row vanishing.
+                rows.append(_Row(type_name, entity_id, [label], raw, code, links))
+                continue
+            for each_name in names:
+                own = last_part(each_name, type_map.path_separator)
+                copy = dict(raw)
+                copy[target] = each_name
+                if copy.get("name"):
+                    copy["name"] = "%s (%s)" % (copy["name"], own)
+                rows.append(_Row(type_name, "%s-%s" % (entity_id, slug(own)),
+                                 ["%s for %s" % (label, own)], copy, code, links))
         if nameless and type_map.prefix is None:
             skipped.append("%s: %d row(s) with no %s" % (type_map.file, nameless, entity_type.pk))
         elif nameless:
@@ -520,12 +727,30 @@ def apply(mapping: Dict[str, TypeMap], source: Path, model: Model,
     # holds. Its code is the sure key: the row is the model's record, it is
     # not made a second time, and what names it finds the record.
     known: List[Tuple[_Row, List[str]]] = []
+    # The ids this import makes from each code: a kind read with `each`
+    # makes a record per name from one row, all with that row's code, and a
+    # later export's new consumer is not its siblings' record.
+    made_from: Dict[Tuple[str, str], Set[str]] = {}
+    for row in merged:
+        made_from.setdefault((row.type_name, fold(row.code)), set()).add(row.entity_id)
     for row in list(merged):
-        if not row.code or "cmdb_ci_sys_id" not in field_map(ENTITY_TYPES[row.type_name]):
+        # A kind read with `each` makes a record per name from one row, so
+        # the row's code names them all and is no one record's sure key: a
+        # consumer that replaced another was taken for the dropped one's.
+        if not row.code or wanted[row.type_name].each:
             continue
-        pk = ENTITY_TYPES[row.type_name].pk
+        entity_type, source = ENTITY_TYPES[row.type_name], wanted[row.type_name].source
+        pk, home = entity_type.pk, code_home(entity_type, source)
+        key = fold(code_value(entity_type, source, row.code))
+        own = made_from.get((row.type_name, fold(row.code)), set())
+        # Until 2026-11-25 every import kept the code in cmdb_ci_sys_id: a
+        # record from then, with no source_key, is found by it there.
+        legacy = fold(row.code) if home == "source_key" else None
         held_by = sorted(str(r[pk]) for r in model.all_of(row.type_name)
-                         if fold(r.get("cmdb_ci_sys_id") or "") == fold(row.code) and str(r[pk]) != row.entity_id)
+                         if str(r[pk]) not in own
+                         and (fold(r.get(home) or "") == key
+                              or (legacy and not r.get("source_key")
+                                  and fold(r.get("cmdb_ci_sys_id") or "") == legacy)))
         if held_by:
             merged.remove(row)
             known.append((row, held_by))
@@ -550,11 +775,88 @@ def apply(mapping: Dict[str, TypeMap], source: Path, model: Model,
         held.append("%s %s: %s (%s)" % (
             ENTITY_TYPES[type_name].label, field_name, text, _rows_named(labels)))
 
+    relations, unlinked = _relation_rows(wanted, merged, out, index, excluded | held_ids)
+    held.extend(unlinked)
+
     result: Dict[str, List[dict]] = {}
     for (type_name, _entity_id), record in out.items():
         result.setdefault(type_name, []).append(record)
     origins = {k: v.file for k, v in wanted.items()}
-    return Mapped(result, origins, skipped, held, conflicts, len(held_ids))
+    dated = sorted({"%s %s" % (ENTITY_TYPES[t].label, f) for t, records in result.items()
+                    for record in records for f in record.get("_from_day") or ()})
+    for records in result.values():
+        for record in records:
+            record.pop("_from_day", None)
+    if dated:
+        skipped.append("dates read as the quarter they fall in: %s" % ", ".join(dated))
+    return Mapped(result, origins, skipped, held, conflicts, len(held_ids), relations)
+
+
+def split_names(cell: str, separator: str = ";") -> List[str]:
+    """A cell of names as the names, in order, each once."""
+    out: List[str] = []
+    for part in str(cell or "").split(separator or ";"):
+        part = part.strip()
+        if part and part not in out:
+            out.append(part)
+    return out
+
+
+def last_part(name: str, path_separator: Optional[str]) -> str:
+    """A display name's own part: `Sales / Order Management` is `Order
+    Management` where the separator is ` / `."""
+    if path_separator and path_separator in name:
+        return name.split(path_separator)[-1].strip()
+    return name.strip()
+
+
+def _resolve(index, type_name: str, value: str, unavailable: Set[str],
+             path_separator: Optional[str]) -> Tuple[Set[str], Set[str]]:
+    """The ids a reference could mean, all and live, by the whole name and,
+    when that finds nothing, by its last part."""
+    ids = index.get(type_name, {}).get(fold(value), set())
+    if not ids and path_separator and path_separator in value:
+        ids = index.get(type_name, {}).get(fold(last_part(value, path_separator)), set())
+    return ids, ids - unavailable
+
+
+def _relation_rows(wanted, rows, out, index, unavailable):
+    """The relation rows the `relations` columns of the records made say,
+    and a line for each name that resolved to nothing."""
+    found: Dict[str, List[dict]] = {}
+    seen: Set[Tuple[str, Tuple[Tuple[str, str], ...]]] = set()
+    reasons: Dict[Tuple[str, str, str], List[str]] = {}
+    for row in rows:
+        if (row.type_name, row.entity_id) not in out:
+            continue
+        type_map: TypeMap = wanted[row.type_name]
+        for column, rule in (type_map.relations or {}).items():
+            for name in split_names((row.links or {}).get(column, ""), type_map.separator):
+                ids, live = _resolve(index, rule.other_type, name, unavailable, type_map.path_separator)
+                target = ENTITY_TYPES[rule.other_type]
+                if len(live) != 1:
+                    if len(live) > 1:
+                        text = "%r names more than one %s (%s)" % (name, target.label, ", ".join(sorted(live)))
+                    elif ids:
+                        text = "%r is a %s this import holds back" % (name, target.label)
+                    else:
+                        text = "%r is no %s in the model or in this import" % (name, target.label)
+                    reasons.setdefault((row.type_name, column, text), []).extend(row.labels)
+                    continue
+                record = {rule.own_column: row.entity_id, rule.other_column: next(iter(live))}
+                if rule.qualifier:
+                    record[rule.qualifier[0]] = rule.qualifier[1]
+                key = (rule.relation.name, tuple(sorted(record.items())))
+                if key in seen:
+                    continue
+                seen.add(key)
+                found.setdefault(rule.relation.name, []).append(record)
+    for rows_of in found.values():
+        rows_of.sort(key=lambda r: tuple(sorted(r.items())))
+    lines = ["%s %s: %s, so that row of the relation is left out (%s)"
+             % (ENTITY_TYPES[t].label, column, text, _rows_named(labels))
+             for (t, column, text), labels in sorted(reasons.items())]
+    return found, lines
 
 
 def _index(wanted: Dict[str, TypeMap], rows: Sequence[_Row], model: Model,
@@ -575,6 +877,13 @@ def _index(wanted: Dict[str, TypeMap], rows: Sequence[_Row], model: Model,
             add(type_name, entity_id, entity_id)
             add(type_name, record.get("name"), entity_id)
             add(type_name, record.get("cmdb_ci_sys_id"), entity_id)
+            # Any tool's code an earlier import kept: an export's rows name
+            # each other by their codes, and the Sources page's Words step
+            # finds a name by them too, so the two agree. Two tools' equal
+            # codes name more than one record, and resolve to neither.
+            code = str(record.get("source_key") or "").partition(":")[2]
+            if code:
+                add(type_name, code, entity_id)
     for row in rows:
         add(row.type_name, row.entity_id, row.entity_id)
         add(row.type_name, row.raw.get("name"), row.entity_id)
@@ -609,9 +918,11 @@ def _map_rows(wanted, rows, index, excluded, unavailable):
                  % row.entity_id)
             continue
         raw = dict(row.raw)
-        if row.code and "cmdb_ci_sys_id" in fields and "cmdb_ci_sys_id" not in raw:
-            # The inventory's own id, kept where the drift report looks for it.
-            raw["cmdb_ci_sys_id"] = row.code
+        home = code_home(entity_type, type_map.source)
+        if row.code and home not in raw:
+            # The inventory's own id: a sys_id where the reconcile reads it,
+            # any other tool's under that tool's name, never taken for a CI.
+            raw[home] = code_value(entity_type, type_map.source, row.code)
         for field_name in list(raw) + [f for f in type_map.defaults if f not in raw]:
             field = fields[field_name]
             theirs = raw.get(field_name, "")
@@ -624,6 +935,9 @@ def _map_rows(wanted, rows, index, excluded, unavailable):
                 value = type_map.defaults.get(field_name, "")
             if not value:
                 continue
+            if field_name in QUARTER_FIELDS and quarter_of(value):
+                value = quarter_of(value)
+                record.setdefault("_from_day", []).append(field_name)  # type: ignore[arg-type]
             if field.enum:
                 canonical = next((e for e in field.enum if fold(e) == fold(value)), None)
                 if canonical is None:
@@ -634,8 +948,7 @@ def _map_rows(wanted, rows, index, excluded, unavailable):
                 value = canonical
             elif field.ref:
                 target = ENTITY_TYPES[field.ref]
-                ids = index.get(field.ref, {}).get(fold(value), set())
-                live = ids - unavailable
+                ids, live = _resolve(index, field.ref, value, unavailable, type_map.path_separator)
                 if len(live) == 1:
                     value = next(iter(live))
                 else:

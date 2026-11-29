@@ -49,7 +49,7 @@ NOTE = "source.yaml"
 
 #: What an export brings in. Records a shape makes, and plans and decisions,
 #: are authored in the model rather than exported from somewhere else.
-KINDS = ("systems", "interfaces", "org_units", "data_assets", "tech_services", "actors",
+KINDS = ("systems", "interfaces", "org_units", "data_assets", "business_objects", "tech_services", "actors",
          "capabilities", "processes", "controls", "policies")
 
 #: Fields that hold a list, written as one by the importer (`LIST_FIELDS`).
@@ -249,7 +249,8 @@ def _names_index(model, kind: str) -> Dict[str, str]:
     index: Dict[str, str] = {}
     for record in model.all_of(kind):
         entity_id = str(record.get(entity_type.pk) or "")
-        for key in (entity_id, record.get("name"), record.get("cmdb_ci_sys_id")):
+        own_key = str(record.get("source_key") or "").partition(":")[2]
+        for key in (entity_id, record.get("name"), record.get("cmdb_ci_sys_id"), own_key):
             if key:
                 index.setdefault(fold(key), entity_id)
     return index
@@ -325,10 +326,12 @@ def words_needed(table: Table, kind: str, columns: Dict[str, List[str]], model) 
 def build_mapping(table: Table, kind: str, columns: Dict[str, List[str]], code: Optional[str] = None,
                   values: Optional[Dict[str, Dict[str, str]]] = None,
                   defaults: Optional[Dict[str, str]] = None, prefix: Optional[str] = None,
-                  units_from: Optional[str] = None, description: str = "") -> dict:
+                  units_from: Optional[str] = None, description: str = "", source: str = "") -> dict:
     """What a person chose, as a mapping the engine checks and applies.
     `units_from` names the column whose names become org units as well, the
-    way the sample makes its departments."""
+    way the sample makes its departments. `source` is the tool the codes
+    are from; unsaid, ServiceNow for a sys_id column and otherwise the
+    file's own name, which the kept mapping shows to be corrected."""
     if kind not in ENTITY_TYPES:
         raise SourceError("%s is not a kind of record the model holds" % kind)
     entity_type = ENTITY_TYPES[kind]
@@ -363,6 +366,8 @@ def build_mapping(table: Table, kind: str, columns: Dict[str, List[str]], code: 
     data: "OrderedDict[str, object]" = OrderedDict()
     if description:
         data["description"] = description
+    if spec.get("code"):
+        data["source"] = source or infer_source(str(spec["code"]), Path(table.file).stem)
     if units_from and units_from in table.header and kind != "org_units":
         units: "OrderedDict[str, object]" = OrderedDict()
         units["file"] = table.file
@@ -374,6 +379,20 @@ def build_mapping(table: Table, kind: str, columns: Dict[str, List[str]], code: 
         data["org_units"] = units
     data[kind] = spec
     return data
+
+
+def infer_source(code: str, name: str) -> str:
+    """The tool a source's codes are from when nobody said: ServiceNow for a
+    sys_id column and nothing else, since that is the one name that sends a
+    code to cmdb_ci_sys_id; otherwise `name`, the file's or the kept
+    source's, unless it reads as ServiceNow (a list export's Number column is
+    no sys_id) or gives no ASCII letter to key by, as `keep` finds for a
+    folder's name."""
+    if _said(code) == "sys id":
+        return "ServiceNow"
+    if inventory.is_servicenow(name):
+        return "%s export" % name
+    return name if inventory.source_tag(name) else "Inventory"
 
 
 def _q(value) -> str:
@@ -390,8 +409,12 @@ def render_mapping(data: dict) -> str:
              "# reads the same file. The format is in AAC-15."]
     if data.get("description"):
         lines += ["", "description: %s" % _q(data["description"])]
+    if data.get("source"):
+        lines += ["", "# The tool the codes are from: a ServiceNow sys_id is kept in cmdb_ci_sys_id,",
+                  "# any other tool's id in source_key behind the tool's name.",
+                  "source: %s" % _q(data["source"])]
     for kind, spec in data.items():
-        if kind == "description":
+        if kind in ("description", "source"):
             continue
         lines += ["", "%s:" % kind]
         for key in ("file", "sheet", "code"):
@@ -499,16 +522,9 @@ def _title(name: str) -> str:
 
 def _cmdb_exports(folder: Path) -> List[Path]:
     """The CSVs in a folder that read as a CMDB export: a sys_id column."""
-    out = []
-    for path in sorted(folder.glob("*.csv")):
-        try:
-            with path.open("r", encoding="utf-8-sig", newline="") as handle:
-                header = [h.strip().lower() for h in next(csv.reader(handle), [])]
-        except (OSError, UnicodeDecodeError):
-            continue
-        if "sys_id" in header:
-            out.append(path)
-    return out
+    from .cmdb import exports_in
+
+    return exports_in(folder)
 
 
 def list_sources(root: Path) -> List[dict]:
@@ -550,18 +566,24 @@ def list_sources(root: Path) -> List[dict]:
                                                           else _title(folder.name))),
                         "kind": "compares", "files": [p.name for p in exports], "makes": [],
                         "description": "", "last": note.get("last") or None, "simple": False,
-                        "export": "%s/%s/%s" % (SOURCES, folder.name, exports[0].name)})
+                        # The folder: its every export is the source, as
+                        # the card counts it and Checks reads it.
+                        "export": "%s/%s" % (SOURCES, folder.name)})
     return out
 
 
 def compare_counts(model, root: Path, source: dict) -> dict:
     """A comparing source's differences, from the reconciliation the Drift
     tab and `terrane cmdb drift` run; nothing is written."""
-    from .cmdb import load_field_sot, read_ci_export, reconcile
+    from .cmdb import load_field_sot, read_ci_exports, reconcile
 
-    path = Path(root) / source["export"]
-    rows = read_ci_export(path)
-    sot = folder_of(root) / source["id"] / "field_sot.yaml"
+    # Every export in the folder, one per table: read alone, the first by
+    # name was the capabilities' once they had one, and the applications
+    # went uncounted.
+    folder = folder_of(root) / source["id"]
+    paths = [folder / name for name in source.get("files") or []]
+    rows = read_ci_exports(paths)
+    sot = folder / "field_sot.yaml"
     result = reconcile(model, rows, field_sot=load_field_sot(sot) if sot.is_file() else {},
                        export_path=source["export"])
     return {"records": len(rows), "counts": dict(result.counts)}
@@ -649,7 +671,7 @@ def choice_of(data: dict) -> Optional[dict]:
     columns = {str(c): (list(t) if isinstance(t, list) else [t]) for c, t in (spec.get("columns") or {}).items()}
     rule = spec.get("id") or {}
     return {"kind": kind, "file": spec.get("file"), "sheet": spec.get("sheet"), "columns": columns,
-            "code": spec.get("code"), "prefix": rule.get("prefix"),
+            "code": spec.get("code"), "source": data.get("source"), "prefix": rule.get("prefix"),
             "values": {f: {str(k): str(v) for k, v in (t or {}).items()} for f, t in (spec.get("values") or {}).items()},
             "defaults": {f: str(v) for f, v in (spec.get("defaults") or {}).items()}, "unitsFrom": units_from}
 
@@ -660,8 +682,19 @@ def mapping_of(root: Path, source_id: str) -> Tuple[Path, dict]:
     path = folder / MAPPING
     if not path.is_file() or folder.parent != folder_of(root):
         raise SourceError("no source %r with a mapping" % source_id)
-    inventory.load_mapping(path)
-    return folder, read_data_file(path) or {}
+    data = read_data_file(path) or {}
+    implied = ""
+    if isinstance(data, dict) and not data.get("source"):
+        code = next((str(spec["code"]) for spec in data.values() if isinstance(spec, dict) and spec.get("code")),
+                    "")
+        if code:
+            # Kept here before a mapping named its tool: read as the tool
+            # its own name implies, so Mapping and Bring in again open it
+            # (they ended on a refusal) and the next save writes the line.
+            implied = infer_source(code, str(_read_note(folder).get("name") or folder.name))
+            data = dict(data, source=implied)
+    inventory.load_mapping(path, default_source=implied)
+    return folder, data
 
 
 __all__ = ["KINDS", "MappingError", "Preview", "SourceError", "Table", "build_mapping", "columns_of",

@@ -53,6 +53,8 @@ Boundary(b_SaaS, "SaaS") {
 }
 SystemDb(DA_DISPUTES_VENDOR_FEED, "Dispute Management Platform vendor feed", "Landed vendor extract from Pegasystems.", $tags="data_assets")
 ' aac DA_DISPUTES_VENDOR_FEED: company_domain="Servicing"
+SystemDb(DA_FRAUD_CASE, "Fraud case file", "Each suspected fraud case from the alert or claim that opened it: the accounts, cards and transactions involved, investigation notes, the confirmed fraud type, the loss written off, what was recovered, and the network fraud reports filed. Fraud Operations relies on it for loss reporting and for tuning detection.", $tags="data_assets")
+' aac DA_FRAUD_CASE: company_domain="Servicing"
 Person(ACT_SERVICING_AGENT, "Servicing Agent", "Contact center staff handling balance, dispute and account queries.", $tags="actors")
 ' aac ACT_SERVICING_AGENT: company_domain="Servicing"; actor_kind="Role"; internal="Yes"
 
@@ -80,6 +82,8 @@ Rel(SYS_DISPUTES_SAAS, DA_DISPUTES_VENDOR_FEED, "Write")
 ' aac rel: source="SYS_DISPUTES_SAAS"; target="DA_DISPUTES_VENDOR_FEED"; label="Write"; relation="system_reads_writes"; operation="Write"
 Rel(SYS_DATA_INGEST, DA_DISPUTES_VENDOR_FEED, "Read")
 ' aac rel: source="SYS_DATA_INGEST"; target="DA_DISPUTES_VENDOR_FEED"; label="Read"; relation="system_reads_writes"; operation="Read"
+Rel(SYS_DISPUTES_SAAS, DA_FRAUD_CASE, "ReadWrite")
+' aac rel: source="SYS_DISPUTES_SAAS"; target="DA_FRAUD_CASE"; label="ReadWrite"; relation="system_reads_writes"; operation="ReadWrite"
 Rel(ACT_SERVICING_AGENT, SYS_CRM, "Handles cases")
 ' aac rel: source="ACT_SERVICING_AGENT"; target="SYS_CRM"; label="Handles cases"; relation="actor_uses_system"; interaction="Handles cases"
 Rel(ACT_SERVICING_AGENT, SYS_DISPUTES_SAAS, "Raises disputes")

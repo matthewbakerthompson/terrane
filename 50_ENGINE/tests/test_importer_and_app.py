@@ -275,13 +275,35 @@ class TestDriftPanel(unittest.TestCase):
             importer.import_csv(root, EXAMPLE_CSV, model_module.load(root))
             source = REPO / "60_SOURCES" / "servicenow"
             (root / "60_SOURCES" / "servicenow").mkdir(parents=True)
-            for name in ("sample_cmdb_ci_export.csv", "field_sot.yaml"):
+            names = [p.name for p in source.glob("sample_*_export.csv")]
+            self.assertEqual(len(names), 4)
+            for name in names + ["field_sot.yaml"]:
                 shutil.copy(source / name, root / "60_SOURCES" / "servicenow" / name)
             server = _server_for(root)
             payload = server.api_cmdb_drift({}, None)
-            self.assertEqual(payload["export"], "60_SOURCES/servicenow/sample_cmdb_ci_export.csv")
-            self.assertGreater(payload["ciRecords"], 10)
-            self.assertEqual(payload["coverage"]["systems"], len(model_module.load(root).all_of("systems")))
+            self.assertEqual(payload["export"], ", ".join("60_SOURCES/servicenow/%s" % n for n in sorted(names)))
+            self.assertEqual(payload["ciRecords"], 38)
+            # A kind per table the samples hold, in the report's order.
+            self.assertEqual([k["type"] for k in payload["coverage"]],
+                             ["systems", "capabilities", "business_objects", "tech_services"])
+            systems = payload["coverage"][0]
+            self.assertEqual(systems["records"], len(model_module.load(root).all_of("systems")))
+            # Two worked-out rows (a category's service, an application service)
+            # and a business service's offering, which no kind of record is.
+            self.assertEqual(payload["setAside"], 3)
+            self.assertTrue(all(r["record_type"] for r in payload["rows"]))
+            # Opened from its Sources card, a source is its folder: every
+            # export the card counts, not the first by name, which was the
+            # capabilities' once they had one.
+            from terrane import sources as sources_module
+
+            listed = {s["id"]: s for s in sources_module.list_sources(root)}["servicenow"]
+            self.assertEqual(listed["export"], "60_SOURCES/servicenow")
+            opened = server.api_cmdb_drift({"export": [listed["export"]]}, None)
+            counted = sources_module.compare_counts(model_module.load(root), root, listed)
+            self.assertEqual((opened["ciRecords"], opened["counts"]), (counted["records"], counted["counts"]))
+            self.assertEqual(opened["setAsideNote"], payload["setAsideNote"])
+            self.assertIn("compared with no record", payload["setAsideNote"])
             self.assertIn("ATTR_MISMATCH", payload["counts"])
             self.assertTrue(any(r["category"] == "ATTR_MISMATCH" and r["field"] for r in payload["rows"]))
             self.assertIn("MODEL_ONLY", payload["actions"])
@@ -334,6 +356,12 @@ class TestStaticSiteExport(unittest.TestCase):
             export_site.bake_api(out)
 
             overview = json.loads((out / "api" / "overview.json").read_text(encoding="utf-8"))
+            # The estate as files, which the Model page's Export links to on
+            # the hosted copy: the workbook and the CSVs zipped.
+            import zipfile
+            book, pack = out / "api" / "export" / "estate.xlsx", out / "api" / "export" / "estate-csv.zip"
+            self.assertIn("xl/workbook.xml", zipfile.ZipFile(book).namelist())
+            self.assertIn("%s-csv/systems.csv" % overview["estateSlug"], zipfile.ZipFile(pack).namelist())
             # Names that read alike, which Checks asks for beside the rules.
             self.assertIn("groups", json.loads((out / "api" / "checks" / "alike.json").read_text(encoding="utf-8")))
             for view in overview["views"]:

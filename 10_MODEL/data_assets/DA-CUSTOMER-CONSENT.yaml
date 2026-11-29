@@ -1,0 +1,18 @@
+# Drafted on 2026-11-25 as the store a business object of the card issuer's
+# is kept in, where the model held none: a straw-man for its data owner to
+# confirm or correct. Who reads and writes it is in
+# relations/enterprise_stores.yaml.
+data_asset_id: DA-CUSTOMER-CONSENT
+name: Customer privacy choice record
+description: Each customer's privacy notice deliveries, the consents given and the opt-outs from affiliate and third-party sharing and from marketing calls, texts and email, with the date, channel and notice version behind each. The Privacy Office owns it; Marketing, servicing and outbound contact must check it before every contact or share.
+status: Proposed
+togaf_layer: Data
+architecture_domain: Data
+company_domain: Servicing
+data_owner_org_id: ORG-PRIVACY
+data_steward_org_id: ORG-DATAGOV
+source_of_truth: SYS-CRM
+classification: Restricted
+risk_level: High
+pii_flag: "Yes"
+pii_types: Customer name, account number, phone number, email address, consent and opt-out choices

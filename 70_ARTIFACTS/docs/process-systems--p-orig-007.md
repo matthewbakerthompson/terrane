@@ -10,7 +10,7 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_ORIG_07{{"Card Production &<br/>Fulfillment"}}
+    CAP_ORIG_07{{"Card Production"}}
   end
 
   subgraph grp_Process["Process"]

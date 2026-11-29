@@ -1,0 +1,31 @@
+%%{init: {'flowchart': {'curve': 'basis'}} }%%
+flowchart LR
+  %% Corporate communications publishing — Processes and Capabilities
+  %% Generated from the model by `terrane render`. Do not edit by hand.
+
+  subgraph grp_Capability["Capability"]
+    direction LR
+    CAP_CORP_05{{"Corporate Communications"}}
+  end
+
+  subgraph grp_Process["Process"]
+    direction LR
+    P_STRATEGY_002[\"Prepare, approve and<br/>release corporate<br/>announcements"/]
+  end
+
+  subgraph grp_System["System"]
+    direction LR
+    SYS_COMMS["Corporate communications<br/>publishing"]
+  end
+
+  P_STRATEGY_002 -->|"Primary"| SYS_COMMS
+  P_STRATEGY_002 -->|"supports"| CAP_CORP_05
+
+  classDef s_capabilities__capabilities fill:#ddd6fe,stroke:#6d28d9,color:#0f172a,stroke-width:1.4px;
+  classDef s_processes__processes fill:#bae6fd,stroke:#0369a1,color:#0f172a,stroke-width:1.4px;
+  classDef s_systems__systems fill:#c7d6ff,stroke:#4338ca,color:#0f172a,stroke-width:1.4px;
+  class CAP_CORP_05 s_capabilities__capabilities;
+  class P_STRATEGY_002 s_processes__processes;
+  class SYS_COMMS s_systems__systems;
+  classDef boundary1 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
+  class grp_Capability,grp_Process,grp_System boundary1;

@@ -10,8 +10,8 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_DEP_04{{"Deposit Servicing,<br/>Interest & Maturities"}}
-    CAP_DEP_04_02{{"Maturity, Renewal & Early<br/>Withdrawal"}}
+    CAP_DEP_04{{"Deposit Account Servicing"}}
+    CAP_DEP_04_02{{"Deposit Maturity<br/>Management"}}
   end
 
   subgraph grp_Data_Asset["Data Asset"]

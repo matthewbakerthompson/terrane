@@ -10,7 +10,7 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_TPS_04{{"Client Billing & Revenue<br/>Management"}}
+    CAP_TPS_04{{"Client Billing"}}
   end
 
   subgraph grp_Process["Process"]

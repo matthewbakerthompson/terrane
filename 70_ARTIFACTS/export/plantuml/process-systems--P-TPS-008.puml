@@ -11,7 +11,7 @@ AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor=
 
 Boundary(b_Capability, "Capability") {
   System(CAP_TPS_06, "Client-Directed Change Management", "Intake, price, and deliver client-requested change.", $tags="capabilities")
-  ' aac CAP_TPS_06: company_domain="Cross-Functional Services"
+  ' aac CAP_TPS_06: company_domain=""
 }
 Boundary(b_Process, "Process") {
   System(P_TPS_008, "Intake and deliver client-directed change", "Receive, price, approve, and deliver a change requested by a servicing client. Client-directed changes are priced, approved, and delivered under the contract's change provisions; scope discipline here is what keeps serviced portfolios profitable.", $tags="processes")
@@ -19,9 +19,9 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System(SYS_CLIENT_PORTAL, "Servicing client portal", "Client reporting, data exchange, and interaction.", $tags="systems")
-  ' aac SYS_CLIENT_PORTAL: company_domain=""
+  ' aac SYS_CLIENT_PORTAL: company_domain="Servicing"
   System_Ext(SYS_WORKTRACK, "Work and change tracking", "Work item and change tracking. Built with SaaS.", $tags="systems")
-  ' aac SYS_WORKTRACK: company_domain=""; hosting="SaaS"; technology="SaaS"
+  ' aac SYS_WORKTRACK: company_domain="Enterprise Platform"; hosting="SaaS"; technology="SaaS"
 }
 
 Rel(P_TPS_008, SYS_WORKTRACK, "Primary")

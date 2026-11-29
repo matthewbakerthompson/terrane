@@ -9,12 +9,14 @@ This is a one-way import, run deliberately rather than on every build: the
 business layer changes at the pace of a workshop, not a commit. Ids are taken
 verbatim so a capability means the same thing in both places.
 
-    python 50_ENGINE/tools/import_business_layer.py --from ../business-architecture
+    python 50_ENGINE/tools/import_business_layer.py --from ../process-studio
 
 Nothing about the application or technology estate is touched. What this
 rewrites is `10_MODEL/capabilities/`, `10_MODEL/value_streams/`,
-`10_MODEL/org_units/`, `10_MODEL/policies/` and `10_MODEL/controls/`, plus the
-two relation files it owns.
+`10_MODEL/org_units/`, `10_MODEL/policies/`, `10_MODEL/controls/` and
+`10_MODEL/business_objects/`, plus the relation files it owns. Which store
+holds each business object stays here, in `relations/business_objects.yaml`:
+the stores are this estate's, not the business layer's.
 
 The governance register comes across the same way, and one join is done on
 the way in: the business layer says which processes a control governs and
@@ -36,9 +38,11 @@ from typing import Dict, Iterable, List
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "50_ENGINE"))
 
-from terrane.importer import _yaml_scalar  # noqa: E402
+from terrane.importer import _yaml_scalar, scaled_scalar  # noqa: E402
+from terrane.loader import read_data_file  # noqa: E402
+from terrane.outlines import OUTLINE_FIELD, load_outlines  # noqa: E402
 from terrane.style import americanize  # noqa: E402
-from terrane.schema import ENTITY_TYPES  # noqa: E402
+from terrane.schema import DOMAINS, ENTITY_TYPES, maturity_of  # noqa: E402
 
 #: The business repository works a named fictional scenario. This one does not,
 #: on purpose: a method that reads as one company's case study gets treated as
@@ -87,7 +91,7 @@ def write_records(path: Path, header: str, records: Iterable[dict]) -> int:
                 continue
             prefix = "- " if first else "  "
             first = False
-            lines.append("%s%s: %s" % (prefix, key, _yaml_scalar(value)))
+            lines.append("%s%s: %s" % (prefix, key, scaled_scalar(key, value)))
         lines.append("")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
@@ -101,6 +105,33 @@ def _drop_unknown(record: dict, type_name: str) -> dict:
     return {k: v for k, v in record.items() if k in known and v not in (None, "")}
 
 
+def capability_domain(row: dict) -> str:
+    """The TOGAF domain a capability's subject is in, as the source says:
+    Technology for Technology Management and Information Security, Data
+    for Data Management (BA-01 section 4). Written Business for every
+    capability until 2026-11-25, whatever the source held, so an org-wide
+    capability list could not tell technology's from the bank's. A word
+    the metamodel does not list is refused, not turned into Business."""
+    said = (row.get("architecture_domain") or "").strip() or "Business"
+    if said not in DOMAINS:
+        raise SystemExit("capability %s: architecture_domain %r is not one of %s"
+                         % (row["capability_id"], said, ", ".join(DOMAINS)))
+    return said
+
+
+def capability_maturity(row: dict) -> str:
+    """A capability's maturity as the source rates it, 0 to 5, or nothing
+    while it is unrated, as the source leaves every capability until its
+    owner rates it on evidence (BA-03 section 4.1). A value off the scale is
+    refused, naming the capability, rather than written for validate to
+    find on every load."""
+    said = (row.get("maturity_level") or "").strip()
+    if said and maturity_of(said) is None:
+        raise SystemExit("capability %s: maturity_level %r is not a whole number from 0 to 5"
+                         % (row["capability_id"], said))
+    return said
+
+
 def capabilities(rows: List[dict]) -> List[dict]:
     out = []
     for row in rows:
@@ -109,22 +140,70 @@ def capabilities(rows: List[dict]) -> List[dict]:
             "name": _clean(row["name"]),
             "description": _clean(row["description"]),
             "status": row.get("status") or "Proposed",
+            # The layer the map belongs to, for every capability; the
+            # domain is the capability's own.
             "togaf_layer": "Business",
-            "architecture_domain": "Business",
+            "architecture_domain": capability_domain(row),
             # Every level of a capability map is conceptual; the map level is
             # its own field rather than overloading the TOGAF one.
             "abstraction_level": "Conceptual",
             "capability_level": (row.get("abstraction_level") or "").strip(),
-            "capability_tier": (row.get("capability_tier") or "").strip(),
             "strategic_importance": (row.get("strategic_importance") or "").strip(),
             "parent_capability_id": (row.get("parent_capability_id") or "").strip(),
             "owner_org_id": (row.get("owner_org_id") or "").strip(),
-            "maturity_level": (row.get("maturity_level") or "").strip(),
+            "maturity_level": capability_maturity(row),
+            # What the rating rests on, under the source's own column name;
+            # its seed has no such column until a rating is made.
+            "maturity_basis": _clean(row.get("maturity_basis")),
             "company_domain": _clean(row.get("company_domain")),
             "company_subdomain": _clean(row.get("company_subdomain")),
             "source": "Business architecture repository",
         }, "capabilities"))
     out.sort(key=lambda r: r["capability_id"])
+    # A capability's company domain is its parent's unless it says otherwise
+    # (terrane/rollup.py), so the import writes it only where it differs:
+    # the source repeats it on every capability, and a copy on each would
+    # pin them all where a remap of the domain should carry them.
+    source = {r["capability_id"]: r.get("company_domain") or "" for r in out}
+    for row in out:
+        parent = row.get("parent_capability_id") or ""
+        if parent in source and row.get("company_domain") and row["company_domain"] == source[parent]:
+            row["company_domain"] = ""
+    return out
+
+
+def business_objects(rows: List[dict]) -> List[dict]:
+    """BIZBOK's information map, in the order the business layer writes it:
+    a broader object before the narrower ones under it, which is how a
+    person reads the file."""
+    out = []
+    for row in rows:
+        out.append(_drop_unknown({
+            "business_object_id": row["business_object_id"].strip(),
+            "name": _clean(row["name"]),
+            "description": _clean(row["description"]),
+            "status": row.get("status") or "Active",
+            "togaf_layer": "Business",
+            "architecture_domain": "Business",
+            "abstraction_level": "Conceptual",
+            "owner_org_id": (row.get("owner_org_id") or "").strip(),
+            "parent_business_object_id": (row.get("parent_business_object_id") or "").strip(),
+            "classification": (row.get("classification") or "").strip(),
+            "bian_control_record": (row.get("bian_control_record") or "").strip(),
+        }, "business_objects"))
+    return out
+
+
+def manages_rows(rows: List[dict], known_caps: set, known_objects: set) -> List[dict]:
+    """What each capability manages, as the business layer records it; a row
+    naming a capability or an object that did not arrive is dropped, not
+    written to fail the reference check."""
+    out, seen = [], set()
+    for row in rows:
+        key = (row["capability_id"].strip(), row["business_object_id"].strip())
+        if key[0] in known_caps and key[1] in known_objects and key not in seen:
+            seen.add(key)
+            out.append({"capability_id": key[0], "business_object_id": key[1]})
     return out
 
 
@@ -324,6 +403,23 @@ HEADERS = {
 # `capability_level` is the map level (L0 domain, L1, L2). `abstraction_level`
 # stays Conceptual throughout: a capability map is conceptual at every level of
 # itself, and the two fields answer different questions.""",
+    "business_objects": """# The card issuer's business objects: what it keeps records about, in its own
+# words, and not where it keeps them (a data asset is the store, and says
+# which of these it holds, in `relations/business_objects.yaml`).
+#
+# Imported from the business architecture repository by
+# `50_ENGINE/tools/import_business_layer.py`; edit it there. The parent is
+# BIZBOK's information map, a concept under a broader one: a card account is
+# an account, an account an agreement. The BIAN v14 control record is the one
+# the service domain that looks after the object keeps, where one fits; BIAN
+# names the record a domain keeps, not the object itself, so a customer or a
+# ledger entry is named without one.""",
+    "manages": """# Which capability manages each business object, as the business layer records it.
+#
+# Imported by `50_ENGINE/tools/import_business_layer.py`; edit it there. Every
+# domain of the map manages an object of its own, and every object is managed
+# in one branch of the map, which `terrane validate` checks
+# (`capability.no_business_object`, `capability.object_twice`).""",
     "value_streams": """# Value streams: how the enterprise actually delivers something someone wants.
 #
 # Imported from the business architecture repository. A value stream is not a
@@ -590,8 +686,61 @@ def process_relations(seed: Path, aliases: dict, known: Dict[str, set]) -> Dict[
     return out
 
 
-def derived_realization(relations: Dict[str, List[dict]]) -> List[dict]:
-    """A system used in the Primary role realizes what the process supports."""
+REALIZATION_FILE = "realization_from_business_layer.yaml"
+
+
+def held_ratings(root: Path) -> Dict[str, dict]:
+    """The maturity ratings the estate already holds, by capability: a rating
+    made here, in a reviewer's workbook adopted back, lives in the file this
+    import rewrites, and the next import erased it whenever the source's row
+    was still blank. The source's own rating wins where it has one."""
+    held: Dict[str, dict] = {}
+    path = Path(root) / "10_MODEL" / "capabilities" / "capability_map.yaml"
+    for record in (read_data_file(path) or []) if path.exists() else []:
+        if not isinstance(record, dict) or record.get("maturity_level") in (None, ""):
+            continue
+        held[str(record.get("capability_id"))] = {
+            "maturity_level": str(record["maturity_level"]),
+            "maturity_basis": str(record.get("maturity_basis") or ""),
+        }
+    return held
+
+
+def keep_ratings(caps: List[dict], held: Dict[str, dict]) -> int:
+    """Carry each held rating over to a capability the source leaves
+    unrated, its basis with it. Returns how many were kept."""
+    kept = 0
+    for record in caps:
+        rating = held.get(record["capability_id"])
+        if rating and not record.get("maturity_level"):
+            record["maturity_level"] = rating["maturity_level"]
+            if rating["maturity_basis"]:
+                record["maturity_basis"] = rating["maturity_basis"]
+            kept += 1
+    return kept
+
+
+def held_realizations(root: Path) -> set:
+    """The realizations the estate records by hand, so the import does not
+    derive one a second time: each such pair was a duplicate the model
+    dropped with a warning on every load. Read from the files themselves:
+    the loaded model keeps the first of two equal rows, which is this
+    import's own file whenever it sorts first, and the hand-written row is
+    then not there to be seen."""
+    held = set()
+    for path in sorted((Path(root) / "10_MODEL" / "relations").glob("*.yaml")):
+        if path.name == REALIZATION_FILE:
+            continue
+        data = read_data_file(path) or {}
+        for row in (data.get("system_realizes_capability") or []) if isinstance(data, dict) else []:
+            if isinstance(row, dict) and row.get("system_id") and row.get("capability_id"):
+                held.add((str(row["system_id"]), str(row["capability_id"])))
+    return held
+
+
+def derived_realization(relations: Dict[str, List[dict]], held: set = frozenset()) -> List[dict]:
+    """A system used in the Primary role realizes what the process supports,
+    unless the estate already says so."""
     supports: Dict[str, List[str]] = {}
     for row in relations.get("process_supports_capability", []):
         supports.setdefault(row["process_id"], []).append(row["capability_id"])
@@ -601,7 +750,7 @@ def derived_realization(relations: Dict[str, List[dict]]) -> List[dict]:
             continue
         for capability_id in supports.get(row["process_id"], []):
             pairs.add((row["system_id"], capability_id))
-    return [{"system_id": s_id, "capability_id": c} for s_id, c in sorted(pairs)]
+    return [{"system_id": s_id, "capability_id": c} for s_id, c in sorted(pairs - set(held))]
 
 
 
@@ -610,30 +759,24 @@ def derived_realization(relations: Dict[str, List[dict]]) -> List[dict]:
 #: name ("Card Authorization / Fraud Check").
 PATH = " > "
 
-#: ITIL 4's three groups of practices, which the practice's name places it in.
-ITIL_GROUPS = {
-    "General management": (
-        "Architecture Management", "Continual Improvement", "Information Security Management",
-        "Knowledge Management", "Measurement and Reporting", "Organizational Change Management",
-        "Portfolio Management", "Project Management", "Relationship Management", "Risk Management",
-        "Service Financial Management", "Strategy Management", "Supplier Management",
-        "Workforce and Talent Management",
-    ),
-    "Service management": (
-        "Availability Management", "Business Analysis", "Capacity and Performance Management",
-        "Change Enablement", "Incident Management", "IT Asset Management", "Monitoring and Event Management",
-        "Problem Management", "Release Management", "Service Catalog Management",
-        "Service Configuration Management", "Service Continuity Management", "Service Design", "Service Desk",
-        "Service Level Management", "Service Request Management", "Service Validation and Testing",
-    ),
-    "Technical management": (
-        "Deployment Management", "Infrastructure and Platform Management", "Software Development and Management",
-    ),
-}
+#: The outlines ITIL's and CRI's paths are written from, by the framework
+#: that names each in `10_MODEL/frameworks/`. ITIL's groups of practices
+#: were a table here until 2026-11-24, the same thirty-four names as the
+#: outline's; BIAN's place still comes from the business layer, which
+#: records each capability's area and domain.
+_OUTLINES: Dict[str, object] = {}
 
-#: The CRI Profile's functions, by the first two letters of a statement's code.
-CRI_FUNCTIONS = {"GV": "Govern", "ID": "Identify", "PR": "Protect", "DE": "Detect", "RS": "Respond",
-                 "RC": "Recover", "EX": "Extend"}
+
+def outline_for(framework_id: str):
+    """The outline the model's framework names, or None."""
+    if not _OUTLINES:
+        outlines = load_outlines(ROOT)
+        records = read_data_file(ROOT / "10_MODEL" / "frameworks" / "frameworks.yaml") or []
+        for record in records:
+            named = str(record.get(OUTLINE_FIELD) or "").strip()
+            if named in outlines:
+                _OUTLINES[str(record.get("framework_id"))] = outlines[named]
+    return _OUTLINES.get(framework_id)
 
 
 def _many(value) -> List[str]:
@@ -673,7 +816,7 @@ def bian_places(capability_rows: Iterable[dict]) -> Dict[str, tuple]:
 def term_path(framework_id: str, term: str, capability: dict, places: Dict[str, tuple]) -> str:
     """Where in a framework a placement sits, outermost first: BIAN's
     business area and domain over the service domain, ITIL's group of
-    practices over the practice, CRI's function over the statement. A term
+    practices over the practice, CRI's function and category over the statement. A term
     whose place is not known stands alone, which a landscape draws under
     its own name rather than in a guessed area."""
     term = str(term or "").strip()
@@ -687,12 +830,19 @@ def term_path(framework_id: str, term: str, capability: dict, places: Dict[str, 
             if len(areas) == 1 and len(domains) == 1:
                 place = (areas[0], domains[0])
         return PATH.join(list(place) + [term]) if place else term
-    if framework_id == "FW-ITIL":
-        group = next((g for g, practices in ITIL_GROUPS.items() if term in practices), "")
-        return PATH.join([group, term]) if group else term
-    if framework_id == "FW-CRI":
-        function = CRI_FUNCTIONS.get(term[:2].upper(), "")
-        return PATH.join([function, term]) if function else term
+    if framework_id in ("FW-ITIL", "FW-CRI"):
+        outline = outline_for(framework_id)
+        node = outline.resolve(term) if outline is not None else None
+        if node is None:
+            return term
+        chain = node.ancestors() + [node]
+        if framework_id == "FW-ITIL":
+            return PATH.join(n.name for n in chain)
+        # The function by name, the category as NIST writes it, "Data
+        # Security (PR.DS)", then the statement as the layer cites it. The
+        # category was missing until 2026-11-24, so a CRI landscape boxed
+        # each statement under its function and no box said what it was.
+        return PATH.join([chain[0].name] + ([chain[1].label] if len(chain) > 2 else []) + [term])
     return term
 
 
@@ -772,6 +922,9 @@ def main(argv=None) -> int:
 
     capability_rows = _rows(seed / "capabilities.csv")
     caps = capabilities(capability_rows)
+    kept = keep_ratings(caps, held_ratings(ROOT))
+    if kept:
+        print("kept %d maturity rating(s) held here that the source has not made" % kept)
     streams = value_streams(_rows(seed / "value_streams.csv"))
     stage_rows = stages(_rows(seed / "value_stream_stages.csv"))
     orgs = org_units(_rows(seed / "org_units.csv"))
@@ -792,8 +945,13 @@ def main(argv=None) -> int:
         {p["policy_id"] for p in policy_rows},
     )
 
+    objects = business_objects(_rows(seed / "business_objects.csv"))
+    manages = manages_rows(_rows(seed / "relations" / "capability_manages_business_object.csv"),
+                           {c["capability_id"] for c in caps}, {o["business_object_id"] for o in objects})
+
     written = [
         ("capabilities/capability_map.yaml", HEADERS["capabilities"], caps),
+        ("business_objects/business_objects.yaml", HEADERS["business_objects"], objects),
         ("value_streams/value_streams.yaml", HEADERS["value_streams"], streams),
         ("value_stream_stages/stages.yaml", HEADERS["value_stream_stages"], stage_rows),
         ("org_units/org_units.yaml", HEADERS["org_units"], orgs),
@@ -835,7 +993,7 @@ def main(argv=None) -> int:
         "policies": {p["policy_id"] for p in policy_rows},
     }
     touches = process_relations(seed, aliases, known)
-    realization = derived_realization(touches)
+    realization = derived_realization(touches, held_realizations(ROOT))
     frameworks_held = existing_ids(ROOT, "frameworks")
     references = place_references(capability_references(
         _rows(seed / "relations" / "capability_reference.csv"), known["capabilities"], frameworks_held,
@@ -853,6 +1011,8 @@ def main(argv=None) -> int:
          {"system_realizes_capability": realization}),
         ("relations/capability_references.yaml", HEADERS["references"],
          {"capability_references_framework": references}),
+        ("relations/business_objects_from_business_layer.yaml", HEADERS["manages"],
+         {"capability_manages_business_object": manages}),
     ):
         count = write_relation_file(model / rel, header, relations)
         print("%-40s %d rows" % (rel, count))

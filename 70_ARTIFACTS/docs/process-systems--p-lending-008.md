@@ -10,8 +10,8 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_LEND_04{{"Collateral, Title & Lien<br/>Management"}}
-    CAP_LEND_04_02{{"Payoff & Lien Release"}}
+    CAP_LEND_04{{"Collateral Management"}}
+    CAP_LEND_04_02{{"Lien Release"}}
   end
 
   subgraph grp_Control["Control"]

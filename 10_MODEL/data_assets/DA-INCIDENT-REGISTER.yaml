@@ -1,0 +1,18 @@
+# Drafted on 2026-11-25 as the store a business object of the card issuer's
+# is kept in, where the model held none: a straw-man for its data owner to
+# confirm or correct. Who reads and writes it is in
+# relations/enterprise_stores.yaml.
+data_asset_id: DA-INCIDENT-REGISTER
+name: Incident and problem register
+description: Every service incident from detection to closure, with its priority, affected services, timeline, resolution and post-incident review, and the problems raised from them. Technology operations runs on it; Enterprise Risk Management and Internal Audit read it for operational loss and resilience reporting.
+status: Proposed
+togaf_layer: Data
+architecture_domain: Data
+company_domain: Enterprise Platform
+data_owner_org_id: ORG-TECH
+data_steward_org_id: ORG-DATAGOV
+source_of_truth: SYS-ITSM
+classification: Confidential
+risk_level: Medium
+pii_flag: "Yes"
+pii_types: Employee name and work contact details (reporter, assignee); customer details sometimes entered in ticket notes

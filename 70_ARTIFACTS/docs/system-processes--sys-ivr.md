@@ -10,11 +10,11 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_SERV_02{{"Account Maintenance &<br/>Servicing Requests"}}
+    CAP_SERV_02{{"Account Maintenance"}}
+    CAP_PAY_03{{"Cardholder Payment<br/>Management"}}
     CAP_SERV_01_01{{"Contact Center Operations"}}
-    CAP_SERV_01{{"Contact Handling & Routing"}}
     CAP_SERV_01_02{{"Contact Routing"}}
-    CAP_PAY_03{{"Payment Capture &<br/>Application"}}
+    CAP_SERV_01{{"Customer Contact<br/>Management"}}
     CAP_PAY_03_01{{"Payment Channel Capture"}}
   end
 

@@ -9,78 +9,130 @@ AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontC
 
 Boundary(b_General_management, "General management") {
   Boundary(b_General_management__Architecture_Management, "Architecture Management") {
-    System(CAP_STRAT_04, "Enterprise Architecture & Change Portfolio", "Govern the shape of the estate and the pipeline of change.", $tags="capabilities")
-    ' aac CAP_STRAT_04: company_domain="Cross-Functional Services"
+    System(CAP_STRAT_04, "Enterprise Architecture Management", "Govern the shape of the estate and the pipeline of change.", $tags="capabilities")
+    ' aac CAP_STRAT_04: company_domain=""
+  }
+  Boundary(b_General_management__Continual_Improvement, "Continual Improvement") {
+  }
+  Boundary(b_General_management__Information_Security_Management, "Information Security Management") {
+  }
+  Boundary(b_General_management__Knowledge_Management, "Knowledge Management") {
+  }
+  Boundary(b_General_management__Measurement_and_Reporting, "Measurement and Reporting") {
+  }
+  Boundary(b_General_management__Organizational_Change_Management, "Organizational Change Management") {
+  }
+  Boundary(b_General_management__Portfolio_Management, "Portfolio Management") {
+  }
+  Boundary(b_General_management__Project_Management, "Project Management") {
+  }
+  Boundary(b_General_management__Relationship_Management, "Relationship Management") {
+  }
+  Boundary(b_General_management__Risk_Management, "Risk Management") {
+  }
+  Boundary(b_General_management__Service_Financial_Management, "Service Financial Management") {
+    System(CAP_TECH_14, "Technology Financial Management", "Budget, account for and charge back the cost of technology services.", $tags="capabilities")
+    ' aac CAP_TECH_14: company_domain=""
+  }
+  Boundary(b_General_management__Strategy_Management, "Strategy Management") {
+  }
+  Boundary(b_General_management__Supplier_Management, "Supplier Management") {
+  }
+  Boundary(b_General_management__Workforce_and_Talent_Management, "Workforce and Talent Management") {
   }
 }
 Boundary(b_Service_management, "Service management") {
+  Boundary(b_Service_management__Availability_Management, "Availability Management") {
+    System(CAP_TECH_11, "Availability Management", "Design and run services to the availability the business has agreed, and show that they meet it.", $tags="capabilities")
+    ' aac CAP_TECH_11: company_domain=""
+  }
+  Boundary(b_Service_management__Business_Analysis, "Business Analysis") {
+  }
   Boundary(b_Service_management__Capacity_and_Performance_Management, "Capacity and Performance Management") {
-    System(CAP_TECH_02_02, "Capacity & Performance Management", "Ensure services meet demand and performance targets at acceptable cost.", $tags="capabilities")
-    ' aac CAP_TECH_02_02: company_domain="Technology"
-    System(CAP_TECH_02, "Platform & Infrastructure Operations", "Run the technology estate.", $tags="capabilities")
-    ' aac CAP_TECH_02: company_domain="Technology"
+    System(CAP_TECH_02_02, "Capacity Management", "Ensure services meet demand and performance targets at acceptable cost.", $tags="capabilities")
+    ' aac CAP_TECH_02_02: company_domain=""
+    System(CAP_TECH_02, "Infrastructure Management", "Run the technology estate.", $tags="capabilities")
+    ' aac CAP_TECH_02: company_domain=""
   }
   Boundary(b_Service_management__Change_Enablement, "Change Enablement") {
     System(CAP_TECH_04_01, "Change Enablement", "Authorize change with risk assessed and rollback ready.", $tags="capabilities")
-    ' aac CAP_TECH_04_01: company_domain="Technology"
+    ' aac CAP_TECH_04_01: company_domain=""
     System(CAP_TPS_06, "Client-Directed Change Management", "Intake, price, and deliver client-requested change.", $tags="capabilities")
-    ' aac CAP_TPS_06: company_domain="Cross-Functional Services"
-    System(CAP_TECH_04, "Release & Change Management", "Move change into production safely.", $tags="capabilities")
-    ' aac CAP_TECH_04: company_domain="Technology"
-  }
-  Boundary(b_Service_management__IT_Asset_Management, "IT Asset Management") {
-    System(CAP_TECH_07, "End-User Computing & Workplace Technology", "Equip and support the workforce with workplace technology.", $tags="capabilities")
-    ' aac CAP_TECH_07: company_domain="Technology"
-    System(CAP_TECH_07_01, "IT Asset Management", "Track hardware and software assets through their lifecycle and cost.", $tags="capabilities")
-    ' aac CAP_TECH_07_01: company_domain="Technology"
+    ' aac CAP_TPS_06: company_domain=""
+    System(CAP_TECH_04, "Technology Change Management", "Move change into production safely.", $tags="capabilities")
+    ' aac CAP_TECH_04: company_domain=""
   }
   Boundary(b_Service_management__Incident_Management, "Incident Management") {
     System(CAP_TECH_03_02, "Incident Management", "Restore normal service after an unplanned interruption, fast and visibly.", $tags="capabilities")
-    ' aac CAP_TECH_03_02: company_domain="Technology"
-    System(CAP_TECH_03, "Service Management & Incident Response", "Detect, triage, and resolve service incidents.", $tags="capabilities")
-    ' aac CAP_TECH_03: company_domain="Technology"
+    ' aac CAP_TECH_03_02: company_domain=""
+    System(CAP_TECH_03, "Technology Service Support", "Detect, triage, and resolve service incidents.", $tags="capabilities")
+    ' aac CAP_TECH_03: company_domain=""
+  }
+  Boundary(b_Service_management__IT_Asset_Management, "IT Asset Management") {
+    System(CAP_TECH_07_01, "IT Asset Management", "Track hardware and software assets through their lifecycle and cost.", $tags="capabilities")
+    ' aac CAP_TECH_07_01: company_domain=""
+    System(CAP_TECH_07, "Workplace Technology Management", "Equip and support the workforce with workplace technology.", $tags="capabilities")
+    ' aac CAP_TECH_07: company_domain=""
+  }
+  Boundary(b_Service_management__Monitoring_and_Event_Management, "Monitoring and Event Management") {
+    System(CAP_TECH_10, "Technology Event Management", "Watch services and infrastructure, and act on the events that matter before users notice.", $tags="capabilities")
+    ' aac CAP_TECH_10: company_domain=""
   }
   Boundary(b_Service_management__Problem_Management, "Problem Management") {
     System(CAP_TECH_03_03, "Problem Management", "Find and remove the causes of recurring incidents.", $tags="capabilities")
-    ' aac CAP_TECH_03_03: company_domain="Technology"
+    ' aac CAP_TECH_03_03: company_domain=""
   }
   Boundary(b_Service_management__Release_Management, "Release Management") {
     System(CAP_TECH_04_02, "Release Management", "Package changes into releases the business can absorb.", $tags="capabilities")
-    ' aac CAP_TECH_04_02: company_domain="Technology"
+    ' aac CAP_TECH_04_02: company_domain=""
+  }
+  Boundary(b_Service_management__Service_Catalog_Management, "Service Catalog Management") {
+    System(CAP_TECH_13, "Service Catalog Management", "Publish the technology services the business can order, and what each one includes.", $tags="capabilities")
+    ' aac CAP_TECH_13: company_domain=""
+  }
+  Boundary(b_Service_management__Service_Configuration_Management, "Service Configuration Management") {
+    System(CAP_TECH_09, "Service Configuration Management", "Keep an accurate record of the services, the configuration items they run on, and how they depend on each other.", $tags="capabilities")
+    ' aac CAP_TECH_09: company_domain=""
   }
   Boundary(b_Service_management__Service_Continuity_Management, "Service Continuity Management") {
-    System(CAP_TECH_05, "Business Continuity & Disaster Recovery", "Recover the business to committed objectives.", $tags="capabilities")
-    ' aac CAP_TECH_05: company_domain="Technology"
+    System(CAP_TECH_05, "Service Continuity Management", "Recover the business to committed objectives.", $tags="capabilities")
+    ' aac CAP_TECH_05: company_domain=""
+  }
+  Boundary(b_Service_management__Service_Design, "Service Design") {
   }
   Boundary(b_Service_management__Service_Desk, "Service Desk") {
     System(CAP_TECH_03_01, "Service Desk", "Single point of contact for users: intake, triage, and communication.", $tags="capabilities")
-    ' aac CAP_TECH_03_01: company_domain="Technology"
+    ' aac CAP_TECH_03_01: company_domain=""
+  }
+  Boundary(b_Service_management__Service_Level_Management, "Service Level Management") {
+    System(CAP_TECH_12, "Technology Service Level Management", "Agree service levels with the business for each technology service, and report against them.", $tags="capabilities")
+    ' aac CAP_TECH_12: company_domain=""
   }
   Boundary(b_Service_management__Service_Request_Management, "Service Request Management") {
     System(CAP_TECH_07_02, "Service Request Management", "Fulfill standard requests through defined, often automated, paths.", $tags="capabilities")
-    ' aac CAP_TECH_07_02: company_domain="Technology"
+    ' aac CAP_TECH_07_02: company_domain=""
   }
   Boundary(b_Service_management__Service_Validation_and_Testing, "Service Validation and Testing") {
-    System(CAP_TECH_08, "Quality Engineering & Testing", "Prove that a change does what it claims before and after it reaches production: test strategy, automation, performance, acceptance, defects, and release certification.", $tags="capabilities")
-    ' aac CAP_TECH_08: company_domain="Technology"
+    System(CAP_TECH_08, "Quality Engineering", "Prove that a change does what it claims before and after it reaches production: test strategy, automation, performance, acceptance, defects, and release certification.", $tags="capabilities")
+    ' aac CAP_TECH_08: company_domain=""
   }
 }
 Boundary(b_Technical_management, "Technical management") {
   Boundary(b_Technical_management__Deployment_Management, "Deployment Management") {
     System(CAP_TECH_04_03, "Deployment Management", "Move release components into production environments.", $tags="capabilities")
-    ' aac CAP_TECH_04_03: company_domain="Technology"
+    ' aac CAP_TECH_04_03: company_domain=""
   }
   Boundary(b_Technical_management__Infrastructure_and_Platform_Management, "Infrastructure and Platform Management") {
-    System(CAP_TECH_06, "Enterprise Integration & API Management", "Operate the integration and API estate.", $tags="capabilities")
-    ' aac CAP_TECH_06: company_domain="Technology"
-    System(CAP_TECH_02_01, "Infrastructure & Platform Management", "Provision and operate compute, storage, network, and platform services.", $tags="capabilities")
-    ' aac CAP_TECH_02_01: company_domain="Technology"
+    System(CAP_TECH_06, "Enterprise Integration Management", "Operate the integration and API estate.", $tags="capabilities")
+    ' aac CAP_TECH_06: company_domain=""
+    System(CAP_TECH_02_01, "Platform Management", "Provision and operate compute, storage, network, and platform services.", $tags="capabilities")
+    ' aac CAP_TECH_02_01: company_domain=""
   }
   Boundary(b_Technical_management__Software_Development_and_Management, "Software Development and Management") {
-    System(CAP_TECH_01_01, "Software Development & Management", "Design, build, and maintain application software through its lifecycle.", $tags="capabilities")
-    ' aac CAP_TECH_01_01: company_domain="Technology"
-    System(CAP_TECH_01, "Solution Delivery & Engineering", "Build and change software.", $tags="capabilities")
-    ' aac CAP_TECH_01: company_domain="Technology"
+    System(CAP_TECH_01_01, "Software Development", "Design, build, and maintain application software through its lifecycle.", $tags="capabilities")
+    ' aac CAP_TECH_01_01: company_domain=""
+    System(CAP_TECH_01, "Solution Delivery", "Build and change software.", $tags="capabilities")
+    ' aac CAP_TECH_01: company_domain=""
   }
 }
 

@@ -10,7 +10,7 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_ORIG_06{{"Account Establishment &<br/>Card Issuance"}}
+    CAP_ORIG_06{{"Account Establishment"}}
   end
 
   subgraph grp_Control["Control"]

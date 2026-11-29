@@ -21,6 +21,7 @@
   frequency: Realtime
   direction: Outbound
   patterns: [api-front-door]
+  core_access: Published
 
 - connection_id: queued-request
   name: Request on a queue
@@ -84,6 +85,7 @@
   frequency: Realtime
   direction: Outbound
   patterns: [event-fanout]
+  core_access: Published
 
 - connection_id: event-over-https
   name: Event over HTTPS
@@ -97,6 +99,7 @@
   frequency: Realtime
   direction: Inbound
   patterns: [api-front-door]
+  core_access: Published
 
 - connection_id: log-stream
   name: Log stream
@@ -169,6 +172,7 @@
 # chooser offers the kind first where that end is one: `target` a way in
 # from something that is not a store, `source` a way out, `both` from one
 # store to another.
+  core_access: Published
 
 - connection_id: change-data-capture
   name: Change data capture feed
@@ -182,6 +186,7 @@
   frequency: Realtime
   direction: Outbound
   datastore: source
+  core_access: Internal
 
 - connection_id: database-extract
   name: Scheduled extract
@@ -195,6 +200,7 @@
   frequency: Daily
   direction: Outbound
   datastore: source
+  core_access: Internal
 
 - connection_id: database-replica
   name: Database replica
@@ -208,6 +214,7 @@
   frequency: Realtime
   direction: Outbound
   datastore: both
+  core_access: Internal
 
 - connection_id: database-backup
   name: Backup

@@ -16,7 +16,7 @@ verbatim: `CAP-CRED` means Credit Decisioning & Portfolio Management on both
 sides, and a sentence about it means the same thing in either repository.
 
 ```
-python 50_ENGINE/tools/import_business_layer.py --from ../business-architecture
+python 50_ENGINE/tools/import_business_layer.py --from ../process-studio
 ```
 
 It runs one way, by hand rather than on every build. The business layer changes
@@ -26,7 +26,9 @@ model whenever a sibling repository changes.
 Nothing about the application or technology estate is touched. What the import
 rewrites is `10_MODEL/capabilities/`, `10_MODEL/value_streams/`,
 `10_MODEL/value_stream_stages/`, `10_MODEL/org_units/`, `10_MODEL/policies/`,
-`10_MODEL/controls/`, and the two relation files it owns.
+`10_MODEL/controls/`, `10_MODEL/business_objects/`, and the relation files it
+owns. Which store holds each business object stays here: the stores are this
+estate's.
 
 ## What arrived, and what it cost
 
@@ -37,7 +39,7 @@ rewrites is `10_MODEL/capabilities/`, `10_MODEL/value_streams/`,
 | Org units | 40 |
 | Stage-to-capability links | 139 |
 | Policies and controls | 10 and 40, the governance register. See [AAC-13](AAC-13_GOVERNANCE_LAYER.md) |
-| Capability-to-control and -policy links | 237, derived through the processes the business layer holds and this repository does not |
+| Capability-to-control and -policy links | 237, derived through the processes the business layer holds (the processes themselves came across later, with the estate side, below) |
 
 The nine capabilities and eight org units authored here were replaced, and
 every reference to them re-pointed. That mapping is a judgment and is worth
@@ -75,12 +77,12 @@ against in workshops, and what each process touches.
 
 | | |
 |---|---|
-| Processes | 210, every one Proposed, with its value stream, owner, criticality, trigger and frequency. The steps, the flows and the BPMN stay in the business repository |
-| Harvested systems | 43 that this estate did not hold, Proposed and Medium until someone who owns one says otherwise. Seventeen more are the same thing under another id and are mapped instead, eleven of them roles the layer named for a product the estate had already built or bought |
+| Processes | 264, every one Proposed, with its value stream, owner, criticality, trigger and frequency: 210 at the second import, and 54 drafted on 2026-11-25 so every capability below the domains has one. The steps, the flows and the BPMN stay in the business repository |
+| Harvested systems | 43 that this estate did not hold, Proposed and Medium until someone who owns one says otherwise; on 2026-11-25 they and the thirteen role slots the new processes named were promoted into files of their own, each with a company domain and an environment, still Proposed. Seventeen more are the same thing under another id and are mapped instead, eleven of them roles the layer named for a product the estate had already built or bought |
 | Harvested data assets | 18, each naming the system that is its source of truth |
-| What a process touches | 1,227 rows: the capabilities it supports, the systems it uses and in what role, the data it uses and how, the controls and policies on it |
-| Realizations | 242 derived: a system a process uses in the Primary role realizes what that process supports |
-| Framework placements | 259: where in BIAN, ITIL, CRI, DMBOK or APQC each capability sits, as a path in the framework's own terms |
+| What a process touches | 1,441 rows: the capabilities it supports, the systems it uses and in what role, the data it uses and how, the controls and policies on it |
+| Realizations | 296 derived: a system a process uses in the Primary role realizes what that process supports, unless the estate already says so by hand |
+| Framework placements | 288: where in BIAN, ITIL, CRI, DMBOK or APQC each capability sits, as a path in the framework's own terms, read against the framework's outline (AAC-12) |
 
 Two rules apply. **Aliases, not duplicates:** where the two
 repositories name the same system differently, `60_SOURCES/business_layer/aliases.yaml`
@@ -111,10 +113,13 @@ drafted and not agreed; planned is agreed and not built. Every capability in
 this map is proposed — it is a straw man drafted for a workshop, not a ratified
 model.
 
-## Where the tiering comes from, and what it is worth
+## Why the map has no tiers
 
-`capability_tier` — Direct, Core, Enable — arrived with the data. The executive
-view is banded by it, which can make it look more settled than it is.
+The business architecture repository bands the top of its map in three
+tiers, Direct, Core and Enable, and until 2026-11-28 Terrane carried them as
+`capability_tier` (renamed Strategic, Core and Supporting on 2026-11-23) and
+drew the capability map in those three bands. The owner dropped them on
+2026-11-28, and the field with them; the import no longer reads the column.
 
 The business architecture repository's method document describes it:
 
@@ -123,28 +128,131 @@ The business architecture repository's method document describes it:
 > no structural meaning in the metamodel beyond ordering.
 
 It is a practitioner convention, not a standard. TOGAF does not define it.
-BIZBOK does not mandate it. BIAN does not use it — that repository cites BIAN
-for service domain naming and APQC's process classification framework for the
-enabling tier, and neither of those supplies the three bands. The nearest
-formal antecedent is Porter's value chain, and that is a two-way split of
-primary and support activities rather than a three-way one. Tool vendors in
-this space ship versions of it under other names — Strategic / Core /
-Supporting, Governing / Operating / Enabling — as a convention rather than a
-defined thing.
+BIZBOK defines no tiers. BIAN does not use it: its own levels are business
+areas, business domains and service domains. The nearest formal antecedent is
+Porter's value chain, a two-way split of primary and support activities
+rather than a three-way one. Three things decided it: it carried no meaning
+the model used, by its own method's account; what it set out to show, which
+capabilities are differentiating and which are table stakes, is what
+`strategic_importance` says of each capability, which the map is colored by,
+where a tier said it coarsely of a whole domain and the two could disagree;
+and as the map's top band it read as a framework level and stood where none
+is. The map now draws the 29 domains directly, and the frameworks report
+sections its rows by `architecture_domain`, Business, Data and Technology,
+which follows which frameworks cover what.
 
-Use it to lay out a one-page view, not to decide anything. The same goes for
-`strategic_importance`. Both are judgments recorded in a straw-man model
-drafted for a workshop, and no assessment has been made of either.
+`strategic_importance` is a judgment too, recorded in a straw-man model
+drafted for a workshop, and no assessment has been made of it; the grid below
+reads importance against maturity, so its guidance is only as good as the two
+ratings it is given.
+
+## The company's own business domains
+
+A company's leadership often sees the business in a handful of words of its
+own, engagement, decisioning, fulfillment and the like, that cut across the
+map's domains rather than regroup them: credit decisioning in one, credit
+line servicing in another. The map stays as BIZBOK shapes it, and auditors
+and other technology groups keep reading it through BIAN and the other
+frameworks; the company's words go over it.
+
+It is one field. `company_domain` on a capability is its business domain,
+and a capability that names none takes its parent's. A domain of the map is
+assigned once and its capabilities follow; a capability that sits elsewhere
+says so itself, which is how one domain of the map comes to stand in two of
+the company's. Remapping the company is editing the domains' values, not
+every capability's, in the app's form, in the workbook or in the YAML. The
+inherited value is worked out when a view is drawn and never written onto
+the record (`50_ENGINE/terrane/rollup.py`).
+
+`company_domains` in `10_MODEL/model.yaml` lists them in the order the
+company reads them, each a name or a name with a line on what it means:
+
+```yaml
+company_domains:
+  - Engagement
+  - name: Decisioning
+    description: Who gets credit, on what terms, and when it changes
+  - Fulfillment
+```
+
+With the list, Capability Map by Business Domain reads in that order, the
+form and the workbook offer the names rather than take one typed, and two
+warnings say what a remap left behind: `company_domain.unknown`, a
+capability naming a domain the list lacks, and
+`capability.no_company_domain`, a level-1 capability in none, by its own
+value or a parent's. Without the list, a business domain is whatever the
+capabilities say, and nothing is asked.
+
+In the card issuer the field arrives with the business layer, written on
+every capability in the source; the import writes it only where a
+capability differs from its parent, so 42 of the 266 say one: the 29 domains
+and 13 that sit elsewhere, Account Maintenance in Servicing while its
+domain, Card Account Management, is in Card Operations. Twelve domains are
+listed. Eleven of the thirteen sit under Card Operations' four domains, which
+hold no other level-1 capability, so the map draws eleven bands; that is a
+finding about the source's assignment, not a gap in the drawing.
+
+The editable exports (ArchiMate, draw.io, C4-PlantUML) write the business
+domain a capability names itself, not the one it takes, so a round trip
+leaves the record as thin as it was; Structurizr's groups, search and the
+drawings use the inherited one.
+
+## Assessing a capability
+
+The business repository's method (BA-03 sections 4 and 6) keeps two axes apart
+and draws a heat map of one thing at a time. Terrane follows it.
+
+**Maturity is rated by the capability's owner, on evidence, and the map is
+unrated until they do.** `maturity_level` runs from 0 None (not performed)
+through 1 Initial, 2 Repeatable, 3 Defined and 4 Managed to 5 Optimized, each
+level with the evidence BA-03 section 4.1 asks for, and `maturity_basis` says
+what the rating rests on. Nothing here drafts a rating: a rating needs evidence
+the model does not hold (whether a procedure is followed, measured, improved),
+and a plausible number in every box is worse than an honest gray map. A rating
+is set one capability at a time, in the record editor or a reviewer's workbook,
+never on many at once. The checks are `capability.maturity_scale` (an error)
+and `capability.maturity_no_basis` (AAC-02).
+
+**The other axes are facts the model already holds**, worked out each time a
+view or workbook asks (AAC-04): system coverage through the processes that
+support a capability (BA-05 section 2.1; Full says a system is present, not
+that it serves well, which is fit and is assessed), process risk, duplication
+(how many systems realize it; BA-05 section 5.2 warns that two systems serving
+different clients under contract are a boundary, not a duplicate) and
+investment (open work packages changing a system that realizes it). On the
+card issuer coverage reads Full on every level-1 capability, because every
+process the business repository imports names the system that performs it;
+the view says so rather than claiming the business is covered.
+
+**Importance against maturity** places each capability on BA-03 section 4.3's
+grid: Invest and Protect for what the business competes on, Remediate and
+Sustain for what it must do well, Buy or outsource and Rationalize for what
+must simply work, low maturity being 0 to 2 and high 3 to 5. Importance's two
+values from other methods read as the nearer row, Advantage as
+Differentiating and Parity as Essential. A capability is Not rated until both
+axes are.
+
+The workbook `terrane export excel` writes and the one `terrane pack --excel`
+sends carry the rating and its basis as columns to fill, the rating offered as
+a list of the six levels, and the worked-out axes beside each capability's
+frameworks, read-only and dropped when the workbook comes back.
 
 ## The views
 
 | View | What it answers |
 |---|---|
-| `capability-map` | All 142 level-1 capabilities in their 22 domains, banded Direct / Core / Enable, on one page |
+| `capability-map` | All 169 level-1 capabilities in their 29 domains, on one page |
+| `capability-rollup` | The same capabilities as the company sees itself: a band for each of its business domains, in its order, the map's domains in each |
 | `frameworks` | Every framework against every domain: how firmly each domain follows it, and how many of its capabilities are placed in it |
 | `value-streams` | The nine streams and their stages, in order, each with its exit criterion |
 | `value-stream-capabilities` | One stream, its stages, and what each stage depends on |
 | `capability-realization` | Which systems realize which capabilities — drawn from the systems outward, so only realized capabilities appear |
+| `capability-maturity` | The map colored by maturity, gray while unrated |
+| `capability-coverage` | The map colored by system coverage |
+| `capability-risk` | The map colored by the highest risk of each capability's processes |
+| `capability-duplication` | The map colored by how many systems realize each capability |
+| `capability-investment` | The map colored by the open work packages reaching each capability |
+| `capability-assessment` | Each capability in its band of the importance-against-maturity grid |
 
 A capability map has no arrows on it. The nesting is the structure, and
 dependencies between capabilities belong in a process model rather than on

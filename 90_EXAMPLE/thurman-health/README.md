@@ -25,13 +25,13 @@ none of those was written for a card issuer only.
   Privacy, Security and Breach Notification rules, business associates, records
   retention, Joint Commission patient safety goals, patient access, and state
   cancer reporting, with where the estate enforces each.
-- **A business layer.** A two-level capability map of thirty-three
+- **A business layer.** A two-level capability map of thirty-four
   capabilities, three value streams (emergency care, order to result, cancer
   care) with their stages, nine processes, ten actors and three flows (a lab
   result, an admission, a charge to its remittance).
 
-Thirty-one systems, fifty interfaces, 249 entities and 458 relationships in
-all, and thirty-three views.
+Thirty-one systems, fifty interfaces, 293 entities and 525 relationships in
+all, and thirty-five views.
 
 ## How it is held
 
@@ -40,7 +40,7 @@ The estate is a root of its own, beside the repository's:
 | | |
 |---|---|
 | `10_MODEL/` | The model, laid out as the sample's is |
-| `30_VIEWS/` | Thirty-three views. Thirty-two are shipped views copied unchanged, and a test holds them byte for byte to the originals; `cancer-care-capabilities` is the shipped value-stream view pointed at cancer care |
+| `30_VIEWS/` | Thirty-five views. Thirty-four are shipped views copied unchanged, and a test holds them byte for byte to the originals; `cancer-care-capabilities` is the shipped value-stream view pointed at cancer care |
 | `library/` | A library of its own, named in `library_paths`: the two connection kinds a hospital has and a card issuer does not, an HL7 v2 feed and a DICOM transfer. With them, every interface in the estate is of a kind |
 
 It holds no copy of the shipped library. `shipped_library: ../..` in

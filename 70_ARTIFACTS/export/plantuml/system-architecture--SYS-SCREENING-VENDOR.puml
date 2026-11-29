@@ -14,12 +14,18 @@ AddRelTag("private-egress", $legendText="Private path to a vendor")
 AddRelTag("sign-on-federation", $legendText="Sign-on federation")
 
 Boundary(b_Data_Asset, "Data Asset") {
+  SystemDb(DA_CMDB, "Configuration management database", "Hardware, software and cloud resources and the services they make up, each with its owner, the person an endpoint is assigned to, its environment, relationships and lifecycle dates. Incident, change, vulnerability and technology cost management all key off it.", $tags="data_assets")
+  ' aac DA_CMDB: company_domain="Enterprise Platform"
   SystemDb(DA_DISPUTES_VENDOR_FEED, "Dispute Management Platform vendor feed", "Landed vendor extract from Pegasystems.", $tags="data_assets")
   ' aac DA_DISPUTES_VENDOR_FEED: company_domain="Servicing"
   SystemDb(DA_MODEL_FEAT, "Model feature store", "Curated features and scores for credit, fraud, and collections models.", $tags="data_assets")
   ' aac DA_MODEL_FEAT: company_domain=""
   SystemDb(DA_SCREENING_OUTCOMES, "NICE Actimize Screening outcomes", "What the vendor decided and why, landed our side. Held because a decision we cannot explain is a decision we cannot defend.", $tags="data_assets")
   ' aac DA_SCREENING_OUTCOMES: company_domain="Risk and Compliance"
+  SystemDb(DA_SECURITY_EVENT_LOG, "Security event and incident log", "Audit logs collected from the estate and from bought services, the alerts correlated from them, and each security incident's triage, containment and closure record. The security operations center works from it; incident response, forensics and breach notification decisions rely on it.", $tags="data_assets")
+  ' aac DA_SECURITY_EVENT_LOG: company_domain="Enterprise Platform"
+  SystemDb(DA_ACCESS_ENTITLEMENT, "Workforce identity and entitlement record", "Every workforce identity and service account, the roles and entitlements it holds in each application, who requested and approved each grant, and the result of the last access certification. Information Security governs it; managers certify against it, and Internal Audit and examiners test from it.", $tags="data_assets")
+  ' aac DA_ACCESS_ENTITLEMENT: company_domain="Enterprise Platform"
 }
 Boundary(b_System, "System") {
   System(SYS_DATA_INGEST, "Enterprise Data Ingestion Hub", "Landing zone and ingestion orchestration for inbound file and event feeds before they reach the warehouse. Built with Service Bus · Snowflake Data Cloud.", $tags="systems")
@@ -85,6 +91,12 @@ Rel(SYS_SCREENING_VENDOR, DA_SCREENING_OUTCOMES, "Write")
 ' aac rel: source="SYS_SCREENING_VENDOR"; target="DA_SCREENING_OUTCOMES"; label="Write"; relation="system_reads_writes"; operation="Write"
 Rel(SYS_DATA_INGEST, DA_SCREENING_OUTCOMES, "Read")
 ' aac rel: source="SYS_DATA_INGEST"; target="DA_SCREENING_OUTCOMES"; label="Read"; relation="system_reads_writes"; operation="Read"
+Rel(SYS_SIEM, DA_ACCESS_ENTITLEMENT, "Read")
+' aac rel: source="SYS_SIEM"; target="DA_ACCESS_ENTITLEMENT"; label="Read"; relation="system_reads_writes"; operation="Read"
+Rel(SYS_SIEM, DA_CMDB, "Read")
+' aac rel: source="SYS_SIEM"; target="DA_CMDB"; label="Read"; relation="system_reads_writes"; operation="Read"
+Rel(SYS_SIEM, DA_SECURITY_EVENT_LOG, "ReadWrite")
+' aac rel: source="SYS_SIEM"; target="DA_SECURITY_EVENT_LOG"; label="ReadWrite"; relation="system_reads_writes"; operation="ReadWrite"
 Rel(SYS_DATA_INGEST, DA_MODEL_FEAT, "ReadWrite")
 ' aac rel: source="SYS_DATA_INGEST"; target="DA_MODEL_FEAT"; label="ReadWrite"; relation="system_reads_writes"; operation="ReadWrite"
 

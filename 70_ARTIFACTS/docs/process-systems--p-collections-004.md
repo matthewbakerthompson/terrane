@@ -11,7 +11,7 @@ flowchart LR
   subgraph grp_Capability["Capability"]
     direction LR
     CAP_COLL_04{{"Charge-off Processing"}}
-    CAP_FIN_01{{"General Ledger & Financial<br/>Close"}}
+    CAP_FIN_01{{"General Ledger Management"}}
   end
 
   subgraph grp_Control["Control"]

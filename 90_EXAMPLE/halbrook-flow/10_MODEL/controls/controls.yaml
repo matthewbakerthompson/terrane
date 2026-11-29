@@ -1,0 +1,112 @@
+# Halbrook's control register: an obligation with a mechanism. Which systems
+# enforce each one is in `relations/governance.yaml`. Two are the ones an
+# SAP program adds to a manufacturer's usual register: the review that keeps
+# an extension of the ERP out of its core, and the person who approves what
+# the failure model proposes.
+
+- control_id: CTL-SOX-CHANGE
+  name: Change management for in-scope systems
+  description: >
+    Every change to a system in scope for financial reporting is approved,
+    tested and moved by someone other than its author.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Governance
+  abstraction_level: Conceptual
+  control_type: Preventive
+  frequency: Per event
+  regulatory_framework: SOX ITGC
+  policy_id: POL-FINANCIAL-CONTROLS
+  owner_org_id: ORG-IT
+
+- control_id: CTL-SOD
+  name: Segregation of duties
+  description: >
+    No role can both create a vendor and pay it, or both change a price and
+    approve the order it applies to; conflicts are checked when a role is
+    granted.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Governance
+  abstraction_level: Conceptual
+  control_type: Preventive
+  frequency: Per event
+  regulatory_framework: SOX ITGC
+  policy_id: POL-FINANCIAL-CONTROLS
+  owner_org_id: ORG-SECURITY
+
+- control_id: CTL-ACCESS-CERT
+  name: Quarterly access certification
+  description: >
+    Every user's access to an in-scope system is certified by their manager
+    each quarter.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Governance
+  abstraction_level: Conceptual
+  control_type: Detective
+  frequency: Quarterly
+  regulatory_framework: SOX ITGC
+  policy_id: POL-INFOSEC
+  owner_org_id: ORG-SECURITY
+
+- control_id: CTL-EXPORT-SCREENING
+  name: Restricted party and export screening
+  description: >
+    Every order and delivery is screened against restricted-party lists and
+    the product's export classification before release.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Governance
+  abstraction_level: Conceptual
+  control_type: Preventive
+  frequency: Per event
+  regulatory_framework: EAR Part 744
+  policy_id: POL-TRADE
+  owner_org_id: ORG-TRADE
+
+- control_id: CTL-EXTENSION-REVIEW
+  name: Extension review at the architecture board
+  description: >
+    Every extension of the ERP is reviewed before it is built for where it
+    runs and how it reaches the core: beside it on BTP, through released APIs,
+    or the board's recorded exception.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Governance
+  abstraction_level: Conceptual
+  control_type: Preventive
+  frequency: Per event
+  policy_id: POL-ARCHITECTURE
+  owner_org_id: ORG-EA
+
+- control_id: CTL-AI-HUMAN-REVIEW
+  name: A person approves what a model proposes
+  description: >
+    A service order proposed by a model is dispatched only when a planner
+    approves it; approvals and rejections are logged and feed the model's
+    review.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Governance
+  abstraction_level: Conceptual
+  control_type: Preventive
+  frequency: Per event
+  regulatory_framework: NIST AI RMF MANAGE 2
+  policy_id: POL-RESPONSIBLE-AI
+  owner_org_id: ORG-SERVICE
+
+- control_id: CTL-MODEL-MONITORING
+  name: Model performance monitoring
+  description: >
+    A model's precision and drift are measured monthly against what
+    technicians found, and a model below its threshold is withdrawn.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Governance
+  abstraction_level: Conceptual
+  control_type: Detective
+  frequency: Monthly
+  regulatory_framework: NIST AI RMF MEASURE 2
+  policy_id: POL-RESPONSIBLE-AI
+  owner_org_id: ORG-DATA

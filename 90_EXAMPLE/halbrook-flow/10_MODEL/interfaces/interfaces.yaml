@@ -1,0 +1,1128 @@
+# Halbrook's interfaces, today's and the target's.
+#
+# Today every application reaches ECC through PI/PO: remote function calls,
+# IDocs and files. The target reaches a clean S/4HANA through Integration
+# Suite, by its released APIs and the IDocs it still supports, or hears it
+# by its business events on Advanced Event Mesh. The two sets share the
+# model: today's are Active and leave with ECC and PI/PO, the target's are
+# Planned, and the views say which is which by status.
+#
+# Three are deliberate findings of the clean-core check: the portal's direct
+# call on S/4HANA, which goes around the integration platform; and the
+# plants' production order replica, which reads the core's tables and does
+# not go through the platform either. Every interface is of a connection
+# kind, shipped or Halbrook's own (`library/24_CONNECTIONS/`).
+
+# --- today: everything through PI/PO into ECC ----------------------------------
+
+- interface_id: INT-CPQ-PIPO
+  name: CPQ to PI/PO, won quotes
+  description: A won quote, sent to become a sales order.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Sales
+  source_system_id: SYS-CPQ
+  target_system_id: SYS-PIPO
+  owner_org_id: ORG-INTEGRATION
+  protocol: HTTPS
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Confidential
+
+- interface_id: INT-PIPO-ECC-ORDERS
+  name: PI/PO to ECC, sales orders by BAPI
+  description: Sales orders created and changed in ECC by its BAPI.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Sales
+  source_system_id: SYS-PIPO
+  target_system_id: SYS-ECC
+  owner_org_id: ORG-INTEGRATION
+  protocol: RFC
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: SNC
+  data_classification: Confidential
+
+- interface_id: INT-PORTAL-PIPO
+  name: Distributor Portal to PI/PO
+  description: Orders, price and availability requests from distributors.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Sales
+  source_system_id: SYS-DISTRIBUTOR-PORTAL
+  target_system_id: SYS-PIPO
+  owner_org_id: ORG-INTEGRATION
+  protocol: HTTPS
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Confidential
+
+- interface_id: INT-PIPO-ECC-AVAILABILITY
+  name: PI/PO to ECC, price and availability
+  description: Price, stock and a promised date for a material and a customer.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Sales
+  source_system_id: SYS-PIPO
+  target_system_id: SYS-ECC
+  owner_org_id: ORG-INTEGRATION
+  protocol: RFC
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: SNC
+  data_classification: Confidential
+
+- interface_id: INT-EDI-PIPO
+  name: EDI Gateway to PI/PO, distributor orders
+  description: Distributor purchase orders, translated from X12.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Sales
+  source_system_id: SYS-EDI
+  target_system_id: SYS-PIPO
+  owner_org_id: ORG-INTEGRATION
+  protocol: HTTPS
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Confidential
+
+- interface_id: INT-PIPO-ECC-EDI
+  name: PI/PO to ECC, order IDocs
+  description: Distributor orders posted as ORDERS IDocs.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Sales
+  source_system_id: SYS-PIPO
+  target_system_id: SYS-ECC
+  owner_org_id: ORG-INTEGRATION
+  protocol: IDoc
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Event
+  auth_method: SNC
+  data_classification: Confidential
+
+- interface_id: INT-ECC-PIPO-PRODORDERS
+  name: ECC to PI/PO, production orders
+  description: Released production orders.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Manufacturing
+  source_system_id: SYS-ECC
+  target_system_id: SYS-PIPO
+  owner_org_id: ORG-INTEGRATION
+  protocol: IDoc
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Event
+  auth_method: SNC
+  data_classification: Confidential
+
+- interface_id: INT-PIPO-MES-PRODORDERS
+  name: PI/PO to Plant MES, production orders
+  description: Production orders delivered to the plants.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Manufacturing
+  source_system_id: SYS-PIPO
+  target_system_id: SYS-MES
+  owner_org_id: ORG-INTEGRATION
+  protocol: HTTPS
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Internal
+
+- interface_id: INT-MES-PIPO-CONFIRM
+  name: Plant MES to PI/PO, confirmations
+  description: Yields, scrap and goods movements from the line.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Manufacturing
+  source_system_id: SYS-MES
+  target_system_id: SYS-PIPO
+  owner_org_id: ORG-INTEGRATION
+  protocol: HTTPS
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Internal
+
+- interface_id: INT-PIPO-ECC-CONFIRM
+  name: PI/PO to ECC, confirmations
+  description: Production confirmations posted to ECC.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Manufacturing
+  source_system_id: SYS-PIPO
+  target_system_id: SYS-ECC
+  owner_org_id: ORG-INTEGRATION
+  protocol: IDoc
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Event
+  auth_method: SNC
+  data_classification: Internal
+
+- interface_id: INT-PLM-PIPO-BOM
+  name: Teamcenter to PI/PO, released BOMs
+  description: Released engineering BOMs and material masters.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Engineering
+  source_system_id: SYS-PLM
+  target_system_id: SYS-PIPO
+  owner_org_id: ORG-INTEGRATION
+  protocol: HTTPS
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Confidential
+
+- interface_id: INT-PIPO-ECC-BOM
+  name: PI/PO to ECC, BOM and material IDocs
+  description: BOMs and materials posted as IDocs.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Engineering
+  source_system_id: SYS-PIPO
+  target_system_id: SYS-ECC
+  owner_org_id: ORG-INTEGRATION
+  protocol: IDoc
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Event
+  auth_method: SNC
+  data_classification: Confidential
+
+- interface_id: INT-BW-ECC-EXTRACT
+  name: BW from ECC, extractors
+  description: Nightly extraction of sales, billing and production data.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Analytics
+  source_system_id: SYS-BW
+  target_system_id: SYS-ECC
+  owner_org_id: ORG-DATA
+  protocol: RFC
+  direction: Outbound
+  frequency: Daily
+  integration_style: Request-response
+  auth_method: SNC
+  data_classification: Confidential
+
+- interface_id: INT-APO-ECC-CIF
+  name: APO to ECC, core interface
+  description: The released demand plan, as planned independent requirements.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Supply Chain
+  source_system_id: SYS-APO
+  target_system_id: SYS-ECC
+  owner_org_id: ORG-SUPPLY-CHAIN
+  protocol: RFC
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: SNC
+  data_classification: Internal
+
+- interface_id: INT-ECC-PIPO-DELIVERIES
+  name: ECC to PI/PO, deliveries
+  description: Outbound deliveries to pick and to tender.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Supply Chain
+  source_system_id: SYS-ECC
+  target_system_id: SYS-PIPO
+  owner_org_id: ORG-INTEGRATION
+  protocol: IDoc
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Event
+  auth_method: SNC
+  data_classification: Internal
+
+- interface_id: INT-PIPO-WMS
+  name: PI/PO to Legacy WMS, deliveries
+  description: Deliveries to pick, as a file every fifteen minutes.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Supply Chain
+  source_system_id: SYS-PIPO
+  target_system_id: SYS-WMS
+  owner_org_id: ORG-INTEGRATION
+  protocol: FileTransfer
+  direction: Outbound
+  frequency: Hourly
+  integration_style: Batch
+  auth_method: MutualTLS
+  data_classification: Internal
+
+- interface_id: INT-WMS-PIPO-GOODSISSUE
+  name: Legacy WMS to PI/PO, goods issues
+  description: Picked and shipped quantities back.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Supply Chain
+  source_system_id: SYS-WMS
+  target_system_id: SYS-PIPO
+  owner_org_id: ORG-INTEGRATION
+  protocol: FileTransfer
+  direction: Outbound
+  frequency: Hourly
+  integration_style: Batch
+  auth_method: MutualTLS
+  data_classification: Internal
+
+- interface_id: INT-PIPO-ECC-GOODSISSUE
+  name: PI/PO to ECC, goods issues
+  description: Goods issues posted to the deliveries.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Supply Chain
+  source_system_id: SYS-PIPO
+  target_system_id: SYS-ECC
+  owner_org_id: ORG-INTEGRATION
+  protocol: IDoc
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Event
+  auth_method: SNC
+  data_classification: Internal
+
+- interface_id: INT-PIPO-TMS
+  name: PI/PO to Transportation Management
+  description: Deliveries to tender to carriers.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Supply Chain
+  source_system_id: SYS-PIPO
+  target_system_id: SYS-TMS
+  owner_org_id: ORG-INTEGRATION
+  protocol: HTTPS
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Internal
+
+- interface_id: INT-ECC-TAX
+  name: ECC to Vertex, tax
+  description: Tax determined for an order or an invoice.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Finance
+  source_system_id: SYS-ECC
+  target_system_id: SYS-TAX
+  owner_org_id: ORG-FINANCE
+  protocol: HTTPS
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Confidential
+
+- interface_id: INT-SF-PIPO-EMPLOYEES
+  name: SuccessFactors to PI/PO, employees
+  description: Employees and organization changes.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Enterprise
+  source_system_id: SYS-SUCCESSFACTORS
+  target_system_id: SYS-PIPO
+  owner_org_id: ORG-PEOPLE
+  protocol: HTTPS
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Restricted
+
+- interface_id: INT-PIPO-ECC-EMPLOYEES
+  name: PI/PO to ECC, employee IDocs
+  description: Employees for cost centers and time recording.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Enterprise
+  source_system_id: SYS-PIPO
+  target_system_id: SYS-ECC
+  owner_org_id: ORG-PEOPLE
+  protocol: IDoc
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Event
+  auth_method: SNC
+  data_classification: Restricted
+
+- interface_id: INT-ARIBA-PIPO
+  name: Ariba to PI/PO, requisitions
+  description: Approved requisitions to become purchase orders.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Supply Chain
+  source_system_id: SYS-ARIBA
+  target_system_id: SYS-PIPO
+  owner_org_id: ORG-INTEGRATION
+  protocol: HTTPS
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Confidential
+
+- interface_id: INT-PIPO-ECC-PURCHASING
+  name: PI/PO to ECC, purchase order IDocs
+  description: Purchase orders created from Ariba requisitions.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Supply Chain
+  source_system_id: SYS-PIPO
+  target_system_id: SYS-ECC
+  owner_org_id: ORG-INTEGRATION
+  protocol: IDoc
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Event
+  auth_method: SNC
+  data_classification: Confidential
+
+- interface_id: INT-SALESCLOUD-PIPO
+  name: Sales Cloud to PI/PO, customers
+  description: New accounts, to become customers.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Sales
+  source_system_id: SYS-SALES-CLOUD
+  target_system_id: SYS-PIPO
+  owner_org_id: ORG-INTEGRATION
+  protocol: HTTPS
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Confidential
+
+- interface_id: INT-PIPO-ECC-CUSTOMERS
+  name: PI/PO to ECC, customer IDocs
+  description: Customers created from accounts.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Sales
+  source_system_id: SYS-PIPO
+  target_system_id: SYS-ECC
+  owner_org_id: ORG-INTEGRATION
+  protocol: IDoc
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Event
+  auth_method: SNC
+  data_classification: Confidential
+
+- interface_id: INT-FSM-PIPO-CLAIMS
+  name: Field Service to PI/PO, claims
+  description: Work orders closed against a warranted unit.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Service
+  source_system_id: SYS-FIELD-SERVICE
+  target_system_id: SYS-PIPO
+  owner_org_id: ORG-SERVICE
+  protocol: HTTPS
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Confidential
+
+- interface_id: INT-PIPO-ECC-WARRANTY
+  name: PI/PO to ECC Warranty Claims
+  description: Claims registered in the custom transactions.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Service
+  source_system_id: SYS-PIPO
+  target_system_id: SYS-ECC-WARRANTY
+  owner_org_id: ORG-SERVICE
+  protocol: RFC
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: SNC
+  data_classification: Confidential
+
+- interface_id: INT-SIGNAVIO-ECC
+  name: Signavio from ECC, event log extraction
+  description: >
+    Order-to-cash and procure-to-pay change logs, extracted weekly for process
+    mining.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Enterprise
+  source_system_id: SYS-SIGNAVIO
+  target_system_id: SYS-ECC
+  owner_org_id: ORG-EA
+  protocol: RFC
+  direction: Outbound
+  frequency: Weekly
+  integration_style: Request-response
+  auth_method: SNC
+  data_classification: Confidential
+
+- interface_id: INT-TELEMETRY-FSM
+  name: Telemetry to Field Service, alarms
+  description: A threshold crossed on a connected pump, raised as an alarm.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Service
+  source_system_id: SYS-TELEMETRY
+  target_system_id: SYS-FIELD-SERVICE
+  owner_org_id: ORG-SERVICE
+  protocol: HTTPS
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Internal
+
+# --- the target: Integration Suite and business events into a clean S/4HANA ----
+
+- interface_id: INT-CPQ-CPI
+  name: CPQ to Integration Suite, won quotes
+  description: A won quote, sent to become a sales order.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Sales
+  source_system_id: SYS-CPQ
+  target_system_id: SYS-INTEGRATION-SUITE
+  owner_org_id: ORG-INTEGRATION
+  protocol: HTTPS
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Confidential
+
+- interface_id: INT-CPI-S4-ORDERS
+  name: Integration Suite to S/4HANA, sales order API
+  description: Sales orders created through S/4HANA's released sales order API.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Sales
+  source_system_id: SYS-INTEGRATION-SUITE
+  target_system_id: SYS-S4HANA
+  owner_org_id: ORG-INTEGRATION
+  protocol: OData
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Confidential
+
+- interface_id: INT-PORTAL-CPI
+  name: Distributor Portal to Integration Suite, orders
+  description: Distributor orders and their status.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Sales
+  source_system_id: SYS-DISTRIBUTOR-PORTAL
+  target_system_id: SYS-INTEGRATION-SUITE
+  owner_org_id: ORG-INTEGRATION
+  protocol: HTTPS
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Confidential
+
+- interface_id: INT-PORTAL-S4-AVAILABILITY
+  name: Distributor Portal to S/4HANA, price and availability
+  description: >
+    Price and availability called directly on S/4HANA's released API, for the
+    portal's response time. Through a published interface, so clean; around
+    the integration platform, so reported, and the change request that would
+    move it behind the platform was deferred to after go-live.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Sales
+  source_system_id: SYS-DISTRIBUTOR-PORTAL
+  target_system_id: SYS-S4HANA
+  owner_org_id: ORG-INTEGRATION
+  protocol: OData
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Confidential
+
+- interface_id: INT-EDI-CPI
+  name: EDI Gateway to Integration Suite, distributor orders
+  description: Distributor purchase orders, translated from X12.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Sales
+  source_system_id: SYS-EDI
+  target_system_id: SYS-INTEGRATION-SUITE
+  owner_org_id: ORG-INTEGRATION
+  protocol: HTTPS
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Confidential
+
+- interface_id: INT-CPI-S4-EDI
+  name: Integration Suite to S/4HANA, order IDocs
+  description: >
+    Distributor orders posted as IDocs: a classic interface S/4HANA still
+    supports, kept until the partners move.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Sales
+  source_system_id: SYS-INTEGRATION-SUITE
+  target_system_id: SYS-S4HANA
+  owner_org_id: ORG-INTEGRATION
+  protocol: IDoc
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Event
+  auth_method: SNC
+  data_classification: Confidential
+
+- interface_id: INT-S4-MESH-EVENTS
+  name: S/4HANA to Event Mesh, business events
+  description: >
+    Production orders released, deliveries created, service orders changed,
+    published as they happen.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Integration
+  source_system_id: SYS-S4HANA
+  target_system_id: SYS-EVENT-MESH
+  owner_org_id: ORG-INTEGRATION
+  protocol: AMQP
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Event
+  auth_method: OAuth2
+  data_classification: Confidential
+
+- interface_id: INT-MESH-MES-PRODORDERS
+  name: Event Mesh to Plant MES, production orders
+  description: The plants subscribe to released production orders.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Manufacturing
+  source_system_id: SYS-EVENT-MESH
+  target_system_id: SYS-MES
+  owner_org_id: ORG-INTEGRATION
+  protocol: AMQP
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Event
+  auth_method: OAuth2
+  data_classification: Internal
+
+- interface_id: INT-MES-CPI-CONFIRM
+  name: Plant MES to Integration Suite, confirmations
+  description: Yields, scrap and goods movements from the line.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Manufacturing
+  source_system_id: SYS-MES
+  target_system_id: SYS-INTEGRATION-SUITE
+  owner_org_id: ORG-INTEGRATION
+  protocol: HTTPS
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Internal
+
+- interface_id: INT-CPI-S4-CONFIRM
+  name: Integration Suite to S/4HANA, confirmation API
+  description: Confirmations posted through the released API.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Manufacturing
+  source_system_id: SYS-INTEGRATION-SUITE
+  target_system_id: SYS-S4HANA
+  owner_org_id: ORG-INTEGRATION
+  protocol: OData
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Internal
+
+- interface_id: INT-S4-MES-REPLICA
+  name: S/4HANA to Plant MES, production order replica
+  description: >
+    The plants' reporting kept reading production orders off a replica of the
+    ERP's tables, as it did from ECC, until the event feed is proven at all
+    four plants. Reaching into the core's tables is what clean core rules out,
+    and the check says so.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Manufacturing
+  source_system_id: SYS-S4HANA
+  target_system_id: SYS-MES
+  owner_org_id: ORG-OPERATIONS
+  protocol: Replication
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Event
+  auth_method: MutualTLS
+  data_classification: Internal
+
+- interface_id: INT-PLM-CPI-BOM
+  name: Teamcenter to Integration Suite, released BOMs
+  description: Released engineering BOMs and material masters.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Engineering
+  source_system_id: SYS-PLM
+  target_system_id: SYS-INTEGRATION-SUITE
+  owner_org_id: ORG-INTEGRATION
+  protocol: HTTPS
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Confidential
+
+- interface_id: INT-CPI-MDG-MATERIALS
+  name: Integration Suite to MDG, materials
+  description: >
+    New materials from engineering, into governance before anything else sees
+    them.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Engineering
+  source_system_id: SYS-INTEGRATION-SUITE
+  target_system_id: SYS-MDG
+  owner_org_id: ORG-DATA
+  protocol: OData
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Confidential
+
+- interface_id: INT-MDG-CPI-DISTRIBUTE
+  name: MDG to Integration Suite, approved master data
+  description: Approved materials, customers and suppliers, distributed.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Analytics
+  source_system_id: SYS-MDG
+  target_system_id: SYS-INTEGRATION-SUITE
+  owner_org_id: ORG-DATA
+  protocol: HTTPS
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Confidential
+
+- interface_id: INT-CPI-S4-MASTER
+  name: Integration Suite to S/4HANA, master data API
+  description: Approved master data posted through the released APIs.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Analytics
+  source_system_id: SYS-INTEGRATION-SUITE
+  target_system_id: SYS-S4HANA
+  owner_org_id: ORG-DATA
+  protocol: OData
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Confidential
+
+- interface_id: INT-DATASPHERE-S4
+  name: Datasphere from S/4HANA, released views
+  description: >
+    Replication from S/4HANA's released extraction views. Direct by design, as
+    SAP's analytics platform reads its ERP; the interface records the pattern
+    it applies, which is the decision.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Analytics
+  source_system_id: SYS-DATASPHERE
+  target_system_id: SYS-S4HANA
+  owner_org_id: ORG-DATA
+  protocol: OData
+  direction: Outbound
+  frequency: Hourly
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Confidential
+  patterns: [analytics-landing-zone]
+
+- interface_id: INT-IBP-CPI
+  name: IBP to Integration Suite, plans
+  description: The released supply plan.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Supply Chain
+  source_system_id: SYS-IBP
+  target_system_id: SYS-INTEGRATION-SUITE
+  owner_org_id: ORG-SUPPLY-CHAIN
+  protocol: HTTPS
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Internal
+
+- interface_id: INT-CPI-S4-PLANS
+  name: Integration Suite to S/4HANA, planned requirements
+  description: Planned independent requirements through the released API.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Supply Chain
+  source_system_id: SYS-INTEGRATION-SUITE
+  target_system_id: SYS-S4HANA
+  owner_org_id: ORG-SUPPLY-CHAIN
+  protocol: OData
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Internal
+
+- interface_id: INT-CPI-TMS
+  name: Integration Suite to Transportation Management
+  description: Deliveries to tender, from S/4HANA's delivery events.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Supply Chain
+  source_system_id: SYS-INTEGRATION-SUITE
+  target_system_id: SYS-TMS
+  owner_org_id: ORG-INTEGRATION
+  protocol: HTTPS
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Internal
+
+- interface_id: INT-MESH-CPI-DELIVERIES
+  name: Event Mesh to Integration Suite, deliveries
+  description: Delivery events routed on to transportation.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Supply Chain
+  source_system_id: SYS-EVENT-MESH
+  target_system_id: SYS-INTEGRATION-SUITE
+  owner_org_id: ORG-INTEGRATION
+  protocol: AMQP
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Event
+  auth_method: OAuth2
+  data_classification: Internal
+
+- interface_id: INT-CPI-TAX
+  name: Integration Suite to Vertex, tax
+  description: Tax for S/4HANA's orders and invoices, through the platform's adapter.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Finance
+  source_system_id: SYS-INTEGRATION-SUITE
+  target_system_id: SYS-TAX
+  owner_org_id: ORG-FINANCE
+  protocol: HTTPS
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Confidential
+
+- interface_id: INT-S4-CPI-TAX
+  name: S/4HANA to Integration Suite, tax requests
+  description: Tax requests from pricing and billing.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Finance
+  source_system_id: SYS-S4HANA
+  target_system_id: SYS-INTEGRATION-SUITE
+  owner_org_id: ORG-FINANCE
+  protocol: OData
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Confidential
+
+- interface_id: INT-SF-CPI-EMPLOYEES
+  name: SuccessFactors to Integration Suite, employees
+  description: Employees and organization changes.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Enterprise
+  source_system_id: SYS-SUCCESSFACTORS
+  target_system_id: SYS-INTEGRATION-SUITE
+  owner_org_id: ORG-PEOPLE
+  protocol: HTTPS
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Restricted
+
+- interface_id: INT-CPI-S4-EMPLOYEES
+  name: Integration Suite to S/4HANA, employees
+  description: Employees for cost centers and time.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Enterprise
+  source_system_id: SYS-INTEGRATION-SUITE
+  target_system_id: SYS-S4HANA
+  owner_org_id: ORG-PEOPLE
+  protocol: OData
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Restricted
+
+- interface_id: INT-ARIBA-CPI
+  name: Ariba to Integration Suite, requisitions
+  description: Approved requisitions to become purchase orders.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Supply Chain
+  source_system_id: SYS-ARIBA
+  target_system_id: SYS-INTEGRATION-SUITE
+  owner_org_id: ORG-INTEGRATION
+  protocol: HTTPS
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Confidential
+
+- interface_id: INT-CPI-S4-PURCHASING
+  name: Integration Suite to S/4HANA, purchase order API
+  description: Purchase orders created through the released API.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Supply Chain
+  source_system_id: SYS-INTEGRATION-SUITE
+  target_system_id: SYS-S4HANA
+  owner_org_id: ORG-INTEGRATION
+  protocol: OData
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Confidential
+
+- interface_id: INT-SALESCLOUD-CPI
+  name: Sales Cloud to Integration Suite, accounts
+  description: New accounts, to become customers through MDG.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Sales
+  source_system_id: SYS-SALES-CLOUD
+  target_system_id: SYS-INTEGRATION-SUITE
+  owner_org_id: ORG-INTEGRATION
+  protocol: HTTPS
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Confidential
+
+- interface_id: INT-CPI-MDG-CUSTOMERS
+  name: Integration Suite to MDG, customers
+  description: Customer requests into governance.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Sales
+  source_system_id: SYS-INTEGRATION-SUITE
+  target_system_id: SYS-MDG
+  owner_org_id: ORG-DATA
+  protocol: OData
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Confidential
+
+- interface_id: INT-FSM-BTP-CLAIMS
+  name: Field Service to Warranty Claims App
+  description: Work orders closed against a warranted unit.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Service
+  source_system_id: SYS-FIELD-SERVICE
+  target_system_id: SYS-BTP-WARRANTY
+  owner_org_id: ORG-SERVICE
+  protocol: HTTPS
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Confidential
+
+- interface_id: INT-BTP-S4-SETTLEMENT
+  name: Warranty Claims App to S/4HANA, settlement API
+  description: >
+    Approved claims settled through S/4HANA's released API: an extension
+    beside the core, calling what it publishes.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Service
+  source_system_id: SYS-BTP-WARRANTY
+  target_system_id: SYS-S4HANA
+  owner_org_id: ORG-SERVICE
+  protocol: OData
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Confidential
+
+- interface_id: INT-MESH-FSM-SERVICE
+  name: Event Mesh to Field Service, service orders
+  description: Service orders changed in S/4HANA, for dispatch.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Service
+  source_system_id: SYS-EVENT-MESH
+  target_system_id: SYS-FIELD-SERVICE
+  owner_org_id: ORG-SERVICE
+  protocol: AMQP
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Event
+  auth_method: OAuth2
+  data_classification: Confidential
+
+- interface_id: INT-SIGNAVIO-CPI
+  name: Signavio to Integration Suite, process logs
+  description: S/4HANA's process logs, extracted through the platform after go-live.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Enterprise
+  source_system_id: SYS-SIGNAVIO
+  target_system_id: SYS-INTEGRATION-SUITE
+  owner_org_id: ORG-EA
+  protocol: HTTPS
+  direction: Outbound
+  frequency: Weekly
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Confidential
+
+- interface_id: INT-TELEMETRY-PREDICT
+  name: Telemetry to Failure Prediction, readings
+  description: Readings streamed to the model.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Service
+  source_system_id: SYS-TELEMETRY
+  target_system_id: SYS-FAILURE-PREDICTION
+  owner_org_id: ORG-SERVICE
+  protocol: AMQP
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Event
+  auth_method: OAuth2
+  data_classification: Internal
+
+- interface_id: INT-PREDICT-FSM
+  name: Failure Prediction to Field Service, proposals
+  description: A proposed service order, for a planner to approve or reject.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  company_domain: Service
+  source_system_id: SYS-FAILURE-PREDICTION
+  target_system_id: SYS-FIELD-SERVICE
+  owner_org_id: ORG-SERVICE
+  protocol: HTTPS
+  direction: Outbound
+  frequency: Realtime
+  integration_style: Request-response
+  auth_method: OAuth2
+  data_classification: Internal

@@ -10,8 +10,8 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_PAY_03_02{{"Payment Allocation &<br/>Posting"}}
-    CAP_PAY_03{{"Payment Capture &<br/>Application"}}
+    CAP_PAY_03{{"Cardholder Payment<br/>Management"}}
+    CAP_PAY_03_02{{"Payment Allocation"}}
   end
 
   subgraph grp_Control["Control"]

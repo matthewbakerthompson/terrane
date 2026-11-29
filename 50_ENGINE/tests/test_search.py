@@ -85,13 +85,19 @@ class TestWhatItFinds(unittest.TestCase):
         self.assertTrue(typed and all("ledger" in h.words for h in typed))
         misspelled = _first("card issuer", "ledgr", limit=3)
         self.assertTrue(misspelled and all("ledger" in h.words for h in misspelled))
-        # A whole word wins over the words it starts: "statement" is had whole.
-        self.assertIn(_first("card issuer", "statements", limit=1)[0].id, ("DA-STATEMENTS", "SYS-STATEMENTS"))
+        # A whole word wins over the words it starts: "statement" is had whole,
+        # by the business object called Statement since there is one, or the
+        # store and the system that hold and make it.
+        self.assertIn(_first("card issuer", "statements", limit=1)[0].id,
+                      ("BO-STATEMENT", "DA-STATEMENTS", "SYS-STATEMENTS"))
 
     def test_a_plural_is_not_the_start_of_other_words(self) -> None:
         """"pacs" read as "pac" found "pace" and "package" on the card
-        issuer, which has no PACS; as typed, it finds nothing there."""
-        self.assertEqual(_first("card issuer", "pacs"), [])
+        issuer; as typed, it finds the physical access control system the
+        issuer gained on 2026-11-25 by its id, and nothing that starts with
+        "pac"."""
+        hits = _first("card issuer", "pacs", limit=0)
+        self.assertEqual([(h.id, h.words) for h in hits], [("SYS-PACS", ("pacs",))])
 
     def test_a_number_is_whole_or_nothing(self) -> None:
         for hit in _first("card issuer", "01", limit=0):

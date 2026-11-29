@@ -10,8 +10,8 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_LEND_02{{"Indirect Application &<br/>Underwriting"}}
-    CAP_LEND_02_02{{"Indirect Credit Decision &<br/>Counteroffer"}}
+    CAP_LEND_02_02{{"Indirect Credit Decision"}}
+    CAP_LEND_02{{"Indirect Loan Origination"}}
   end
 
   subgraph grp_Control["Control"]

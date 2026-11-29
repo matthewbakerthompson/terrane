@@ -1,9 +1,9 @@
 @startuml
-' Merchant Acquiring & Sponsorship — Frameworks, Controls, Systems
+' Merchant Management — Frameworks, Controls, Systems
 ' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
 !include <C4/C4_Deployment>
 
-title Merchant Acquiring & Sponsorship — Frameworks, Controls, Systems
+title Merchant Management — Frameworks, Controls, Systems
 
 AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
 AddElementTag("controls", $bgColor="#fca5a5", $borderColor="#b91c1c", $fontColor="#0f172a", $legendText="control")
@@ -12,22 +12,22 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_MERCH_05, "Acquiring Chargeback Processing", "Work chargebacks from the acquiring side: represent on behalf of merchants and pass losses to the right party.", $tags="capabilities")
-  ' aac CAP_MERCH_05: company_domain="Merchant Services"
-  System(CAP_MERCH_01, "ISO & Agent Program Management", "Recruit, contract, and oversee ISOs and agents who bring merchant volume; manage program economics and liability.", $tags="capabilities")
-  ' aac CAP_MERCH_01: company_domain="Merchant Services"
-  System(CAP_MERCH, "Merchant Acquiring & Sponsorship", "Merchant Acquiring & Sponsorship. Level 0 enterprise capability domain (Core tier). ISO programs and network sponsorship, including specialty and higher-risk verticals.", $tags="capabilities")
+  System(CAP_MERCH_01, "ISO Program Management", "Recruit, contract, and oversee ISOs and agents who bring merchant volume; manage program economics and liability.", $tags="capabilities")
+  ' aac CAP_MERCH_01: company_domain=""
+  System(CAP_MERCH_03, "Merchant Boarding", "Board approved merchants and sponsor them into the card networks under the bank's licenses.", $tags="capabilities")
+  ' aac CAP_MERCH_03: company_domain=""
+  System(CAP_MERCH_05, "Merchant Chargeback Processing", "Work chargebacks from the acquiring side: represent on behalf of merchants and pass losses to the right party.", $tags="capabilities")
+  ' aac CAP_MERCH_05: company_domain=""
+  System(CAP_MERCH_06, "Merchant Exposure Monitoring", "Monitor merchant transaction behavior, credit exposure, and collusion or bust-out patterns across the portfolio.", $tags="capabilities")
+  ' aac CAP_MERCH_06: company_domain=""
+  System(CAP_MERCH, "Merchant Management", "The ability to underwrite, board, settle and monitor merchants brought by ISO programs, and sponsor them into the card networks.", $tags="capabilities")
   ' aac CAP_MERCH: company_domain="Merchant Services"
-  System(CAP_MERCH_03, "Merchant Boarding & Network Sponsorship", "Board approved merchants and sponsor them into the card networks under the bank's licenses.", $tags="capabilities")
-  ' aac CAP_MERCH_03: company_domain="Merchant Services"
-  System(CAP_MERCH_06, "Merchant Monitoring & Exposure Management", "Monitor merchant transaction behavior, credit exposure, and collusion or bust-out patterns across the portfolio.", $tags="capabilities")
-  ' aac CAP_MERCH_06: company_domain="Merchant Services"
-  System(CAP_MERCH_07, "Merchant Servicing & Billing", "Bill merchant fees, deliver statements, pay ISO residuals and answer merchant and ISO questions.", $tags="capabilities")
-  ' aac CAP_MERCH_07: company_domain="Merchant Services"
-  System(CAP_MERCH_04, "Merchant Settlement & Funding", "Clear and settle merchant card volume and fund merchant accounts daily, with reserves where risk requires them.", $tags="capabilities")
-  ' aac CAP_MERCH_04: company_domain="Merchant Services"
-  System(CAP_MERCH_02, "Merchant Underwriting & Risk Vetting", "Underwrite merchants against credit and brand risk appetite — the specialty-vertical appetite is the differentiator.", $tags="capabilities")
-  ' aac CAP_MERCH_02: company_domain="Merchant Services"
+  System(CAP_MERCH_07, "Merchant Servicing", "Bill merchant fees, deliver statements, pay ISO residuals and answer merchant and ISO questions.", $tags="capabilities")
+  ' aac CAP_MERCH_07: company_domain=""
+  System(CAP_MERCH_04, "Merchant Settlement", "Clear and settle merchant card volume and fund merchant accounts daily, with reserves where risk requires them.", $tags="capabilities")
+  ' aac CAP_MERCH_04: company_domain=""
+  System(CAP_MERCH_02, "Merchant Underwriting", "Underwrite merchants against credit and brand risk appetite — the specialty-vertical appetite is the differentiator.", $tags="capabilities")
+  ' aac CAP_MERCH_02: company_domain=""
 }
 Boundary(b_Control, "Control") {
   System(CTL_DAILY_RECON, "Daily settlement and clearing reconciliation", "Network settlement, clearing files, and interchange postings reconcile to network totals daily; unreconciled variances stop downstream posting.", $tags="controls")
@@ -75,11 +75,11 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System_Ext(SYS_MERCH_ACQ, "Merchant acquiring platform", "Processor platform for merchant boarding, clearing, settlement, reserves, fees and statements. Built with external.", $tags="systems")
-  ' aac SYS_MERCH_ACQ: company_domain=""; hosting="External"; technology="external"
+  ' aac SYS_MERCH_ACQ: company_domain="Payments"; hosting="External"; technology="external"
   System(SYS_MERCHANT_WEB, "Merchant Portal Web", "Customer-facing front end for Merchant Portal. Built with AKS.", $tags="systems")
   ' aac SYS_MERCHANT_WEB: company_domain="Payments"; hosting="Azure"; technology="AKS"
   System(SYS_MERCH_RISK, "Merchant risk monitoring", "Monitors merchant volume, chargeback ratios and exposure, and checks merchants against the networks' terminated-merchant file.", $tags="systems")
-  ' aac SYS_MERCH_RISK: company_domain=""
+  ' aac SYS_MERCH_RISK: company_domain="Risk and Compliance"
   System_Ext(SYS_SCREENING_VENDOR, "NICE Actimize Screening", "Financial Crime Screening, operated by NICE Actimize in their own tenancy. Contractually pinned to EU processing; the DPA restricts sub-processors and sets a 90-day retention ceiling. Built with NICE Actimize.", $tags="systems")
   ' aac SYS_SCREENING_VENDOR: company_domain="Risk and Compliance"; hosting="SaaS"; technology="NICE Actimize"
 }

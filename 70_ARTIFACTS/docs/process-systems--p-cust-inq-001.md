@@ -10,10 +10,10 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_SERV_02{{"Account Maintenance &<br/>Servicing Requests"}}
+    CAP_SERV_02{{"Account Maintenance"}}
     CAP_SERV_01_01{{"Contact Center Operations"}}
-    CAP_SERV_01{{"Contact Handling & Routing"}}
     CAP_SERV_01_02{{"Contact Routing"}}
+    CAP_SERV_01{{"Customer Contact<br/>Management"}}
   end
 
   subgraph grp_Process["Process"]

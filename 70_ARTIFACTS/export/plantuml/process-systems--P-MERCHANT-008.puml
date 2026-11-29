@@ -11,8 +11,8 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_MERCH_05, "Acquiring Chargeback Processing", "Work chargebacks from the acquiring side: represent on behalf of merchants and pass losses to the right party.", $tags="capabilities")
-  ' aac CAP_MERCH_05: company_domain="Merchant Services"
+  System(CAP_MERCH_05, "Merchant Chargeback Processing", "Work chargebacks from the acquiring side: represent on behalf of merchants and pass losses to the right party.", $tags="capabilities")
+  ' aac CAP_MERCH_05: company_domain=""
 }
 Boundary(b_Data_Asset, "Data Asset") {
   SystemDb(DA_MERCHANT, "Merchant master and underwriting file", "Merchant identity, beneficial owners, underwriting decision, limits, pricing and screening results.", $tags="data_assets")
@@ -26,9 +26,9 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System(SYS_DOC, "Document management and archive", "Document generation, management, and archive.", $tags="systems")
-  ' aac SYS_DOC: company_domain=""
+  ' aac SYS_DOC: company_domain="Enterprise Platform"
   System_Ext(SYS_MERCH_ACQ, "Merchant acquiring platform", "Processor platform for merchant boarding, clearing, settlement, reserves, fees and statements. Built with external.", $tags="systems")
-  ' aac SYS_MERCH_ACQ: company_domain=""; hosting="External"; technology="external"
+  ' aac SYS_MERCH_ACQ: company_domain="Payments"; hosting="External"; technology="external"
   System(SYS_MERCHANT_WEB, "Merchant Portal Web", "Customer-facing front end for Merchant Portal. Built with AKS.", $tags="systems")
   ' aac SYS_MERCHANT_WEB: company_domain="Payments"; hosting="Azure"; technology="AKS"
 }

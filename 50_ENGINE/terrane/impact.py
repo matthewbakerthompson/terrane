@@ -39,6 +39,13 @@ DEPENDENCY_DIRECTION = {
     "product_includes_system": "forward",
     "tech_service_connects_to": "forward",
     "interface_transports_data_asset": "forward",
+    # A store keeps what it holds: retire the store and the business object
+    # has lost a place it is kept. A system that uses a business object
+    # depends on it; a capability that manages one is about it, and an
+    # interface that carries one moves it, and neither is broken by the
+    # other going.
+    "data_asset_holds_business_object": "reverse",
+    "system_uses_business_object": "forward",
     # A capability is realized by what implements it.
     "system_realizes_capability": "reverse",
     "product_realizes_capability": "reverse",

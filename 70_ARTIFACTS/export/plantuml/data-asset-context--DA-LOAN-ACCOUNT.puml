@@ -43,13 +43,13 @@ Boundary(b_System, "System") {
   System(SYS_COLLECT_API, "Collections Workspace Service", "The service behind the Collections Workspace API, backing the channel. Built with AKS · Collections Workspace Cache.", $tags="systems")
   ' aac SYS_COLLECT_API: company_domain="Collections"; hosting="Azure"; technology="AKS · Collections Workspace Cache"
   System(SYS_BUREAU_GW, "Credit bureau gateway", "Credit bureau furnishing and consumer dispute exchange.", $tags="systems")
-  ' aac SYS_BUREAU_GW: company_domain=""
+  ' aac SYS_BUREAU_GW: company_domain="Collections"
   System(SYS_LOAN_SVC, "Installment loan servicing platform", "System of record for installment loans: boarding, billing, payment posting, payoff quotes, deferrals and ancillary product refunds.", $tags="systems")
-  ' aac SYS_LOAN_SVC: company_domain=""
+  ' aac SYS_LOAN_SVC: company_domain="Lending"
   System(SYS_LENDPERF_SEMANTIC, "Lending Portfolio Performance Semantic Layer", "Governed models and metrics exposed to analysts for Lending Portfolio Performance, served from BigQuery through Looker. Built with BigQuery · Looker.", $tags="systems")
   ' aac SYS_LENDPERF_SEMANTIC: company_domain="Lending"; hosting="GCP"; technology="BigQuery · Looker"
   System_Ext(SYS_REMARKET, "Repossession and remarketing management", "Assigns repossession agents, tracks condition reports and notices, and runs auction and retail remarketing. Built with external.", $tags="systems")
-  ' aac SYS_REMARKET: company_domain=""; hosting="External"; technology="external"
+  ' aac SYS_REMARKET: company_domain="Collections"; hosting="External"; technology="external"
 }
 
 Rel(SYS_LOAN_SVC, DA_LOAN_ACCOUNT, "masters")

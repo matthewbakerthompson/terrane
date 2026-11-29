@@ -1,9 +1,9 @@
 @startuml
-' Consumer & Recreation Lending — Frameworks, Controls, Systems
+' Loan Management — Frameworks, Controls, Systems
 ' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
 !include <C4/C4_Deployment>
 
-title Consumer & Recreation Lending — Frameworks, Controls, Systems
+title Loan Management — Frameworks, Controls, Systems
 
 AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
 AddElementTag("controls", $bgColor="#fca5a5", $borderColor="#b91c1c", $fontColor="#0f172a", $legendText="control")
@@ -12,22 +12,22 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_LEND_07, "Ancillary Product & Dealer Reserve Administration", "Administer the dealer's reserve on each loan and the protection products sold with it, including refunds when a loan ends early.", $tags="capabilities")
-  ' aac CAP_LEND_07: company_domain="Lending"
-  System(CAP_LEND_04, "Collateral, Title & Lien Management", "Perfect and track liens and titles on financed assets across state regimes; release on payoff.", $tags="capabilities")
-  ' aac CAP_LEND_04: company_domain="Lending"
-  System(CAP_LEND, "Consumer & Recreation Lending", "Consumer & Recreation Lending. Level 0 enterprise capability domain (Core tier). Dealer-originated RV, marine, and powersports lending plus direct consumer loans.", $tags="capabilities")
-  ' aac CAP_LEND: company_domain="Lending"
-  System(CAP_LEND_01, "Dealer Network & Program Management", "Recruit, contract, monitor, and manage the dealer network that originates recreation loans, including program terms and dealer performance.", $tags="capabilities")
-  ' aac CAP_LEND_01: company_domain="Lending"
-  System(CAP_LEND_02, "Indirect Application & Underwriting", "Receive applications through dealers, decision them against credit policy, and return terms while the buyer is at the point of sale.", $tags="capabilities")
-  ' aac CAP_LEND_02: company_domain="Lending"
+  System(CAP_LEND_04, "Collateral Management", "Perfect and track liens and titles on financed assets across state regimes; release on payoff.", $tags="capabilities")
+  ' aac CAP_LEND_04: company_domain=""
+  System(CAP_LEND_01, "Dealer Program Management", "Recruit, contract, monitor, and manage the dealer network that originates recreation loans, including program terms and dealer performance.", $tags="capabilities")
+  ' aac CAP_LEND_01: company_domain=""
+  System(CAP_LEND_07, "Dealer Reserve Administration", "Administer the dealer's reserve on each loan and the protection products sold with it, including refunds when a loan ends early.", $tags="capabilities")
+  ' aac CAP_LEND_07: company_domain=""
+  System(CAP_LEND_02, "Indirect Loan Origination", "Receive applications through dealers, decision them against credit policy, and return terms while the buyer is at the point of sale.", $tags="capabilities")
+  ' aac CAP_LEND_02: company_domain=""
   System(CAP_LEND_05, "Installment Loan Servicing", "Bill, post, and service fixed-term installment loans: payments, payoffs, extensions, and customer contact.", $tags="capabilities")
-  ' aac CAP_LEND_05: company_domain="Lending"
-  System(CAP_LEND_03, "Loan Boarding & Dealer Funding", "Board approved loans, verify stipulations and documentation, and fund the dealer.", $tags="capabilities")
-  ' aac CAP_LEND_03: company_domain="Lending"
-  System(CAP_LEND_06, "Repossession & Asset Remarketing", "Recover, recondition, and remarket collateral on defaulted loans; manage deficiency balances.", $tags="capabilities")
-  ' aac CAP_LEND_06: company_domain="Lending"
+  ' aac CAP_LEND_05: company_domain=""
+  System(CAP_LEND_03, "Loan Boarding", "Board approved loans, verify stipulations and documentation, and fund the dealer.", $tags="capabilities")
+  ' aac CAP_LEND_03: company_domain=""
+  System(CAP_LEND, "Loan Management", "The ability to originate, fund, service and recover dealer-originated RV, marine and powersports loans and direct consumer loans.", $tags="capabilities")
+  ' aac CAP_LEND: company_domain="Lending"
+  System(CAP_LEND_06, "Repossession Management", "Recover, recondition, and remarket collateral on defaulted loans; manage deficiency balances.", $tags="capabilities")
+  ' aac CAP_LEND_06: company_domain=""
 }
 Boundary(b_Control, "Control") {
   System(CTL_ADVERSE_ACT, "Adverse action notice completeness", "Every declined application generates a compliant adverse action notice with the principal reasons, within the required period.", $tags="controls")
@@ -101,21 +101,21 @@ Boundary(b_System, "System") {
   System(SYS_COLLECT_API, "Collections Workspace Service", "The service behind the Collections Workspace API, backing the channel. Built with AKS · Collections Workspace Cache.", $tags="systems")
   ' aac SYS_COLLECT_API: company_domain="Collections"; hosting="Azure"; technology="AKS · Collections Workspace Cache"
   System_Ext(SYS_DEALER_PORTAL, "Dealer portal", "Where dealers submit applications, see decisions and stipulations, upload contracts, and track funding and reserve. Built with SaaS.", $tags="systems")
-  ' aac SYS_DEALER_PORTAL: company_domain=""; hosting="SaaS"; technology="SaaS"
+  ' aac SYS_DEALER_PORTAL: company_domain="Lending"; hosting="SaaS"; technology="SaaS"
   System(SYS_LOS, "Indirect loan origination system", "Takes dealer applications, runs the credit decision and counteroffers, and carries the contract package to funding.", $tags="systems")
-  ' aac SYS_LOS: company_domain=""
+  ' aac SYS_LOS: company_domain="Lending"
   System(SYS_LENDING_API, "Installment Lending Service", "Domain service for Installment Lending, behind the Installment Lending API. Built with EKS · Installment Lending Cache.", $tags="systems")
   ' aac SYS_LENDING_API: company_domain="Lending"; hosting="AWS"; technology="EKS · Installment Lending Cache"
   System(SYS_LOAN_SVC, "Installment loan servicing platform", "System of record for installment loans: boarding, billing, payment posting, payoff quotes, deferrals and ancillary product refunds.", $tags="systems")
-  ' aac SYS_LOAN_SVC: company_domain=""
+  ' aac SYS_LOAN_SVC: company_domain="Lending"
   System(SYS_LENDPERF_SEMANTIC, "Lending Portfolio Performance Semantic Layer", "Governed models and metrics exposed to analysts for Lending Portfolio Performance, served from BigQuery through Looker. Built with BigQuery · Looker.", $tags="systems")
   ' aac SYS_LENDPERF_SEMANTIC: company_domain="Lending"; hosting="GCP"; technology="BigQuery · Looker"
   System(SYS_POSFIN_API, "Point-of-Sale Finance Service", "Domain API for point-of-sale finance: dealer applications, shopper identity and consent, decisions, and the payment schedule that follows. Built with GKE · Point-of-Sale Finance Cache.", $tags="systems")
   ' aac SYS_POSFIN_API: company_domain="Lending"; hosting="GCP"; technology="GKE · Point-of-Sale Finance Cache"
   System_Ext(SYS_REMARKET, "Repossession and remarketing management", "Assigns repossession agents, tracks condition reports and notices, and runs auction and retail remarketing. Built with external.", $tags="systems")
-  ' aac SYS_REMARKET: company_domain=""; hosting="External"; technology="external"
+  ' aac SYS_REMARKET: company_domain="Collections"; hosting="External"; technology="external"
   System_Ext(SYS_TITLE, "Title and lien management", "Electronic lien and title tracking across the titling states, title custody, and release on payoff. Built with external.", $tags="systems")
-  ' aac SYS_TITLE: company_domain=""; hosting="External"; technology="external"
+  ' aac SYS_TITLE: company_domain="Lending"; hosting="External"; technology="external"
 }
 
 Rel(CAP_LEND_01, CAP_LEND, "part of")

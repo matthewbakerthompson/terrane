@@ -10,7 +10,7 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_FRAUD_08{{"First-Party Fraud &<br/>Bust-Out Management"}}
+    CAP_FRAUD_08{{"First-Party Fraud<br/>Management"}}
   end
 
   subgraph grp_Control["Control"]

@@ -38,7 +38,11 @@ def _field_schema(field) -> dict:
                 {"type": "string"},
             ]
         }
-    if field.name in ("maturity_level", "maturity_rating"):
+    if field.scale:
+        words = ", ".join("%d %s" % pair for pair in enumerate(field.scale))
+        return {"type": "integer", "minimum": 0, "maximum": len(field.scale) - 1,
+                "description": words}
+    if field.name == "maturity_rating":
         return {"type": "integer", "minimum": 0, "maximum": 5}
     if field.ref:
         return {"type": "string", "pattern": ID_PATTERN}
@@ -127,7 +131,8 @@ def relations_schema() -> dict:
         }
         required = [spec.left_column, spec.right_column]
         if spec.qualifier:
-            row_props[spec.qualifier] = {"type": "string"}
+            closed = {"enum": list(spec.qualifier_enum)}
+            row_props[spec.qualifier] = closed if spec.qualifier_enum else {"type": "string"}
         properties[name] = {
             "type": "array",
             "items": {
@@ -549,10 +554,21 @@ def _view_schema_of_a_page() -> dict:
                 "additionalProperties": False,
                 "properties": {
                     "color_by": {"type": "string"},
+                    "outline": {
+                        "type": "string",
+                        "description": "The framework, usually `{framework}`, whose outline in 22_FRAMEWORKS/ "
+                                       "the view is drawn from: every box in its order, the empty ones as gaps.",
+                    },
                     "marks": {
                         "enum": sorted(RELATION_TYPES),
                         "description": "A relation whose other ends each node carries, for the app to show "
                                        "one at a time: the frameworks a capability is placed in.",
+                    },
+                    "lens": {
+                        "type": "string",
+                        "description": "The one of the marks the map opens on, by id (FW-BIAN): each thing "
+                                       "placed in it says where under its name, and the rest are faded. "
+                                       "A map with nothing placed in it opens on all of them.",
                     },
                     "matrix": {
                         "type": "object",
@@ -569,6 +585,11 @@ def _view_schema_of_a_page() -> dict:
                                                                           "what sits under it by."},
                             "mark": {"enum": sorted(RELATION_TYPES)},
                             "count": {"enum": sorted(RELATION_TYPES)},
+                            "column_coverage": {
+                                "type": "string",
+                                "description": "The column's field naming its outline in 22_FRAMEWORKS/: "
+                                               "how much of each framework the counted paths reach.",
+                            },
                         },
                     },
                 },
@@ -929,6 +950,12 @@ def connection_schema() -> dict:
                                "is a way into one (target), out of one (source) or between two (both): the "
                                "chooser offers it first there.",
             },
+            "core_access": {
+                "enum": ["Published", "Classic", "Internal", "Modification"],
+                "description": "How a connection of this kind reaches into a packaged core tagged clean-core: "
+                               "a published interface, a classic one the vendor still supports, its internals, "
+                               "or by modifying it. SAP's clean-core levels A to D. The last two are reported.",
+            },
         },
     }
     return _one_or_many(
@@ -1108,8 +1135,9 @@ def import_mapping_schema() -> dict:
                                                        "sheet with a header row."},
             "code": {
                 "type": "string",
-                "description": "The column holding the inventory's own id. Kept in cmdb_ci_sys_id where the type "
-                               "has it, and matched when another row names this one.",
+                "description": "The column holding the inventory's own id, matched when another row names this one. "
+                               "Kept in cmdb_ci_sys_id when the mapping's source is ServiceNow and the type has it, "
+                               "and otherwise in source_key behind the tool's name.",
             },
             "id": {
                 "type": "object",
@@ -1131,6 +1159,25 @@ def import_mapping_schema() -> dict:
                 "type": "object",
                 "description": "Per field, the value when the inventory's is empty or there is no column.",
             },
+            "relations": {
+                "type": "object",
+                "description": "Inventory column of names: the relation they are rows of, this record at one end, "
+                               "as `relation` or {relation: ..., <qualifier>: value} where the relation has one.",
+                "additionalProperties": {
+                    "oneOf": [
+                        {"enum": sorted(RELATION_TYPES)},
+                        {"type": "object", "required": ["relation"],
+                         "properties": {"relation": {"enum": sorted(RELATION_TYPES)}}},
+                    ],
+                },
+            },
+            "each": {"type": "string", "description": "A column of names read into one reference: a record is made per "
+                                                      "name, each named and identified for it."},
+            "skip_rows": {"type": "integer", "minimum": 0, "description": "Rows under the header that are not "
+                                                                             "records, such as LeanIX's translations."},
+            "separator": {"type": "string", "description": "What divides the names in a cell. Default: ;"},
+            "path_separator": {"type": "string", "description": "What divides a display name's parents from its "
+                                                                "own name, as LeanIX's ` / `."},
         },
     }
     return {
@@ -1140,7 +1187,12 @@ def import_mapping_schema() -> dict:
         "description": "How an inventory's columns, values and codes become the model's, for terrane import csv --map.",
         "type": "object",
         "additionalProperties": False,
-        "properties": dict({"description": {"type": "string"}}, **kinds),
+        "properties": dict({
+            "description": {"type": "string"},
+            "source": {"type": "string", "description": "The tool the codes are from, needed when a kind names a "
+                                                        "code: ServiceNow keeps a sys_id in cmdb_ci_sys_id, any other "
+                                                        "name keeps the tool's ids in source_key as tool:id."},
+        }, **kinds),
         "$defs": dict(sorted(defs.items())),
     }
 

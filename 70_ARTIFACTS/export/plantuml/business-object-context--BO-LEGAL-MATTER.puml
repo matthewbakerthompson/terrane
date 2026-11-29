@@ -1,0 +1,43 @@
+@startuml
+' Legal Matter — What Manages, Keeps and Uses It
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Legal Matter — What Manages, Keeps and Uses It
+
+AddElementTag("business_objects", $bgColor="#d1fae5", $borderColor="#059669", $fontColor="#0f172a", $legendText="business object")
+AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
+AddElementTag("data_assets", $bgColor="#a7f3d0", $borderColor="#047857", $fontColor="#0f172a", $legendText="data asset")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Business_Object, "Business Object") {
+  System(BO_CASE, "Case", "A matter opened on a customer or an account and worked to a resolution.", $tags="business_objects")
+  ' aac BO_CASE: company_domain=""
+  System(BO_LEGAL_MATTER, "Legal Matter", "A lawsuit, a claim or a legal question the enterprise is party to, and its counsel and outcome.", $tags="business_objects")
+  ' aac BO_LEGAL_MATTER: company_domain=""
+}
+Boundary(b_Capability, "Capability") {
+  System(CAP_LEGAL, "Legal Matter Management", "The ability to advise the enterprise on the law, keep its agreements, and handle the legal matters it is party to.", $tags="capabilities")
+  ' aac CAP_LEGAL: company_domain="Corporate Services"
+}
+Boundary(b_Data_Asset, "Data Asset") {
+  SystemDb(DA_LEGAL_MATTER, "Legal matter file", "Each lawsuit, claim, regulatory inquiry and legal placement the issuer is party to, with outside counsel, filings, deadlines, reserves, legal holds and outcome. Legal works from it; Finance books litigation reserves from it, and Collections reads the legal status of placed accounts.", $tags="data_assets")
+  ' aac DA_LEGAL_MATTER: company_domain="Collections"
+}
+Boundary(b_System, "System") {
+  System_Ext(SYS_LEGAL_MATTER, "Legal matter management", "Tracks litigation, outside counsel, filings, judgments and legal placements. Built with SaaS.", $tags="systems")
+  ' aac SYS_LEGAL_MATTER: company_domain="Collections"; hosting="SaaS"; technology="SaaS"
+}
+
+Rel(BO_LEGAL_MATTER, BO_CASE, "a kind of")
+Rel(CAP_LEGAL, BO_LEGAL_MATTER, "manages")
+' aac rel: source="CAP_LEGAL"; target="BO_LEGAL_MATTER"; label="manages"; relation="capability_manages_business_object"
+Rel(DA_LEGAL_MATTER, BO_LEGAL_MATTER, "holds")
+' aac rel: source="DA_LEGAL_MATTER"; target="BO_LEGAL_MATTER"; label="holds"; relation="data_asset_holds_business_object"
+Rel(SYS_LEGAL_MATTER, DA_LEGAL_MATTER, "masters")
+' aac rel: source="SYS_LEGAL_MATTER"; target="DA_LEGAL_MATTER"; label="masters"; field="source_of_truth"
+Rel(SYS_LEGAL_MATTER, DA_LEGAL_MATTER, "ReadWrite")
+' aac rel: source="SYS_LEGAL_MATTER"; target="DA_LEGAL_MATTER"; label="ReadWrite"; relation="system_reads_writes"; operation="ReadWrite"
+
+SHOW_LEGEND()
+@enduml

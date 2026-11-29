@@ -11,8 +11,8 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_CRED_01, "Credit Strategy & Scorecard Management", "Own the credit decision strategy and its cutoffs.", $tags="capabilities")
-  ' aac CAP_CRED_01: company_domain="Originations"
+  System(CAP_CRED_01, "Credit Strategy Management", "Own the credit decision strategy and its cutoffs.", $tags="capabilities")
+  ' aac CAP_CRED_01: company_domain=""
 }
 Boundary(b_Data_Asset, "Data Asset") {
   SystemDb(DA_BUREAU_FILE, "Credit bureau furnishing file", "Monthly tradeline furnishing extract and consumer-dispute responses.", $tags="data_assets")
@@ -26,11 +26,11 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System(SYS_CREDIT_DATA, "Credit data and decisioning environment", "Credit data, analytics, and decisioning environment. Built with Snowflake Data Cloud.", $tags="systems")
-  ' aac SYS_CREDIT_DATA: company_domain=""; technology="Snowflake Data Cloud"
+  ' aac SYS_CREDIT_DATA: company_domain="Data and Analytics"; technology="Snowflake Data Cloud"
   System(SYS_MODEL, "Model platform", "Model development, deployment, and monitoring.", $tags="systems")
-  ' aac SYS_MODEL: company_domain=""
+  ' aac SYS_MODEL: company_domain="Data and Analytics"
   System(SYS_ORIG_DECISION, "Originations decision engine", "Application processing and credit decision execution.", $tags="systems")
-  ' aac SYS_ORIG_DECISION: company_domain=""
+  ' aac SYS_ORIG_DECISION: company_domain="Card Issuing"
 }
 
 Rel(P_CREDIT_001, SYS_ORIG_DECISION, "Primary")

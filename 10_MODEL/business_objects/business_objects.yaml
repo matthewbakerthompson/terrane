@@ -1,0 +1,567 @@
+# The card issuer's business objects: what it keeps records about, in its own
+# words, and not where it keeps them (a data asset is the store, and says
+# which of these it holds, in `relations/business_objects.yaml`).
+#
+# Imported from the business architecture repository by
+# `50_ENGINE/tools/import_business_layer.py`; edit it there. The parent is
+# BIZBOK's information map, a concept under a broader one: a card account is
+# an account, an account an agreement. The BIAN v14 control record is the one
+# the service domain that looks after the object keeps, where one fits; BIAN
+# names the record a domain keeps, not the object itself, so a customer or a
+# ledger entry is named without one.
+
+- business_object_id: BO-PARTY
+  name: Party
+  description: A person or an organization the issuer deals with in any role.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-DATAGOV
+  classification: Restricted
+  bian_control_record: Party Reference Data Directory Entry
+
+- business_object_id: BO-CUSTOMER
+  name: Customer
+  description: A party that holds or has applied for a card, a loan or a deposit account.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-SERVICING
+  parent_business_object_id: BO-PARTY
+  classification: Restricted
+  bian_control_record: Customer Relationship Management Plan
+
+- business_object_id: BO-PROSPECT
+  name: Prospect
+  description: A party the issuer may market a firm offer of credit to, not yet a customer.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-MARKETING
+  parent_business_object_id: BO-PARTY
+  classification: Confidential
+
+- business_object_id: BO-MERCHANT
+  name: Merchant
+  description: A business that accepts cards through the issuer's acquiring program.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-MERCHANT
+  parent_business_object_id: BO-PARTY
+  classification: Confidential
+
+- business_object_id: BO-DEALER
+  name: Dealer
+  description: A recreation or vehicle dealer that originates installment loans for the issuer.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-DEALER-SVC
+  parent_business_object_id: BO-PARTY
+  classification: Confidential
+
+- business_object_id: BO-PARTNER
+  name: Program Partner
+  description: A co-brand or affinity partner whose name is on a card program.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-PARTNERSHIPS
+  parent_business_object_id: BO-PARTY
+  classification: Confidential
+
+- business_object_id: BO-SERVICING-CLIENT
+  name: Servicing Client
+  description: Another issuer or lender whose portfolio the issuer services under contract.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-CLIENTMGMT
+  parent_business_object_id: BO-PARTY
+  classification: Confidential
+
+- business_object_id: BO-VENDOR
+  name: Vendor
+  description: A supplier of software, services or data to the issuer.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-VENDORMGMT
+  parent_business_object_id: BO-PARTY
+  classification: Internal
+  bian_control_record: Supplier Agreement
+
+- business_object_id: BO-EMPLOYEE
+  name: Employee
+  description: A person who works for the issuer, with the licenses and training the role needs.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-HR
+  parent_business_object_id: BO-PARTY
+  classification: Restricted
+
+- business_object_id: BO-AGREEMENT
+  name: Agreement
+  description: Terms two parties have agreed to, from a cardholder agreement to a vendor contract.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-LEGAL
+  classification: Confidential
+  bian_control_record: Customer Agreement
+
+- business_object_id: BO-ACCOUNT
+  name: Account
+  description: An agreement that carries a balance the issuer keeps and reports on.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-PRODUCT
+  parent_business_object_id: BO-AGREEMENT
+  classification: Restricted
+
+- business_object_id: BO-CARD-ACCOUNT
+  name: Card Account
+  description: A revolving credit card account, with its limit, balance, terms and cards.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-PRODUCT
+  parent_business_object_id: BO-ACCOUNT
+  classification: Restricted
+  bian_control_record: Credit Card Facility
+
+- business_object_id: BO-LOAN-ACCOUNT
+  name: Loan Account
+  description: An installment loan, from a point-of-sale purchase to a boat or a recreational vehicle.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-LENDING
+  parent_business_object_id: BO-ACCOUNT
+  classification: Restricted
+  bian_control_record: Consumer Loan Facility
+
+- business_object_id: BO-DEPOSIT-ACCOUNT
+  name: Deposit Account
+  description: A savings account or certificate of deposit that funds the issuer's lending.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-DEPOSITS
+  parent_business_object_id: BO-ACCOUNT
+  classification: Restricted
+  bian_control_record: Savings Account Facility
+
+- business_object_id: BO-MERCHANT-AGREEMENT
+  name: Merchant Agreement
+  description: The terms a merchant accepts cards under, with its pricing and reserve.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-MERCHANT
+  parent_business_object_id: BO-AGREEMENT
+  classification: Confidential
+  bian_control_record: Merchant Acquiring Facility
+
+- business_object_id: BO-PROGRAM
+  name: Client Program
+  description: "A servicing client's card program: the products, treatments and service levels the issuer runs for it under contract."
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-TPS
+  parent_business_object_id: BO-AGREEMENT
+  classification: Confidential
+
+- business_object_id: BO-COLLATERAL
+  name: Collateral
+  description: An asset pledged against a loan, with its title and lien.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-TITLE
+  classification: Confidential
+  bian_control_record: Collateral Asset Administrative Plan
+
+- business_object_id: BO-PRODUCT
+  name: Product
+  description: A card, loan or deposit product the issuer offers, with its pricing and features.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-PRODUCT
+  classification: Internal
+  bian_control_record: Product Directory Entry
+
+- business_object_id: BO-OFFER
+  name: Offer
+  description: A firm offer of credit made to a prospect or a customer, with its terms.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-MARKETING
+  classification: Confidential
+  bian_control_record: Customer Offer Procedure
+
+- business_object_id: BO-APPLICATION
+  name: Application
+  description: A request for credit or a deposit account, through its decision.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-ORIG
+  classification: Restricted
+
+- business_object_id: BO-CREDIT-PROFILE
+  name: Credit Profile
+  description: What the issuer knows of a party's credit, from the bureaus and its own history.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-CREDIT
+  classification: Restricted
+  bian_control_record: Customer Credit Rating State
+
+- business_object_id: BO-MODEL
+  name: Decision Model
+  description: A credit, fraud or marketing model the issuer decides with, and its validation.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-ANALYTICS
+  classification: Confidential
+
+- business_object_id: BO-CARD
+  name: Card
+  description: A plastic or digital card and its tokens, issued on a card account.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-PAYMENTS
+  classification: Restricted
+  bian_control_record: Issued Device Allocation
+
+- business_object_id: BO-AUTHORIZATION
+  name: Authorization
+  description: A merchant's request to approve a card purchase, and the issuer's answer.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-AUTH-OPS
+  classification: Restricted
+  bian_control_record: Credit Card Authorization Assessment
+
+- business_object_id: BO-TRANSACTION
+  name: Card Transaction
+  description: A purchase, cash advance, fee or credit posted to a card account.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-PAYMENTS
+  classification: Restricted
+  bian_control_record: Card Financial Capture Transaction
+
+- business_object_id: BO-PAYMENT
+  name: Payment
+  description: Money a customer pays the issuer, or the issuer pays out, with its instruction.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-PAYMENTS
+  classification: Restricted
+
+- business_object_id: BO-SETTLEMENT
+  name: Settlement
+  description: What the issuer owes or is owed by a card network or a merchant for a day's activity.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-SETTLEMENT
+  classification: Confidential
+  bian_control_record: Card Financial Settlement Procedure
+
+- business_object_id: BO-STATEMENT
+  name: Statement
+  description: A card or loan account's bill for a cycle, with its balance and minimum due.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-SERVICING
+  classification: Confidential
+  bian_control_record: Customer Billing Procedure
+
+- business_object_id: BO-REWARD
+  name: Reward Balance
+  description: The points a card account has earned and redeemed.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-REWARDS
+  classification: Confidential
+  bian_control_record: Reward Points Log
+
+- business_object_id: BO-LEDGER-ENTRY
+  name: Ledger Entry
+  description: An amount booked to the general ledger, and the account it comes from.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-FINANCE
+  classification: Internal
+  bian_control_record: Financial Booking Log
+
+- business_object_id: BO-REGULATORY-REPORT
+  name: Regulatory Report
+  description: A filing a regulator requires, from the call report to a suspicious activity report.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-FINANCE
+  classification: Confidential
+  bian_control_record: Regulatory Compliance Administrative Plan
+
+- business_object_id: BO-CASE
+  name: Case
+  description: A matter opened on a customer or an account and worked to a resolution.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-OPS
+  classification: Confidential
+  bian_control_record: Customer Case Procedure
+
+- business_object_id: BO-DISPUTE
+  name: Dispute
+  description: A cardholder's challenge to a transaction, through the chargeback and its outcome.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-DISPUTE
+  parent_business_object_id: BO-CASE
+  classification: Confidential
+  bian_control_record: Card Case Procedure
+
+- business_object_id: BO-FRAUD-CASE
+  name: Fraud Case
+  description: Suspected fraud on an account, from the alert to the loss recorded.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-FRAUD
+  parent_business_object_id: BO-CASE
+  classification: Restricted
+
+- business_object_id: BO-COLLECTION-CASE
+  name: Collection Case
+  description: A delinquent account and the work to bring it current or recover it.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-COLLECTIONS
+  parent_business_object_id: BO-CASE
+  classification: Confidential
+  bian_control_record: Card Collections Procedure
+
+- business_object_id: BO-COMPLAINT
+  name: Complaint
+  description: A customer's expression of dissatisfaction, tracked for unfair-practice risk.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-COMPLIANCE
+  parent_business_object_id: BO-CASE
+  classification: Confidential
+
+- business_object_id: BO-SCREENING-ALERT
+  name: Screening Alert
+  description: A sanctions or anti-money-laundering hit on a party or a transaction, and its disposition.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-FIN-CRIMES
+  parent_business_object_id: BO-CASE
+  classification: Restricted
+
+- business_object_id: BO-CORRESPONDENCE
+  name: Correspondence
+  description: A letter, notice or message sent to a customer, from an adverse action notice to a reminder.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-SERVICING
+  classification: Confidential
+
+- business_object_id: BO-INCIDENT
+  name: Incident
+  description: An unplanned interruption to a service, from detection to its review.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-TECH
+  classification: Internal
+
+- business_object_id: BO-IT-ASSET
+  name: Technology Asset
+  description: Hardware, software or a cloud resource the issuer runs, with its owner and lifecycle.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-TECH
+  classification: Internal
+
+- business_object_id: BO-STRATEGY
+  name: Strategy
+  description: The enterprise's goals, the markets it chooses, and the courses of action it has committed to.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-STRATEGY
+  classification: Confidential
+
+- business_object_id: BO-RISK
+  name: Risk
+  description: An exposure the enterprise has identified, assessed against its appetite, and owns.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-RISK
+  classification: Confidential
+
+- business_object_id: BO-OBLIGATION
+  name: Regulatory Obligation
+  description: A requirement a law, a rule or an examiner places on the issuer, and the controls that meet it.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-COMPLIANCE
+  classification: Internal
+
+- business_object_id: BO-CAMPAIGN
+  name: Campaign
+  description: A planned run of offers to a chosen audience through chosen channels, and its results.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-MARKETING
+  classification: Confidential
+  bian_control_record: Prospect Campaign Specification
+
+- business_object_id: BO-REFERENCE-DATA
+  name: Reference Data
+  description: "The shared code sets and hierarchies every system agrees on: products, merchant categories, countries, currencies."
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-DATAGOV
+  classification: Internal
+
+- business_object_id: BO-RECORD
+  name: Record
+  description: A document or data the enterprise must keep, under the retention schedule that says how long.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-DATAGOV
+  classification: Confidential
+  bian_control_record: Document Directory Entry
+
+- business_object_id: BO-SECURITY-EVENT
+  name: Security Event
+  description: An observed occurrence that may threaten the enterprise's information or systems, from an alert to an incident.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-INFOSEC
+  classification: Restricted
+
+- business_object_id: BO-ACCESS-ENTITLEMENT
+  name: Access Entitlement
+  description: What a person or a service account may reach and do, who approved it, and when it was last certified.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-INFOSEC
+  classification: Confidential
+
+- business_object_id: BO-CONSENT
+  name: Customer Consent
+  description: "A customer's privacy choices: the consents they gave and the sharing and marketing they opted out of."
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-PRIVACY
+  parent_business_object_id: BO-CUSTOMER
+  classification: Restricted
+
+- business_object_id: BO-LEGAL-MATTER
+  name: Legal Matter
+  description: A lawsuit, a claim or a legal question the enterprise is party to, and its counsel and outcome.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-LEGAL
+  parent_business_object_id: BO-CASE
+  classification: Restricted
+
+- business_object_id: BO-FACILITY
+  name: Facility
+  description: "A site the enterprise occupies: an office, an operations center or a data center."
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-FACILITIES
+  classification: Internal

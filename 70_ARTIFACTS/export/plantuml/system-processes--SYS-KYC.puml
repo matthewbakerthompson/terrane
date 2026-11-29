@@ -10,24 +10,24 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_SERV_02, "Account Maintenance & Servicing Requests", "Execute cardholder-requested account changes.", $tags="capabilities")
+  System(CAP_SERV_02, "Account Maintenance", "Execute cardholder-requested account changes.", $tags="capabilities")
   ' aac CAP_SERV_02: company_domain="Servicing"
+  System(CAP_ORIG_02, "Applicant Identity Verification", "Verify applicant identity and satisfy customer identification obligations.", $tags="capabilities")
+  ' aac CAP_ORIG_02: company_domain=""
   System(CAP_LEND_02_01, "Dealer Application Intake", "Take applications keyed by the dealer, check them for completeness, and verify identity before the decision.", $tags="capabilities")
-  ' aac CAP_LEND_02_01: company_domain="Lending"
+  ' aac CAP_LEND_02_01: company_domain=""
   System(CAP_DEP_02, "Deposit Account Opening", "Open and fund consumer deposit accounts directly: identity, disclosures, initial funding.", $tags="capabilities")
-  ' aac CAP_DEP_02: company_domain="Deposits"
-  System(CAP_RGOV_07, "Financial Crimes & BSA/AML Compliance", "Operate the KYC/CIP program, transaction monitoring, sanctions screening, and regulatory filing.", $tags="capabilities")
-  ' aac CAP_RGOV_07: company_domain="Cross-Functional Services"
-  System(CAP_FRAUD_08, "First-Party Fraud & Bust-Out Management", "Detect and act on credit abuse by account holders themselves: bust-out, synthetic identities and payment fraud.", $tags="capabilities")
-  ' aac CAP_FRAUD_08: company_domain="Servicing"
-  System(CAP_ORIG_02, "Identity Verification & KYC/CIP", "Verify applicant identity and satisfy customer identification obligations.", $tags="capabilities")
-  ' aac CAP_ORIG_02: company_domain="Originations"
-  System(CAP_LEND_02, "Indirect Application & Underwriting", "Receive applications through dealers, decision them against credit policy, and return terms while the buyer is at the point of sale.", $tags="capabilities")
-  ' aac CAP_LEND_02: company_domain="Lending"
+  ' aac CAP_DEP_02: company_domain=""
+  System(CAP_RGOV_07, "Financial Crime Compliance", "Operate the KYC/CIP program, transaction monitoring, sanctions screening, and regulatory filing.", $tags="capabilities")
+  ' aac CAP_RGOV_07: company_domain=""
+  System(CAP_FRAUD_08, "First-Party Fraud Management", "Detect and act on credit abuse by account holders themselves: bust-out, synthetic identities and payment fraud.", $tags="capabilities")
+  ' aac CAP_FRAUD_08: company_domain=""
+  System(CAP_LEND_02, "Indirect Loan Origination", "Receive applications through dealers, decision them against credit policy, and return terms while the buyer is at the point of sale.", $tags="capabilities")
+  ' aac CAP_LEND_02: company_domain=""
   System(CAP_RGOV_07_01, "Sanctions Screening", "Screen customers, merchants and transactions against sanctions lists and watchlists.", $tags="capabilities")
-  ' aac CAP_RGOV_07_01: company_domain="Cross-Functional Services"
+  ' aac CAP_RGOV_07_01: company_domain=""
   System(CAP_SERV_02_02, "Servicemember Protections", "Identify covered borrowers, and apply the rate, fee and collection protections they are owed.", $tags="capabilities")
-  ' aac CAP_SERV_02_02: company_domain="Servicing"
+  ' aac CAP_SERV_02_02: company_domain=""
 }
 Boundary(b_Process, "Process") {
   System(P_SERVICING_012, "Apply servicemember and military lending protections", "Identify covered borrowers, apply the required rate and fee protections, and evidence compliance for servicemember accounts.", $tags="processes")
@@ -45,7 +45,7 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System(SYS_KYC, "Identity verification", "Identity verification and customer identification program checks.", $tags="systems")
-  ' aac SYS_KYC: company_domain=""
+  ' aac SYS_KYC: company_domain="Risk and Compliance"
 }
 
 Rel(P_ORIG_002, SYS_KYC, "Primary")

@@ -15,39 +15,39 @@ AddRelTag("queued-request", $legendText="Request on a queue")
 AddRelTag("scheduled-file", $legendText="Scheduled file")
 
 System(SYS_APPFRAUD, "Application fraud screening", "Application fraud and identity risk screening.", $tags="systems")
-' aac SYS_APPFRAUD: company_domain=""
+' aac SYS_APPFRAUD: company_domain="Risk and Compliance"
 System(SYS_AUTH_SWITCH, "Authorization Switch", "Real-time card authorization switch connected to the scheme networks.", $tags="systems")
 ' aac SYS_AUTH_SWITCH: company_domain="Payments"; hosting="On-prem"
 System(SYS_BROKER_GW, "Brokered deposit settlement gateway", "Exchanges brokered CD issuance, allocation and position files with the broker-dealers and the depository.", $tags="systems")
-' aac SYS_BROKER_GW: company_domain=""
+' aac SYS_BROKER_GW: company_domain="Deposits"
 System(SYS_MARKETING, "Campaign management", "Campaign management and execution.", $tags="systems")
-' aac SYS_MARKETING: company_domain=""
+' aac SYS_MARKETING: company_domain="Marketing"
 System_Ext(SYS_CARD_FULFILL, "Card production and fulfillment", "Card production, personalization, and fulfillment. Built with external.", $tags="systems")
-' aac SYS_CARD_FULFILL: company_domain=""; hosting="External"; technology="external"
+' aac SYS_CARD_FULFILL: company_domain="Card Issuing"; hosting="External"; technology="external"
 System(OI_CARDSVC_API, "Card Servicing API", "The domain API Card Servicing offers its channels, its jobs and its partners. Built with HTTPS.", $tags="offered_interfaces")
 ' aac OI_CARDSVC_API: company_domain="Servicing"; technology="HTTPS"
 System(SYS_CARDSVC_API, "Card Servicing Service", "The service behind the Card Servicing API, backing the channel. Built with AKS · Card Servicing Cache.", $tags="systems")
 ' aac SYS_CARDSVC_API: company_domain="Servicing"; hosting="Azure"; technology="AKS · Card Servicing Cache"
 System(SYS_MOBILE, "Cardholder mobile application", "Cardholder mobile self-service.", $tags="systems")
-' aac SYS_MOBILE: company_domain=""
+' aac SYS_MOBILE: company_domain="Servicing"
 System(SYS_COLLECT_API, "Collections Workspace Service", "The service behind the Collections Workspace API, backing the channel. Built with AKS · Collections Workspace Cache.", $tags="systems")
 ' aac SYS_COLLECT_API: company_domain="Collections"; hosting="Azure"; technology="AKS · Collections Workspace Cache"
 System(SYS_CONTACT, "Contact center platform", "Contact center routing, voice, and digital channels.", $tags="systems")
-' aac SYS_CONTACT: company_domain=""
+' aac SYS_CONTACT: company_domain="Servicing"
 System(SYS_CORE_LEDGER, "Core Card Ledger", "The mainframe card ledger holding balances, limits, postings and interest. Everything else in the estate is downstream of this.", $tags="systems")
 ' aac SYS_CORE_LEDGER: company_domain="Card Issuing"; hosting="On-prem"
 System(OI_LEDGER_QUEUE, "Core Ledger request queue", "Postings, holds and balance requests put on the ledger's MQ request queue, answered on the reply queue in the order they arrived. Built with MQ.", $tags="offered_interfaces")
 ' aac OI_LEDGER_QUEUE: company_domain="Card Issuing"; technology="MQ"
 System(SYS_BUREAU_GW, "Credit bureau gateway", "Credit bureau furnishing and consumer dispute exchange.", $tags="systems")
-' aac SYS_BUREAU_GW: company_domain=""
+' aac SYS_BUREAU_GW: company_domain="Collections"
 System(SYS_CREDIT_DATA, "Credit data and decisioning environment", "Credit data, analytics, and decisioning environment. Built with Snowflake Data Cloud.", $tags="systems")
-' aac SYS_CREDIT_DATA: company_domain=""; technology="Snowflake Data Cloud"
+' aac SYS_CREDIT_DATA: company_domain="Data and Analytics"; technology="Snowflake Data Cloud"
 System_Ext(SYS_DEALER_PORTAL, "Dealer portal", "Where dealers submit applications, see decisions and stipulations, upload contracts, and track funding and reserve. Built with SaaS.", $tags="systems")
-' aac SYS_DEALER_PORTAL: company_domain=""; hosting="SaaS"; technology="SaaS"
+' aac SYS_DEALER_PORTAL: company_domain="Lending"; hosting="SaaS"; technology="SaaS"
 System(SYS_DEPOSIT, "Deposit platform", "System of record for CDs and savings: opening, interest accrual, maturities, early withdrawal and tax reporting.", $tags="systems")
-' aac SYS_DEPOSIT: company_domain=""
+' aac SYS_DEPOSIT: company_domain="Deposits"
 System(SYS_DOC, "Document management and archive", "Document generation, management, and archive.", $tags="systems")
-' aac SYS_DOC: company_domain=""
+' aac SYS_DOC: company_domain="Enterprise Platform"
 System_Ext(SYS_CRM, "Dynamics 365 Customer Service", "Contact center desktop and case management for servicing agents. Built with Microsoft.", $tags="systems")
 ' aac SYS_CRM: company_domain="Servicing"; hosting="SaaS"; technology="Microsoft"
 System(SYS_DATA_INGEST, "Enterprise Data Ingestion Hub", "Landing zone and ingestion orchestration for inbound file and event feeds before they reach the warehouse. Built with Service Bus · Snowflake Data Cloud.", $tags="systems")
@@ -55,57 +55,57 @@ System(SYS_DATA_INGEST, "Enterprise Data Ingestion Hub", "Landing zone and inges
 System_Ext(SYS_CREDIT_BUREAU, "Experian Credit Bureau", "External credit reference agency used for affordability and bureau search at application time. Reached over PrivateLink from the lending workload account. Built with Experian.", $tags="systems")
 ' aac SYS_CREDIT_BUREAU: company_domain="Risk and Compliance"; hosting="SaaS"; technology="Experian"
 System(SYS_AML, "Financial crimes platform", "Sanctions screening, transaction monitoring, and case management.", $tags="systems")
-' aac SYS_AML: company_domain=""
+' aac SYS_AML: company_domain="Risk and Compliance"
 System(SYS_GL, "General ledger", "General ledger and financial accounting.", $tags="systems")
-' aac SYS_GL: company_domain=""
+' aac SYS_GL: company_domain="Finance"
 System(SYS_CATALOG, "Governance catalog", "Governance catalog and metadata system of record. Built with Collibra Data Intelligence.", $tags="systems")
-' aac SYS_CATALOG: company_domain=""; technology="Collibra Data Intelligence"
+' aac SYS_CATALOG: company_domain="Data and Analytics"; technology="Collibra Data Intelligence"
 System(SYS_KYC, "Identity verification", "Identity verification and customer identification program checks.", $tags="systems")
-' aac SYS_KYC: company_domain=""
+' aac SYS_KYC: company_domain="Risk and Compliance"
 System(SYS_LOS, "Indirect loan origination system", "Takes dealer applications, runs the credit decision and counteroffers, and carries the contract package to funding.", $tags="systems")
-' aac SYS_LOS: company_domain=""
+' aac SYS_LOS: company_domain="Lending"
 System(SYS_LOAN_SVC, "Installment loan servicing platform", "System of record for installment loans: boarding, billing, payment posting, payoff quotes, deferrals and ancillary product refunds.", $tags="systems")
-' aac SYS_LOAN_SVC: company_domain=""
+' aac SYS_LOAN_SVC: company_domain="Lending"
 System(SYS_IVR, "IVR and self-service voice", "Interactive voice response and voice self-service.", $tags="systems")
-' aac SYS_IVR: company_domain=""
+' aac SYS_IVR: company_domain="Servicing"
 System_Ext(SYS_LEGAL_MATTER, "Legal matter management", "Tracks litigation, outside counsel, filings, judgments and legal placements. Built with SaaS.", $tags="systems")
-' aac SYS_LEGAL_MATTER: company_domain=""; hosting="SaaS"; technology="SaaS"
+' aac SYS_LEGAL_MATTER: company_domain="Collections"; hosting="SaaS"; technology="SaaS"
 System_Ext(SYS_MERCH_ACQ, "Merchant acquiring platform", "Processor platform for merchant boarding, clearing, settlement, reserves, fees and statements. Built with external.", $tags="systems")
-' aac SYS_MERCH_ACQ: company_domain=""; hosting="External"; technology="external"
+' aac SYS_MERCH_ACQ: company_domain="Payments"; hosting="External"; technology="external"
 System(SYS_MERCHANT_API, "Merchant Portal Service", "Domain API for the merchant portal: applications, settlement inquiries, chargeback responses and statement downloads. Built with AKS · Merchant Portal Cache.", $tags="systems")
 ' aac SYS_MERCHANT_API: company_domain="Payments"; hosting="Azure"; technology="AKS · Merchant Portal Cache"
 System(SYS_MERCH_RISK, "Merchant risk monitoring", "Monitors merchant volume, chargeback ratios and exposure, and checks merchants against the networks' terminated-merchant file.", $tags="systems")
-' aac SYS_MERCH_RISK: company_domain=""
+' aac SYS_MERCH_RISK: company_domain="Risk and Compliance"
 System(SYS_MODEL, "Model platform", "Model development, deployment, and monitoring.", $tags="systems")
-' aac SYS_MODEL: company_domain=""
+' aac SYS_MODEL: company_domain="Data and Analytics"
 System(SYS_SCREENING_GATEWAY, "NICE Actimize Screening Integration Gateway", "Our side of the NICE Actimize integration: request mapping, retry and back-off, circuit breaking when the vendor is down, and the audit trail of what we sent them. Built with EKS.", $tags="systems")
 ' aac SYS_SCREENING_GATEWAY: company_domain="Risk and Compliance"; hosting="AWS"; technology="EKS"
 System(SYS_ORIG_DECISION, "Originations decision engine", "Application processing and credit decision execution.", $tags="systems")
-' aac SYS_ORIG_DECISION: company_domain=""
+' aac SYS_ORIG_DECISION: company_domain="Card Issuing"
 System(SYS_DIALER, "Outbound contact platform", "Outbound dialer and contact campaign execution.", $tags="systems")
-' aac SYS_DIALER: company_domain=""
+' aac SYS_DIALER: company_domain="Collections"
 System(SYS_PAYMENT_GW, "Payment capture gateway", "Payment capture across ACH, debit, lockbox, and wallet channels.", $tags="systems")
-' aac SYS_PAYMENT_GW: company_domain=""
+' aac SYS_PAYMENT_GW: company_domain="Payments"
 System(SYS_PROSPECT_DATA, "Prospect and marketing data services", "Prospect and marketing data services.", $tags="systems")
-' aac SYS_PROSPECT_DATA: company_domain=""
+' aac SYS_PROSPECT_DATA: company_domain="Marketing"
 System(SYS_RECON, "Reconciliation platform", "Automated reconciliation and exception management.", $tags="systems")
-' aac SYS_RECON: company_domain=""
+' aac SYS_RECON: company_domain="Finance"
 System_Ext(SYS_REMARKET, "Repossession and remarketing management", "Assigns repossession agents, tracks condition reports and notices, and runs auction and retail remarketing. Built with external.", $tags="systems")
-' aac SYS_REMARKET: company_domain=""; hosting="External"; technology="external"
+' aac SYS_REMARKET: company_domain="Collections"; hosting="External"; technology="external"
 System(SYS_REWARDS, "Rewards ledger", "Rewards accrual ledger and redemption.", $tags="systems")
-' aac SYS_REWARDS: company_domain=""
+' aac SYS_REWARDS: company_domain="Card Issuing"
 System(SYS_CLIENT_PORTAL, "Servicing client portal", "Client reporting, data exchange, and interaction.", $tags="systems")
-' aac SYS_CLIENT_PORTAL: company_domain=""
+' aac SYS_CLIENT_PORTAL: company_domain="Servicing"
 System(SYS_STATEMENTS, "Statement Generation", "Composes, renders and dispatches customer statements.", $tags="systems")
 ' aac SYS_STATEMENTS: company_domain="Servicing"; hosting="On-prem"
 System_Ext(SYS_TITLE, "Title and lien management", "Electronic lien and title tracking across the titling states, title custody, and release on payoff. Built with external.", $tags="systems")
-' aac SYS_TITLE: company_domain=""; hosting="External"; technology="external"
+' aac SYS_TITLE: company_domain="Lending"; hosting="External"; technology="external"
 System(SYS_TOKEN, "Tokenization and credential management", "Token and credential lifecycle management.", $tags="systems")
-' aac SYS_TOKEN: company_domain=""
+' aac SYS_TOKEN: company_domain="Payments"
 System(SYS_FRAUD_DETECT, "Transaction fraud detection", "Real-time transaction fraud scoring and alerting.", $tags="systems")
-' aac SYS_FRAUD_DETECT: company_domain=""
+' aac SYS_FRAUD_DETECT: company_domain="Risk and Compliance"
 System(SYS_TREASURY, "Treasury management", "Treasury, funding, and liquidity management.", $tags="systems")
-' aac SYS_TREASURY: company_domain=""
+' aac SYS_TREASURY: company_domain="Finance"
 
 Rel(SYS_ORIG_DECISION, SYS_CREDIT_DATA, "Originations Decision Engine to Credit Data Environment", "HTTPS", $tags="api-call")
 ' aac rel: source="SYS_ORIG_DECISION"; target="SYS_CREDIT_DATA"; label="Originations Decision Engine to Credit Data Environment"; interface_id="INT-ORIG-CREDIT-DATA"; kind="api-call"; integration_style="Request-response"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; patterns="api-front-door"

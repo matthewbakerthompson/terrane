@@ -12,10 +12,10 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_LEND_04, "Collateral, Title & Lien Management", "Perfect and track liens and titles on financed assets across state regimes; release on payoff.", $tags="capabilities")
-  ' aac CAP_LEND_04: company_domain="Lending"
-  System(CAP_LEND_04_01, "Lien Perfection & Title Custody", "Record the lien with the titling state and hold the title, through an outsourced title servicer.", $tags="capabilities")
-  ' aac CAP_LEND_04_01: company_domain="Lending"
+  System(CAP_LEND_04, "Collateral Management", "Perfect and track liens and titles on financed assets across state regimes; release on payoff.", $tags="capabilities")
+  ' aac CAP_LEND_04: company_domain=""
+  System(CAP_LEND_04_01, "Lien Perfection", "Record the lien with the titling state and hold the title, through an outsourced title servicer.", $tags="capabilities")
+  ' aac CAP_LEND_04_01: company_domain=""
 }
 Boundary(b_Control, "Control") {
   System(CTL_LIEN_PERFECT, "Lien perfection within policy window", "Liens not perfected within the policy window are aged and chased by state and by dealer, and reported weekly.", $tags="controls")
@@ -33,11 +33,11 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System_Ext(SYS_DEALER_PORTAL, "Dealer portal", "Where dealers submit applications, see decisions and stipulations, upload contracts, and track funding and reserve. Built with SaaS.", $tags="systems")
-  ' aac SYS_DEALER_PORTAL: company_domain=""; hosting="SaaS"; technology="SaaS"
+  ' aac SYS_DEALER_PORTAL: company_domain="Lending"; hosting="SaaS"; technology="SaaS"
   System(SYS_LOAN_SVC, "Installment loan servicing platform", "System of record for installment loans: boarding, billing, payment posting, payoff quotes, deferrals and ancillary product refunds.", $tags="systems")
-  ' aac SYS_LOAN_SVC: company_domain=""
+  ' aac SYS_LOAN_SVC: company_domain="Lending"
   System_Ext(SYS_TITLE, "Title and lien management", "Electronic lien and title tracking across the titling states, title custody, and release on payoff. Built with external.", $tags="systems")
-  ' aac SYS_TITLE: company_domain=""; hosting="External"; technology="external"
+  ' aac SYS_TITLE: company_domain="Lending"; hosting="External"; technology="external"
 }
 
 Rel(P_LENDING_007, SYS_TITLE, "Primary")

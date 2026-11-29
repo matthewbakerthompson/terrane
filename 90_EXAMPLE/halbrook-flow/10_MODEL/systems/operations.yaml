@@ -1,0 +1,139 @@
+# Halbrook's systems: engineering, the plants, the warehouse, transportation and purchasing.
+
+- system_id: SYS-PLM
+  name: Teamcenter PLM
+  description: >
+    Engineering bills of materials, drawings and engineering change orders.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  abstraction_level: Physical
+  company_domain: Engineering
+  tags: [engineering]
+  owner_org_id: ORG-ENGINEERING
+  criticality: Medium
+  service_tier: Tier 2
+  hosting: On-prem
+  environment: Production
+  provider: Siemens
+  system_category: Manufacturing
+  component_type: plm
+  data_classification_supported: Confidential
+  cmdb_ci_sys_id: 9aef6e8bbf01e1f84ec1d1155862fe3a
+  cmdb_ci_class: "cmdb_ci_appl"
+  cloud_provider: On-prem
+  network_zone: On-prem
+  functional_fit: Appropriate
+  technical_fit: Adequate
+  time_disposition: Invest
+
+- system_id: SYS-MES
+  name: Plant MES
+  description: >
+    Production order execution, work instructions and machine data in the four
+    plants.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  abstraction_level: Physical
+  company_domain: Manufacturing
+  tags: [plants]
+  owner_org_id: ORG-OPERATIONS
+  criticality: High
+  service_tier: Tier 1
+  hosting: On-prem
+  environment: Production
+  provider: Rockwell Automation
+  system_category: Manufacturing
+  component_type: mes
+  data_classification_supported: Internal
+  cmdb_ci_sys_id: 80e0c500010f871aff1a306dfc81ec8e
+  cmdb_ci_class: "cmdb_ci_appl"
+  cloud_provider: On-prem
+  network_zone: On-prem
+  functional_fit: Appropriate
+  technical_fit: Adequate
+  time_disposition: Tolerate
+
+- system_id: SYS-WMS
+  name: Legacy WMS
+  description: >
+    Warehouse management in the Rockford distribution center, on a database
+    out of extended support. Warehousing moves into S/4HANA's embedded
+    warehouse management.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  abstraction_level: Physical
+  company_domain: Supply Chain
+  tags: [warehouse, legacy]
+  owner_org_id: ORG-SUPPLY-CHAIN
+  criticality: Medium
+  service_tier: Tier 2
+  hosting: On-prem
+  environment: Production
+  provider: In-house
+  system_category: Manufacturing
+  component_type: warehouse-management
+  data_classification_supported: Internal
+  cmdb_ci_sys_id: c0a08f21254dd7e99c980974e821825b
+  cmdb_ci_class: "cmdb_ci_appl"
+  cloud_provider: On-prem
+  network_zone: On-prem
+  functional_fit: Insufficient
+  technical_fit: Unreasonable
+  time_disposition: Eliminate
+  successor_system_id: SYS-S4HANA
+  lifecycle_phase_out: 2027-Q4
+  lifecycle_end_of_life: 2028-Q2
+
+- system_id: SYS-TMS
+  name: Transportation Management
+  description: >
+    Carrier selection, tendering and freight settlement, bought as a service.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  abstraction_level: Physical
+  company_domain: Supply Chain
+  tags: [logistics]
+  owner_org_id: ORG-SUPPLY-CHAIN
+  criticality: Medium
+  service_tier: Tier 2
+  hosting: SaaS
+  environment: Production
+  provider: Transportation SaaS vendor
+  system_category: Manufacturing
+  component_type: transport-management
+  data_classification_supported: Internal
+  cmdb_ci_sys_id: efeda8a75047a1398fdb135eb1d8fb05
+  cmdb_ci_class: "cmdb_ci_appl"
+  cloud_provider: SaaS
+  functional_fit: Appropriate
+  technical_fit: Adequate
+  time_disposition: Tolerate
+
+- system_id: SYS-ARIBA
+  name: SAP Ariba
+  description: Sourcing, supplier management and purchase requisitions.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  abstraction_level: Physical
+  company_domain: Supply Chain
+  tags: [procurement]
+  owner_org_id: ORG-SUPPLY-CHAIN
+  criticality: Medium
+  service_tier: Tier 2
+  hosting: SaaS
+  environment: Production
+  provider: SAP
+  system_category: Enterprise
+  component_type: procurement
+  data_classification_supported: Confidential
+  cmdb_ci_sys_id: f6f3e35723c5894200f5ef92bd4ac658
+  cmdb_ci_class: "cmdb_ci_appl"
+  cloud_provider: SaaS
+  functional_fit: Appropriate
+  technical_fit: Fully appropriate
+  time_disposition: Invest

@@ -1,0 +1,92 @@
+@startuml
+' Credit Profile — What Manages, Keeps and Uses It
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Credit Profile — What Manages, Keeps and Uses It
+
+AddElementTag("business_objects", $bgColor="#d1fae5", $borderColor="#059669", $fontColor="#0f172a", $legendText="business object")
+AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
+AddElementTag("data_assets", $bgColor="#a7f3d0", $borderColor="#047857", $fontColor="#0f172a", $legendText="data asset")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Business_Object, "Business Object") {
+  System(BO_CREDIT_PROFILE, "Credit Profile", "What the issuer knows of a party's credit, from the bureaus and its own history.", $tags="business_objects")
+  ' aac BO_CREDIT_PROFILE: company_domain=""
+}
+Boundary(b_Capability, "Capability") {
+  System(CAP_CRED, "Credit Management", "The ability to decide how much credit each account carries and how the portfolio performs: strategy, credit lines, portfolio risk, loss forecasting and authorization strategy.", $tags="capabilities")
+  ' aac CAP_CRED: company_domain="Originations"
+}
+Boundary(b_Data_Asset, "Data Asset") {
+  SystemDb(DA_APPLICATION, "Credit application record", "Application content, identity evidence, and decision inputs, including bureau pulls.", $tags="data_assets")
+  ' aac DA_APPLICATION: company_domain=""
+  SystemDb(DA_CREDIT_PROFILE, "Customer credit profile", "For each customer, the bureau attributes and scores from the periodic account-review refreshes, and the risk grade each line increase, line decrease or account-review decision used, with their history over time. The internal behavior scores themselves are kept in the model feature store and read from there. Credit Risk relies on it for line management, account review and portfolio monitoring.", $tags="data_assets")
+  ' aac DA_CREDIT_PROFILE: company_domain="Data and Analytics"
+  SystemDb(DA_MODEL_FEAT, "Model feature store", "Curated features and scores for credit, fraud, and collections models.", $tags="data_assets")
+  ' aac DA_MODEL_FEAT: company_domain=""
+}
+Boundary(b_System, "System") {
+  System(SYS_APPFRAUD, "Application fraud screening", "Application fraud and identity risk screening.", $tags="systems")
+  ' aac SYS_APPFRAUD: company_domain="Risk and Compliance"
+  System(SYS_CREDIT_DATA, "Credit data and decisioning environment", "Credit data, analytics, and decisioning environment. Built with Snowflake Data Cloud.", $tags="systems")
+  ' aac SYS_CREDIT_DATA: company_domain="Data and Analytics"; technology="Snowflake Data Cloud"
+  System_Ext(SYS_DEALER_PORTAL, "Dealer portal", "Where dealers submit applications, see decisions and stipulations, upload contracts, and track funding and reserve. Built with SaaS.", $tags="systems")
+  ' aac SYS_DEALER_PORTAL: company_domain="Lending"; hosting="SaaS"; technology="SaaS"
+  System(SYS_DATA_INGEST, "Enterprise Data Ingestion Hub", "Landing zone and ingestion orchestration for inbound file and event feeds before they reach the warehouse. Built with Service Bus · Snowflake Data Cloud.", $tags="systems")
+  ' aac SYS_DATA_INGEST: company_domain="Data and Analytics"; hosting="Azure"; technology="Service Bus · Snowflake Data Cloud"
+  System(SYS_AML, "Financial crimes platform", "Sanctions screening, transaction monitoring, and case management.", $tags="systems")
+  ' aac SYS_AML: company_domain="Risk and Compliance"
+  System(SYS_KYC, "Identity verification", "Identity verification and customer identification program checks.", $tags="systems")
+  ' aac SYS_KYC: company_domain="Risk and Compliance"
+  System(SYS_LOS, "Indirect loan origination system", "Takes dealer applications, runs the credit decision and counteroffers, and carries the contract package to funding.", $tags="systems")
+  ' aac SYS_LOS: company_domain="Lending"
+  System(SYS_MODEL, "Model platform", "Model development, deployment, and monitoring.", $tags="systems")
+  ' aac SYS_MODEL: company_domain="Data and Analytics"
+  System(SYS_ORIG_DECISION, "Originations decision engine", "Application processing and credit decision execution.", $tags="systems")
+  ' aac SYS_ORIG_DECISION: company_domain="Card Issuing"
+  System(SYS_FRAUD_DETECT, "Transaction fraud detection", "Real-time transaction fraud scoring and alerting.", $tags="systems")
+  ' aac SYS_FRAUD_DETECT: company_domain="Risk and Compliance"
+}
+
+Rel(CAP_CRED, BO_CREDIT_PROFILE, "manages")
+' aac rel: source="CAP_CRED"; target="BO_CREDIT_PROFILE"; label="manages"; relation="capability_manages_business_object"
+Rel(DA_APPLICATION, BO_CREDIT_PROFILE, "holds")
+' aac rel: source="DA_APPLICATION"; target="BO_CREDIT_PROFILE"; label="holds"; relation="data_asset_holds_business_object"
+Rel(DA_CREDIT_PROFILE, BO_CREDIT_PROFILE, "holds")
+' aac rel: source="DA_CREDIT_PROFILE"; target="BO_CREDIT_PROFILE"; label="holds"; relation="data_asset_holds_business_object"
+Rel(DA_MODEL_FEAT, BO_CREDIT_PROFILE, "holds")
+' aac rel: source="DA_MODEL_FEAT"; target="BO_CREDIT_PROFILE"; label="holds"; relation="data_asset_holds_business_object"
+Rel(SYS_CREDIT_DATA, DA_CREDIT_PROFILE, "masters")
+' aac rel: source="SYS_CREDIT_DATA"; target="DA_CREDIT_PROFILE"; label="masters"; field="source_of_truth"
+Rel(SYS_ORIG_DECISION, DA_APPLICATION, "masters")
+' aac rel: source="SYS_ORIG_DECISION"; target="DA_APPLICATION"; label="masters"; field="source_of_truth"
+Rel(SYS_MODEL, DA_MODEL_FEAT, "masters")
+' aac rel: source="SYS_MODEL"; target="DA_MODEL_FEAT"; label="masters"; field="source_of_truth"
+Rel(SYS_CREDIT_DATA, DA_CREDIT_PROFILE, "ReadWrite")
+' aac rel: source="SYS_CREDIT_DATA"; target="DA_CREDIT_PROFILE"; label="ReadWrite"; relation="system_reads_writes"; operation="ReadWrite"
+Rel(SYS_ORIG_DECISION, DA_CREDIT_PROFILE, "Read")
+' aac rel: source="SYS_ORIG_DECISION"; target="DA_CREDIT_PROFILE"; label="Read"; relation="system_reads_writes"; operation="Read"
+Rel(SYS_ORIG_DECISION, DA_APPLICATION, "ReadWrite")
+' aac rel: source="SYS_ORIG_DECISION"; target="DA_APPLICATION"; label="ReadWrite"; relation="system_reads_writes"; operation="ReadWrite"
+Rel(SYS_APPFRAUD, DA_APPLICATION, "Read")
+' aac rel: source="SYS_APPFRAUD"; target="DA_APPLICATION"; label="Read"; relation="system_reads_writes"; operation="Read"
+Rel(SYS_KYC, DA_APPLICATION, "Read")
+' aac rel: source="SYS_KYC"; target="DA_APPLICATION"; label="Read"; relation="system_reads_writes"; operation="Read"
+Rel(SYS_CREDIT_DATA, DA_APPLICATION, "Read")
+' aac rel: source="SYS_CREDIT_DATA"; target="DA_APPLICATION"; label="Read"; relation="system_reads_writes"; operation="Read"
+Rel(SYS_MODEL, DA_MODEL_FEAT, "ReadWrite")
+' aac rel: source="SYS_MODEL"; target="DA_MODEL_FEAT"; label="ReadWrite"; relation="system_reads_writes"; operation="ReadWrite"
+Rel(SYS_DATA_INGEST, DA_MODEL_FEAT, "ReadWrite")
+' aac rel: source="SYS_DATA_INGEST"; target="DA_MODEL_FEAT"; label="ReadWrite"; relation="system_reads_writes"; operation="ReadWrite"
+Rel(SYS_FRAUD_DETECT, DA_MODEL_FEAT, "Read")
+' aac rel: source="SYS_FRAUD_DETECT"; target="DA_MODEL_FEAT"; label="Read"; relation="system_reads_writes"; operation="Read"
+Rel(SYS_AML, DA_APPLICATION, "Read")
+' aac rel: source="SYS_AML"; target="DA_APPLICATION"; label="Read"; relation="system_reads_writes"; operation="Read"
+Rel(SYS_LOS, DA_APPLICATION, "ReadWrite")
+' aac rel: source="SYS_LOS"; target="DA_APPLICATION"; label="ReadWrite"; relation="system_reads_writes"; operation="ReadWrite"
+Rel(SYS_DEALER_PORTAL, DA_APPLICATION, "Write")
+' aac rel: source="SYS_DEALER_PORTAL"; target="DA_APPLICATION"; label="Write"; relation="system_reads_writes"; operation="Write"
+
+SHOW_LEGEND()
+@enduml

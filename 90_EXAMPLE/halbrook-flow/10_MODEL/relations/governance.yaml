@@ -1,0 +1,39 @@
+# Where the estate enforces the register.
+#
+# The financial controls land on the ERP, today's and the target's, and on
+# what posts to it; the extension review on S/4HANA and each of its
+# extensions; the two AI controls on the model and on field service, where
+# a planner approves what it proposes.
+
+system_governed_by_control:
+  - {system_id: SYS-ECC, control_id: CTL-SOX-CHANGE}
+  - {system_id: SYS-ECC, control_id: CTL-SOD}
+  - {system_id: SYS-ECC, control_id: CTL-ACCESS-CERT}
+  - {system_id: SYS-ECC, control_id: CTL-EXPORT-SCREENING}
+  - {system_id: SYS-S4HANA, control_id: CTL-SOX-CHANGE}
+  - {system_id: SYS-S4HANA, control_id: CTL-SOD}
+  - {system_id: SYS-S4HANA, control_id: CTL-ACCESS-CERT}
+  - {system_id: SYS-S4HANA, control_id: CTL-EXPORT-SCREENING}
+  - {system_id: SYS-S4HANA, control_id: CTL-EXTENSION-REVIEW}
+  - {system_id: SYS-BTP-WARRANTY, control_id: CTL-SOX-CHANGE}
+  - {system_id: SYS-BTP-WARRANTY, control_id: CTL-EXTENSION-REVIEW}
+  - {system_id: SYS-S4-VC-EXITS, control_id: CTL-SOX-CHANGE}
+  - {system_id: SYS-S4-VC-EXITS, control_id: CTL-EXTENSION-REVIEW}
+  - {system_id: SYS-CPQ, control_id: CTL-SOD}
+  - {system_id: SYS-TAX, control_id: CTL-SOX-CHANGE}
+  - {system_id: SYS-ARIBA, control_id: CTL-SOD}
+  - {system_id: SYS-ARIBA, control_id: CTL-ACCESS-CERT}
+  - {system_id: SYS-SUCCESSFACTORS, control_id: CTL-ACCESS-CERT}
+  - {system_id: SYS-EDI, control_id: CTL-EXPORT-SCREENING}
+  - {system_id: SYS-FAILURE-PREDICTION, control_id: CTL-AI-HUMAN-REVIEW}
+  - {system_id: SYS-FAILURE-PREDICTION, control_id: CTL-MODEL-MONITORING}
+  - {system_id: SYS-FIELD-SERVICE, control_id: CTL-AI-HUMAN-REVIEW}
+
+system_subject_to_policy:
+  - {system_id: SYS-ECC, policy_id: POL-FINANCIAL-CONTROLS}
+  - {system_id: SYS-ECC, policy_id: POL-TRADE}
+  - {system_id: SYS-S4HANA, policy_id: POL-FINANCIAL-CONTROLS}
+  - {system_id: SYS-S4HANA, policy_id: POL-TRADE}
+  - {system_id: SYS-S4HANA, policy_id: POL-ARCHITECTURE}
+  - {system_id: SYS-FAILURE-PREDICTION, policy_id: POL-RESPONSIBLE-AI}
+  - {system_id: SYS-SUCCESSFACTORS, policy_id: POL-INFOSEC}

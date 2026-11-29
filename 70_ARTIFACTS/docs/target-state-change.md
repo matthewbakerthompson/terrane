@@ -76,6 +76,7 @@ Planned systems and interfaces, what they connect to today, and the work package
 | Point-of-Sale Finance Database <br>`SYS-POSFIN-DB` | system reads writes | Point-of-Sale Finance operational data <br>`DA-POSFIN-OPERATIONAL` | ReadWrite |
 | Point-of-Sale Finance Service <br>`SYS-POSFIN-API` | system reads writes | Point-of-Sale Finance operational data <br>`DA-POSFIN-OPERATIONAL` | ReadWrite |
 | Regulatory Reporting Engine <br>`SYS-REG-REPORTING` | system reads writes | Lending Portfolio Performance curated dataset <br>`DA-LENDPERF-CURATED` | Read |
+| Regulatory Reporting Engine <br>`SYS-REG-REPORTING` | system reads writes | Regulatory filing register <br>`DA-REGULATORY-FILINGS` | ReadWrite |
 | Regulatory Reporting Engine <br>`SYS-REG-REPORTING` | system reads writes | Customer 360 curated dataset <br>`DA-CUST360-CURATED` | Read |
 | Rewards Redemption Database <br>`SYS-REWARDS-STORE` | system reads writes | Rewards Redemption operational data <br>`DA-REWARDS-OPERATIONAL` | ReadWrite |
 | Rewards Redemption Service <br>`SYS-REWARDS-API` | system reads writes | Rewards Redemption operational data <br>`DA-REWARDS-OPERATIONAL` | ReadWrite |
@@ -119,4 +120,4 @@ Planned systems and interfaces, what they connect to today, and the work package
 | Stand up the regulatory reporting engine <br>`WP-REG-REPORTING` | work package affects system | Regulatory Reporting Engine <br>`SYS-REG-REPORTING` | Builds |
 | Stand up the regulatory reporting engine <br>`WP-REG-REPORTING` | work package affects system | Customer 360 Semantic Layer <br>`SYS-CUST360-SEMANTIC` | Changes |
 
-112 relationships across 67 entities. Generated from the model; this is a report rather than a diagram, so it is a table.
+113 relationships across 68 entities. Generated from the model; this is a report rather than a diagram, so it is a table.

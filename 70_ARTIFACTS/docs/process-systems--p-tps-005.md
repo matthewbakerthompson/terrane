@@ -10,8 +10,8 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_TPS_03{{"Client Reporting & Data<br/>Exchange"}}
-    CAP_DATA_02{{"Data Sourcing &<br/>Integration"}}
+    CAP_TPS_03{{"Client Reporting"}}
+    CAP_DATA_02{{"Data Integration"}}
   end
 
   subgraph grp_Control["Control"]

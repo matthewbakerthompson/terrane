@@ -10,7 +10,7 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_BILL_03{{"Statement Delivery &<br/>Archive"}}
+    CAP_BILL_03{{"Statement Delivery"}}
   end
 
   subgraph grp_Process["Process"]

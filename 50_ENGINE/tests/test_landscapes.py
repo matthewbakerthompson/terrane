@@ -71,10 +71,11 @@ class TestPlacements(unittest.TestCase):
 
     def test_a_framework_with_levels_is_placed_by_path(self) -> None:
         """BIAN's area, domain and service domain; ITIL's group and practice;
-        CRI's function and statement. None stands alone: a term the
-        importer could not place would be drawn under its own name, outside
-        any area, and nobody would know why."""
-        depth = {"FW-BIAN": 3, "FW-ITIL": 2, "FW-CRI": 2}
+        CRI's function, category and statement, the category since
+        2026-11-24. None stands alone: a term the importer could not place
+        would be drawn under its own name, outside any area, and nobody
+        would know why."""
+        depth = {"FW-BIAN": 3, "FW-ITIL": 2, "FW-CRI": 3}
         for framework_id, levels in depth.items():
             with self.subTest(framework=framework_id):
                 refs = [r for rs in _placements(self.model, framework_id).values() for r in rs]
@@ -96,7 +97,13 @@ class TestPlacements(unittest.TestCase):
         self.assertEqual(business.term_path("FW-BIAN", "Payment Order", record, {}), "Payment Order")
         self.assertEqual(business.term_path("FW-ITIL", "Incident Management", {}, {}),
                          "Service management > Incident Management")
-        self.assertEqual(business.term_path("FW-CRI", "pr.ds-01", {}, {}), "Protect > pr.ds-01")
+        # CRI's category as NIST writes it, from the outline; the statement
+        # as the layer cites it. An Extend category has no NIST name and
+        # goes by its code. A statement the outline lacks stands alone.
+        self.assertEqual(business.term_path("FW-CRI", "pr.ds-01", {}, {}),
+                         "Protect > Data Security (PR.DS) > pr.ds-01")
+        self.assertEqual(business.term_path("FW-CRI", "EX.DD-01", {}, {}), "Extend > EX.DD > EX.DD-01")
+        self.assertEqual(business.term_path("FW-CRI", "PR.ZZ-09", {}, {}), "PR.ZZ-09")
         self.assertEqual(business.term_path("FW-DMBOK", "Data Quality", {}, {}), "Data Quality")
         # A path already written passes through, so a second import is a no-op.
         self.assertEqual(business.term_path("FW-ITIL", "Service management > Incident Management", {}, {}),
@@ -157,6 +164,11 @@ class TestTheLandscape(unittest.TestCase):
                 refs = _placements(self.model, framework_id)
                 for node in self._bound(framework_id).nodes:
                     parts = [p.strip() for p in sorted(refs[node.key])[0].split(PATH_SEPARATOR)]
+                    # A process group APQC's outline stops above is drawn in
+                    # its category, since 2026-11-24: the PCF's numbers are
+                    # a hierarchy, and 9.2 is under 9.0.
+                    if parts[0].startswith("9.2 "):
+                        parts = ["9.0 Manage Financial Resources"]
                     self.assertEqual(node.groups, tuple(parts[:2]), node.key)
         # Some capability sits in two places in BIAN, and is drawn once.
         twice = [c for c, r in _placements(self.model, "FW-BIAN").items() if len(r) > 1]
@@ -169,7 +181,7 @@ class TestTheLandscape(unittest.TestCase):
         self.assertEqual(areas, {"Business Support", "Operations and Execution", "Reference Data",
                                  "Risk and Compliance", "Sales and Service"})
         groups = {n.groups[0] for n in self._bound("FW-ITIL").nodes}
-        self.assertEqual(groups, set(business.ITIL_GROUPS))
+        self.assertEqual(groups, {"General management", "Service management", "Technical management"})
         # A framework of one level nests one deep, not under an empty box.
         self.assertTrue(all(len(n.groups) == 1 for n in self._bound("FW-APQC").nodes))
 
@@ -224,7 +236,9 @@ class TestTheWholeMap(unittest.TestCase):
         graph = resolve(self.model, self.views["capability-map"])
         level_one = {c["capability_id"] for c in self.model.all_of("capabilities") if c.get("capability_level") == "L1"}
         self.assertEqual({n.key for n in graph.nodes}, level_one)
-        self.assertTrue(all(len(n.groups) == 2 for n in graph.nodes))
+        # Each in its domain and nothing above it: the tiers that banded the
+        # domains were dropped on 2026-11-28.
+        self.assertTrue(all(len(n.groups) == 1 for n in graph.nodes))
 
     def test_each_tile_carries_the_frameworks_it_is_placed_in(self) -> None:
         payload = _payload(self.model, self.views["capability-map"])
@@ -257,12 +271,14 @@ class TestTheGrid(unittest.TestCase):
         cls.graph = resolve(cls.model, cls.views["frameworks"])
         cls.grid = matrix_of(cls.graph)
 
-    def test_the_rows_are_the_domains_by_tier_and_the_columns_every_framework(self) -> None:
+    def test_the_rows_are_the_domains_by_architecture_domain_and_the_columns_every_framework(self) -> None:
         domains = {c["capability_id"] for c in self.model.all_of("capabilities") if c.get("capability_level") == "L0"}
         rows = [r.key for g in self.grid.groups for r in g.rows]
         self.assertEqual(sorted(rows), sorted(domains))
-        # The tiers in the order the whole map bands them, not alphabetically.
-        self.assertEqual([g.name for g in self.grid.groups], ["Direct", "Core", "Enable"])
+        # Sectioned by what the domain is about, which follows which
+        # frameworks cover it: BIAN the business, DMBOK the data, ITIL and
+        # the CRI Profile the technology. The tiers were dropped on 2026-11-28.
+        self.assertEqual([g.name for g in self.grid.groups], ["Business", "Data", "Technology"])
         frameworks = {f["framework_id"] for f in self.model.all_of("frameworks")}
         self.assertEqual({c.key for c in self.grid.columns}, frameworks)
         totals = [c.total for c in self.grid.columns]

@@ -11,8 +11,8 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_PART_03, "Servicing Client Origination & Contracting", "Win and contract third-party servicing engagements.", $tags="capabilities")
-  ' aac CAP_PART_03: company_domain="Cross-Functional Services"
+  System(CAP_PART_03, "Servicing Client Contracting", "Win and contract third-party servicing engagements.", $tags="capabilities")
+  ' aac CAP_PART_03: company_domain=""
 }
 Boundary(b_Data_Asset, "Data Asset") {
   SystemDb(DA_CLIENT_SERV, "Servicing client program data", "Client program configuration, SLAs, and reporting extracts for serviced portfolios.", $tags="data_assets")
@@ -24,11 +24,11 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System(SYS_DOC, "Document management and archive", "Document generation, management, and archive.", $tags="systems")
-  ' aac SYS_DOC: company_domain=""
+  ' aac SYS_DOC: company_domain="Enterprise Platform"
   System(SYS_GRC, "Governance, risk and compliance platform", "Policy, control, issue, and risk register management.", $tags="systems")
-  ' aac SYS_GRC: company_domain=""
+  ' aac SYS_GRC: company_domain="Risk and Compliance"
   System(SYS_CLIENT_PORTAL, "Servicing client portal", "Client reporting, data exchange, and interaction.", $tags="systems")
-  ' aac SYS_CLIENT_PORTAL: company_domain=""
+  ' aac SYS_CLIENT_PORTAL: company_domain="Servicing"
 }
 
 Rel(P_CLIENTMGMT_001, SYS_CLIENT_PORTAL, "Primary")

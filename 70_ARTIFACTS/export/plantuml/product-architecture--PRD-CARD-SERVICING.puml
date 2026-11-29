@@ -101,9 +101,9 @@ SystemDb(DA_TRANSACTION, "Card transaction history", "Authorized, cleared and se
 Person_Ext(ACT_CARDHOLDER, "Cardholder", "The customer. Uses the self-service channels, and is the reason the authorization path has a latency budget rather than a throughput one.", $tags="actors")
 ' aac ACT_CARDHOLDER: company_domain="Servicing"; actor_kind="Person"; internal="No"
 System(SYS_MOBILE, "Cardholder mobile application", "Cardholder mobile self-service.", $tags="systems")
-' aac SYS_MOBILE: company_domain=""
+' aac SYS_MOBILE: company_domain="Servicing"
 System(SYS_IVR, "IVR and self-service voice", "Interactive voice response and voice self-service.", $tags="systems")
-' aac SYS_IVR: company_domain=""
+' aac SYS_IVR: company_domain="Servicing"
 Deployment_Node(TS_ENTRA_ID, "Microsoft Entra ID", "Identity provider", "Workforce and customer identity provider.", $tags="tech_services") {
   ' aac TS_ENTRA_ID: company_domain="Enterprise Platform"; technology="Identity provider"
 }

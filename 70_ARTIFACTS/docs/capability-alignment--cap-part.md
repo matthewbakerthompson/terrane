@@ -1,21 +1,21 @@
-# Partner & Client Relationship Management — Frameworks, Controls, Systems
+# Partner Management — Frameworks, Controls, Systems
 
 One capability domain and everything connected to it: its level-1 capabilities, the frameworks it aligns to, the controls that govern it, and the systems that realize it. Click any capability to continue from there.
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}} }%%
 flowchart LR
-  %% Partner & Client Relationship Management — Frameworks, Controls, Systems
+  %% Partner Management — Frameworks, Controls, Systems
   %% Generated from the model by `terrane render`. Do not edit by hand.
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_PART_04{{"Client Service Level &<br/>Performance Management"}}
-    CAP_PART_05{{"Co-Brand & Program Partner<br/>Management"}}
-    CAP_PART_01{{"Issuing Bank & Sponsor<br/>Relationship"}}
-    CAP_PART_02{{"Network & Scheme<br/>Relationship"}}
-    CAP_PART{{"Partner & Client<br/>Relationship Management"}}
-    CAP_PART_03{{"Servicing Client<br/>Origination & Contracting"}}
+    CAP_PART_02{{"Card Network Relationship"}}
+    CAP_PART_04{{"Client Service Level<br/>Management"}}
+    CAP_PART_05{{"Co-Brand Partner<br/>Management"}}
+    CAP_PART{{"Partner Management"}}
+    CAP_PART_03{{"Servicing Client<br/>Contracting"}}
+    CAP_PART_01{{"Sponsor Bank Relationship"}}
   end
 
   subgraph grp_Control["Control"]
@@ -56,9 +56,9 @@ flowchart LR
   CAP_PART_05 -->|"part of"| CAP_PART
   CAP_PART_01 -->|"Reference Data #gt; Ext…"| FW_BIAN
   CAP_PART_02 -->|"Operations and Executio…"| FW_BIAN
-  CAP_PART_03 -->|"11.0 Manage External Re…"| FW_APQC
-  CAP_PART_04 -->|"11.0 Manage External Re…"| FW_APQC
-  CAP_PART_05 -->|"11.0 Manage External Re…"| FW_APQC
+  CAP_PART_03 -->|"12.0 Manage External Re…"| FW_APQC
+  CAP_PART_04 -->|"12.0 Manage External Re…"| FW_APQC
+  CAP_PART_05 -->|"12.0 Manage External Re…"| FW_APQC
   P_PAYMENTS_005 -->|"supported by"| CAP_PART_02
   P_PARTNERSHIPS_001 -->|"supported by"| CAP_PART_01
   P_CLIENTMGMT_001 -->|"supported by"| CAP_PART_03
@@ -94,7 +94,7 @@ flowchart LR
 
 The same view as the app draws it, written beside the Mermaid by `terrane render`:
 
-![Partner & Client Relationship Management — Frameworks, Controls, Systems](../svg/capability-alignment--cap-part.svg)
+![Partner Management — Frameworks, Controls, Systems](../svg/capability-alignment--cap-part.svg)
 
 **Hue is the entity type.**
 

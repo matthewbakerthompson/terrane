@@ -1,0 +1,31 @@
+@startuml
+' Physical access control system — Processes and Capabilities
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Physical access control system — Processes and Capabilities
+
+AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
+AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColor="#0f172a", $legendText="process")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Capability, "Capability") {
+  System(CAP_FACILITY_01, "Physical Security Management", "Control who enters each site, and secure the premises, the people and the equipment in them.", $tags="capabilities")
+  ' aac CAP_FACILITY_01: company_domain=""
+}
+Boundary(b_Process, "Process") {
+  System(P_INFOSEC_006, "Grant and revoke site badge access", "Issue badges and grant access to each site and restricted zone (data center, card stock vault, mailroom) on manager approval, and revoke it on termination or role change from the HR feed. Restricted-zone access is recertified quarterly, and the entry log that leaves this process is the evidence PCI assessors and examiners ask for.", $tags="processes")
+  ' aac P_INFOSEC_006: company_domain=""
+}
+Boundary(b_System, "System") {
+  System(SYS_PACS, "Physical access control system", "Physical access control system: issues badges, holds each badge's access levels by site and zone, controls the door readers, and logs every entry and alarm.", $tags="systems")
+  ' aac SYS_PACS: company_domain="Enterprise Platform"
+}
+
+Rel(P_INFOSEC_006, SYS_PACS, "Primary")
+' aac rel: source="P_INFOSEC_006"; target="SYS_PACS"; label="Primary"; relation="process_uses_system"; role="Primary"
+Rel(P_INFOSEC_006, CAP_FACILITY_01, "supports")
+' aac rel: source="P_INFOSEC_006"; target="CAP_FACILITY_01"; label="supports"; relation="process_supports_capability"
+
+SHOW_LEGEND()
+@enduml

@@ -1,0 +1,41 @@
+%%{init: {'flowchart': {'curve': 'basis'}} }%%
+flowchart LR
+  %% Rationalization (TIME)
+  %% Generated from the model by `terrane render`. Do not edit by hand.
+
+  subgraph grp_Eliminate["Eliminate"]
+    direction LR
+    SYS_STATEMENTS["Statement Generation"]
+  end
+
+  subgraph grp_Invest["Invest"]
+    direction LR
+    SYS_AUTH_SWITCH["Authorization Switch"]
+    SYS_CRM["Dynamics 365 Customer<br/>Service<br/>[Microsoft]"]
+    SYS_DATA_INGEST["Enterprise Data Ingestion<br/>Hub<br/>[Service Bus · Snowflake Data Cloud]"]
+    SYS_SIEM["Security Monitoring<br/>[Microsoft Sentinel]"]
+  end
+
+  subgraph grp_Migrate["Migrate"]
+    direction LR
+    SYS_CORE_LEDGER["Core Card Ledger"]
+  end
+
+  subgraph grp_Tolerate["Tolerate"]
+    direction LR
+    SYS_COLLECT_API["Collections Workspace<br/>Service<br/>[AKS · Collections Workspace Cache]"]
+    SYS_CREDIT_BUREAU["Experian Credit Bureau<br/>[Experian]"]
+  end
+
+  SYS_AUTH_SWITCH --> SYS_CORE_LEDGER
+  SYS_COLLECT_API --> SYS_CORE_LEDGER
+  SYS_CRM --> SYS_CORE_LEDGER
+  SYS_CORE_LEDGER --> SYS_DATA_INGEST
+  SYS_CORE_LEDGER --> SYS_STATEMENTS
+
+  classDef s_systems__high fill:#9aa0ed,stroke:#4338ca,color:#0f172a,stroke-width:2.6px;
+  classDef s_systems__medium fill:#becbfb,stroke:#4338ca,color:#0f172a,stroke-width:1.4px;
+  class SYS_AUTH_SWITCH,SYS_CORE_LEDGER,SYS_CREDIT_BUREAU,SYS_SIEM s_systems__high;
+  class SYS_COLLECT_API,SYS_CRM,SYS_DATA_INGEST,SYS_STATEMENTS s_systems__medium;
+  classDef boundary1 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
+  class grp_Eliminate,grp_Invest,grp_Migrate,grp_Tolerate boundary1;

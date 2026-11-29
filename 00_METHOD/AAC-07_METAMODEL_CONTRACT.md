@@ -128,13 +128,30 @@ Carried on every entity type:
 | `archetype` | Set by expansion. The archetype this entity came from |
 | `archetype_instance` | Set by expansion. The instance that produced it |
 | `source` | Provenance, where an entity was imported rather than authored |
+| `source_key` | The entity's id in the tool it was imported from, written `tool:id` (`leanix:6c1a...`, `portfolio:APP001`), so a later export from the same tool finds it. A ServiceNow sys_id is kept in `cmdb_ci_sys_id` on the types that have it (systems, technology services, capabilities, business objects), and here, as `servicenow:<sys_id>`, on the rest |
 
-On `systems`:
+On `systems` and `tech_services`, and the first of the two on `capabilities`
+and `business_objects`, whose CSDM tables hold one class each:
 
 | Field | Purpose |
 |---|---|
-| `cmdb_ci_sys_id` | The ServiceNow `sys_id` link. See [AAC-06](AAC-06_CMDB_RECONCILIATION.md) |
+| `cmdb_ci_sys_id` | The ServiceNow `sys_id` link: a system's business application, a technology service's management service or offering, a capability's business capability, a business object's information object. See [AAC-06](AAC-06_CMDB_RECONCILIATION.md) |
 | `cmdb_ci_class` | The ServiceNow `sys_class_name`. Source of truth is the CMDB |
+
+Lifecycle and rationalization, on `systems`. The canonical metamodel has
+`status`, which says where a system is today and not when it moves, and nothing
+for what was decided about it. The names follow LeanIX's fact sheet fields,
+where most portfolios that record these are kept, so a LeanIX export maps a
+column to a field (AAC-15):
+
+| Field | Purpose |
+|---|---|
+| `lifecycle_plan`, `lifecycle_phase_in`, `lifecycle_active`, `lifecycle_phase_out`, `lifecycle_end_of_life` | LeanIX's five phases, each a `YYYY-Qn` quarter like the change entities' dates. A timeline places a system by them; out of order is `lifecycle.order`, not a quarter is `lifecycle.quarter` |
+| `functional_fit` | Perfect, Appropriate, Insufficient, Unreasonable: LeanIX's `functionalSuitability` |
+| `technical_fit` | Fully appropriate, Adequate, Unreasonable, Inappropriate: LeanIX's `technicalSuitability` |
+| `time_disposition` | Invest, Tolerate, Migrate, Eliminate: Gartner's TIME model. Recorded, not derived from the fits as LeanIX's own tag is, because a decision that differs from what the fits suggest is still the decision |
+| `successor_system_id` | What takes over. A Migrate or Eliminate with no successor and no work package touching it is `rationalization.no_exit` |
+| `extends_system_id` | The system this one extends: a custom enhancement of a bought core, LeanIX's Extension subtype linked to its host. Whether it was built beside the core or inside it is read off whether it reaches the host through an interface, not recorded a second time (AAC-11, clean core) |
 
 On `work_packages`:
 
@@ -178,6 +195,12 @@ On `org_units`:
 |---|---|
 | `parent_org_unit_id` | Org hierarchy, for rolling ownership up |
 
+On `capabilities`:
+
+| Field | Purpose |
+|---|---|
+| `maturity_basis` | The evidence a maturity rating rests on, under the business repository's own name for it, whose schema refuses a rating without one. A rating with nothing here is `capability.maturity_no_basis`. The canonical `maturity_level` beside it is an integer from 0 to 5 with the words None, Initial, Repeatable, Defined, Managed and Optimized (`capability.maturity_scale`, an error, for anything else), written unquoted by every writer |
+
 ## Extension: the `offered_interfaces` entity
 
 **Primary key:** `offered_interface_id`, ids `OI-...`. **Fields:** the common
@@ -201,6 +224,42 @@ ending at it, and Backstage gets it as the `API` its system provides.
 A connection names the one it goes through with `offered_interface_id`, and
 keeps both its ends. On a diagram its line ends at the interface, which is
 drawn on its owner (see [AAC-14](AAC-14_DIAGRAM_CONVENTIONS.md)).
+
+## Extension: the `business_objects` entity
+
+**Primary key:** `business_object_id`, ids `BO-...`. **Fields:** the common
+set plus `owner_org_id`, `parent_business_object_id` (a concept under a
+broader one: a card account under an account), `classification` (the most
+sensitive data recorded about it, wherever it is kept) and
+`bian_control_record` (the BIAN control record it answers to, when one does).
+
+What the business keeps records about, in its own words: a customer, an
+agreement, a payment, a claim. Not where it is kept: a data asset is a store
+and says which of these it holds. The canonical metamodel has the store
+alone, so a drawing's business object and a portfolio tool's data object came
+in as data assets, and a store and its subject were one record. Three
+frameworks meet on this one thing. BIZBOK anchors each capability on a
+business object and calls the set the information map; each BIAN service
+domain keeps its control record on one; CSDM's Information Object is what a
+business application uses. ArchiMate's Business Object is the same thing, and
+the ArchiMate export writes it as one, with a data asset realizing what it
+holds. A system's use of a business object is usually reached through the
+stores it reads and writes rather than written, since the store already says
+what it holds; `system_uses_business_object` is for a source that records
+the use directly, as a portfolio tool's application-to-data-object link does.
+
+## Extension: the `frameworks` entity
+
+**Primary key:** `framework_id`. **Fields:** the common set plus
+`publisher`, `framework_type`, `scope`, `version`, `url` and `outline`.
+
+A body of practice the capability map answers to: BIAN, ITIL, PCI DSS.
+`scope` says what it is for, so a mapping claims no coverage it does not
+give. `outline` names the framework's own structure in `22_FRAMEWORKS/`,
+a library layer shipped with the engine and added to by an organization,
+which a placement's path is read against and coverage is counted by; a
+framework with none is followed and not placed in. Two relations join a
+capability to one, below. See [AAC-12](AAC-12_FRAMEWORKS.md).
 
 ## Extension: the `actors` entity
 
@@ -238,14 +297,20 @@ traverses, in what order.
 
 | Relation | Columns | Why |
 |---|---|---|
-| `system_realizes_capability` | `system_id`, `capability_id` | The canonical metamodel routes system-to-capability through `processes`. Correct for process modeling, but it leaves an application landscape unable to answer "what capability does this system realize" without a join through work this repository does not hold |
+| `system_realizes_capability` | `system_id`, `capability_id` | The canonical metamodel routes system-to-capability through `processes`. Correct for process modeling, but it leaves an application landscape unable to answer "what capability does this system realize" without a join through processes. The business-layer import now brings the processes and writes most realizations from them (AAC-10); a realization can also be written directly |
 | `system_reads_writes` | `system_id`, `data_asset_id`, `operation` | Mirrors the canonical `step_reads_writes` at system granularity, for the same reason |
+| `capability_manages_business_object` | `capability_id`, `business_object_id` | BIZBOK's anchor: a capability is about one business object and is named for it |
+| `capability_aligns_to_framework` | `capability_id`, `framework_id`, `alignment` | How firmly a domain follows a framework: Governed by, Aligned to or Informed by, a closed list (`relation.enum`) |
+| `capability_references_framework` | `capability_id`, `framework_id`, `ref` | Where in a framework a capability sits, as a path in its terms, read against the framework's outline |
+| `system_uses_business_object` | `system_id`, `business_object_id` | CSDM's Uses / Used By between a business application and an information object, for a source that records it directly |
+| `data_asset_holds_business_object` | `data_asset_id`, `business_object_id` | Which store keeps the object. ArchiMate's data object realizing a business object |
+| `interface_carries_business_object` | `interface_id`, `business_object_id` | What a connection carries, in the business's words, as a portfolio tool records an interface's data objects |
 | `product_includes_system` | `product_id`, `system_id` | Follows from the `products` extension |
 | `product_realizes_capability` | `product_id`, `capability_id` | Follows from the `products` extension |
 | `actor_uses_system` | `actor_id`, `system_id`, `interaction` | Entry points only. Recording everything an actor transitively touches turns a context diagram back into a landscape |
 | `flow_step` | `flow_id`, `interface_id`, `sequence` | A step is an **interface traversal**, not a system visit, so a hop that is not in the model cannot be written down |
 | `tech_service_connects_to` | `from_tech_service_id`, `to_tech_service_id`, `connection` | Infrastructure to infrastructure. The canonical metamodel can say what a system runs on, but not how a VPC reaches a data center, which is what a network topology diagram draws |
-| `capability_governed_by_control` | `capability_id`, `control_id`, `basis` | Derived at import from the canonical `process_governed_by_control` × `process_supports_capability`, because processes are not held here. `basis` says whether the pair came from a process directly or was rolled up from a descendant capability. See [AAC-13](AAC-13_GOVERNANCE_LAYER.md) |
+| `capability_governed_by_control` | `capability_id`, `control_id`, `basis` | Derived at import from the canonical `process_governed_by_control` × `process_supports_capability`, so a capability's controls are read without a join through processes. `basis` says whether the pair came from a process directly or was rolled up from a descendant capability. See [AAC-13](AAC-13_GOVERNANCE_LAYER.md) |
 | `capability_subject_to_policy` | `capability_id`, `policy_id`, `basis` | The same join, for policies |
 | `work_package_affects_system` | `work_package_id`, `system_id`, `effect` | The canonical metamodel carries this as `affected_system_ids`, a semicolon list on the record, which cannot be joined, filtered or drawn. `effect` separates Builds from Changes, because a package that only builds new systems can slip and one that changes a live system is a release |
 | `change_request_affects_system` | `change_request_id`, `system_id` | The same, for a decision. An approved request reaches its systems through the work package it authorized; this is for the ones with no delivery behind them, which is what a deferred decision is |

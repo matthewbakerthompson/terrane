@@ -1,23 +1,23 @@
-# Merchant Acquiring & Sponsorship — Frameworks, Controls, Systems
+# Merchant Management — Frameworks, Controls, Systems
 
 One capability domain and everything connected to it: its level-1 capabilities, the frameworks it aligns to, the controls that govern it, and the systems that realize it. Click any capability to continue from there.
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}} }%%
 flowchart LR
-  %% Merchant Acquiring & Sponsorship — Frameworks, Controls, Systems
+  %% Merchant Management — Frameworks, Controls, Systems
   %% Generated from the model by `terrane render`. Do not edit by hand.
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_MERCH_05{{"Acquiring Chargeback<br/>Processing"}}
-    CAP_MERCH_01{{"ISO & Agent Program<br/>Management"}}
-    CAP_MERCH{{"Merchant Acquiring &<br/>Sponsorship"}}
-    CAP_MERCH_03{{"Merchant Boarding &<br/>Network Sponsorship"}}
-    CAP_MERCH_06{{"Merchant Monitoring &<br/>Exposure Management"}}
-    CAP_MERCH_07{{"Merchant Servicing &<br/>Billing"}}
-    CAP_MERCH_04{{"Merchant Settlement &<br/>Funding"}}
-    CAP_MERCH_02{{"Merchant Underwriting &<br/>Risk Vetting"}}
+    CAP_MERCH_01{{"ISO Program Management"}}
+    CAP_MERCH_03{{"Merchant Boarding"}}
+    CAP_MERCH_05{{"Merchant Chargeback<br/>Processing"}}
+    CAP_MERCH_06{{"Merchant Exposure<br/>Monitoring"}}
+    CAP_MERCH{{"Merchant Management"}}
+    CAP_MERCH_07{{"Merchant Servicing"}}
+    CAP_MERCH_04{{"Merchant Settlement"}}
+    CAP_MERCH_02{{"Merchant Underwriting"}}
   end
 
   subgraph grp_Control["Control"]
@@ -128,7 +128,7 @@ flowchart LR
 
 The same view as the app draws it, written beside the Mermaid by `terrane render`:
 
-![Merchant Acquiring & Sponsorship — Frameworks, Controls, Systems](../svg/capability-alignment--cap-merch.svg)
+![Merchant Management — Frameworks, Controls, Systems](../svg/capability-alignment--cap-merch.svg)
 
 **Hue is the entity type.**
 

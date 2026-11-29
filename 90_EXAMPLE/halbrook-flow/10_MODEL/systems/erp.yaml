@@ -1,0 +1,191 @@
+# Halbrook's systems: the ERP, its successor and what each is extended with.
+
+- system_id: SYS-ECC
+  name: SAP ECC
+  description: >
+    Finance, sales, materials, production, quality and plant maintenance for
+    all four plants: ECC 6.0 on an Oracle database in the Rockford data
+    center, nineteen years of configuration and some two thousand custom
+    objects.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  abstraction_level: Physical
+  company_domain: Finance
+  tags: [erp, core, legacy]
+  owner_org_id: ORG-ERP-PROGRAM
+  criticality: High
+  service_tier: Tier 1
+  hosting: On-prem
+  environment: Production
+  provider: SAP
+  system_category: ERP core
+  component_type: erp
+  data_classification_supported: Confidential
+  cmdb_ci_sys_id: f6b20aed41f6ee3bfb0244e91839a566
+  cmdb_ci_class: "cmdb_ci_appl"
+  cloud_provider: On-prem
+  network_zone: On-prem
+  resilience: Single-AZ
+  functional_fit: Appropriate
+  technical_fit: Inappropriate
+  time_disposition: Migrate
+  successor_system_id: SYS-S4HANA
+  lifecycle_phase_out: 2027-Q3
+  lifecycle_end_of_life: 2028-Q2
+
+- system_id: SYS-S4HANA
+  name: SAP S/4HANA
+  description: >
+    The ERP that replaces ECC: S/4HANA Cloud Private Edition, run by SAP,
+    converted from ECC with the custom code that survived the fit-gap. Kept
+    clean: extended beside itself on BTP and reached through Integration Suite
+    and its business events.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  abstraction_level: Physical
+  company_domain: Finance
+  tags: [erp, core, clean-core]
+  owner_org_id: ORG-ERP-PROGRAM
+  criticality: High
+  service_tier: Tier 1
+  hosting: SaaS
+  environment: Production
+  provider: SAP (RISE with SAP)
+  system_category: ERP core
+  component_type: erp
+  data_classification_supported: Confidential
+  cmdb_ci_sys_id: 2643c4a1b074a82c5289dd397c647665
+  cmdb_ci_class: "cmdb_ci_appl"
+  cloud_provider: SaaS
+  resilience: Multi-AZ
+  functional_fit: Perfect
+  technical_fit: Fully appropriate
+  time_disposition: Invest
+  lifecycle_phase_in: 2026-Q2
+  lifecycle_active: 2027-Q3
+
+- system_id: SYS-ECC-WARRANTY
+  name: ECC Warranty Claims
+  description: >
+    Custom ABAP transactions in ECC for registering and settling distributor
+    warranty claims. Rebuilt beside S/4HANA rather than converted.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  abstraction_level: Physical
+  company_domain: Service
+  tags: [custom, abap]
+  owner_org_id: ORG-SERVICE
+  criticality: Medium
+  service_tier: Tier 2
+  hosting: On-prem
+  environment: Production
+  provider: In-house
+  system_category: ERP extension
+  data_classification_supported: Confidential
+  cmdb_ci_sys_id: 2f4df4496c7e4026729d5d266958c84b
+  cmdb_ci_class: "cmdb_ci_appl"
+  cloud_provider: On-prem
+  network_zone: On-prem
+  extends_system_id: SYS-ECC
+  functional_fit: Insufficient
+  technical_fit: Unreasonable
+  time_disposition: Eliminate
+  successor_system_id: SYS-BTP-WARRANTY
+  lifecycle_phase_out: 2027-Q2
+  lifecycle_end_of_life: 2027-Q3
+
+- system_id: SYS-ECC-REBATES
+  name: ECC Distributor Rebates
+  description: >
+    Pricing user exits in ECC that accrue and settle distributor rebates.
+    Replaced by S/4HANA's own settlement management, so nothing is rebuilt.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  abstraction_level: Physical
+  company_domain: Sales
+  tags: [custom, abap]
+  owner_org_id: ORG-SALES
+  criticality: Medium
+  service_tier: Tier 2
+  hosting: On-prem
+  environment: Production
+  provider: In-house
+  system_category: ERP extension
+  data_classification_supported: Confidential
+  cmdb_ci_sys_id: 04ba26ed896e23cffd75aaf1b994e684
+  cmdb_ci_class: "cmdb_ci_appl"
+  cloud_provider: On-prem
+  network_zone: On-prem
+  extends_system_id: SYS-ECC
+  functional_fit: Insufficient
+  technical_fit: Inappropriate
+  time_disposition: Eliminate
+  successor_system_id: SYS-S4HANA
+  lifecycle_phase_out: 2027-Q2
+  lifecycle_end_of_life: 2027-Q3
+
+- system_id: SYS-BTP-WARRANTY
+  name: Warranty Claims App
+  description: >
+    The warranty claims application rebuilt on SAP BTP, beside S/4HANA: claims
+    arrive from field service, and settlements post to S/4HANA through its
+    released API.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  abstraction_level: Physical
+  company_domain: Service
+  tags: [custom, side-by-side]
+  owner_org_id: ORG-SERVICE
+  criticality: Medium
+  service_tier: Tier 2
+  hosting: SaaS
+  environment: Production
+  provider: In-house on SAP BTP
+  system_category: ERP extension
+  component_type: web-app
+  data_classification_supported: Confidential
+  cmdb_ci_sys_id: 6d2b4f0efdbb808fc7f8c5e82b8c420a
+  cmdb_ci_class: "cmdb_ci_appl"
+  cloud_provider: SaaS
+  extends_system_id: SYS-S4HANA
+  functional_fit: Appropriate
+  technical_fit: Fully appropriate
+  time_disposition: Invest
+  lifecycle_phase_in: 2027-Q1
+  lifecycle_active: 2027-Q3
+
+- system_id: SYS-S4-VC-EXITS
+  name: Variant Configuration Exits
+  description: >
+    The pricing and dependency exits engineered-pump configuration relies on,
+    carried into S/4HANA by the conversion rather than rebuilt: they run
+    inside the core, which the clean-core check says. Tolerated through go-
+    live; a rebuild beside the core is not yet scheduled.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  abstraction_level: Physical
+  company_domain: Sales
+  tags: [custom, abap]
+  owner_org_id: ORG-SALES
+  criticality: High
+  service_tier: Tier 1
+  hosting: SaaS
+  environment: Production
+  provider: In-house
+  system_category: ERP extension
+  data_classification_supported: Confidential
+  cmdb_ci_sys_id: 976be7b6ecefea96199ac11a039c6883
+  cmdb_ci_class: "cmdb_ci_appl"
+  cloud_provider: SaaS
+  extends_system_id: SYS-S4HANA
+  functional_fit: Appropriate
+  technical_fit: Unreasonable
+  time_disposition: Tolerate
+  lifecycle_phase_in: 2027-Q2
+  lifecycle_active: 2027-Q3

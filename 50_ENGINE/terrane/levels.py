@@ -26,6 +26,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from . import rollup
 from .model import Model
 from .query import Parameter, View, ViewError, bind, field_values, render_targets, resolve
 from .schema import ENTITY_TYPES, RELATION_TYPES
@@ -155,7 +156,7 @@ def diagrams_of(model: Model, views: Sequence[View], entity_id: str) -> List[dic
         groups.append({"kind": "contains", "head": "Its %s" % words, "name": name, "subject": other_id,
                        "items": [drawn(model, view, param, other_id) for view, param in listed]})
     for field in _fields_drawn(views):
-        value = record.get(field)
+        value = rollup.value_of(model, dict(record, _type=type_name), field)
         if value in (None, "") or isinstance(value, (list, dict)):
             continue
         # Only the views drawn for that value: a capability's domain is
@@ -200,7 +201,7 @@ def _value_above(model: Model, above: Parameter, record: Optional[Tuple[str, dic
     field it takes, or the record of its type the subject sits in."""
     if above.field:
         if record is not None:
-            got = record[1].get(above.field)
+            got = rollup.value_of(model, dict(record[1], _type=record[0]), above.field)
             return "" if got in (None, "") or isinstance(got, (list, dict)) else str(got)
         return value if param is not None and param.field == above.field else ""
     if above.type and record is not None:

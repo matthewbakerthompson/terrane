@@ -1,0 +1,33 @@
+# What each system reads and writes.
+
+system_reads_writes:
+  - {system_id: SYS-ECC, data_asset_id: DA-MATERIAL, operation: ReadWrite}
+  - {system_id: SYS-ECC, data_asset_id: DA-CUSTOMER, operation: ReadWrite}
+  - {system_id: SYS-ECC, data_asset_id: DA-SALES-ORDER, operation: ReadWrite}
+  - {system_id: SYS-ECC, data_asset_id: DA-PRODUCTION-ORDER, operation: ReadWrite}
+  - {system_id: SYS-ECC, data_asset_id: DA-INVOICE, operation: ReadWrite}
+  - {system_id: SYS-ECC, data_asset_id: DA-BOM, operation: Read}
+  - {system_id: SYS-S4HANA, data_asset_id: DA-MATERIAL, operation: Read}
+  - {system_id: SYS-S4HANA, data_asset_id: DA-CUSTOMER, operation: Read}
+  - {system_id: SYS-S4HANA, data_asset_id: DA-SALES-ORDER, operation: ReadWrite}
+  - {system_id: SYS-S4HANA, data_asset_id: DA-PRODUCTION-ORDER, operation: ReadWrite}
+  - {system_id: SYS-S4HANA, data_asset_id: DA-INVOICE, operation: ReadWrite}
+  - {system_id: SYS-S4HANA, data_asset_id: DA-BOM, operation: Read}
+  - {system_id: SYS-MDG, data_asset_id: DA-MATERIAL, operation: ReadWrite}
+  - {system_id: SYS-MDG, data_asset_id: DA-CUSTOMER, operation: ReadWrite}
+  - {system_id: SYS-PLM, data_asset_id: DA-BOM, operation: ReadWrite}
+  - {system_id: SYS-MES, data_asset_id: DA-PRODUCTION-ORDER, operation: ReadWrite}
+  - {system_id: SYS-CPQ, data_asset_id: DA-SALES-ORDER, operation: Write}
+  - {system_id: SYS-DISTRIBUTOR-PORTAL, data_asset_id: DA-SALES-ORDER, operation: ReadWrite}
+  - {system_id: SYS-SALES-CLOUD, data_asset_id: DA-CUSTOMER, operation: ReadWrite}
+  - {system_id: SYS-TAX, data_asset_id: DA-INVOICE, operation: Read}
+  - {system_id: SYS-ECC-WARRANTY, data_asset_id: DA-WARRANTY-CLAIM, operation: ReadWrite}
+  - {system_id: SYS-BTP-WARRANTY, data_asset_id: DA-WARRANTY-CLAIM, operation: ReadWrite}
+  - {system_id: SYS-FIELD-SERVICE, data_asset_id: DA-WARRANTY-CLAIM, operation: Write}
+  - {system_id: SYS-TELEMETRY, data_asset_id: DA-TELEMETRY, operation: ReadWrite}
+  - {system_id: SYS-FAILURE-PREDICTION, data_asset_id: DA-TELEMETRY, operation: Read}
+  - {system_id: SYS-SUCCESSFACTORS, data_asset_id: DA-EMPLOYEE, operation: ReadWrite}
+  - {system_id: SYS-BW, data_asset_id: DA-SALES-ORDER, operation: Read}
+  - {system_id: SYS-BW, data_asset_id: DA-INVOICE, operation: Read}
+  - {system_id: SYS-DATASPHERE, data_asset_id: DA-SALES-ORDER, operation: Read}
+  - {system_id: SYS-DATASPHERE, data_asset_id: DA-INVOICE, operation: Read}

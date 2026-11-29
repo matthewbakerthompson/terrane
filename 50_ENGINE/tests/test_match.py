@@ -194,7 +194,7 @@ class TestTheSampleCmdbExport(unittest.TestCase):
 
     def test_the_pass_offers_the_one_misspelled_name_and_applies_nothing(self) -> None:
         result = cmdb.reconcile(self.model, self.rows, self.field_sot)
-        offered = [(r.system_id, r.cmdb_name, r.confidence) for r in result.rows if r.category == "CANDIDATE_MATCH"]
+        offered = [(r.record_id, r.cmdb_name, r.confidence) for r in result.rows if r.category == "CANDIDATE_MATCH"]
         self.assertEqual(offered, [("SYS-CARDSVC-STORE", "Card Servicing Datastor", "fuzzy-0.92")])
         only = {r.cmdb_name for r in result.rows if r.category == "CMDB_ONLY"}
         self.assertIn("Test Copy of Core Card Ledger", only)
@@ -209,7 +209,7 @@ class TestTheSampleCmdbExport(unittest.TestCase):
             result = cmdb.reconcile(self.model, self.rows, self.field_sot)
         finally:
             cmdb.FUZZY_THRESHOLD = low
-        offered = {(r.system_id, r.cmdb_name) for r in result.rows if r.category == "CANDIDATE_MATCH"}
+        offered = {(r.record_id, r.cmdb_name) for r in result.rows if r.category == "CANDIDATE_MATCH"}
         self.assertNotIn(("SYS-CORE-LEDGER", "Test Copy of Core Card Ledger"), offered)
 
 
@@ -322,8 +322,10 @@ class TestTheKindsARecordMayBe(unittest.TestCase):
         groups = dict(match.kind_groups(model, library))
         self.assertEqual(sorted(groups), ["systems"])
         # Ten more since the business layer harvested its lending, merchant
-        # and deposit systems (2026-11-18), untyped like the rest it brought.
-        self.assertEqual(sum(len(rows) for rows in groups["systems"].values()), 58)
+        # and deposit systems (2026-11-18), untyped like the rest it brought,
+        # and thirteen more since its processes named the technology and
+        # enterprise role slots they run on (2026-11-25).
+        self.assertEqual(sum(len(rows) for rows in groups["systems"].values()), 71)
         sure = sorted(r["system_id"] for rows in groups["systems"].values() for r, got in rows if got and match.sure(got[0]))
         self.assertIn("SYS-CORE-LEDGER", sure)
         self.assertIn("SYS-GRC", sure)
@@ -336,7 +338,16 @@ class TestTheKindsARecordMayBe(unittest.TestCase):
         self.assertTrue({"SYS-FRAUD-DETECT", "SYS-KYC", "SYS-IDV-GATEWAY", "SYS-IDV-WEBHOOKS", "SYS-ORIG-DECISION",
                          "SYS-TREASURY", "SYS-LOS"} <= set(sure))
         self.assertNotIn("SYS-LOAN-SVC", sure)
-        self.assertEqual(len(sure), 22)
+        # Eight of the role slots read surely as what they are: backup, key
+        # management, vulnerability management, master data, learning
+        # management, patch management, the intranet and infrastructure as
+        # code for the landing zone, which as "Cloud hosting platform" read
+        # surely as a foundation model service on three generic words.
+        self.assertTrue({"SYS-BACKUP", "SYS-KMS", "SYS-VULN", "SYS-MDM", "SYS-LMS", "SYS-CONFIG", "SYS-COMMS",
+                         "SYS-CLOUD"} <= set(sure))
+        cloud = {r["system_id"]: kind for kind, rows in groups["systems"].items() for r, _got in rows}["SYS-CLOUD"]
+        self.assertEqual(cloud, "iac")
+        self.assertEqual(len(sure), 30)
         # One word is a guess, never ticked: the payment gateway reads as
         # payment processing on "payment" alone. The event publishers that
         # read as DNS on "domain" say their kind now. Two words are not
@@ -519,9 +530,16 @@ class TestNamesThatReadAlike(unittest.TestCase):
         # was 0.846, just under the floor. The same
         # reading caught an interface drawn twice that day, the
         # authorization switch to fraud detection, before it was committed.
+        # Nine since the map took BIZBOK's names (2026-11-23): both pairs
+        # elsewhere on the map went and one came. Payment Capture &
+        # Application became Cardholder Payment Management and no longer
+        # reads like Application Capture; Rewards Earn & Accrual became
+        # Rewards Accrual and no longer reads like its parent; Acquiring
+        # Chargeback Processing became Merchant Chargeback Processing, which
+        # reads like the issuer's Chargeback Processing in Dispute Management.
         self.assertEqual([(g["reading"], len(g["pairs"])) for g in self.groups],
-                         [("cloud", 3), ("ends", 3), ("copy", 2), ("elsewhere", 2)])
-        self.pair("CAP-BILL-04-01", "CAP-BILL-04")
+                         [("cloud", 3), ("ends", 3), ("copy", 2), ("elsewhere", 1)])
+        self.pair("CAP-FRAUD-04-01", "CAP-MERCH-05")
         for g in self.groups:
             scores = [p["score"] for p in g["pairs"]]
             self.assertEqual(scores, sorted(scores, reverse=True))
@@ -555,9 +573,13 @@ class TestNamesThatReadAlike(unittest.TestCase):
         self.assertEqual((one["reading"], one["back"], one["shared"]), ("ends", False, "SYS-BUREAU-GW"))
 
     def test_elsewhere_on_the_map(self) -> None:
-        caps = self.pair("CAP-ORIG-01", "CAP-PAY-03")
+        # The issuer's chargeback and the acquirer's: one network cycle seen
+        # from its two sides, in two domains, which is the question the
+        # reading is for. Application Capture and Payment Capture &
+        # Application were the pair until the map took BIZBOK's names.
+        caps = self.pair("CAP-FRAUD-04-01", "CAP-MERCH-05")
         self.assertEqual((caps["reading"], caps["place"], caps["places"]),
-                         ("elsewhere", "company_domain", ["Originations", "Servicing"]))
+                         ("elsewhere", "company_domain", ["Servicing", "Merchant Services"]))
         # Thurman Health's one: two value streams' Treat, named for its stream.
         [group] = match.alike_groups(self.thurman)
         [treat] = group["pairs"]
@@ -570,9 +592,13 @@ class TestNamesThatReadAlike(unittest.TestCase):
 
     def test_no_pair_left_unweighed_could_have_reached_the_floor(self) -> None:
         # Every two of Thurman Health's records scored in full, both ways
-        # round, at a floor low enough to find 105 pairs: the pass that skips
+        # round, at a floor low enough to find 108 pairs: the pass that skips
         # names sharing no word, and Jaro-Winkler where it cannot lift the
-        # sum, finds the same pairs at the same scores.
+        # sum, finds the same pairs at the same scores. 105 until its business
+        # objects came, three of whose names share a word (Clinical Order and
+        # Medication Order among them); 108 until its map took BIZBOK's names,
+        # where Patient Management, Supply Management and Health Data
+        # Management each share a word with several more.
         from terrane.schema import ENTITY_TYPES
 
         floor, full = 0.5, {}
@@ -588,7 +614,7 @@ class TestNamesThatReadAlike(unittest.TestCase):
                         full[key] = max(full.get(key, 0.0), got.score)
         fast = {(p["type"],) + tuple(sorted((p["a"]["id"], p["b"]["id"]))): p["score"]
                 for p in match.alike_pairs(self.thurman, floor)}
-        self.assertEqual(len(full), 105)
+        self.assertEqual(len(full), 118)
         self.assertEqual(fast, full)
 
     def test_nothing_pairs_a_record_with_another_type(self) -> None:

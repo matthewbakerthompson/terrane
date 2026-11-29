@@ -12,7 +12,7 @@ AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor=
 
 Boundary(b_Capability, "Capability") {
   System(CAP_CRED_06, "Authorization Strategy Management", "Set the rules governing real-time authorization decisions.", $tags="capabilities")
-  ' aac CAP_CRED_06: company_domain="Originations"
+  ' aac CAP_CRED_06: company_domain=""
 }
 Boundary(b_Control, "Control") {
   System(CTL_TREATMENT_APPR, "Treatment strategy approval", "Collections treatment strategies and authorization strategies deploy only with documented risk and compliance approval and champion-challenger evidence.", $tags="controls")
@@ -26,7 +26,7 @@ Boundary(b_System, "System") {
   System(SYS_CORE_LEDGER, "Core Card Ledger", "The mainframe card ledger holding balances, limits, postings and interest. Everything else in the estate is downstream of this.", $tags="systems")
   ' aac SYS_CORE_LEDGER: company_domain="Card Issuing"; hosting="On-prem"
   System(SYS_FRAUD_DETECT, "Transaction fraud detection", "Real-time transaction fraud scoring and alerting.", $tags="systems")
-  ' aac SYS_FRAUD_DETECT: company_domain=""
+  ' aac SYS_FRAUD_DETECT: company_domain="Risk and Compliance"
 }
 
 Rel(P_CREDIT_007, SYS_CORE_LEDGER, "Primary")

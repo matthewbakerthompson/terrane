@@ -12,21 +12,20 @@ flowchart LR
   subgraph grp_Payments["Payments"]
     direction LR
     SYS_AUTH_SWITCH["Authorization Switch"]
+    SYS_MERCH_ACQ["Merchant acquiring<br/>platform<br/>[external]"]
     OI_MERCHANT_API("Merchant Portal API<br/>[HTTPS]")
     SYS_MERCHANT_STORE["Merchant Portal Database<br/>[Azure SQL]"]
     SYS_MERCHANT_EVENTS["Merchant Portal Event<br/>Publisher<br/>[Service Bus]"]
     SYS_MERCHANT_API["Merchant Portal Service<br/>[AKS · Merchant Portal Cache]"]
     SYS_MERCHANT_WEB["Merchant Portal Web<br/>[AKS]"]
+    SYS_TOKEN["Tokenization and<br/>credential management"]
   end
 
   subgraph grp_Risk_and_Compliance["Risk and Compliance"]
     direction LR
     SYS_SCREENING_GATEWAY["NICE Actimize Screening<br/>Integration Gateway<br/>[EKS]"]
+    SYS_FRAUD_DETECT["Transaction fraud<br/>detection"]
   end
-
-  SYS_MERCH_ACQ["Merchant acquiring<br/>platform<br/>[external]"]
-  SYS_TOKEN["Tokenization and<br/>credential management"]
-  SYS_FRAUD_DETECT["Transaction fraud<br/>detection"]
 
   SYS_AUTH_SWITCH -->|"ISO8583"| SYS_FRAUD_DETECT
   SYS_AUTH_SWITCH -->|"HTTPS"| SYS_TOKEN

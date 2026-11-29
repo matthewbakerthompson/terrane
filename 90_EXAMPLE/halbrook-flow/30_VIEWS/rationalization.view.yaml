@@ -1,0 +1,39 @@
+view_id: rationalization
+title: What Is Leaving, and What Takes Over
+category: Change
+section: Plans
+kind: report
+description: >
+  Every system marked Migrate or Eliminate, the system that succeeds it and
+  the work packages that touch it. A system listed with neither is a decision
+  with no exit, and `terrane validate` names it (rationalization.no_exit).
+layout: LR
+group_by: time_disposition
+renderers: [mermaid]
+
+scope:
+  include:
+    - type: systems
+      where:
+        time_disposition: [Migrate, Eliminate]
+  expand:
+    # The successor is a field, not a relation row, so it is reached by the
+    # field the way an owner is.
+    - relation: successor_system_id
+      depth: 1
+      types: [systems]
+    - relation: work_package_affects_system
+      depth: 1
+      types: [work_packages]
+
+edges:
+  - via: successor_system_id
+    text: succeeded by
+  - via: work_package_affects_system
+    label: effect
+
+style:
+  color_by: status
+
+limits:
+  max_nodes: 120

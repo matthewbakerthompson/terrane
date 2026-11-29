@@ -13,7 +13,7 @@ AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor=
 
 Boundary(b_Capability, "Capability") {
   System(CAP_ORIG_01, "Application Capture", "Accept applications across web, mobile, phone, mail, and partner channels.", $tags="capabilities")
-  ' aac CAP_ORIG_01: company_domain="Originations"
+  ' aac CAP_ORIG_01: company_domain=""
 }
 Boundary(b_Control, "Control") {
   System(CTL_APP_INTAKE, "Application completeness and disclosure", "Applications are complete and required disclosures delivered before decisioning; incomplete files route to cure with notice-of-incompleteness timing honored.", $tags="controls")
@@ -35,11 +35,11 @@ Boundary(b_System, "System") {
   System(SYS_CARDSVC_WEB, "Card Servicing Web", "Browser front end for Card Servicing. Built with AKS.", $tags="systems")
   ' aac SYS_CARDSVC_WEB: company_domain="Servicing"; hosting="Azure"; technology="AKS"
   System(SYS_MOBILE, "Cardholder mobile application", "Cardholder mobile self-service.", $tags="systems")
-  ' aac SYS_MOBILE: company_domain=""
+  ' aac SYS_MOBILE: company_domain="Servicing"
   System(SYS_CONTACT, "Contact center platform", "Contact center routing, voice, and digital channels.", $tags="systems")
-  ' aac SYS_CONTACT: company_domain=""
+  ' aac SYS_CONTACT: company_domain="Servicing"
   System(SYS_ORIG_DECISION, "Originations decision engine", "Application processing and credit decision execution.", $tags="systems")
-  ' aac SYS_ORIG_DECISION: company_domain=""
+  ' aac SYS_ORIG_DECISION: company_domain="Card Issuing"
 }
 
 Rel(P_ORIG_001, SYS_ORIG_DECISION, "Primary")

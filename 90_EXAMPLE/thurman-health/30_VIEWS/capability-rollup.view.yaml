@@ -1,0 +1,38 @@
+view_id: capability-rollup
+title: Capability Map by Business Domain
+category: Business
+section: Capabilities
+kind: map
+up: capability-map
+description: >
+  The capability map as the company sees itself: a band for each of its own
+  business domains, in the order model.yaml lists them, the capability map's
+  domains in each, and their capabilities. A capability is in its domain's
+  business domain unless it says another, so a domain can sit in more than
+  one band.
+  It opens on BIAN, as the capability map does; pick another framework to
+  see where each capability sits in it.
+layout: TB
+node_label: name
+renderers: [mermaid]
+
+# The company's roll-up over the BIZBOK map, not in place of it: the map's
+# domains stay inside the bands, and the frameworks stay a lens on the
+# capabilities (rollup.py). The bands read in model.yaml's order.
+group_by: [company_domain, parent_capability_id]
+
+scope:
+  include:
+    - type: capabilities
+      where:
+        capability_level: [L1]
+
+edges: []
+
+style:
+  color_by: strategic_importance
+  marks: capability_references_framework
+  lens: FW-BIAN
+
+limits:
+  max_nodes: 200

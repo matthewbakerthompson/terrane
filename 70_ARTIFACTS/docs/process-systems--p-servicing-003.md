@@ -10,7 +10,7 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_BILL_05{{"Billing Adjustment &<br/>Credit Processing"}}
+    CAP_BILL_05{{"Balance Adjustment"}}
   end
 
   subgraph grp_Process["Process"]

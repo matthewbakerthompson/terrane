@@ -70,3 +70,17 @@ patterns:
     satisfies: [CTL-MIN-NECESSARY, CTL-RETENTION]
   windowed-batch:
     owner_org_id: ORG-DATAENG
+
+# The company's own roll-up of its capabilities, in the order it reads them
+# (00_METHOD/AAC-10_BUSINESS_LAYER.md). A capability's company_domain names
+# one of these, or it takes its parent's; Capability Map by Business Domain
+# draws the map in them. Each may be a name, or {name, description}.
+company_domains:
+  - Patient Access
+  - Clinical Care
+  - Diagnostics
+  - Oncology
+  - Interoperability
+  - Revenue Cycle
+  - Data and Analytics
+  - Security

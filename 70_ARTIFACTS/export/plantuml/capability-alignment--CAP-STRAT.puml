@@ -1,9 +1,9 @@
 @startuml
-' Enterprise Strategy & Planning — Frameworks, Controls, Systems
+' Strategy Management — Frameworks, Controls, Systems
 ' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
 !include <C4/C4_Deployment>
 
-title Enterprise Strategy & Planning — Frameworks, Controls, Systems
+title Strategy Management — Frameworks, Controls, Systems
 
 AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
 AddElementTag("frameworks", $bgColor="#d9f99d", $borderColor="#4d7c0f", $fontColor="#0f172a", $legendText="framework")
@@ -12,20 +12,22 @@ AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor=
 
 Boundary(b_Capability, "Capability") {
   System(CAP_STRAT_03, "Business Performance Management", "Set, track, and act on enterprise performance indicators.", $tags="capabilities")
-  ' aac CAP_STRAT_03: company_domain="Cross-Functional Services"
-  System(CAP_STRAT_04, "Enterprise Architecture & Change Portfolio", "Govern the shape of the estate and the pipeline of change.", $tags="capabilities")
-  ' aac CAP_STRAT_04: company_domain="Cross-Functional Services"
-  System(CAP_STRAT, "Enterprise Strategy & Planning", "Enterprise Strategy & Planning. Level 0 enterprise capability domain (Direct tier).", $tags="capabilities")
+  ' aac CAP_STRAT_03: company_domain=""
+  System(CAP_CORP_05, "Corporate Communications", "Manage internal and external communications.", $tags="capabilities")
+  ' aac CAP_CORP_05: company_domain=""
+  System(CAP_STRAT_04, "Enterprise Architecture Management", "Govern the shape of the estate and the pipeline of change.", $tags="capabilities")
+  ' aac CAP_STRAT_04: company_domain=""
+  System(CAP_STRAT_02, "Investment Planning", "Decide which portfolios and programs receive capital and change capacity.", $tags="capabilities")
+  ' aac CAP_STRAT_02: company_domain=""
+  System(CAP_STRAT_01, "Market Analysis", "Understand market, competitor, and portfolio economics to inform strategy.", $tags="capabilities")
+  ' aac CAP_STRAT_01: company_domain=""
+  System(CAP_STRAT_05, "Portfolio Transaction Management", "Evaluate, buy, sell and integrate card portfolios, servicing books and whole businesses.", $tags="capabilities")
+  ' aac CAP_STRAT_05: company_domain=""
+  System(CAP_STRAT, "Strategy Management", "The ability to set the enterprise's direction: where it competes, where capital and change capacity go, and how performance is judged.", $tags="capabilities")
   ' aac CAP_STRAT: company_domain="Cross-Functional Services"
-  System(CAP_STRAT_01, "Market & Competitive Analysis", "Understand market, competitor, and portfolio economics to inform strategy.", $tags="capabilities")
-  ' aac CAP_STRAT_01: company_domain="Cross-Functional Services"
-  System(CAP_STRAT_05, "Merger, Acquisition & Portfolio Transaction", "Evaluate and integrate acquired portfolios and servicing books.", $tags="capabilities")
-  ' aac CAP_STRAT_05: company_domain="Cross-Functional Services"
-  System(CAP_STRAT_02, "Portfolio Strategy & Investment Planning", "Decide which portfolios and programs receive capital and change capacity.", $tags="capabilities")
-  ' aac CAP_STRAT_02: company_domain="Cross-Functional Services"
 }
 Boundary(b_Framework, "Framework") {
-  System(FW_APQC, "APQC Process Classification Framework", "A cross-industry process taxonomy. Used here for the enabling tier, where a card-specific name adds nothing: finance, HR and corporate services look much the same in any industry, and inventing local names for them costs comparability for no benefit.", $tags="frameworks")
+  System(FW_APQC, "APQC Process Classification Framework", "A cross-industry process taxonomy. Used here for the corporate functions, where a card-specific name adds nothing: finance, HR and corporate services look much the same in any industry, and inventing local names for them costs comparability for no benefit.", $tags="frameworks")
   ' aac FW_APQC: company_domain=""
   System(FW_BIAN, "BIAN", "The Banking Industry Architecture Network's service landscape. A reference model of banking service domains, organized into business areas. Strong on what a bank does and deliberately silent on how it is run.", $tags="frameworks")
   ' aac FW_BIAN: company_domain=""
@@ -39,8 +41,12 @@ Boundary(b_Framework, "Framework") {
 Boundary(b_Process, "Process") {
   System(P_EA_007, "Assess change impact of a proposed system change", "Trace a proposed system or interface change to the processes, capabilities, and clients it affects, and brief the change authority.", $tags="processes")
   ' aac P_EA_007: company_domain=""
+  System(P_STRATEGY_004, "Assess competitor and portfolio economics for new client opportunities", "Benchmark competing issuers' pricing, rewards and portfolio economics, and model the expected returns of prospective partner and client programs. The opportunity assessment from this process tells business development which client deals are worth pursuing, and on what terms.", $tags="processes")
+  ' aac P_STRATEGY_004: company_domain=""
   System(P_EA_005, "Assess technology lifecycle and rationalization", "Rate each application and platform for tolerate, invest, migrate, or eliminate; identify duplication and end-of-support exposure.", $tags="processes")
   ' aac P_EA_005: company_domain=""
+  System(P_STRATEGY_005, "Cascade scorecard targets and run the monthly performance review", "Cascade enterprise scorecard targets to each business line, compile actuals against plan every month, and lead the variance review with the executive owners. The scorecard and the agreed corrective actions feed the forecast and the board's quarterly performance pack.", $tags="processes")
+  ' aac P_STRATEGY_005: company_domain=""
   System(P_APPDEV_009, "Decommission an application", "Retire an application: migrate or archive its data to the retention schedule, remove interfaces and access, and update the inventory.", $tags="processes")
   ' aac P_APPDEV_009: company_domain=""
   System(P_STRATEGY_001, "Evaluate and execute portfolio transaction", "Assess, diligence, price, and execute the acquisition or sale of a card portfolio, through to hand-off into conversion.", $tags="processes")
@@ -59,18 +65,23 @@ Boundary(b_Process, "Process") {
   ' aac P_EA_006: company_domain=""
   System(P_APPDEV_006, "Manage technical debt", "Record, size, and prioritize technical debt, and reserve capacity in each increment to retire it. Debt items live in the same backlog as features so the trade-off is visible at prioritization, not discovered at incident time.", $tags="processes")
   ' aac P_APPDEV_006: company_domain=""
+  System(P_STRATEGY_002, "Prepare, approve and release corporate announcements", "Draft press statements, executive messages and employee announcements, route each one through legal and compliance review, and release it on the agreed date or when an event calls for it. Where the event requires it, regulators and affected client partners are told first; then one approved message goes to the press and staff together, so the bank never says two different things at once.", $tags="processes")
+  ' aac P_STRATEGY_002: company_domain=""
   System(P_EA_002, "Review solution architecture for an initiative", "Assess a proposed solution against standards, target state, and risk before funding and again before build; record the decision.", $tags="processes")
   ' aac P_EA_002: company_domain=""
 }
 Boundary(b_System, "System") {
   System_Ext(SYS_ARCHREPO, "Architecture repository", "Architecture models, standards, decisions, and the application inventory. Built with SaaS.", $tags="systems")
-  ' aac SYS_ARCHREPO: company_domain=""; hosting="SaaS"; technology="SaaS"
+  ' aac SYS_ARCHREPO: company_domain="Enterprise Platform"; hosting="SaaS"; technology="SaaS"
+  System(SYS_COMMS, "Corporate communications publishing", "Corporate communications publishing: the employee intranet, the external newsroom and the hand-off to the press release wire service, with the review and approval trail behind each release.", $tags="systems")
+  ' aac SYS_COMMS: company_domain="Enterprise Platform"
   System(SYS_DATA_INGEST, "Enterprise Data Ingestion Hub", "Landing zone and ingestion orchestration for inbound file and event feeds before they reach the warehouse. Built with Service Bus · Snowflake Data Cloud.", $tags="systems")
   ' aac SYS_DATA_INGEST: company_domain="Data and Analytics"; hosting="Azure"; technology="Service Bus · Snowflake Data Cloud"
   System_Ext(SYS_WORKTRACK, "Work and change tracking", "Work item and change tracking. Built with SaaS.", $tags="systems")
-  ' aac SYS_WORKTRACK: company_domain=""; hosting="SaaS"; technology="SaaS"
+  ' aac SYS_WORKTRACK: company_domain="Enterprise Platform"; hosting="SaaS"; technology="SaaS"
 }
 
+Rel(CAP_CORP_05, CAP_STRAT, "part of")
 Rel(CAP_STRAT_01, CAP_STRAT, "part of")
 Rel(CAP_STRAT_02, CAP_STRAT, "part of")
 Rel(CAP_STRAT_03, CAP_STRAT, "part of")
@@ -78,16 +89,18 @@ Rel(CAP_STRAT_04, CAP_STRAT, "part of")
 Rel(CAP_STRAT_05, CAP_STRAT, "part of")
 Rel(CAP_STRAT, FW_TOGAF, "Informed by")
 ' aac rel: source="CAP_STRAT"; target="FW_TOGAF"; label="Informed by"; relation="capability_aligns_to_framework"; alignment="Informed by"
-Rel(CAP_STRAT, FW_BIZBOK, "Informed by")
-' aac rel: source="CAP_STRAT"; target="FW_BIZBOK"; label="Informed by"; relation="capability_aligns_to_framework"; alignment="Informed by"
+Rel(CAP_STRAT, FW_BIZBOK, "Aligned to")
+' aac rel: source="CAP_STRAT"; target="FW_BIZBOK"; label="Aligned to"; relation="capability_aligns_to_framework"; alignment="Aligned to"
+Rel(CAP_CORP_05, FW_APQC, "12.0 Manage External Relationships")
+' aac rel: source="CAP_CORP_05"; target="FW_APQC"; label="12.0 Manage External Relationships"; relation="capability_references_framework"; ref="12.0 Manage External Relationships"
 Rel(CAP_STRAT_01, FW_BIAN, "Risk and Compliance > Business Analysis > Market Research")
 ' aac rel: source="CAP_STRAT_01"; target="FW_BIAN"; label="Risk and Compliance > Business Analysis > Market Research"; relation="capability_references_framework"; ref="Risk and Compliance > Business Analysis > Market Research"
 Rel(CAP_STRAT_02, FW_BIAN, "Sales and Service > Marketing > Business Development")
 ' aac rel: source="CAP_STRAT_02"; target="FW_BIAN"; label="Sales and Service > Marketing > Business Development"; relation="capability_references_framework"; ref="Sales and Service > Marketing > Business Development"
 Rel(CAP_STRAT_03, FW_APQC, "1.0 Develop Vision and Strategy")
 ' aac rel: source="CAP_STRAT_03"; target="FW_APQC"; label="1.0 Develop Vision and Strategy"; relation="capability_references_framework"; ref="1.0 Develop Vision and Strategy"
-Rel(CAP_STRAT_04, FW_APQC, "12.0 Develop and Manage Business Capabilities")
-' aac rel: source="CAP_STRAT_04"; target="FW_APQC"; label="12.0 Develop and Manage Business Capabilities"; relation="capability_references_framework"; ref="12.0 Develop and Manage Business Capabilities"
+Rel(CAP_STRAT_04, FW_APQC, "13.0 Develop and Manage Business Capabilities")
+' aac rel: source="CAP_STRAT_04"; target="FW_APQC"; label="13.0 Develop and Manage Business Capabilities"; relation="capability_references_framework"; ref="13.0 Develop and Manage Business Capabilities"
 Rel(CAP_STRAT_04, FW_ITIL, "General management > Architecture Management")
 ' aac rel: source="CAP_STRAT_04"; target="FW_ITIL"; label="General management > Architecture Management"; relation="capability_references_framework"; ref="General management > Architecture Management"
 Rel(CAP_STRAT_05, FW_APQC, "1.0 Develop Vision and Strategy")
@@ -118,10 +131,22 @@ Rel(P_APPDEV_006, CAP_STRAT_04, "supported by")
 ' aac rel: source="P_APPDEV_006"; target="CAP_STRAT_04"; label="supported by"; relation="process_supports_capability"
 Rel(P_APPDEV_009, CAP_STRAT_04, "supported by")
 ' aac rel: source="P_APPDEV_009"; target="CAP_STRAT_04"; label="supported by"; relation="process_supports_capability"
+Rel(P_STRATEGY_002, CAP_CORP_05, "supported by")
+' aac rel: source="P_STRATEGY_002"; target="CAP_CORP_05"; label="supported by"; relation="process_supports_capability"
+Rel(P_STRATEGY_004, CAP_STRAT_01, "supported by")
+' aac rel: source="P_STRATEGY_004"; target="CAP_STRAT_01"; label="supported by"; relation="process_supports_capability"
+Rel(P_STRATEGY_005, CAP_STRAT_03, "supported by")
+' aac rel: source="P_STRATEGY_005"; target="CAP_STRAT_03"; label="supported by"; relation="process_supports_capability"
 Rel(SYS_ARCHREPO, CAP_STRAT_02, "realizes")
 ' aac rel: source="SYS_ARCHREPO"; target="CAP_STRAT_02"; label="realizes"; relation="system_realizes_capability"
 Rel(SYS_ARCHREPO, CAP_STRAT_04, "realizes")
 ' aac rel: source="SYS_ARCHREPO"; target="CAP_STRAT_04"; label="realizes"; relation="system_realizes_capability"
+Rel(SYS_COMMS, CAP_CORP_05, "realizes")
+' aac rel: source="SYS_COMMS"; target="CAP_CORP_05"; label="realizes"; relation="system_realizes_capability"
+Rel(SYS_DATA_INGEST, CAP_STRAT_01, "realizes")
+' aac rel: source="SYS_DATA_INGEST"; target="CAP_STRAT_01"; label="realizes"; relation="system_realizes_capability"
+Rel(SYS_DATA_INGEST, CAP_STRAT_03, "realizes")
+' aac rel: source="SYS_DATA_INGEST"; target="CAP_STRAT_03"; label="realizes"; relation="system_realizes_capability"
 Rel(SYS_DATA_INGEST, CAP_STRAT_05, "realizes")
 ' aac rel: source="SYS_DATA_INGEST"; target="CAP_STRAT_05"; label="realizes"; relation="system_realizes_capability"
 Rel(SYS_WORKTRACK, CAP_STRAT_04, "realizes")

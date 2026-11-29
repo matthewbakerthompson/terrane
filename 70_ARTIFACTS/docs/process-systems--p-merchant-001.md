@@ -10,7 +10,7 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_MERCH_01{{"ISO & Agent Program<br/>Management"}}
+    CAP_MERCH_01{{"ISO Program Management"}}
   end
 
   subgraph grp_Control["Control"]

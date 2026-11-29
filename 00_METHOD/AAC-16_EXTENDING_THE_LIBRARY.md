@@ -12,9 +12,9 @@ library and the model on the day it was written; `terrane stats` and the catalog
 ```
 25_COMPONENTS   a kind of thing: a load balancer, a vault       109 kinds
       | provides
-26_BLOCKS       the kinds that always arrive together           23 blocks
+26_BLOCKS       the kinds that always arrive together           24 blocks
       | built on
-27_PATTERNS     a block plus the decision and its cost          23 patterns
+27_PATTERNS     a block plus the decision and its cost          24 patterns
       | applied by
 28_MODULES      a part of a product, with parameters            45 parts, 9 of them kits
       | composed into
@@ -57,9 +57,9 @@ reads and writes, runs on, uses -- and none of the ones that say why it
 exists, so a product assembled from parts realizes nothing until somebody
 adds it by hand.
 
-**Most blocks reach no product.** All 23 blocks are used by a pattern, and
+**Most blocks reach no product.** All 24 blocks are used by a pattern, and
 four reach a shape: the public web tier, the public API tier, the stateless
-service and the transactional store. The other nineteen -- the inline risk
+service and the transactional store. The other twenty -- the inline risk
 decision, the observed service, payment capture and posting among them --
 are decisions written down that no product can yet be assembled from.
 

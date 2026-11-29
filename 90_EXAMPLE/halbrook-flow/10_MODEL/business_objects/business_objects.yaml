@@ -1,0 +1,103 @@
+# Halbrook's business objects: what a maker of pumps, valves and actuators
+# keeps records about. SAP calls most of these master data or documents;
+# here each is the thing, and a data asset is where it is kept.
+
+- business_object_id: BO-MATERIAL
+  name: Material
+  description: A part, an assembly or a finished pump, valve or actuator.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-SUPPLY-CHAIN
+  classification: Confidential
+
+- business_object_id: BO-CUSTOMER
+  name: Customer
+  description: A distributor, an OEM or an end customer, with the parties it orders and ships for.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-SALES
+  classification: Confidential
+
+- business_object_id: BO-SALES-ORDER
+  name: Sales Order
+  description: An order for standard or engineered products, through delivery and billing.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-SALES
+  classification: Confidential
+
+- business_object_id: BO-BOM
+  name: Bill of Materials
+  description: What a product is made of, as engineering releases it and the plants build it.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-ENGINEERING
+  classification: Confidential
+
+- business_object_id: BO-PRODUCTION-ORDER
+  name: Production Order
+  description: An order to make a quantity of a product in a plant, through confirmation.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-OPERATIONS
+  classification: Internal
+
+- business_object_id: BO-INVOICE
+  name: Invoice
+  description: A bill to a customer for what was shipped, and the receivable it opens.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-FINANCE
+  classification: Confidential
+
+- business_object_id: BO-WARRANTY-CLAIM
+  name: Warranty Claim
+  description: A claim against the warranty of a product in the field, and its settlement.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-SERVICE
+  classification: Confidential
+
+- business_object_id: BO-INSTALLED-PRODUCT
+  name: Installed Product
+  description: A pump, valve or actuator in a customer's plant, with its readings and service history.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-SERVICE
+  classification: Internal
+
+- business_object_id: BO-EMPLOYEE
+  name: Employee
+  description: A person who works for Halbrook, with the role and plant they work in.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-PEOPLE
+  classification: Restricted
+
+- business_object_id: BO-REPORT
+  name: Management Report
+  description: A report or dashboard the business is run on, and the measures in it.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-FINANCE
+  classification: Internal

@@ -10,8 +10,8 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_SEC_01{{"Identity & Access<br/>Management"}}
-    CAP_FRAUD_06{{"Identity Theft & Account<br/>Takeover Response"}}
+    CAP_SEC_01{{"Access Management"}}
+    CAP_FRAUD_06{{"Account Takeover Response"}}
   end
 
   subgraph grp_Control["Control"]

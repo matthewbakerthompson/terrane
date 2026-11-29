@@ -21,8 +21,10 @@ cd 50_ENGINE && python -m terrane import csv --from ../60_SOURCES/inventory --ma
 
 It makes five org units, one per department the applications name; ten
 systems, `SYS-POLICY-ADMINISTRATION` and the like, each keeping its `App ID`
-in `cmdb_ci_sys_id`; and eight interfaces whose ends resolve to those systems
-by name. Nothing is held back and no column is left out.
+in `source_key` as `portfolio:APP001`; and eight interfaces whose ends resolve
+to those systems by name. Nothing is held back and no column is left out. A
+portfolio's id is not a ServiceNow sys_id, so `cmdb_ci_sys_id` stays empty and
+the gate warns that none of the ten is linked to a CI yet.
 
 Into the shipped model it imports too, beside the sample estate, and holds
 one interface back: the sample already has a system called General Ledger

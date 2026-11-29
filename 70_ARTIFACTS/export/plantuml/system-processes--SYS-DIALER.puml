@@ -11,15 +11,15 @@ AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor=
 
 Boundary(b_Capability, "Capability") {
   System(CAP_COLL_07, "Collections Compliance Oversight", "Assure conformance with debt collection, contact, and state-law requirements.", $tags="capabilities")
-  ' aac CAP_COLL_07: company_domain="Collections"
+  ' aac CAP_COLL_07: company_domain=""
   System(CAP_LEND_05, "Installment Loan Servicing", "Bill, post, and service fixed-term installment loans: payments, payoffs, extensions, and customer contact.", $tags="capabilities")
-  ' aac CAP_LEND_05: company_domain="Lending"
+  ' aac CAP_LEND_05: company_domain=""
   System(CAP_COLL_02, "Outbound Contact Operations", "Execute dialer, digital, and letter treatment.", $tags="capabilities")
-  ' aac CAP_COLL_02: company_domain="Collections"
+  ' aac CAP_COLL_02: company_domain=""
   System(CAP_COLL_02_01, "Owned-Portfolio Collections Contact", "Contact delinquent borrowers on the bank's own card and loan portfolios.", $tags="capabilities")
-  ' aac CAP_COLL_02_01: company_domain="Collections"
+  ' aac CAP_COLL_02_01: company_domain=""
   System(CAP_COLL_02_02, "Serviced-Portfolio Collections Contact", "Collect on client portfolios to each client's strategy and in its name.", $tags="capabilities")
-  ' aac CAP_COLL_02_02: company_domain="Collections"
+  ' aac CAP_COLL_02_02: company_domain=""
 }
 Boundary(b_Process, "Process") {
   System(P_LENDING_011, "Collect delinquent installment loan", "Work past-due installment loans through calls, letters and digital contact, take promises and arrangements, and decide when a loan goes to repossession. Recreation loans are secured and seasonal, so treatment weighs the collateral and the season as well as the days past due; the contact limits that apply to cards apply here too.", $tags="processes")
@@ -31,7 +31,7 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System(SYS_DIALER, "Outbound contact platform", "Outbound dialer and contact campaign execution.", $tags="systems")
-  ' aac SYS_DIALER: company_domain=""
+  ' aac SYS_DIALER: company_domain="Collections"
 }
 
 Rel(P_COLLECTIONS_002, SYS_DIALER, "Primary")

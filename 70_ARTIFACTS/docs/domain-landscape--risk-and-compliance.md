@@ -8,10 +8,20 @@ flowchart LR
   %% Risk and Compliance — Landscape
   %% Generated from the model by `terrane render`. Do not edit by hand.
 
+  subgraph grp_Collections["Collections"]
+    direction LR
+    SYS_BUREAU_GW["Credit bureau gateway"]
+  end
+
   subgraph grp_Data_and_Analytics["Data and Analytics"]
     direction LR
     SYS_CUST360_SEMANTIC["Customer 360 Semantic<br/>Layer<br/>[Snowflake Data Cloud]"]
     SYS_DATA_INGEST["Enterprise Data Ingestion<br/>Hub<br/>[Service Bus · Snowflake Data Cloud]"]
+  end
+
+  subgraph grp_Deposits["Deposits"]
+    direction LR
+    SYS_DEPOSIT["Deposit platform"]
   end
 
   subgraph grp_Enterprise_Platform["Enterprise Platform"]
@@ -42,14 +52,11 @@ flowchart LR
     SYS_IDV_VENDOR["Identity Document<br/>Verification<br/>[Onfido]"]
     SYS_IDV_GATEWAY["Identity Document<br/>Verification Integration<br/>Gateway<br/>[AKS]"]
     SYS_IDV_WEBHOOKS["Identity Document<br/>Verification Webhook<br/>Listener<br/>[AKS]"]
+    SYS_MERCH_RISK["Merchant risk monitoring"]
     SYS_SCREENING_VENDOR["NICE Actimize Screening<br/>[NICE Actimize]"]
     SYS_SCREENING_GATEWAY["NICE Actimize Screening<br/>Integration Gateway<br/>[EKS]"]
     SYS_REG_REPORTING["Regulatory Reporting<br/>Engine<br/>[AKS · Snowflake Data Cloud]"]
   end
-
-  SYS_BUREAU_GW["Credit bureau gateway"]
-  SYS_DEPOSIT["Deposit platform"]
-  SYS_MERCH_RISK["Merchant risk monitoring"]
 
   SYS_BUREAU_GW -->|"FileTransfer"| SYS_CREDIT_BUREAU
   SYS_MERCH_RISK -->|"HTTPS"| SYS_SCREENING_GATEWAY
@@ -79,7 +86,7 @@ flowchart LR
   class SYS_AUTH_SWITCH,SYS_CREDIT_BUREAU,SYS_IDENTITY_SVC,SYS_IDV_EGRESS,SYS_IDV_GATEWAY,SYS_IDV_VENDOR,SYS_IDV_WEBHOOKS,SYS_LENDING_API,SYS_LENDING_HUB,SYS_REG_REPORTING,SYS_SCREENING_EGRESS,SYS_SCREENING_GATEWAY,SYS_SCREENING_VENDOR,SYS_SIEM s_systems__high;
   class SYS_BUREAU_GW,SYS_CUST360_SEMANTIC,SYS_DATA_INGEST,SYS_DEPOSIT,SYS_LENDPERF_SEMANTIC,SYS_MERCH_RISK,SYS_SCREENING_FEDERATION s_systems__medium;
   classDef boundary1 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
-  class grp_Data_and_Analytics,grp_Enterprise_Platform,grp_Lending,grp_Payments,grp_Risk_and_Compliance boundary1;
+  class grp_Collections,grp_Data_and_Analytics,grp_Deposits,grp_Enterprise_Platform,grp_Lending,grp_Payments,grp_Risk_and_Compliance boundary1;
 ```
 
 The same view as the app draws it, written beside the Mermaid by `terrane render`:

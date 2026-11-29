@@ -69,6 +69,7 @@ CLASS_WORDS = {
     "data": "data_assets", "database": "data_assets", "db": "data_assets", "datastore": "data_assets",
     "store": "data_assets", "capability": "capabilities", "process": "processes", "control": "controls",
     "policy": "policies", "framework": "frameworks", "tech": "tech_services", "technology": "tech_services",
+    "object": "business_objects", "entity": "business_objects",
     "platform": "tech_services", "product": "products", "org": "org_units", "team": "org_units",
     "flow": "flows", "package": "work_packages", "stream": "value_streams", "roadmap": "roadmaps",
     "change": "architecture_change_requests",
@@ -103,6 +104,7 @@ TYPE_PREFIX = {
     "frameworks": "FW", "value_streams": "VS", "value_stream_stages": "VS", "org_units": "ORG", "policies": "POL",
     "controls": "CTL", "actors": "ACT", "flows": "FLOW", "processes": "P", "products": "PRD", "roadmaps": "RDM",
     "work_packages": "WP", "architecture_change_requests": "ACR", "offered_interfaces": "OI",
+    "business_objects": "BO",
 }
 #: The words on a line between a system and an interface it offers. Any
 #: other line between the two is a connection through the interface.
@@ -1046,6 +1048,12 @@ def _document(read: _Read, name: str) -> Tuple[dict, List[str]]:
         if ta == tb == "capabilities":
             records[a]["parent_capability_id"] = ids[b]
             via("parent_capability_id")
+            continue
+        if ta == tb == "business_objects":
+            # A business object's line to another is "a kind of": the
+            # broader concept above it, as a capability's is its parent.
+            records[a]["parent_business_object_id"] = ids[b]
+            via("parent_business_object_id")
             continue
         if ta == "org_units" and _owner_field(tb):
             records[b][_owner_field(tb)] = ids[a]

@@ -12,10 +12,10 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_FRAUD_04, "Chargeback & Representment Processing", "Execute network chargeback and representment cycles.", $tags="capabilities")
+  System(CAP_FRAUD_04, "Chargeback Management", "Execute network chargeback and representment cycles.", $tags="capabilities")
   ' aac CAP_FRAUD_04: company_domain="Servicing"
   System(CAP_FRAUD_04_01, "Chargeback Processing", "File and track network chargebacks within reason-code windows.", $tags="capabilities")
-  ' aac CAP_FRAUD_04_01: company_domain="Servicing"
+  ' aac CAP_FRAUD_04_01: company_domain=""
 }
 Boundary(b_Control, "Control") {
   System(CTL_REGE_DETERM, "Dispute determination timeliness and notice", "Final dispute determinations, account adjustment, and the written explanation complete within the Reg E / Reg Z window; the clock is measured from claim receipt.", $tags="controls")

@@ -432,5 +432,45 @@ class TestCoverage(unittest.TestCase):
         self.assertEqual(self.server._governance_gaps(model), [])
 
 
+class TestACapabilitysDomain(unittest.TestCase):
+    """The import wrote Business on every capability, whatever the source
+    said, so a list of the whole map could not tell technology's from the
+    bank's (the owner's question of 2026-11-25)."""
+
+    def test_the_import_takes_the_sources_domain(self) -> None:
+        rows = [{"capability_id": "CAP-TECH-03", "name": "Incident Management", "description": "",
+                 "architecture_domain": "Technology"},
+                {"capability_id": "CAP-DATA-01", "name": "Data Governance", "description": "",
+                 "architecture_domain": "Data"},
+                {"capability_id": "CAP-ACQ-01", "name": "Prospect Management", "description": "",
+                 "architecture_domain": ""}]
+        made = {r["capability_id"]: (r["togaf_layer"], r["architecture_domain"]) for r in business.capabilities(rows)}
+        self.assertEqual(made, {"CAP-TECH-03": ("Business", "Technology"), "CAP-DATA-01": ("Business", "Data"),
+                                "CAP-ACQ-01": ("Business", "Business")})
+
+    def test_a_word_the_metamodel_does_not_list_is_refused(self) -> None:
+        with self.assertRaises(SystemExit) as caught:
+            business.capability_domain({"capability_id": "CAP-SEC-01", "architecture_domain": "Security"})
+        self.assertIn("'Security' is not one of Business, Application, Data, Technology, Governance",
+                      str(caught.exception))
+
+    def test_the_card_issuers_technology_and_data_capabilities_say_so(self) -> None:
+        from _fixture import REPO
+        from terrane import model as model_module
+
+        caps = {c["capability_id"]: c for c in model_module.load(REPO).all_of("capabilities")}
+
+        def top(cid):
+            while caps[cid].get("parent_capability_id"):
+                cid = caps[cid]["parent_capability_id"]
+            return cid
+
+        want = {"CAP-TECH": "Technology", "CAP-SEC": "Technology", "CAP-DATA": "Data"}
+        for cid, cap in caps.items():
+            with self.subTest(capability=cid):
+                self.assertEqual(cap["architecture_domain"], want.get(top(cid), "Business"))
+                self.assertEqual(cap["togaf_layer"], "Business")
+
+
 if __name__ == "__main__":
     unittest.main()

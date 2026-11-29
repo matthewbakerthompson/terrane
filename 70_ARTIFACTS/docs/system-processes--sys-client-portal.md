@@ -10,15 +10,15 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_TPS_05{{"Client Audit & Oversight<br/>Support"}}
-    CAP_TPS_04{{"Client Billing & Revenue<br/>Management"}}
-    CAP_TPS_03{{"Client Reporting & Data<br/>Exchange"}}
-    CAP_PART_04{{"Client Service Level &<br/>Performance Management"}}
+    CAP_TPS_04{{"Client Billing"}}
+    CAP_TPS_05{{"Client Oversight Support"}}
+    CAP_TPS_03{{"Client Reporting"}}
+    CAP_PART_04{{"Client Service Level<br/>Management"}}
     CAP_TPS_06{{"Client-Directed Change<br/>Management"}}
-    CAP_DATA_02{{"Data Sourcing &<br/>Integration"}}
+    CAP_DATA_02{{"Data Integration"}}
     CAP_COLL_02{{"Outbound Contact<br/>Operations"}}
     CAP_COLL_02_02{{"Serviced-Portfolio<br/>Collections Contact"}}
-    CAP_PART_03{{"Servicing Client<br/>Origination & Contracting"}}
+    CAP_PART_03{{"Servicing Client<br/>Contracting"}}
   end
 
   subgraph grp_Process["Process"]

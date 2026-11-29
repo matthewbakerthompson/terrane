@@ -1,0 +1,33 @@
+view_id: capability-maturity
+title: Capability Maturity
+category: Business
+section: Capability assessment
+kind: map
+up: capability-map
+description: >
+  The capability map colored by maturity, 0 None to 5 Optimized: where the
+  business is weak. Each capability's owner rates it on evidence and writes
+  down what the rating rests on (maturity_basis); until they do it is gray,
+  not rated, and nothing here drafts a rating. Read it beside Importance
+  Against Maturity, never merged into one score.
+layout: TB
+node_label: name
+renderers: [mermaid]
+
+# The capability map's own domains, colored by one dimension:
+# BA-03 section 6 has a heat map say one thing at a time.
+group_by: [parent_capability_id]
+
+scope:
+  include:
+    - type: capabilities
+      where:
+        capability_level: [L1]
+
+edges: []
+
+style:
+  color_by: maturity_level
+
+limits:
+  max_nodes: 200

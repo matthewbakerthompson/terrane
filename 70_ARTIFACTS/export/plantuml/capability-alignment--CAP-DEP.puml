@@ -1,9 +1,9 @@
 @startuml
-' Deposit Products & Funding — Frameworks, Controls, Systems
+' Deposit Management — Frameworks, Controls, Systems
 ' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
 !include <C4/C4_Deployment>
 
-title Deposit Products & Funding — Frameworks, Controls, Systems
+title Deposit Management — Frameworks, Controls, Systems
 
 AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
 AddElementTag("controls", $bgColor="#fca5a5", $borderColor="#b91c1c", $fontColor="#0f172a", $legendText="control")
@@ -13,17 +13,17 @@ AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor=
 
 Boundary(b_Capability, "Capability") {
   System(CAP_DEP_03, "Brokered CD Program Management", "Issue and administer CDs through broker-dealer networks: allocations, settlement, and broker relationships. A primary funding channel.", $tags="capabilities")
-  ' aac CAP_DEP_03: company_domain="Deposits"
+  ' aac CAP_DEP_03: company_domain=""
   System(CAP_DEP_02, "Deposit Account Opening", "Open and fund consumer deposit accounts directly: identity, disclosures, initial funding.", $tags="capabilities")
-  ' aac CAP_DEP_02: company_domain="Deposits"
-  System(CAP_DEP_05, "Deposit Compliance & Insurance Administration", "FDIC insurance administration, interest reporting, escheatment, and deposit-side regulatory obligations.", $tags="capabilities")
-  ' aac CAP_DEP_05: company_domain="Deposits"
-  System(CAP_DEP_01, "Deposit Product Management", "Define and price CD and savings products: terms, rates, disclosures, and the rate sheet cadence.", $tags="capabilities")
-  ' aac CAP_DEP_01: company_domain="Deposits"
-  System(CAP_DEP, "Deposit Products & Funding", "Deposit Products & Funding. Level 0 enterprise capability domain (Core tier). Consumer CDs and savings, direct and brokered — the bank's funding engine.", $tags="capabilities")
+  ' aac CAP_DEP_02: company_domain=""
+  System(CAP_DEP_04, "Deposit Account Servicing", "Accrue and pay interest, process maturities and renewals, and handle early withdrawal within terms.", $tags="capabilities")
+  ' aac CAP_DEP_04: company_domain=""
+  System(CAP_DEP_05, "Deposit Insurance Administration", "FDIC insurance administration, interest reporting, escheatment, and deposit-side regulatory obligations.", $tags="capabilities")
+  ' aac CAP_DEP_05: company_domain=""
+  System(CAP_DEP, "Deposit Management", "The ability to offer, open, service and insure consumer CDs and savings, direct and brokered: the bank's funding engine.", $tags="capabilities")
   ' aac CAP_DEP: company_domain="Deposits"
-  System(CAP_DEP_04, "Deposit Servicing, Interest & Maturities", "Accrue and pay interest, process maturities and renewals, and handle early withdrawal within terms.", $tags="capabilities")
-  ' aac CAP_DEP_04: company_domain="Deposits"
+  System(CAP_DEP_01, "Deposit Product Management", "Define and price CD and savings products: terms, rates, disclosures, and the rate sheet cadence.", $tags="capabilities")
+  ' aac CAP_DEP_01: company_domain=""
 }
 Boundary(b_Control, "Control") {
   System(CTL_BROKERED_RECON, "Brokered deposit position reconciliation", "The brokered CD position is reconciled daily to the depository and the brokers' allocations, and breaks are cleared.", $tags="controls")
@@ -63,9 +63,9 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System(SYS_BROKER_GW, "Brokered deposit settlement gateway", "Exchanges brokered CD issuance, allocation and position files with the broker-dealers and the depository.", $tags="systems")
-  ' aac SYS_BROKER_GW: company_domain=""
+  ' aac SYS_BROKER_GW: company_domain="Deposits"
   System(SYS_DEPOSIT, "Deposit platform", "System of record for CDs and savings: opening, interest accrual, maturities, early withdrawal and tax reporting.", $tags="systems")
-  ' aac SYS_DEPOSIT: company_domain=""
+  ' aac SYS_DEPOSIT: company_domain="Deposits"
 }
 
 Rel(CAP_DEP_01, CAP_DEP, "part of")
@@ -75,16 +75,16 @@ Rel(CAP_DEP_04, CAP_DEP, "part of")
 Rel(CAP_DEP_05, CAP_DEP, "part of")
 Rel(CAP_DEP, FW_BIAN, "Aligned to")
 ' aac rel: source="CAP_DEP"; target="FW_BIAN"; label="Aligned to"; relation="capability_aligns_to_framework"; alignment="Aligned to"
-Rel(CAP_DEP_01, FW_BIAN, "Operations and Execution > Loans and Deposits > Sales Product")
-' aac rel: source="CAP_DEP_01"; target="FW_BIAN"; label="Operations and Execution > Loans and Deposits > Sales Product"; relation="capability_references_framework"; ref="Operations and Execution > Loans and Deposits > Sales Product"
+Rel(CAP_DEP_01, FW_BIAN, "Sales and Service > Sales > Sales Product")
+' aac rel: source="CAP_DEP_01"; target="FW_BIAN"; label="Sales and Service > Sales > Sales Product"; relation="capability_references_framework"; ref="Sales and Service > Sales > Sales Product"
 Rel(CAP_DEP_02, FW_BIAN, "Operations and Execution > Loans and Deposits > Term Deposit")
 ' aac rel: source="CAP_DEP_02"; target="FW_BIAN"; label="Operations and Execution > Loans and Deposits > Term Deposit"; relation="capability_references_framework"; ref="Operations and Execution > Loans and Deposits > Term Deposit"
 Rel(CAP_DEP_03, FW_BIAN, "Operations and Execution > Consumer Services > Brokered Product Proxy")
 ' aac rel: source="CAP_DEP_03"; target="FW_BIAN"; label="Operations and Execution > Consumer Services > Brokered Product Proxy"; relation="capability_references_framework"; ref="Operations and Execution > Consumer Services > Brokered Product Proxy"
 Rel(CAP_DEP_04, FW_BIAN, "Operations and Execution > Loans and Deposits > Term Deposit")
 ' aac rel: source="CAP_DEP_04"; target="FW_BIAN"; label="Operations and Execution > Loans and Deposits > Term Deposit"; relation="capability_references_framework"; ref="Operations and Execution > Loans and Deposits > Term Deposit"
-Rel(CAP_DEP_05, FW_CRI, "Govern > GV.OC-03")
-' aac rel: source="CAP_DEP_05"; target="FW_CRI"; label="Govern > GV.OC-03"; relation="capability_references_framework"; ref="Govern > GV.OC-03"
+Rel(CAP_DEP_05, FW_CRI, "Govern > Organizational Context (GV.OC) > GV.OC-03")
+' aac rel: source="CAP_DEP_05"; target="FW_CRI"; label="Govern > Organizational Context (GV.OC) > GV.OC-03"; relation="capability_references_framework"; ref="Govern > Organizational Context (GV.OC) > GV.OC-03"
 Rel(P_DEPOSITS_001, CAP_DEP_01, "supported by")
 ' aac rel: source="P_DEPOSITS_001"; target="CAP_DEP_01"; label="supported by"; relation="process_supports_capability"
 Rel(P_DEPOSITS_002, CAP_DEP_02, "supported by")

@@ -619,6 +619,54 @@ class TestCmdbReconciliation(unittest.TestCase):
         after = {s["system_id"]: dict(s) for s in self.model.all_of("systems")}
         self.assertEqual(before, after)
 
+    def test_a_ci_named_as_a_linked_record_is_its_own_finding(self) -> None:
+        """A second "Core Card Ledger" in ServiceNow, with a sys_id of its
+        own, once vanished: matched by name to the ledger, which names its
+        own CI, it made no row at all."""
+        ledger = next(r for r in self.rows if r["name"] == "Core Card Ledger")
+        twin = dict(ledger, sys_id="dddd0000000000000000000000000001")
+        result = cmdb.reconcile(self.model, self.rows + [twin], self.field_sot)
+        only = [r for r in result.rows if r.category == "CMDB_ONLY" and r.cmdb_sys_id == twin["sys_id"]]
+        self.assertEqual(len(only), 1)
+        self.assertIn("Shares its name with SYS-CORE-LEDGER, which is linked to CI %s" % ledger["sys_id"], only[0].note)
+        self.assertIn(("LINKED_OK", "SYS-CORE-LEDGER"), {(r.category, r.record_id) for r in result.rows
+                                                          if r.cmdb_sys_id == ledger["sys_id"]})
+        # Its own CI gone, the ledger is missing from the CMDB, as it is.
+        alone = cmdb.reconcile(self.model, [r for r in self.rows if r is not ledger] + [twin], self.field_sot)
+        self.assertIn(("MODEL_ONLY", "SYS-CORE-LEDGER"), {(r.category, r.record_id) for r in alone.rows})
+
+    def test_an_at_sign_another_integration_wrote_sets_nothing_aside(self) -> None:
+        """Only a CSDM export's worked-out id is set aside: an `@` once set
+        aside any CI, even one whose sys_id was a record's own link."""
+        ledger = next(r for r in self.rows if r["name"] == "Core Card Ledger")
+        tagged = dict(ledger, correlation_id="ledger@payments.example")
+        result = cmdb.reconcile(self.model, [tagged], self.field_sot)
+        self.assertEqual(result.set_aside, 0)
+        self.assertIn(("LINKED_OK", "SYS-CORE-LEDGER"), {(r.category, r.record_id) for r in result.rows})
+        worked = dict(ledger, sys_id="eeee0000000000000000000000000001", correlation_id="SYS-CORE-LEDGER@Production")
+        self.assertEqual(cmdb.reconcile(self.model, [worked], self.field_sot).set_aside, 1)
+
+    def test_a_business_service_offering_is_no_kind_and_no_reconcile(self) -> None:
+        """One business service's offering in an offerings export once made
+        the systems a reconciled kind, and every system read as missing."""
+        offering = {"sys_id": "e1", "name": "Card Servicing - Gold", "sys_class_name": "service_offering",
+                    "service_classification": "Business Service"}
+        result = cmdb.reconcile(self.model, [offering], self.field_sot)
+        self.assertEqual((result.rows, result.coverage, result.set_aside), ([], {}, 1))
+        # Nothing reconciled, the report says so in a sentence, not a table
+        # with no columns.
+        import tempfile
+
+        from _fixture import remove_scratch
+
+        out = Path(tempfile.mkdtemp(prefix="aac-drift-"))
+        self.addCleanup(remove_scratch, out, "aac-drift-")
+        text = cmdb.write_drift_markdown(result, out / "drift_report.md", self.model).read_text(encoding="utf-8")
+        self.assertIn("nothing was compared", text)
+        self.assertIn("1 CI is compared with no record", text)
+        self.assertNotIn("|---||", text)
+        self.assertNotIn("## Findings", text)
+
 
 class TestScaffold(unittest.TestCase):
     def test_scaffold_includes_every_required_field(self) -> None:

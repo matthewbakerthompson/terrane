@@ -1,0 +1,205 @@
+# Thurman Health's business objects: what a health system keeps records
+# about, in a clinician's and a biller's words. The data assets are the
+# stores; each says which of these it holds.
+
+- business_object_id: BO-PATIENT
+  name: Patient
+  description: A person who receives care, identified once across every facility.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-HIM
+  classification: Restricted
+
+- business_object_id: BO-ENCOUNTER
+  name: Encounter
+  description: A visit or a stay, from arrival or admission to discharge.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-INPATIENT
+  classification: Restricted
+
+- business_object_id: BO-APPOINTMENT
+  name: Appointment
+  description: A booked time with a clinician, a room or a modality.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-AMBULATORY
+  classification: Restricted
+
+- business_object_id: BO-DIAGNOSIS
+  name: Diagnosis
+  description: A condition a clinician has recorded for a patient, on the problem list.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-CLINICAL
+  classification: Restricted
+
+- business_object_id: BO-ORDER
+  name: Clinical Order
+  description: A clinician's request for a test, a study or a treatment.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-CLINICAL
+  classification: Restricted
+
+- business_object_id: BO-MEDICATION-ORDER
+  name: Medication Order
+  description: An order for a drug, its dose and route, verified by pharmacy.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-PHARMACY
+  parent_business_object_id: BO-ORDER
+  classification: Restricted
+
+- business_object_id: BO-MED-ADMIN
+  name: Medication Administration
+  description: A dose given to a patient, scanned at the bedside against its order.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-INPATIENT
+  classification: Restricted
+
+- business_object_id: BO-OBSERVATION
+  name: Observation
+  description: A measurement of a patient, from a vital sign to a laboratory value.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-CLINICAL
+  classification: Restricted
+
+- business_object_id: BO-RESULT
+  name: Laboratory Result
+  description: A laboratory test's values, verified and released to the chart.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-LAB
+  parent_business_object_id: BO-OBSERVATION
+  classification: Restricted
+
+- business_object_id: BO-IMAGING-STUDY
+  name: Imaging Study
+  description: The images of an examination, with the order it answers.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-IMAGING
+  classification: Restricted
+
+- business_object_id: BO-CLINICAL-DOCUMENT
+  name: Clinical Document
+  description: A note, report or care summary written about a patient.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-HIM
+  classification: Restricted
+
+- business_object_id: BO-BED
+  name: Bed
+  description: A staffed bed in a unit, and whether it is clean, occupied or blocked.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-INPATIENT
+  classification: Confidential
+
+- business_object_id: BO-TREATMENT-PLAN
+  name: Treatment Plan
+  description: A course of oncology treatment, its regimen and its cycles.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-CANCER-CENTER
+  classification: Restricted
+
+- business_object_id: BO-REGISTRY-CASE
+  name: Cancer Registry Case
+  description: A reportable cancer, abstracted for the state and national registries.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-CANCER-CENTER
+  classification: Restricted
+
+- business_object_id: BO-CHARGE
+  name: Charge
+  description: A billable service or supply recorded against an encounter.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-REV-CYCLE
+  classification: Restricted
+
+- business_object_id: BO-CLAIM
+  name: Claim
+  description: A bill to a payer for an encounter's charges, through remittance.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-REV-CYCLE
+  classification: Restricted
+
+- business_object_id: BO-LEDGER-ENTRY
+  name: Ledger Entry
+  description: An amount booked to the general ledger.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-FINANCE
+  classification: Confidential
+
+- business_object_id: BO-ACCESS-RECORD
+  name: Record Access
+  description: Who opened a patient's record, when and why, kept for privacy review.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-COMPLIANCE
+  classification: Restricted
+
+- business_object_id: BO-QUALITY-MEASURE
+  name: Quality Measure
+  description: A clinical quality measure the system reports to payers and regulators, its definition and its results.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-QUALITY
+  classification: Confidential
+
+- business_object_id: BO-SUPPLY-ITEM
+  name: Supply Item
+  description: A medical or surgical supply the system buys, stocks and charges for.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  owner_org_id: ORG-FINANCE
+  classification: Internal

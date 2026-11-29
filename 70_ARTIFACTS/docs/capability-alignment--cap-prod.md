@@ -1,21 +1,21 @@
-# Product Management & Pricing — Frameworks, Controls, Systems
+# Product Management — Frameworks, Controls, Systems
 
 One capability domain and everything connected to it: its level-1 capabilities, the frameworks it aligns to, the controls that govern it, and the systems that realize it. Click any capability to continue from there.
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}} }%%
 flowchart LR
-  %% Product Management & Pricing — Frameworks, Controls, Systems
+  %% Product Management — Frameworks, Controls, Systems
   %% Generated from the model by `terrane render`. Do not edit by hand.
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_PROD_02{{"Pricing, Fee & APR<br/>Management"}}
-    CAP_PROD_01{{"Product Design &<br/>Configuration"}}
-    CAP_PROD_05{{"Product Lifecycle &<br/>Retirement"}}
-    CAP_PROD{{"Product Management &<br/>Pricing"}}
+    CAP_PROD_01{{"Product Design"}}
+    CAP_PROD_05{{"Product Lifecycle<br/>Management"}}
+    CAP_PROD{{"Product Management"}}
+    CAP_PROD_02{{"Product Pricing"}}
+    CAP_PROD_03{{"Product Terms Management"}}
     CAP_PROD_04{{"Rewards Program Design"}}
-    CAP_PROD_03{{"Terms & Disclosure<br/>Management"}}
   end
 
   subgraph grp_Control["Control"]
@@ -88,7 +88,7 @@ flowchart LR
 
 The same view as the app draws it, written beside the Mermaid by `terrane render`:
 
-![Product Management & Pricing — Frameworks, Controls, Systems](../svg/capability-alignment--cap-prod.svg)
+![Product Management — Frameworks, Controls, Systems](../svg/capability-alignment--cap-prod.svg)
 
 **Hue is the entity type.**
 

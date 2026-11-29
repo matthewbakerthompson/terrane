@@ -1,22 +1,22 @@
-# Third-Party Servicing Delivery — Frameworks, Controls, Systems
+# Client Program Management — Frameworks, Controls, Systems
 
 One capability domain and everything connected to it: its level-1 capabilities, the frameworks it aligns to, the controls that govern it, and the systems that realize it. Click any capability to continue from there.
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}} }%%
 flowchart LR
-  %% Third-Party Servicing Delivery — Frameworks, Controls, Systems
+  %% Client Program Management — Frameworks, Controls, Systems
   %% Generated from the model by `terrane render`. Do not edit by hand.
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_TPS_05{{"Client Audit & Oversight<br/>Support"}}
-    CAP_TPS_04{{"Client Billing & Revenue<br/>Management"}}
-    CAP_TPS_01{{"Client Program<br/>Configuration & Setup"}}
-    CAP_TPS_03{{"Client Reporting & Data<br/>Exchange"}}
+    CAP_TPS_04{{"Client Billing"}}
+    CAP_TPS_05{{"Client Oversight Support"}}
+    CAP_TPS{{"Client Program Management"}}
+    CAP_TPS_01{{"Client Program Setup"}}
+    CAP_TPS_03{{"Client Reporting"}}
     CAP_TPS_06{{"Client-Directed Change<br/>Management"}}
-    CAP_TPS_02{{"Portfolio Conversion &<br/>Deconversion"}}
-    CAP_TPS{{"Third-Party Servicing<br/>Delivery"}}
+    CAP_TPS_02{{"Portfolio Conversion"}}
   end
 
   subgraph grp_Control["Control"]
@@ -102,7 +102,7 @@ flowchart LR
 
 The same view as the app draws it, written beside the Mermaid by `terrane render`:
 
-![Third-Party Servicing Delivery — Frameworks, Controls, Systems](../svg/capability-alignment--cap-tps.svg)
+![Client Program Management — Frameworks, Controls, Systems](../svg/capability-alignment--cap-tps.svg)
 
 **Hue is the entity type.**
 

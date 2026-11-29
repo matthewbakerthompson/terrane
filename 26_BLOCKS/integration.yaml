@@ -37,3 +37,23 @@
       to: file-transfer
   defaults:
     network_zone: Edge
+
+- building_block_id: side-by-side-extension
+  name: Side-by-side extension
+  category: Integration
+  description: >
+    What a bought core is extended with when it is kept clean: a platform beside it for the extension to run on, the integration platform its calls to the core go through, the event broker the core's business events arrive on, and the identity both trust. Nothing of it runs inside the core.
+  provides:
+    - component: extension-platform
+    - component: ipaas
+    - component: event-bus
+    - component: identity-provider
+  relations:
+    - from: extension-platform
+      to: ipaas
+    - from: extension-platform
+      to: event-bus
+    - from: extension-platform
+      to: identity-provider
+  defaults:
+    network_zone: Private-App

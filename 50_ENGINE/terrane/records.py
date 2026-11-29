@@ -22,9 +22,9 @@ from pathlib import Path
 from typing import Any, Dict, List, NamedTuple, Optional, Sequence, Tuple
 
 from .compose import _blocks
-from .importer import LIST_FIELDS, _yaml_scalar
+from .importer import LIST_FIELDS, _yaml_scalar, scaled_scalar
 from .loader import ModelFileError, parse_data_text, read_data_file
-from .schema import ENTITY_TYPES, EntityType
+from .schema import ENTITY_TYPES, SCALED_FIELDS, EntityType
 
 #: The types an import may let go of. The business-layer import harvests
 #: systems and data assets the estate did not hold, and leaves alone any id it
@@ -147,7 +147,7 @@ def field_lines(key: str, value: Any) -> List[str]:
         items = _as_list(value)
         return ["%s: [%s]" % (key, ", ".join(items))] if items else []
     text = " ".join(str(value).split()) if isinstance(value, str) else value
-    return ["%s: %s" % (key, _yaml_scalar(text))]
+    return ["%s: %s" % (key, scaled_scalar(key, text))]
 
 
 def record_lines(type_name: str, entity_id: str, values: Dict[str, Any]) -> List[str]:
@@ -488,6 +488,11 @@ def settable_value(model, type_name: str, field: str, value: Any) -> Any:
         raise Refused("a %s has no field %s" % (entity_type.label, field))
     if field in UNASKED:
         raise Refused("%s is set by the shape a record is made on, not here" % field)
+    if field in SCALED_FIELDS:
+        # The one field the needs panel would otherwise offer to fill on two
+        # hundred capabilities at a click: a rating is its owner's judgment
+        # on evidence, recorded with what it rests on.
+        raise Refused("a %s's %s is rated one at a time, with what it rests on" % (entity_type.label, field))
     if value in (None, "", []):
         raise Refused("a value to set %s to" % field)
     if field in LIST_FIELDS:

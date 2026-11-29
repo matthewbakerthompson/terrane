@@ -33,7 +33,7 @@ from pathlib import Path
 from typing import Dict, List, NamedTuple, Optional, Sequence
 
 from .model import Model
-from .schema import ENTITY_TYPES, FIELD_ALIASES, RELATION_TYPES, EntityType
+from .schema import ENTITY_TYPES, FIELD_ALIASES, RELATION_TYPES, SCALED_FIELDS, EntityType, rating_of
 
 #: Reference sets are small and change as a group, so they land in one file
 #: each. Everything else gets a file per record, for clean diffs and ownership.
@@ -85,8 +85,21 @@ def _render_record(record: dict, entity_type: EntityType, indent: str = "") -> L
             items = [t.strip() for t in value.replace(";", ",").split(",") if t.strip()]
             lines.append("%s%s: [%s]" % (indent, key, ", ".join(items)))
             continue
-        lines.append("%s%s: %s" % (indent, key, _yaml_scalar(value)))
+        lines.append("%s%s: %s" % (indent, key, scaled_scalar(key, value)))
     return lines
+
+
+def scaled_scalar(key: str, value) -> str:
+    """A value as YAML, a rating on a scale written as the number it is.
+
+    Anything that looks like a number is quoted, so that an id or a code made
+    of digits stays text; a rating is the other way about, an integer the
+    JSON schema checks as one, and every writer once quoted it as "3"."""
+    if key in SCALED_FIELDS:
+        number = rating_of(value)
+        if number is not None:
+            return str(number)
+    return _yaml_scalar(value)
 
 
 def _read_csv(path: Path) -> List[dict]:
@@ -185,7 +198,9 @@ def import_csv(
         held.extend(mapped.held)
         batches = [(name, mapped.origins[name], mapped.rows[name])
                    for name in ENTITY_TYPES if mapped.rows.get(name)]
+        mapped_relations = dict(mapped.relations or {})
     else:
+        mapped_relations = {}
         for type_name, entity_type in ENTITY_TYPES.items():
             if wanted and type_name not in wanted:
                 continue
@@ -295,7 +310,9 @@ def import_csv(
 
         imported[type_name] = len(keep) + replaced
 
-    relation_rows: Dict[str, List[dict]] = {}
+    # A mapping's `relations` columns arrive as rows; v2 relation CSVs are
+    # read only without a mapping, as before.
+    relation_rows: Dict[str, List[dict]] = {k: v for k, v in mapped_relations.items() if v}
     rel_dir = source / "relations"
     if mapping is None and rel_dir.is_dir():
         for name, spec in RELATION_TYPES.items():
@@ -317,13 +334,16 @@ def import_csv(
         folder = root / "10_MODEL" / "relations"
         folder.mkdir(parents=True, exist_ok=True)
         target = folder / "imported_relations.yaml"
-        held: Dict[str, List[dict]] = {}
+        # Named apart from `held`, the report's list: the two shared a name
+        # until relations came through a mapping, and the outcome went back
+        # holding the file's rows where the held lines belonged.
+        on_file: Dict[str, List[dict]] = {}
         if target.exists():
             from .loader import read_data_file
 
             data = read_data_file(target) or {}
             if isinstance(data, dict):
-                held = {k: list(v or []) for k, v in data.items()}
+                on_file = {k: list(v or []) for k, v in data.items()}
 
         def row_lines(spec, row):
             out, first = [], True
@@ -347,7 +367,7 @@ def import_csv(
         added_any = False
         for name in sorted(relation_rows):
             spec = RELATION_TYPES[name]
-            already = [{k: str(v) for k, v in r.items()} for r in held.get(name, [])]
+            already = [{k: str(v) for k, v in r.items()} for r in on_file.get(name, [])]
             fresh = [r for r in relation_rows[name] if r not in already]
             if not fresh:
                 continue

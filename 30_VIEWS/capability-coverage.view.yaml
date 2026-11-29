@@ -1,0 +1,33 @@
+view_id: capability-coverage
+title: Capability System Coverage
+category: Business
+section: Capability assessment
+kind: map
+up: capability-map
+description: >
+  The capability map colored by whether the processes that support each
+  capability name a system: Full when every one does, Partial when some do,
+  Manual when the only one is SYS-MANUAL (an estate without it cannot show
+  manual work), None when none does, gray Unmodeled when no process supports
+  it. Full says a system is present, not that it serves well.
+layout: TB
+node_label: name
+renderers: [mermaid]
+
+# The capability map's own domains, colored by one dimension:
+# BA-03 section 6 has a heat map say one thing at a time.
+group_by: [parent_capability_id]
+
+scope:
+  include:
+    - type: capabilities
+      where:
+        capability_level: [L1]
+
+edges: []
+
+style:
+  color_by: system_coverage
+
+limits:
+  max_nodes: 200

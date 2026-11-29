@@ -10,24 +10,26 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_DEP_03_01, "Broker Network & Issuance", "Agree brokered CD issues with Treasury and place them through the broker-dealer network.", $tags="capabilities")
-  ' aac CAP_DEP_03_01: company_domain="Deposits"
+  System(CAP_DEP_03_01, "Brokered CD Issuance", "Agree brokered CD issues with Treasury and place them through the broker-dealer network.", $tags="capabilities")
+  ' aac CAP_DEP_03_01: company_domain=""
   System(CAP_DEP_03, "Brokered CD Program Management", "Issue and administer CDs through broker-dealer networks: allocations, settlement, and broker relationships. A primary funding channel.", $tags="capabilities")
-  ' aac CAP_DEP_03: company_domain="Deposits"
-  System(CAP_FIN_06, "Cash & Settlement Reconciliation", "Reconcile cash and settlement positions daily.", $tags="capabilities")
-  ' aac CAP_FIN_06: company_domain="Cross-Functional Services"
+  ' aac CAP_DEP_03: company_domain=""
+  System(CAP_FIN_06, "Cash Reconciliation", "Reconcile cash and settlement positions daily.", $tags="capabilities")
+  ' aac CAP_FIN_06: company_domain=""
+  System(CAP_CORP_07, "Compensation Management", "Set pay and incentives, run payroll and benefits, and keep incentive plans within conduct rules.", $tags="capabilities")
+  ' aac CAP_CORP_07: company_domain=""
   System(CAP_DEP_01, "Deposit Product Management", "Define and price CD and savings products: terms, rates, disclosures, and the rate sheet cadence.", $tags="capabilities")
-  ' aac CAP_DEP_01: company_domain="Deposits"
-  System(CAP_FIN_03, "Funding & Liquidity Management", "Manage funding positions and liquidity.", $tags="capabilities")
-  ' aac CAP_FIN_03: company_domain="Cross-Functional Services"
-  System(CAP_LEND_03, "Loan Boarding & Dealer Funding", "Board approved loans, verify stipulations and documentation, and fund the dealer.", $tags="capabilities")
-  ' aac CAP_LEND_03: company_domain="Lending"
+  ' aac CAP_DEP_01: company_domain=""
+  System(CAP_FIN_03, "Liquidity Management", "Manage funding positions and liquidity.", $tags="capabilities")
+  ' aac CAP_FIN_03: company_domain=""
+  System(CAP_LEND_03, "Loan Boarding", "Board approved loans, verify stipulations and documentation, and fund the dealer.", $tags="capabilities")
+  ' aac CAP_LEND_03: company_domain=""
   System(CAP_MERCH_04_01, "Merchant Funding", "Net fees, chargebacks and holds from the day's volume, and fund each merchant.", $tags="capabilities")
-  ' aac CAP_MERCH_04_01: company_domain="Merchant Services"
-  System(CAP_MERCH_04, "Merchant Settlement & Funding", "Clear and settle merchant card volume and fund merchant accounts daily, with reserves where risk requires them.", $tags="capabilities")
-  ' aac CAP_MERCH_04: company_domain="Merchant Services"
-  System(CAP_PAY_05, "Network Settlement & Interchange", "Settle positions with networks and account for interchange.", $tags="capabilities")
-  ' aac CAP_PAY_05: company_domain="Servicing"
+  ' aac CAP_MERCH_04_01: company_domain=""
+  System(CAP_MERCH_04, "Merchant Settlement", "Clear and settle merchant card volume and fund merchant accounts daily, with reserves where risk requires them.", $tags="capabilities")
+  ' aac CAP_MERCH_04: company_domain=""
+  System(CAP_PAY_05, "Network Settlement", "Settle positions with networks and account for interchange.", $tags="capabilities")
+  ' aac CAP_PAY_05: company_domain=""
 }
 Boundary(b_Process, "Process") {
   System(P_LENDING_006, "Board loan and fund dealer", "Create the loan on the servicing platform with its terms, payment schedule and collateral, pay the dealer the amount financed with its reserve, and post the entries. Boarding errors surface months later as wrong payment amounts or payoff quotes, and a funding paid twice or to the wrong dealer is cash out of the door.", $tags="processes")
@@ -40,6 +42,8 @@ Boundary(b_Process, "Process") {
   ' aac P_FUNDING_001: company_domain=""
   System(P_SETTLEMENT_002, "Reconcile cash and suspense accounts", "Reconcile cash and suspense account positions and clear aged items. Cash and suspense reconcile daily with aging visible; suspense is a control account, and items that age past threshold escalate to investigation.", $tags="processes")
   ' aac P_SETTLEMENT_002: company_domain=""
+  System(P_FINANCE_004, "Run payroll and post it to the ledger", "Calculate gross-to-net pay, tax withholdings and benefit deductions for each pay period, fund the payroll account, and pay employees and taxing authorities. The payroll journal that leaves this process posts to the general ledger, and a late tax deposit carries penalties of its own.", $tags="processes")
+  ' aac P_FINANCE_004: company_domain=""
   System(P_DEPOSITS_001, "Set deposit rates and product terms", "Set the rate sheet for CDs and savings against funding needs and the market, approve term and early withdrawal penalty changes, and publish the disclosures that must match. Rates are the funding cost of every loan the bank makes, and a published rate that differs from the booked one is a disclosure error.", $tags="processes")
   ' aac P_DEPOSITS_001: company_domain=""
   System(P_MERCHANT_006, "Settle and fund merchants", "Clear the day's card volume, net out fees, chargebacks and reserve holds, and fund each merchant's bank account by ACH, reconciling network settlement to merchant funding. Funding a merchant that should have been held is exactly the loss the reserve was meant to cover.", $tags="processes")
@@ -47,7 +51,7 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System(SYS_TREASURY, "Treasury management", "Treasury, funding, and liquidity management.", $tags="systems")
-  ' aac SYS_TREASURY: company_domain=""
+  ' aac SYS_TREASURY: company_domain="Finance"
 }
 
 Rel(P_SETTLEMENT_001, SYS_TREASURY, "Supporting")
@@ -64,6 +68,8 @@ Rel(P_DEPOSITS_001, SYS_TREASURY, "Supporting")
 ' aac rel: source="P_DEPOSITS_001"; target="SYS_TREASURY"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_DEPOSITS_003, SYS_TREASURY, "Supporting")
 ' aac rel: source="P_DEPOSITS_003"; target="SYS_TREASURY"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_FINANCE_004, SYS_TREASURY, "Supporting")
+' aac rel: source="P_FINANCE_004"; target="SYS_TREASURY"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_SETTLEMENT_001, CAP_PAY_05, "supports")
 ' aac rel: source="P_SETTLEMENT_001"; target="CAP_PAY_05"; label="supports"; relation="process_supports_capability"
 Rel(P_SETTLEMENT_001, CAP_FIN_03, "supports")
@@ -84,6 +90,8 @@ Rel(P_MERCHANT_006, CAP_MERCH_04, "supports")
 ' aac rel: source="P_MERCHANT_006"; target="CAP_MERCH_04"; label="supports"; relation="process_supports_capability"
 Rel(P_DEPOSITS_003, CAP_DEP_03, "supports")
 ' aac rel: source="P_DEPOSITS_003"; target="CAP_DEP_03"; label="supports"; relation="process_supports_capability"
+Rel(P_FINANCE_004, CAP_CORP_07, "supports")
+' aac rel: source="P_FINANCE_004"; target="CAP_CORP_07"; label="supports"; relation="process_supports_capability"
 
 SHOW_LEGEND()
 @enduml

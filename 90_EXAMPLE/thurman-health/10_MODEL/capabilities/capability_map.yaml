@@ -1,40 +1,39 @@
-# Thurman Health's capability map: nine domains and what each is made of.
+# Thurman Health's capability map: ten domains and what each is made of.
 #
 # Written with the estate rather than imported, and kept small: two levels,
 # about thirty capabilities, which is the size of map a health system's
-# portfolio review is actually run against. The tiers follow the sample's
-# convention (Direct delivers the care, Core runs the business of care,
-# Enable keeps the lights on) and carry no more meaning here than there.
-# Every capability is Proposed, as the sample's are: a straw man for a
-# workshop, not a ratified map.
+# portfolio review is actually run against. It follows BIZBOK's rules as the
+# sample does: every domain manages a business object of its own, and a name
+# is one thing, the object first. The tiers are the sample's; the care and the
+# business of care are both what the system delivers, so both are Core, and
+# there is no strategy domain to call Strategic. Every capability is
+# Proposed, as the sample's are: a straw man for a workshop, not a ratified
+# map.
 
-# --- Direct ------------------------------------------------------------------------------
+# --- Core: the care -----------------------------------------------------------------------
 
 - capability_id: CAP-PATIENT-ACCESS
-  name: Patient Access
+  name: Patient Management
   description: Getting a patient to the right care, registered as the right person.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L0
-  capability_tier: Direct
   owner_org_id: ORG-AMBULATORY
   company_domain: Patient Access
 
 - capability_id: CAP-SCHEDULING
-  name: Scheduling and Registration
+  name: Appointment Management
   description: Booking clinic, imaging and infusion time, and registering the patient and their coverage.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Essential
   parent_capability_id: CAP-PATIENT-ACCESS
   owner_org_id: ORG-AMBULATORY
-  company_domain: Patient Access
 
 - capability_id: CAP-PATIENT-IDENTITY
   name: Patient Identity Management
@@ -44,11 +43,9 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Essential
   parent_capability_id: CAP-PATIENT-ACCESS
   owner_org_id: ORG-HIM
-  company_domain: Patient Access
 
 - capability_id: CAP-PATIENT-ENGAGEMENT
   name: Patient Engagement
@@ -58,11 +55,9 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Differentiating
   parent_capability_id: CAP-PATIENT-ACCESS
   owner_org_id: ORG-DIGITAL
-  company_domain: Patient Access
 
 - capability_id: CAP-VIRTUAL-CARE
   name: Virtual Care
@@ -72,11 +67,9 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Advantage
   parent_capability_id: CAP-PATIENT-ACCESS
   owner_org_id: ORG-VIRTUAL-CARE
-  company_domain: Patient Access
 
 - capability_id: CAP-CARE-DELIVERY
   name: Care Delivery
@@ -86,7 +79,6 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L0
-  capability_tier: Direct
   owner_org_id: ORG-CLINICAL
   company_domain: Clinical Care
 
@@ -98,11 +90,9 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Essential
   parent_capability_id: CAP-CARE-DELIVERY
   owner_org_id: ORG-CLINICAL
-  company_domain: Clinical Care
 
 - capability_id: CAP-ORDER-MANAGEMENT
   name: Order Management
@@ -112,11 +102,9 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Essential
   parent_capability_id: CAP-CARE-DELIVERY
   owner_org_id: ORG-CLINICAL
-  company_domain: Clinical Care
 
 - capability_id: CAP-MEDICATION-MANAGEMENT
   name: Medication Management
@@ -126,25 +114,21 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Essential
   parent_capability_id: CAP-CARE-DELIVERY
   owner_org_id: ORG-PHARMACY
-  company_domain: Clinical Care
 
 - capability_id: CAP-PATIENT-FLOW
-  name: Patient Flow and Capacity
+  name: Patient Flow Management
   description: Beds, transfers and discharges, so the emergency department is not where admitted patients wait.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Advantage
   parent_capability_id: CAP-CARE-DELIVERY
   owner_org_id: ORG-INPATIENT
-  company_domain: Clinical Care
 
 - capability_id: CAP-BEDSIDE-MONITORING
   name: Bedside Monitoring
@@ -154,11 +138,9 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Essential
   parent_capability_id: CAP-CARE-DELIVERY
   owner_org_id: ORG-INPATIENT
-  company_domain: Clinical Care
 
 - capability_id: CAP-DIAGNOSTICS
   name: Diagnostic Services
@@ -168,7 +150,6 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L0
-  capability_tier: Direct
   owner_org_id: ORG-LAB
   company_domain: Diagnostics
 
@@ -180,11 +161,9 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Essential
   parent_capability_id: CAP-DIAGNOSTICS
   owner_org_id: ORG-LAB
-  company_domain: Diagnostics
 
 - capability_id: CAP-IMAGING
   name: Medical Imaging
@@ -194,11 +173,9 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Essential
   parent_capability_id: CAP-DIAGNOSTICS
   owner_org_id: ORG-IMAGING
-  company_domain: Diagnostics
 
 - capability_id: CAP-RESULTS-MANAGEMENT
   name: Results Management
@@ -208,11 +185,9 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Essential
   parent_capability_id: CAP-DIAGNOSTICS
   owner_org_id: ORG-LAB
-  company_domain: Diagnostics
 
 - capability_id: CAP-CANCER-CARE
   name: Cancer Care
@@ -222,7 +197,6 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L0
-  capability_tier: Direct
   owner_org_id: ORG-CANCER-CENTER
   company_domain: Oncology
 
@@ -234,27 +208,23 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Differentiating
   parent_capability_id: CAP-CANCER-CARE
   owner_org_id: ORG-CANCER-CENTER
-  company_domain: Oncology
 
 - capability_id: CAP-CANCER-REGISTRY
-  name: Cancer Registry and Reporting
+  name: Cancer Registry Management
   description: Every reportable case found, abstracted, followed up and reported.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Parity
   parent_capability_id: CAP-CANCER-CARE
   owner_org_id: ORG-CANCER-CENTER
-  company_domain: Oncology
 
-# --- Core ---------------------------------------------------------------------------------
+# --- Core: the business of care ----------------------------------------------------------
 
 - capability_id: CAP-CARE-COORDINATION
   name: Care Coordination
@@ -264,7 +234,6 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L0
-  capability_tier: Core
   owner_org_id: ORG-QUALITY
   company_domain: Interoperability
 
@@ -273,14 +242,12 @@
   description: Sending and finding the record across organizations, and to the apps patients choose.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-CARE-COORDINATION
   owner_org_id: ORG-INTEGRATION
-  company_domain: Interoperability
 
 - capability_id: CAP-POPULATION-HEALTH
   name: Population Health Management
@@ -290,7 +257,6 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Advantage
   parent_capability_id: CAP-CARE-COORDINATION
   owner_org_id: ORG-QUALITY
@@ -304,49 +270,43 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L0
-  capability_tier: Core
   owner_org_id: ORG-REV-CYCLE
   company_domain: Revenue Cycle
 
 - capability_id: CAP-CHARGE-CAPTURE
-  name: Charge Capture and Coding
+  name: Charge Capture
   description: Every billable service captured and coded from the documentation.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-REVENUE-CYCLE
   owner_org_id: ORG-REV-CYCLE
-  company_domain: Revenue Cycle
 
 - capability_id: CAP-CLAIMS-MANAGEMENT
-  name: Claims and Remittance
+  name: Claim Management
   description: Clean claims out, remittances in, denials worked.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-REVENUE-CYCLE
   owner_org_id: ORG-REV-CYCLE
-  company_domain: Revenue Cycle
 
-# --- Enable --------------------------------------------------------------------------------
+# --- Supporting --------------------------------------------------------------------------
 
 - capability_id: CAP-DATA-ANALYTICS
-  name: Data and Analytics
-  description: Moving clinical data and making it answer questions.
+  name: Health Data Management
+  description: Clinical and operational data integrated, governed and analyzed, and the quality measures payers and regulators ask for.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Data
   abstraction_level: Conceptual
   capability_level: L0
-  capability_tier: Enable
   owner_org_id: ORG-DATAENG
   company_domain: Data and Analytics
 
@@ -355,78 +315,69 @@
   description: Routing, translating and watching the messages between clinical systems.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-DATA-ANALYTICS
   owner_org_id: ORG-INTEGRATION
   company_domain: Interoperability
 
 - capability_id: CAP-CLINICAL-ANALYTICS
-  name: Clinical and Quality Analytics
+  name: Clinical Analytics
   description: Quality measures, readmissions, outcomes and the cost of care.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Data
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Advantage
   parent_capability_id: CAP-DATA-ANALYTICS
   owner_org_id: ORG-DATAENG
-  company_domain: Data and Analytics
 
 - capability_id: CAP-PRIVACY-SECURITY
-  name: Privacy and Security
+  name: Health Information Protection
   description: Protected health information seen only by those who should, and a trail when it is not.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L0
-  capability_tier: Enable
   owner_org_id: ORG-INFOSEC
   company_domain: Security
 
 - capability_id: CAP-ACCESS-MONITORING
-  name: Access Monitoring and Audit
+  name: Access Monitoring
   description: Who looked at which record, and whether they had a reason to.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-PRIVACY-SECURITY
   owner_org_id: ORG-COMPLIANCE
-  company_domain: Security
 
 - capability_id: CAP-WORKFORCE-ACCESS
-  name: Workforce Identity and Access
+  name: Workforce Access Management
   description: The right access on the first day, and none on the last.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Commodity
   parent_capability_id: CAP-PRIVACY-SECURITY
   owner_org_id: ORG-INFOSEC
-  company_domain: Security
 
 - capability_id: CAP-FINANCE
-  name: Finance and Supply Chain
-  description: The ledger, purchasing and the supply rooms.
+  name: Financial Management
+  description: The ledger and the monthly close.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L0
-  capability_tier: Enable
   owner_org_id: ORG-FINANCE
   company_domain: Revenue Cycle
 
@@ -438,9 +389,18 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Commodity
   parent_capability_id: CAP-FINANCE
+  owner_org_id: ORG-FINANCE
+
+- capability_id: CAP-SUPPLY
+  name: Supply Management
+  description: "What the units and the operating rooms use: bought, stocked and charged for."
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L0
   owner_org_id: ORG-FINANCE
   company_domain: Revenue Cycle
 
@@ -452,8 +412,6 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Parity
-  parent_capability_id: CAP-FINANCE
+  parent_capability_id: CAP-SUPPLY
   owner_org_id: ORG-FINANCE
-  company_domain: Revenue Cycle

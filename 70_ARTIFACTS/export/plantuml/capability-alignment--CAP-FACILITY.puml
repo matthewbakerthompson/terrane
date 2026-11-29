@@ -1,0 +1,69 @@
+@startuml
+' Facility Management — Frameworks, Controls, Systems
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Facility Management — Frameworks, Controls, Systems
+
+AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
+AddElementTag("frameworks", $bgColor="#d9f99d", $borderColor="#4d7c0f", $fontColor="#0f172a", $legendText="framework")
+AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColor="#0f172a", $legendText="process")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Capability, "Capability") {
+  System(CAP_FACILITY, "Facility Management", "The ability to run the sites the enterprise works from and the services in them.", $tags="capabilities")
+  ' aac CAP_FACILITY: company_domain="Corporate Services"
+  System(CAP_CORP_04, "Facility Operations", "Operate sites and workplace services.", $tags="capabilities")
+  ' aac CAP_CORP_04: company_domain="Cross-Functional Services"
+  System(CAP_FACILITY_01, "Physical Security Management", "Control who enters each site, and secure the premises, the people and the equipment in them.", $tags="capabilities")
+  ' aac CAP_FACILITY_01: company_domain=""
+  System(CAP_FACILITY_02, "Real Estate Management", "Acquire, lease and dispose of the enterprise's sites to the space it needs.", $tags="capabilities")
+  ' aac CAP_FACILITY_02: company_domain=""
+}
+Boundary(b_Framework, "Framework") {
+  System(FW_APQC, "APQC Process Classification Framework", "A cross-industry process taxonomy. Used here for the corporate functions, where a card-specific name adds nothing: finance, HR and corporate services look much the same in any industry, and inventing local names for them costs comparability for no benefit.", $tags="frameworks")
+  ' aac FW_APQC: company_domain=""
+  System(FW_CRI, "CRI Profile", "The Cyber Risk Institute's Profile: the financial sector's harmonization of NIST CSF, ISO 27001 and the regulators' expectations into one set of diagnostic statements. What a bank is examined against for cyber, and therefore what the security domain is governed by rather than informed by.", $tags="frameworks")
+  ' aac FW_CRI: company_domain=""
+}
+Boundary(b_Process, "Process") {
+  System(P_FINANCE_005, "Administer site leases and critical dates", "Track each leased site's renewal, termination and rent-escalation dates, decide to renew, renegotiate or exit ahead of each notice deadline, and pay rent on schedule. Lease terms feed the right-of-use assets and lease liabilities Finance books, so a missed notice date commits the bank to years of space it may not need.", $tags="processes")
+  ' aac P_FINANCE_005: company_domain=""
+  System(P_INFOSEC_006, "Grant and revoke site badge access", "Issue badges and grant access to each site and restricted zone (data center, card stock vault, mailroom) on manager approval, and revoke it on termination or role change from the HR feed. Restricted-zone access is recertified quarterly, and the entry log that leaves this process is the evidence PCI assessors and examiners ask for.", $tags="processes")
+  ' aac P_INFOSEC_006: company_domain=""
+  System(P_TECH_005, "Plan and dispatch site maintenance", "Schedule preventive maintenance on each site's critical building systems (power, generators, cooling, fire suppression) and dispatch technicians or contractors to the requests employees raise. Operations and contact centers run around the clock, so a failed generator test or a cooling fault is worked as an incident, not left as a ticket in a queue.", $tags="processes")
+  ' aac P_TECH_005: company_domain=""
+}
+Boundary(b_System, "System") {
+  System(SYS_IWMS, "Integrated workplace management system", "Integrated workplace management system: holds the site and lease portfolio with each lease's critical dates, space and occupancy, and the planned and reactive maintenance work orders for every site.", $tags="systems")
+  ' aac SYS_IWMS: company_domain="Enterprise Platform"
+  System(SYS_PACS, "Physical access control system", "Physical access control system: issues badges, holds each badge's access levels by site and zone, controls the door readers, and logs every entry and alarm.", $tags="systems")
+  ' aac SYS_PACS: company_domain="Enterprise Platform"
+}
+
+Rel(CAP_CORP_04, CAP_FACILITY, "part of")
+Rel(CAP_FACILITY_01, CAP_FACILITY, "part of")
+Rel(CAP_FACILITY_02, CAP_FACILITY, "part of")
+Rel(CAP_FACILITY, FW_APQC, "Aligned to")
+' aac rel: source="CAP_FACILITY"; target="FW_APQC"; label="Aligned to"; relation="capability_aligns_to_framework"; alignment="Aligned to"
+Rel(CAP_CORP_04, FW_APQC, "10.0 Acquire, Construct, and Manage Assets")
+' aac rel: source="CAP_CORP_04"; target="FW_APQC"; label="10.0 Acquire, Construct, and Manage Assets"; relation="capability_references_framework"; ref="10.0 Acquire, Construct, and Manage Assets"
+Rel(CAP_FACILITY_01, FW_CRI, "Protect > Identity Management, Authentication, and Access Control (PR.AA) > PR.AA-06")
+' aac rel: source="CAP_FACILITY_01"; target="FW_CRI"; label="Protect > Identity Management, Authentication, and Access Control (PR.AA) > PR.AA-06"; relation="capability_references_framework"; ref="Protect > Identity Management, Authentication, and Access Control (PR.AA) > PR.AA-06"
+Rel(CAP_FACILITY_02, FW_APQC, "10.0 Acquire, Construct, and Manage Assets")
+' aac rel: source="CAP_FACILITY_02"; target="FW_APQC"; label="10.0 Acquire, Construct, and Manage Assets"; relation="capability_references_framework"; ref="10.0 Acquire, Construct, and Manage Assets"
+Rel(P_FINANCE_005, CAP_FACILITY_02, "supported by")
+' aac rel: source="P_FINANCE_005"; target="CAP_FACILITY_02"; label="supported by"; relation="process_supports_capability"
+Rel(P_INFOSEC_006, CAP_FACILITY_01, "supported by")
+' aac rel: source="P_INFOSEC_006"; target="CAP_FACILITY_01"; label="supported by"; relation="process_supports_capability"
+Rel(P_TECH_005, CAP_CORP_04, "supported by")
+' aac rel: source="P_TECH_005"; target="CAP_CORP_04"; label="supported by"; relation="process_supports_capability"
+Rel(SYS_IWMS, CAP_CORP_04, "realizes")
+' aac rel: source="SYS_IWMS"; target="CAP_CORP_04"; label="realizes"; relation="system_realizes_capability"
+Rel(SYS_IWMS, CAP_FACILITY_02, "realizes")
+' aac rel: source="SYS_IWMS"; target="CAP_FACILITY_02"; label="realizes"; relation="system_realizes_capability"
+Rel(SYS_PACS, CAP_FACILITY_01, "realizes")
+' aac rel: source="SYS_PACS"; target="CAP_FACILITY_01"; label="realizes"; relation="system_realizes_capability"
+
+SHOW_LEGEND()
+@enduml

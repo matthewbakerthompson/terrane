@@ -30,25 +30,25 @@ Boundary(b_System, "System") {
   System(SYS_AUTH_SWITCH, "Authorization Switch", "Real-time card authorization switch connected to the scheme networks.", $tags="systems")
   ' aac SYS_AUTH_SWITCH: company_domain="Payments"; hosting="On-prem"
   System_Ext(SYS_CARD_FULFILL, "Card production and fulfillment", "Card production, personalization, and fulfillment. Built with external.", $tags="systems")
-  ' aac SYS_CARD_FULFILL: company_domain=""; hosting="External"; technology="external"
+  ' aac SYS_CARD_FULFILL: company_domain="Card Issuing"; hosting="External"; technology="external"
   System(SYS_CARDSVC_API, "Card Servicing Service", "The service behind the Card Servicing API, backing the channel. Built with AKS · Card Servicing Cache.", $tags="systems")
   ' aac SYS_CARDSVC_API: company_domain="Servicing"; hosting="Azure"; technology="AKS · Card Servicing Cache"
   System(SYS_MOBILE, "Cardholder mobile application", "Cardholder mobile self-service.", $tags="systems")
-  ' aac SYS_MOBILE: company_domain=""
+  ' aac SYS_MOBILE: company_domain="Servicing"
   System(SYS_COLLECT_API, "Collections Workspace Service", "The service behind the Collections Workspace API, backing the channel. Built with AKS · Collections Workspace Cache.", $tags="systems")
   ' aac SYS_COLLECT_API: company_domain="Collections"; hosting="Azure"; technology="AKS · Collections Workspace Cache"
   System(SYS_CORE_LEDGER, "Core Card Ledger", "The mainframe card ledger holding balances, limits, postings and interest. Everything else in the estate is downstream of this.", $tags="systems")
   ' aac SYS_CORE_LEDGER: company_domain="Card Issuing"; hosting="On-prem"
   System(SYS_CREDIT_DATA, "Credit data and decisioning environment", "Credit data, analytics, and decisioning environment. Built with Snowflake Data Cloud.", $tags="systems")
-  ' aac SYS_CREDIT_DATA: company_domain=""; technology="Snowflake Data Cloud"
+  ' aac SYS_CREDIT_DATA: company_domain="Data and Analytics"; technology="Snowflake Data Cloud"
   System(SYS_CUST360_PIPELINE, "Customer 360 Pipeline", "Ingestion and curation jobs building Customer 360. Built with Snowflake Data Cloud +1.", $tags="systems")
   ' aac SYS_CUST360_PIPELINE: company_domain="Data and Analytics"; hosting="Azure"; technology="Snowflake Data Cloud +1"
   System(SYS_IVR, "IVR and self-service voice", "Interactive voice response and voice self-service.", $tags="systems")
-  ' aac SYS_IVR: company_domain=""
+  ' aac SYS_IVR: company_domain="Servicing"
   System(SYS_STATEMENTS, "Statement Generation", "Composes, renders and dispatches customer statements.", $tags="systems")
   ' aac SYS_STATEMENTS: company_domain="Servicing"; hosting="On-prem"
   System(SYS_TOKEN, "Tokenization and credential management", "Token and credential lifecycle management.", $tags="systems")
-  ' aac SYS_TOKEN: company_domain=""
+  ' aac SYS_TOKEN: company_domain="Payments"
 }
 
 Rel(SYS_CORE_LEDGER, DA_CARD_ACCOUNT, "masters")

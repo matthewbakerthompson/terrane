@@ -12,8 +12,8 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_PART_04, "Client Service Level & Performance Management", "Manage delivery against contracted service levels and report performance.", $tags="capabilities")
-  ' aac CAP_PART_04: company_domain="Cross-Functional Services"
+  System(CAP_PART_04, "Client Service Level Management", "Manage delivery against contracted service levels and report performance.", $tags="capabilities")
+  ' aac CAP_PART_04: company_domain=""
 }
 Boundary(b_Control, "Control") {
   System(CTL_CLIENT_SLA, "Client reporting and feed monitoring", "Contracted client reporting and data feeds are monitored to schedule and specification; misses alert before the client notices and count against the SLA.", $tags="controls")
@@ -31,9 +31,9 @@ Boundary(b_System, "System") {
   System(SYS_DATA_INGEST, "Enterprise Data Ingestion Hub", "Landing zone and ingestion orchestration for inbound file and event feeds before they reach the warehouse. Built with Service Bus · Snowflake Data Cloud.", $tags="systems")
   ' aac SYS_DATA_INGEST: company_domain="Data and Analytics"; hosting="Azure"; technology="Service Bus · Snowflake Data Cloud"
   System_Ext(SYS_ITSM, "IT service management", "Incident, change, and service management. Built with SaaS.", $tags="systems")
-  ' aac SYS_ITSM: company_domain=""; hosting="SaaS"; technology="SaaS"
+  ' aac SYS_ITSM: company_domain="Enterprise Platform"; hosting="SaaS"; technology="SaaS"
   System(SYS_CLIENT_PORTAL, "Servicing client portal", "Client reporting, data exchange, and interaction.", $tags="systems")
-  ' aac SYS_CLIENT_PORTAL: company_domain=""
+  ' aac SYS_CLIENT_PORTAL: company_domain="Servicing"
 }
 
 Rel(P_CLIENTMGMT_002, SYS_CLIENT_PORTAL, "Primary")

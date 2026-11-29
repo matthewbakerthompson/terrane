@@ -1,0 +1,118 @@
+# Halbrook's systems: integration: the middleware that leaves, the platform and the broker that arrive, and the partners' gateway.
+
+- system_id: SYS-PIPO
+  name: SAP PI/PO
+  description: >
+    The middleware every ECC interface runs through today: IDocs, remote
+    function calls and files, 140 interfaces, on NetWeaver 7.5.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  abstraction_level: Physical
+  company_domain: Integration
+  tags: [integration, legacy, hub]
+  owner_org_id: ORG-INTEGRATION
+  criticality: High
+  service_tier: Tier 1
+  hosting: On-prem
+  environment: Production
+  provider: SAP
+  system_category: Integration
+  component_type: ipaas
+  data_classification_supported: Confidential
+  cmdb_ci_sys_id: 787cb3895400d089fc8f6772dd4d0a9f
+  cmdb_ci_class: "cmdb_ci_appl"
+  cloud_provider: On-prem
+  network_zone: On-prem
+  functional_fit: Appropriate
+  technical_fit: Unreasonable
+  time_disposition: Migrate
+  successor_system_id: SYS-INTEGRATION-SUITE
+  lifecycle_phase_out: 2027-Q1
+  lifecycle_end_of_life: 2027-Q4
+
+- system_id: SYS-INTEGRATION-SUITE
+  name: SAP Integration Suite
+  description: >
+    The integration platform: every application reaches S/4HANA through it, by
+    released API or IDoc, and the first interfaces moved off PI/PO in 2026.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  abstraction_level: Physical
+  company_domain: Integration
+  tags: [integration, hub]
+  owner_org_id: ORG-INTEGRATION
+  criticality: High
+  service_tier: Tier 1
+  hosting: SaaS
+  environment: Production
+  provider: SAP
+  system_category: Integration
+  component_type: ipaas
+  data_classification_supported: Confidential
+  cmdb_ci_sys_id: 6bedd9ea3912ca5e52c239e4a9c47e50
+  cmdb_ci_class: "cmdb_ci_appl"
+  cloud_provider: SaaS
+  functional_fit: Perfect
+  technical_fit: Fully appropriate
+  time_disposition: Invest
+  lifecycle_phase_in: 2026-Q1
+  lifecycle_active: 2026-Q3
+
+- system_id: SYS-EVENT-MESH
+  name: SAP Advanced Event Mesh
+  description: >
+    The event broker S/4HANA publishes its business events on -- a production
+    order released, a delivery created -- for the plants and field service to
+    subscribe to.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  abstraction_level: Physical
+  company_domain: Integration
+  tags: [integration, events]
+  owner_org_id: ORG-INTEGRATION
+  criticality: High
+  service_tier: Tier 1
+  hosting: SaaS
+  environment: Production
+  provider: SAP
+  system_category: Integration
+  component_type: event-bus
+  data_classification_supported: Confidential
+  cmdb_ci_sys_id: 0f6268158ef478b3f523dcd8235df249
+  cmdb_ci_class: "cmdb_ci_appl"
+  cloud_provider: SaaS
+  functional_fit: Appropriate
+  technical_fit: Fully appropriate
+  time_disposition: Invest
+  lifecycle_phase_in: 2027-Q1
+  lifecycle_active: 2027-Q3
+
+- system_id: SYS-EDI
+  name: EDI Gateway
+  description: >
+    Purchase orders, acknowledgments, ship notices and invoices with
+    distributors, translated from X12 and exchanged over AS2.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  abstraction_level: Physical
+  company_domain: Sales
+  tags: [integration, partners]
+  owner_org_id: ORG-INTEGRATION
+  criticality: High
+  service_tier: Tier 1
+  hosting: SaaS
+  environment: Production
+  provider: OpenText
+  system_category: Integration
+  component_type: file-transfer
+  data_classification_supported: Confidential
+  cmdb_ci_sys_id: 34b1e6f5587ff62a500706bf31f94624
+  cmdb_ci_class: "cmdb_ci_appl"
+  cloud_provider: SaaS
+  functional_fit: Appropriate
+  technical_fit: Adequate
+  time_disposition: Tolerate

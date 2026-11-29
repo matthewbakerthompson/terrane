@@ -10,7 +10,7 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_CRED_01{{"Credit Strategy &<br/>Scorecard Management"}}
+    CAP_CRED_01{{"Credit Strategy Management"}}
   end
 
   subgraph grp_Data_Asset["Data Asset"]

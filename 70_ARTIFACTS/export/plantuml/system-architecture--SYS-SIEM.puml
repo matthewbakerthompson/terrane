@@ -12,14 +12,24 @@ AddRelTag("event-over-https", $legendText="Event over HTTPS")
 AddRelTag("log-stream", $legendText="Log stream")
 
 Boundary(b_Data_Asset, "Data Asset") {
+  SystemDb(DA_CMDB, "Configuration management database", "Hardware, software and cloud resources and the services they make up, each with its owner, the person an endpoint is assigned to, its environment, relationships and lifecycle dates. Incident, change, vulnerability and technology cost management all key off it.", $tags="data_assets")
+  ' aac DA_CMDB: company_domain="Enterprise Platform"
+  SystemDb(DA_EMPLOYEE_MASTER, "Employee master record", "Each employee's identity, position, reporting line, employment history, compensation, and the licenses and registrations the role requires. Payroll, access provisioning and workforce planning rely on it.", $tags="data_assets")
+  ' aac DA_EMPLOYEE_MASTER: company_domain="Enterprise Platform"
+  SystemDb(DA_INCIDENT_REGISTER, "Incident and problem register", "Every service incident from detection to closure, with its priority, affected services, timeline, resolution and post-incident review, and the problems raised from them. Technology operations runs on it; Enterprise Risk Management and Internal Audit read it for operational loss and resilience reporting.", $tags="data_assets")
+  ' aac DA_INCIDENT_REGISTER: company_domain="Enterprise Platform"
   SystemDb(DA_SCREENING_OUTCOMES, "NICE Actimize Screening outcomes", "What the vendor decided and why, landed our side. Held because a decision we cannot explain is a decision we cannot defend.", $tags="data_assets")
   ' aac DA_SCREENING_OUTCOMES: company_domain="Risk and Compliance"
+  SystemDb(DA_SECURITY_EVENT_LOG, "Security event and incident log", "Audit logs collected from the estate and from bought services, the alerts correlated from them, and each security incident's triage, containment and closure record. The security operations center works from it; incident response, forensics and breach notification decisions rely on it.", $tags="data_assets")
+  ' aac DA_SECURITY_EVENT_LOG: company_domain="Enterprise Platform"
+  SystemDb(DA_ACCESS_ENTITLEMENT, "Workforce identity and entitlement record", "Every workforce identity and service account, the roles and entitlements it holds in each application, who requested and approved each grant, and the result of the last access certification. Information Security governs it; managers certify against it, and Internal Audit and examiners test from it.", $tags="data_assets")
+  ' aac DA_ACCESS_ENTITLEMENT: company_domain="Enterprise Platform"
 }
 Boundary(b_System, "System") {
   System(SYS_IAM, "Identity and access management", "Workforce identity, authentication, and access governance.", $tags="systems")
-  ' aac SYS_IAM: company_domain=""
+  ' aac SYS_IAM: company_domain="Enterprise Platform"
   System_Ext(SYS_ITSM, "IT service management", "Incident, change, and service management. Built with SaaS.", $tags="systems")
-  ' aac SYS_ITSM: company_domain=""; hosting="SaaS"; technology="SaaS"
+  ' aac SYS_ITSM: company_domain="Enterprise Platform"; hosting="SaaS"; technology="SaaS"
   System_Ext(SYS_SCREENING_VENDOR, "NICE Actimize Screening", "Financial Crime Screening, operated by NICE Actimize in their own tenancy. Contractually pinned to EU processing; the DPA restricts sub-processors and sets a 90-day retention ceiling. Built with NICE Actimize.", $tags="systems")
   ' aac SYS_SCREENING_VENDOR: company_domain="Risk and Compliance"; hosting="SaaS"; technology="NICE Actimize"
   System_Ext(SYS_SIEM, "Security Monitoring", "Security information and event management: the audit trails of the estate and of every bought service, correlated in one place, and the console the incident response playbook runs from. Built with Microsoft Sentinel.", $tags="systems")
@@ -46,6 +56,20 @@ Rel(SYS_IAM, TS_ENTRA_ID, "runs on")
 ' aac rel: source="SYS_IAM"; target="TS_ENTRA_ID"; label="runs on"; relation="system_uses_tech_service"
 Rel(SYS_SCREENING_VENDOR, DA_SCREENING_OUTCOMES, "Write")
 ' aac rel: source="SYS_SCREENING_VENDOR"; target="DA_SCREENING_OUTCOMES"; label="Write"; relation="system_reads_writes"; operation="Write"
+Rel(SYS_IAM, DA_ACCESS_ENTITLEMENT, "ReadWrite")
+' aac rel: source="SYS_IAM"; target="DA_ACCESS_ENTITLEMENT"; label="ReadWrite"; relation="system_reads_writes"; operation="ReadWrite"
+Rel(SYS_SIEM, DA_ACCESS_ENTITLEMENT, "Read")
+' aac rel: source="SYS_SIEM"; target="DA_ACCESS_ENTITLEMENT"; label="Read"; relation="system_reads_writes"; operation="Read"
+Rel(SYS_ITSM, DA_CMDB, "ReadWrite")
+' aac rel: source="SYS_ITSM"; target="DA_CMDB"; label="ReadWrite"; relation="system_reads_writes"; operation="ReadWrite"
+Rel(SYS_SIEM, DA_CMDB, "Read")
+' aac rel: source="SYS_SIEM"; target="DA_CMDB"; label="Read"; relation="system_reads_writes"; operation="Read"
+Rel(SYS_IAM, DA_EMPLOYEE_MASTER, "Read")
+' aac rel: source="SYS_IAM"; target="DA_EMPLOYEE_MASTER"; label="Read"; relation="system_reads_writes"; operation="Read"
+Rel(SYS_ITSM, DA_INCIDENT_REGISTER, "ReadWrite")
+' aac rel: source="SYS_ITSM"; target="DA_INCIDENT_REGISTER"; label="ReadWrite"; relation="system_reads_writes"; operation="ReadWrite"
+Rel(SYS_SIEM, DA_SECURITY_EVENT_LOG, "ReadWrite")
+' aac rel: source="SYS_SIEM"; target="DA_SECURITY_EVENT_LOG"; label="ReadWrite"; relation="system_reads_writes"; operation="ReadWrite"
 
 SHOW_LEGEND()
 @enduml

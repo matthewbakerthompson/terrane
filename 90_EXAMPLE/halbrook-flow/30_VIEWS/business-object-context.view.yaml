@@ -1,0 +1,80 @@
+view_id: business-object-context
+title: "{business_object} — What Manages, Keeps and Uses It"
+category: Data
+section: Governance
+kind: diagram
+up: data-landscape
+description: >
+  One business object in full: the capabilities that manage it, the stores
+  that hold it and the system that masters each, the systems that read or
+  write those stores or use it directly, and the broader object it is a kind
+  of. Where the business's word meets the data.
+layout: LR
+node_label: name
+renderers: [mermaid]
+
+parameters:
+  - name: business_object
+    type: business_objects
+    required: true
+    description: The business object this diagram is about
+
+group_by: type
+
+scope:
+  include:
+    - type: business_objects
+      where:
+        id_in: ["{business_object}"]
+  expand:
+    - relation: capability_manages_business_object
+      depth: 1
+      types: [capabilities]
+    - relation: system_uses_business_object
+      depth: 1
+      types: [systems]
+    - relation: data_asset_holds_business_object
+      depth: 1
+      types: [data_assets]
+    # From the stores just found: a system reads and writes a store, and
+    # the store holds the object, so this is how most systems are reached.
+    - relation: source_of_truth
+      depth: 1
+      types: [systems]
+    - relation: system_reads_writes
+      depth: 1
+      types: [systems]
+    # Last, so the broader object and the narrower ones come as boxes alone:
+    # first, a party's diagram drew every subtype's stores and systems too,
+    # thirty-nine boxes for an object no store holds.
+    - relation: parent_business_object_id
+      depth: 1
+      types: [business_objects]
+
+edges:
+  - via: parent_business_object_id
+    text: a kind of
+  - via: capability_manages_business_object
+    text: manages
+  - via: system_uses_business_object
+    text: uses
+  - via: data_asset_holds_business_object
+    text: holds
+  - via: source_of_truth
+    text: masters
+  - via: system_reads_writes
+    label: operation
+
+style:
+  color_by: classification
+
+limits:
+  max_nodes: 50
+
+# Rendered once per Restricted object: the ones a privacy question starts
+# from. Any other is a pick away in the app.
+render_for:
+  parameter: business_object
+  type: business_objects
+  where:
+    classification: [Restricted]

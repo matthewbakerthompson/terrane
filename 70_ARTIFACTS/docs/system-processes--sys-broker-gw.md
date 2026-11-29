@@ -10,9 +10,9 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_DEP_03_01{{"Broker Network & Issuance"}}
+    CAP_DEP_03_01{{"Brokered CD Issuance"}}
     CAP_DEP_03{{"Brokered CD Program<br/>Management"}}
-    CAP_DEP_03_02{{"Brokered CD Settlement &<br/>Record Keeping"}}
+    CAP_DEP_03_02{{"Brokered CD Settlement"}}
   end
 
   subgraph grp_Process["Process"]

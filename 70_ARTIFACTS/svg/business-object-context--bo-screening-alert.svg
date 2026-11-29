@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1238.3" height="514.1" viewBox="0 0 1238.3 514.1" font-family="Geist, system-ui, sans-serif" data-layout="elk">
+<title>Screening Alert — What Manages, Keeps and Uses It</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g class="head"><text x="28" y="52" font-size="24" font-weight="600" fill="#101828">Screening Alert — What Manages, Keeps and Uses It</text>
+<text x="1210.3" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   6 nodes · 6 edges</text>
+<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One business object in full: the capabilities that manage it, the stores that hold it and the system that masters each, the systems that read or write those stores or use it directly, and the</text>
+<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">broader object it is a kind of. Where the business's word meets the data.</text>
+<line x1="28" y1="112" x2="1210.3" y2="112" stroke="#d2dae5" stroke-width="1"/></g>
+<g class="drawing" transform="translate(19.05 99.05)">
+<g class="boundary" data-id="grp::Business Object">
+<rect x="751.3" y="37.7" width="438.45" height="88.6" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="808.55" y="55.11" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Business Object</text>
+</g>
+<g class="boundary" data-id="grp::Capability">
+<rect x="390.99" y="24.45" width="212.02" height="103.1" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="432.99" y="41.86" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Capability</text>
+</g>
+<g class="boundary" data-id="grp::Data Asset">
+<rect x="380.7" y="155.7" width="222.6" height="104.6" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="422.7" y="173.1" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Data Asset</text>
+</g>
+<g class="boundary" data-id="grp::System">
+<rect x="10.45" y="78.45" width="233.1" height="197.1" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="40.25" y="95.86" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
+</g>
+<g class="edge" data-id="e0::BO-SCREENING-ALERT::BO-CASE">
+<title>a kind of</title>
+<path d="M917.6 82 L1020.28 82" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M1023.8 82 L1014.23 86.78 L1014.23 77.22 Z" fill="#7b8798"/>
+</g>
+<g class="edge-label" data-edge="e0::BO-SCREENING-ALERT::BO-CASE">
+<rect x="947.56" y="86.5" width="46.29" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
+<text x="970.7" y="98.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">a kind of</text>
+</g>
+<g class="edge" data-id="e1::CAP-RGOV-07::BO-SCREENING-ALERT">
+<title>manages</title>
+<path d="M577 76 L606 76 L748.6 76 L774.08 76" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M777.6 76 L768.03 80.78 L768.03 71.22 Z" fill="#7b8798"/>
+</g>
+<g class="edge-label" data-edge="e1::CAP-RGOV-07::BO-SCREENING-ALERT">
+<rect x="652.93" y="53.5" width="48.74" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
+<text x="677.3" y="65.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">manages</text>
+</g>
+<g class="edge" data-id="e2::DA-SCREENING-OUTCOMES::BO-SCREENING-ALERT">
+<title>holds</title>
+<path d="M577 208 L606 208 L614 208 A8 8 0 0 0 622 200 L622 98 A10 10 0 0 1 632 88 L748.6 88 L774.08 88" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M777.6 88 L768.03 92.78 L768.03 83.22 Z" fill="#7b8798"/>
+</g>
+<g class="edge-label" data-edge="e2::DA-SCREENING-OUTCOMES::BO-SCREENING-ALERT">
+<rect x="661.44" y="94.5" width="31.72" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
+<text x="677.3" y="106.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">holds</text>
+</g>
+<g class="edge" data-id="e3::SYS-SCREENING-VENDOR::DA-SCREENING-OUTCOMES">
+<title>masters</title>
+<path d="M218 208 L247 208 L312.5 208 L378 208 L403.48 208" fill="none" stroke="#7b8798" stroke-width="1.6" stroke-dasharray="6 3"/>
+<path d="M407 208 L397.43 212.78 L397.43 203.22 Z" fill="#7b8798"/>
+</g>
+<g class="edge" data-id="e4::SYS-SCREENING-VENDOR::DA-SCREENING-OUTCOMES">
+<title>Write</title>
+<path d="M218 229 L247 229 L346 229 A4 4 0 0 0 350 225 L350 225 A4 4 0 0 1 354 221 L378 221 L403.48 221" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M407 221 L397.43 225.78 L397.43 216.22 Z" fill="#7b8798"/>
+</g>
+<g class="edge-label" data-edge="e4::SYS-SCREENING-VENDOR::DA-SCREENING-OUTCOMES">
+<rect x="297.05" y="235.5" width="30.91" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
+<text x="312.5" y="247.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Write</text>
+</g>
+<g class="edge" data-id="e5::SYS-DATA-INGEST::DA-SCREENING-OUTCOMES">
+<title>Read</title>
+<path d="M218 135.5 L246.91 136 A10 10 0 0 0 247.09 136 L340 136 A10 10 0 0 1 350 146 L350 185 A10 10 0 0 0 360 195 L378 195 L403.48 195" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M407 195 L397.43 199.78 L397.43 190.22 Z" fill="#7b8798"/>
+</g>
+<g class="edge-label" data-edge="e5::SYS-DATA-INGEST::DA-SCREENING-OUTCOMES">
+<rect x="297.45" y="142.5" width="30.09" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
+<text x="312.5" y="154.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Read</text>
+</g>
+<g class="node" data-id="BO-CASE" data-type="business_objects">
+<title>Case</title>
+<rect x="1023.8" y="64" width="140" height="36" fill="#ace8cf" stroke="#059669" stroke-width="1.9"/>
+<text x="1089.8" y="86.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Case</text>
+<svg x="1145.8" y="69" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+</g>
+<g class="node" data-id="BO-SCREENING-ALERT" data-type="business_objects">
+<title>Screening Alert</title>
+<rect x="777.6" y="64" width="140" height="36" fill="#8cd8bb" stroke="#059669" stroke-width="2.6"/>
+<text x="843.6" y="86.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Screening Alert</text>
+<svg x="899.6" y="69" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+</g>
+<g class="node" data-id="CAP-RGOV-07" data-type="capabilities">
+<title>Financial Crime Compliance</title>
+<path d="M457 50 L417 76 L457 102 L537 102 L577 76 L537 50 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.1"/>
+<text x="497" y="74.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Financial Crime</text>
+<text x="497" y="86.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Compliance</text>
+</g>
+<g class="node" data-id="DA-SCREENING-OUTCOMES" data-type="data_assets">
+<title>NICE Actimize Screening outcomes</title>
+<path d="M407 184.6 Q415.5 182 449.5 182 L534.5 182 Q568.5 182 577 184.6 L577 231.4 Q568.5 234 534.5 234 L449.5 234 Q415.5 234 407 231.4 Z" fill="#70c9a7" stroke="#047857" stroke-width="2.6"/>
+<text x="488" y="206.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">NICE Actimize</text>
+<text x="488" y="218.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Screening outcomes</text>
+<svg x="559" y="187" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#047857" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
+</g>
+<g class="node" data-id="SYS-DATA-INGEST" data-type="systems">
+<title>Enterprise Data Ingestion Hub</title>
+<rect x="36" y="104" width="182" height="63" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.1"/>
+<text x="117" y="128.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Enterprise Data</text>
+<text x="117" y="140.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Ingestion Hub</text>
+<text x="127" y="161.5" font-size="8" font-weight="500" fill="#5b6577" text-anchor="middle">Service Bus · Snowflake Data Cloud</text>
+<image x="196" y="108" width="18" height="18" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJiZDAyODc4LTMwOWEtNDQ5MC04MTk2LTk0NjMzOGQwZjU5MyIgeDE9IjguOTk1IiB5MT0iMTAuMjk5IiB4Mj0iOC45OTUiIHkyPSIxMy4xOTkiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMwMDViYTEiIC8+PHN0b3Agb2Zmc2V0PSIwLjI1OCIgc3RvcC1jb2xvcj0iIzAwNTg5ZCIgLz48c3RvcCBvZmZzZXQ9IjAuNTI1IiBzdG9wLWNvbG9yPSIjMDA0ZjkwIiAvPjxzdG9wIG9mZnNldD0iMC43OTYiIHN0b3AtY29sb3I9IiMwMDNmN2MiIC8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDAzMDY3IiAvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxnPjxnIGlkPSJiNTMyZTYwMC0zNjIzLTRiZTYtOWZhNi0zMGQwNWZmZjU2YjEiPjxwb2x5Z29uIHBvaW50cz0iMTMuMzg3IDcuNCAxMy4zODIgNy4zOTYgMTMuMzgyIDcuMzg0IDEzLjM2MyA3LjM4NCA4Ljk5NyA0LjQwNSA0LjYzMSA3LjM4NCA0LjYxMiA3LjM4NCA0LjYxMiA3LjM5NiA0LjYwNiA3LjQgNC42MTIgNy40IDQuNjEyIDEzLjIwMSAxMy4zODIgMTMuMjAxIDEzLjM4MiA3LjQgMTMuMzg3IDcuNCIgZmlsbD0iIzUwZTZmZiIgLz48cGF0aCBkPSJNNC42MDYsNy40YzAtLjEuMDA4LDUuNjgxLjAwOCw1LjhMOC45OTUsMTAuM1oiIGZpbGw9IiMzMmJlZGQiIC8+PHBhdGggZD0iTTEzLjM4NCw3LjQsOC45OTUsMTAuMywxMy4zNzYsMTMuMkMxMy4zNzYsMTMuMDgzLDEzLjM4NCw3LjMsMTMuMzg0LDcuNFoiIGZpbGw9IiMxOThhYjMiIC8+PHBvbHlnb24gcG9pbnRzPSI4Ljk5NSAxMC4yOTkgNC42MTQgMTMuMTk0IDQuNjE0IDEzLjE5OSAxMy4zNzYgMTMuMTk5IDEzLjM3NiAxMy4xOTQgOC45OTUgMTAuMjk5IiBmaWxsPSJ1cmwoI2JiZDAyODc4LTMwOWEtNDQ5MC04MTk2LTk0NjMzOGQwZjU5MykiIC8+PGc+PHBhdGggZD0iTTEuMDcyLDEuNDNoMS4yOWEwLDAsMCwwLDEsMCwwdjMuNmEuMjg2LjI4NiwwLDAsMS0uMjg2LjI4NkguNzg2QS4yODYuMjg2LDAsMCwxLC41LDUuMDM1VjJBLjU3Mi41NzIsMCwwLDEsMS4wNzIsMS40M1oiIGZpbGw9IiM5OTkiIC8+PHBhdGggZD0iTTEuMDcyLDEuNDNoMS4yOWEwLDAsMCwwLDEsMCwwdjMuNmEuMjg2LjI4NiwwLDAsMS0uMjg2LjI4NkguNzg2QS4yODYuMjg2LDAsMCwxLC41LDUuMDM1VjJBLjU3Mi41NzIsMCwwLDEsMS4wNzIsMS40M1oiIGZpbGw9IiM5OTkiIG9wYWNpdHk9IjAuNSIgLz48L2c+PGc+PHBhdGggZD0iTTE1LjYzOCwxLjQzaDEuMjlBLjU3Mi41NzIsMCwwLDEsMTcuNSwyVjUuMDM1YS4yODYuMjg2LDAsMCwxLS4yODYuMjg2aC0xLjI5YS4yODYuMjg2LDAsMCwxLS4yODYtLjI4NlYxLjQzQTAsMCwwLDAsMSwxNS42MzgsMS40M1oiIGZpbGw9IiM5OTkiIC8+PHBhdGggZD0iTTE1LjYzOCwxLjQzaDEuMjlBLjU3Mi41NzIsMCwwLDEsMTcuNSwyVjUuMDM1YS4yODYuMjg2LDAsMCwxLS4yODYuMjg2aC0xLjI5YS4yODYuMjg2LDAsMCwxLS4yODYtLjI4NlYxLjQzQTAsMCwwLDAsMSwxNS42MzgsMS40M1oiIGZpbGw9IiM5OTkiIG9wYWNpdHk9IjAuNSIgLz48L2c+PHBhdGggZD0iTTguNjYtNi4xNjNIOS45MDdhMCwwLDAsMCwxLDAsMHYxN2EwLDAsMCwwLDEsMCwwSDguNjZhLjU2Ny41NjcsMCwwLDEtLjU2Ny0uNTY3Vi01LjZBLjU2Ny41NjcsMCwwLDEsOC42Ni02LjE2M1oiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDExLjMzNyAtNi42NjMpIHJvdGF0ZSg5MCkiIGZpbGw9IiM5NDk0OTQiIC8+PGc+PHBhdGggZD0iTS43ODYsMTIuNjc5aDEuMjlhLjI4Ni4yODYsMCwwLDEsLjI4Ni4yODZ2My42YTAsMCwwLDAsMSwwLDBIMS4wNzJBLjU3Mi41NzIsMCwwLDEsLjUsMTZWMTIuOTY1QS4yODYuMjg2LDAsMCwxLC43ODYsMTIuNjc5WiIgZmlsbD0iIzk5OSIgLz48cGF0aCBkPSJNLjc4NiwxMi42NzloMS4yOWEuMjg2LjI4NiwwLDAsMSwuMjg2LjI4NnYzLjZhMCwwLDAsMCwxLDAsMEgxLjA3MkEuNTcyLjU3MiwwLDAsMSwuNSwxNlYxMi45NjVBLjI4Ni4yODYsMCwwLDEsLjc4NiwxMi42NzlaIiBmaWxsPSIjOTk5IiBvcGFjaXR5PSIwLjUiIC8+PC9nPjxnPjxwYXRoIGQ9Ik0xNS45MjQsMTIuNjc5aDEuMjlhLjI4Ni4yODYsMCwwLDEsLjI4Ni4yODZWMTZhLjU3Mi41NzIsMCwwLDEtLjU3Mi41NzJoLTEuMjlhMCwwLDAsMCwxLDAsMHYtMy42QS4yODYuMjg2LDAsMCwxLDE1LjkyNCwxMi42NzlaIiBmaWxsPSIjOTk5IiAvPjxwYXRoIGQ9Ik0xNS45MjQsMTIuNjc5aDEuMjlhLjI4Ni4yODYsMCwwLDEsLjI4Ni4yODZWMTZhLjU3Mi41NzIsMCwwLDEtLjU3Mi41NzJoLTEuMjlhMCwwLDAsMCwxLDAsMHYtMy42QS4yODYuMjg2LDAsMCwxLDE1LjkyNCwxMi42NzlaIiBmaWxsPSIjOTk5IiBvcGFjaXR5PSIwLjUiIC8+PC9nPjxwYXRoIGQ9Ik04LjY2LDcuMTYzSDkuOTA3YTAsMCwwLDAsMSwwLDB2MTdhMCwwLDAsMCwxLDAsMEg4LjY2YS41NjcuNTY3LDAsMCwxLS41NjctLjU2N1Y3LjczQS41NjcuNTY3LDAsMCwxLDguNjYsNy4xNjNaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtNi42NjMgMjQuNjYzKSByb3RhdGUoLTkwKSIgZmlsbD0iIzk0OTQ5NCIgLz48L2c+PC9nPjwvc3ZnPg=="/>
+</g>
+<g class="node" data-id="SYS-SCREENING-VENDOR" data-type="systems">
+<title>NICE Actimize Screening</title>
+<rect x="36" y="187" width="182" height="63" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.1"/>
+<text x="123" y="211.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">NICE Actimize</text>
+<text x="123" y="223.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Screening</text>
+<text x="127" y="244.5" font-size="8" font-weight="500" fill="#5b6577" text-anchor="middle">NICE Actimize</text>
+<svg x="200" y="192" width="13" height="13" viewBox="0 0 16 16" opacity="0.9"><path d="M2 3.5h12v9H2z M2 6.5h12" fill="none" stroke="#3f4a5c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</g>
+</g>
+<g class="foot"><line x1="28" y1="390.1" x2="1210.3" y2="390.1" stroke="#d2dae5" stroke-width="1"/>
+<text x="28" y="414.1" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">TYPE</text>
+<g transform="translate(67.2 403.1)" fill="#d1fae5" stroke="#059669" stroke-width="1.4"><rect x="1" y="1" width="18" height="12"/></g>
+<text x="93.2" y="414.1" font-size="12" font-weight="400" fill="#343d50">business object · 2</text>
+<g transform="translate(213.04 403.1)" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"><path d="M5 1h10l4 6-4 6H5L1 7z"/></g>
+<text x="239.04" y="414.1" font-size="12" font-weight="400" fill="#343d50">capability · 1</text>
+<g transform="translate(323.34 403.1)" fill="#a7f3d0" stroke="#047857" stroke-width="1.4"><path d="M3 1h14c1.5 0 2 1 2 2v8c0 1-.5 2-2 2H3c-1.5 0-2-1-2-2V3c0-1 .5-2 2-2z"/></g>
+<text x="349.34" y="414.1" font-size="12" font-weight="400" fill="#343d50">data asset · 1</text>
+<g transform="translate(437.45 403.1)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
+<text x="463.45" y="414.1" font-size="12" font-weight="400" fill="#343d50">system · 2</text>
+<text x="28" y="436.1" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">CLASSIFICATION</text>
+<g transform="translate(130.2 425.1)" fill="#8cd8bb" stroke="#059669" stroke-width="2.6"><rect x="1" y="1" width="18" height="12"/></g>
+<text x="156.2" y="436.1" font-size="12" font-weight="400" fill="#343d50">Restricted · 2</text>
+<g transform="translate(246.67 425.1)" fill="#ace8cf" stroke="#059669" stroke-width="1.9"><rect x="1" y="1" width="18" height="12"/></g>
+<text x="272.67" y="436.1" font-size="12" font-weight="400" fill="#343d50">Confidential · 1</text>
+<g transform="translate(369.56 425.1)" fill="#d1fae5" stroke="#059669" stroke-width="1.1"><rect x="1" y="1" width="18" height="12"/></g>
+<text x="395.56" y="436.1" font-size="12" font-weight="400" fill="#343d50">not recorded · 3</text>
+<text x="28" y="458.1" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">LINES</text>
+<g transform="translate(73.5 447.1)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="99.5" y="458.1" font-size="12" font-weight="400" fill="#343d50">capability manages business object</text>
+<g transform="translate(313 447.1)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="339" y="458.1" font-size="12" font-weight="400" fill="#343d50">data asset holds business object</text>
+<g transform="translate(536.13 447.1)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="562.13" y="458.1" font-size="12" font-weight="400" fill="#343d50">parent business object</text>
+<g transform="translate(704.76 447.1)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6" stroke-dasharray="6 3"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="730.76" y="458.1" font-size="12" font-weight="400" fill="#343d50">masters</text>
+<g transform="translate(793.02 447.1)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="819.02" y="458.1" font-size="12" font-weight="400" fill="#343d50">reads / writes</text>
+<text x="28" y="492.1" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · business-object-context--bo-screening-alert · edit the model, not the picture</text></g>
+</svg>

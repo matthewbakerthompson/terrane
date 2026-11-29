@@ -1,9 +1,9 @@
 @startuml
-' Customer Acquisition & Marketing — Frameworks, Controls, Systems
+' Campaign Management — Frameworks, Controls, Systems
 ' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
 !include <C4/C4_Deployment>
 
-title Customer Acquisition & Marketing — Frameworks, Controls, Systems
+title Campaign Management — Frameworks, Controls, Systems
 
 AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
 AddElementTag("controls", $bgColor="#fca5a5", $borderColor="#b91c1c", $fontColor="#0f172a", $legendText="control")
@@ -12,18 +12,18 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_ACQ_05, "Acquisition Performance Analytics", "Measure response, approval, and vintage economics of acquisition activity.", $tags="capabilities")
-  ' aac CAP_ACQ_05: company_domain="MarTech"
-  System(CAP_ACQ_03, "Campaign Execution & Channel Management", "Execute acquisition campaigns across direct mail, digital, partner, and inbound channels.", $tags="capabilities")
-  ' aac CAP_ACQ_03: company_domain="MarTech"
-  System(CAP_ACQ, "Customer Acquisition & Marketing", "Customer Acquisition & Marketing. Level 0 enterprise capability domain (Core tier).", $tags="capabilities")
+  System(CAP_ACQ_03, "Campaign Execution", "Execute acquisition campaigns across direct mail, digital, partner, and inbound channels.", $tags="capabilities")
+  ' aac CAP_ACQ_03: company_domain=""
+  System(CAP_ACQ, "Campaign Management", "The ability to find prospects, build the offers made to them, and run and measure the campaigns that bring them in.", $tags="capabilities")
   ' aac CAP_ACQ: company_domain="MarTech"
-  System(CAP_ACQ_04, "Marketing Compliance & Disclosure Review", "Review creative and offers for regulatory adequacy before release.", $tags="capabilities")
-  ' aac CAP_ACQ_04: company_domain="MarTech"
-  System(CAP_ACQ_02, "Offer & Pre-Screen Management", "Construct and govern firm offers of credit and pre-screen criteria.", $tags="capabilities")
-  ' aac CAP_ACQ_02: company_domain="MarTech"
-  System(CAP_ACQ_01, "Prospect Data & List Management", "Source, permission, and manage prospect data.", $tags="capabilities")
-  ' aac CAP_ACQ_01: company_domain="MarTech"
+  System(CAP_ACQ_05, "Campaign Performance Analysis", "Measure response, approval, and vintage economics of acquisition activity.", $tags="capabilities")
+  ' aac CAP_ACQ_05: company_domain=""
+  System(CAP_ACQ_04, "Marketing Material Review", "Review creative and offers for regulatory adequacy before release.", $tags="capabilities")
+  ' aac CAP_ACQ_04: company_domain=""
+  System(CAP_ACQ_02, "Offer Management", "Construct and govern firm offers of credit and pre-screen criteria.", $tags="capabilities")
+  ' aac CAP_ACQ_02: company_domain=""
+  System(CAP_ACQ_01, "Prospect Management", "Source, permission, and manage prospect data.", $tags="capabilities")
+  ' aac CAP_ACQ_01: company_domain=""
 }
 Boundary(b_Control, "Control") {
   System(CTL_MKT_REVIEW, "Marketing material compliance review", "No creative or offer reaches market without documented compliance sign-off.", $tags="controls")
@@ -49,13 +49,13 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System(SYS_MARKETING, "Campaign management", "Campaign management and execution.", $tags="systems")
-  ' aac SYS_MARKETING: company_domain=""
+  ' aac SYS_MARKETING: company_domain="Marketing"
   System(SYS_CREDIT_DATA, "Credit data and decisioning environment", "Credit data, analytics, and decisioning environment. Built with Snowflake Data Cloud.", $tags="systems")
-  ' aac SYS_CREDIT_DATA: company_domain=""; technology="Snowflake Data Cloud"
+  ' aac SYS_CREDIT_DATA: company_domain="Data and Analytics"; technology="Snowflake Data Cloud"
   System(SYS_DATA_INGEST, "Enterprise Data Ingestion Hub", "Landing zone and ingestion orchestration for inbound file and event feeds before they reach the warehouse. Built with Service Bus · Snowflake Data Cloud.", $tags="systems")
   ' aac SYS_DATA_INGEST: company_domain="Data and Analytics"; hosting="Azure"; technology="Service Bus · Snowflake Data Cloud"
   System(SYS_PROSPECT_DATA, "Prospect and marketing data services", "Prospect and marketing data services.", $tags="systems")
-  ' aac SYS_PROSPECT_DATA: company_domain=""
+  ' aac SYS_PROSPECT_DATA: company_domain="Marketing"
 }
 
 Rel(CAP_ACQ_01, CAP_ACQ, "part of")

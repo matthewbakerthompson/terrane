@@ -1,23 +1,23 @@
-# Credit Decisioning & Portfolio Management — Frameworks, Controls, Systems
+# Credit Management — Frameworks, Controls, Systems
 
 One capability domain and everything connected to it: its level-1 capabilities, the frameworks it aligns to, the controls that govern it, and the systems that realize it. Click any capability to continue from there.
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}} }%%
 flowchart LR
-  %% Credit Decisioning & Portfolio Management — Frameworks, Controls, Systems
+  %% Credit Management — Frameworks, Controls, Systems
   %% Generated from the model by `terrane render`. Do not edit by hand.
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_CRED_07{{"Account Review & Reissue<br/>Decisioning"}}
     CAP_CRED_06{{"Authorization Strategy<br/>Management"}}
-    CAP_CRED{{"Credit Decisioning &<br/>Portfolio Management"}}
-    CAP_CRED_03{{"Credit Line Assignment &<br/>Management"}}
-    CAP_CRED_01{{"Credit Strategy &<br/>Scorecard Management"}}
-    CAP_CRED_05{{"Loss Forecasting &<br/>Allowance"}}
-    CAP_CRED_02{{"Model Development &<br/>Validation"}}
-    CAP_CRED_04{{"Portfolio Risk Monitoring<br/>& Segmentation"}}
+    CAP_CRED_03{{"Credit Line Management"}}
+    CAP_CRED_05{{"Credit Loss Forecasting"}}
+    CAP_CRED{{"Credit Management"}}
+    CAP_CRED_02{{"Credit Model Development"}}
+    CAP_CRED_01{{"Credit Strategy Management"}}
+    CAP_CRED_07{{"Periodic Account Review"}}
+    CAP_CRED_04{{"Portfolio Risk Monitoring"}}
   end
 
   subgraph grp_Control["Control"]
@@ -116,7 +116,7 @@ flowchart LR
 
 The same view as the app draws it, written beside the Mermaid by `terrane render`:
 
-![Credit Decisioning & Portfolio Management — Frameworks, Controls, Systems](../svg/capability-alignment--cap-cred.svg)
+![Credit Management — Frameworks, Controls, Systems](../svg/capability-alignment--cap-cred.svg)
 
 **Hue is the entity type.**
 

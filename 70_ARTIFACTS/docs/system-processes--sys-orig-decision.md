@@ -10,17 +10,17 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_ORIG_06{{"Account Establishment &<br/>Card Issuance"}}
-    CAP_ORIG_05{{"Adverse Action & Notice<br/>Generation"}}
+    CAP_ORIG_06{{"Account Establishment"}}
+    CAP_ORIG_05{{"Adverse Action<br/>Notification"}}
+    CAP_ORIG_02{{"Applicant Identity<br/>Verification"}}
     CAP_ORIG_01{{"Application Capture"}}
     CAP_ORIG_03{{"Application Fraud<br/>Screening"}}
-    CAP_CRED_03{{"Credit Line Assignment &<br/>Management"}}
+    CAP_ORIG_04{{"Application Underwriting"}}
     CAP_CRED_03_01{{"Credit Line Increase"}}
-    CAP_CRED_01{{"Credit Strategy &<br/>Scorecard Management"}}
-    CAP_RGOV_07{{"Financial Crimes & BSA/AML<br/>Compliance"}}
-    CAP_ORIG_02{{"Identity Verification &<br/>KYC/CIP"}}
-    CAP_PROD_05{{"Product Lifecycle &<br/>Retirement"}}
-    CAP_ORIG_04{{"Underwriting & Credit<br/>Decisioning Execution"}}
+    CAP_CRED_03{{"Credit Line Management"}}
+    CAP_CRED_01{{"Credit Strategy Management"}}
+    CAP_RGOV_07{{"Financial Crime Compliance"}}
+    CAP_PROD_05{{"Product Lifecycle<br/>Management"}}
   end
 
   subgraph grp_Process["Process"]

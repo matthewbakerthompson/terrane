@@ -1,0 +1,67 @@
+# Halbrook's own connection kinds, read after the shipped ones through
+# `library_paths` in this estate's model.yaml.
+#
+# Most of an SAP estate's connections are of kinds the shipped library has
+# -- an S/4HANA business event on the broker is an `event`, a call from the
+# portal to the integration platform an `api-call` -- and four are not: the
+# three ways into an SAP ERP, and the partners' EDI. Each says how it
+# reaches a core it touches (`core_access`), in the vendor-neutral words for
+# SAP's clean-core levels: a released API is Published (level A); an IDoc
+# and a remote function call are Classic (level B), still supported and
+# still clean, kept until their released successors exist.
+
+- connection_id: released-api
+  name: Released API
+  description: >
+    A call on an API the ERP's vendor has released for use from outside:
+    an OData service in SAP's API catalog, stable across upgrades and
+    versioned when it is not. The only way in a clean core is built
+    for, and the way an extension beside it posts what it decided.
+  integration_style: Request-response
+  protocols: [OData]
+  auth_methods: [OAuth2, MutualTLS]
+  frequency: Realtime
+  direction: Outbound
+  patterns: [clean-core-extension]
+  core_access: Published
+
+- connection_id: idoc
+  name: IDoc
+  description: >
+    An intermediate document: an order, a delivery, a master record sent
+    as a message in SAP's own format and posted on arrival. Older than any
+    released API and still how most SAP estates move business documents;
+    supported in S/4HANA, so a classic interface, not a breach.
+  integration_style: Event
+  protocols: [IDoc]
+  auth_methods: [SNC, MutualTLS]
+  frequency: Realtime
+  direction: Outbound
+  core_access: Classic
+
+- connection_id: remote-function-call
+  name: Remote function call
+  description: >
+    A call on a function module across systems: a BAPI to create an order,
+    an extractor for reporting, the core interface to planning. Classic,
+    and the thing an ECC estate is held together by; each one is a
+    question for the migration -- keep, replace with a released API, or
+    retire with what calls it.
+  integration_style: Request-response
+  protocols: [RFC]
+  auth_methods: [SNC]
+  frequency: Realtime
+  direction: Outbound
+  core_access: Classic
+
+- connection_id: partner-edi
+  name: EDI with a trading partner
+  description: >
+    Purchase orders, acknowledgments, ship notices and invoices in X12,
+    exchanged with a distributor over AS2 and translated at the gateway.
+  integration_style: Batch
+  protocols: [AS2]
+  auth_methods: [MutualTLS]
+  frequency: Hourly
+  direction: Outbound
+  patterns: [partner-file-exchange]

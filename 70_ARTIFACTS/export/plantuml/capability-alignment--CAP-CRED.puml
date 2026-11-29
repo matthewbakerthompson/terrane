@@ -1,9 +1,9 @@
 @startuml
-' Credit Decisioning & Portfolio Management — Frameworks, Controls, Systems
+' Credit Management — Frameworks, Controls, Systems
 ' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
 !include <C4/C4_Deployment>
 
-title Credit Decisioning & Portfolio Management — Frameworks, Controls, Systems
+title Credit Management — Frameworks, Controls, Systems
 
 AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
 AddElementTag("controls", $bgColor="#fca5a5", $borderColor="#b91c1c", $fontColor="#0f172a", $legendText="control")
@@ -12,22 +12,22 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_CRED_07, "Account Review & Reissue Decisioning", "Perform periodic account-level risk review and reissue decisions.", $tags="capabilities")
-  ' aac CAP_CRED_07: company_domain="Originations"
   System(CAP_CRED_06, "Authorization Strategy Management", "Set the rules governing real-time authorization decisions.", $tags="capabilities")
-  ' aac CAP_CRED_06: company_domain="Originations"
-  System(CAP_CRED, "Credit Decisioning & Portfolio Management", "Credit Decisioning & Portfolio Management. Level 0 enterprise capability domain (Core tier).", $tags="capabilities")
+  ' aac CAP_CRED_06: company_domain=""
+  System(CAP_CRED_03, "Credit Line Management", "Set initial lines and manage increases, decreases, and reallocation.", $tags="capabilities")
+  ' aac CAP_CRED_03: company_domain=""
+  System(CAP_CRED_05, "Credit Loss Forecasting", "Forecast credit losses and set the allowance.", $tags="capabilities")
+  ' aac CAP_CRED_05: company_domain=""
+  System(CAP_CRED, "Credit Management", "The ability to decide how much credit each account carries and how the portfolio performs: strategy, credit lines, portfolio risk, loss forecasting and authorization strategy.", $tags="capabilities")
   ' aac CAP_CRED: company_domain="Originations"
-  System(CAP_CRED_03, "Credit Line Assignment & Management", "Set initial lines and manage increases, decreases, and reallocation.", $tags="capabilities")
-  ' aac CAP_CRED_03: company_domain="Originations"
-  System(CAP_CRED_01, "Credit Strategy & Scorecard Management", "Own the credit decision strategy and its cutoffs.", $tags="capabilities")
-  ' aac CAP_CRED_01: company_domain="Originations"
-  System(CAP_CRED_05, "Loss Forecasting & Allowance", "Forecast credit losses and set the allowance.", $tags="capabilities")
-  ' aac CAP_CRED_05: company_domain="Originations"
-  System(CAP_CRED_02, "Model Development & Validation", "Build, document, and validate credit and fraud models.", $tags="capabilities")
-  ' aac CAP_CRED_02: company_domain="Originations"
-  System(CAP_CRED_04, "Portfolio Risk Monitoring & Segmentation", "Monitor vintage, roll rate, and segment performance across the portfolio.", $tags="capabilities")
-  ' aac CAP_CRED_04: company_domain="Originations"
+  System(CAP_CRED_02, "Credit Model Development", "Build, document, and validate credit and fraud models.", $tags="capabilities")
+  ' aac CAP_CRED_02: company_domain=""
+  System(CAP_CRED_01, "Credit Strategy Management", "Own the credit decision strategy and its cutoffs.", $tags="capabilities")
+  ' aac CAP_CRED_01: company_domain=""
+  System(CAP_CRED_07, "Periodic Account Review", "Perform periodic account-level risk review and reissue decisions.", $tags="capabilities")
+  ' aac CAP_CRED_07: company_domain=""
+  System(CAP_CRED_04, "Portfolio Risk Monitoring", "Monitor vintage, roll rate, and segment performance across the portfolio.", $tags="capabilities")
+  ' aac CAP_CRED_04: company_domain=""
 }
 Boundary(b_Control, "Control") {
   System(CTL_ADVERSE_ACT, "Adverse action notice completeness", "Every declined application generates a compliant adverse action notice with the principal reasons, within the required period.", $tags="controls")
@@ -69,13 +69,13 @@ Boundary(b_System, "System") {
   System(SYS_CORE_LEDGER, "Core Card Ledger", "The mainframe card ledger holding balances, limits, postings and interest. Everything else in the estate is downstream of this.", $tags="systems")
   ' aac SYS_CORE_LEDGER: company_domain="Card Issuing"; hosting="On-prem"
   System(SYS_CREDIT_DATA, "Credit data and decisioning environment", "Credit data, analytics, and decisioning environment. Built with Snowflake Data Cloud.", $tags="systems")
-  ' aac SYS_CREDIT_DATA: company_domain=""; technology="Snowflake Data Cloud"
+  ' aac SYS_CREDIT_DATA: company_domain="Data and Analytics"; technology="Snowflake Data Cloud"
   System(SYS_DATA_INGEST, "Enterprise Data Ingestion Hub", "Landing zone and ingestion orchestration for inbound file and event feeds before they reach the warehouse. Built with Service Bus · Snowflake Data Cloud.", $tags="systems")
   ' aac SYS_DATA_INGEST: company_domain="Data and Analytics"; hosting="Azure"; technology="Service Bus · Snowflake Data Cloud"
   System(SYS_MODEL, "Model platform", "Model development, deployment, and monitoring.", $tags="systems")
-  ' aac SYS_MODEL: company_domain=""
+  ' aac SYS_MODEL: company_domain="Data and Analytics"
   System(SYS_ORIG_DECISION, "Originations decision engine", "Application processing and credit decision execution.", $tags="systems")
-  ' aac SYS_ORIG_DECISION: company_domain=""
+  ' aac SYS_ORIG_DECISION: company_domain="Card Issuing"
 }
 
 Rel(CAP_CRED_01, CAP_CRED, "part of")

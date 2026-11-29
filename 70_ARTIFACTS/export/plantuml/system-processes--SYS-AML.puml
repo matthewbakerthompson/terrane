@@ -10,18 +10,20 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_RGOV_07, "Financial Crimes & BSA/AML Compliance", "Operate the KYC/CIP program, transaction monitoring, sanctions screening, and regulatory filing.", $tags="capabilities")
-  ' aac CAP_RGOV_07: company_domain="Cross-Functional Services"
-  System(CAP_ORIG_02, "Identity Verification & KYC/CIP", "Verify applicant identity and satisfy customer identification obligations.", $tags="capabilities")
-  ' aac CAP_ORIG_02: company_domain="Originations"
-  System(CAP_MERCH_02_02, "Merchant Screening & Brand Risk", "Screen merchants and their owners against sanctions and the networks' terminated-merchant file, and review prohibited business types.", $tags="capabilities")
-  ' aac CAP_MERCH_02_02: company_domain="Merchant Services"
-  System(CAP_MERCH_02, "Merchant Underwriting & Risk Vetting", "Underwrite merchants against credit and brand risk appetite — the specialty-vertical appetite is the differentiator.", $tags="capabilities")
-  ' aac CAP_MERCH_02: company_domain="Merchant Services"
+  System(CAP_ORIG_02, "Applicant Identity Verification", "Verify applicant identity and satisfy customer identification obligations.", $tags="capabilities")
+  ' aac CAP_ORIG_02: company_domain=""
+  System(CAP_RGOV_07, "Financial Crime Compliance", "Operate the KYC/CIP program, transaction monitoring, sanctions screening, and regulatory filing.", $tags="capabilities")
+  ' aac CAP_RGOV_07: company_domain=""
+  System(CAP_MERCH_02_02, "Merchant Screening", "Screen merchants and their owners against sanctions and the networks' terminated-merchant file, and review prohibited business types.", $tags="capabilities")
+  ' aac CAP_MERCH_02_02: company_domain=""
+  System(CAP_MERCH_02, "Merchant Underwriting", "Underwrite merchants against credit and brand risk appetite — the specialty-vertical appetite is the differentiator.", $tags="capabilities")
+  ' aac CAP_MERCH_02: company_domain=""
   System(CAP_RGOV_07_01, "Sanctions Screening", "Screen customers, merchants and transactions against sanctions lists and watchlists.", $tags="capabilities")
-  ' aac CAP_RGOV_07_01: company_domain="Cross-Functional Services"
-  System(CAP_RGOV_07_02, "Transaction Monitoring & Suspicious Activity Reporting", "Monitor activity for suspicious patterns, investigate alerts, and file reports.", $tags="capabilities")
-  ' aac CAP_RGOV_07_02: company_domain="Cross-Functional Services"
+  ' aac CAP_RGOV_07_01: company_domain=""
+  System(CAP_RGOV_07_03, "Suspicious Activity Reporting", "Investigate escalated alerts, and decide and file suspicious activity reports on time.", $tags="capabilities")
+  ' aac CAP_RGOV_07_03: company_domain=""
+  System(CAP_RGOV_07_02, "Transaction Monitoring", "Monitor account and transaction activity for suspicious patterns, and work the alerts.", $tags="capabilities")
+  ' aac CAP_RGOV_07_02: company_domain=""
 }
 Boundary(b_Process, "Process") {
   System(P_COMPLIANCE_004, "Investigate and file suspicious activity report", "Investigate an alert and, where warranted, prepare and file the regulatory report. The SAR decision and filing run on the BSA clock from alert qualification; the investigation file must stand on its own for examiner review, and filing is confidential by law.", $tags="processes")
@@ -39,7 +41,7 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System(SYS_AML, "Financial crimes platform", "Sanctions screening, transaction monitoring, and case management.", $tags="systems")
-  ' aac SYS_AML: company_domain=""
+  ' aac SYS_AML: company_domain="Risk and Compliance"
 }
 
 Rel(P_ORIG_002, SYS_AML, "Supporting")
@@ -70,8 +72,8 @@ Rel(P_COMPLIANCE_008, CAP_RGOV_07_01, "supports")
 ' aac rel: source="P_COMPLIANCE_008"; target="CAP_RGOV_07_01"; label="supports"; relation="process_supports_capability"
 Rel(P_COMPLIANCE_003, CAP_RGOV_07_01, "supports")
 ' aac rel: source="P_COMPLIANCE_003"; target="CAP_RGOV_07_01"; label="supports"; relation="process_supports_capability"
-Rel(P_COMPLIANCE_004, CAP_RGOV_07_02, "supports")
-' aac rel: source="P_COMPLIANCE_004"; target="CAP_RGOV_07_02"; label="supports"; relation="process_supports_capability"
+Rel(P_COMPLIANCE_004, CAP_RGOV_07_03, "supports")
+' aac rel: source="P_COMPLIANCE_004"; target="CAP_RGOV_07_03"; label="supports"; relation="process_supports_capability"
 Rel(P_COMPLIANCE_007, CAP_RGOV_07, "supports")
 ' aac rel: source="P_COMPLIANCE_007"; target="CAP_RGOV_07"; label="supports"; relation="process_supports_capability"
 Rel(P_COMPLIANCE_008, CAP_RGOV_07, "supports")

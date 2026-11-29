@@ -12,10 +12,10 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_BILL_02, "Cycle & Statement Generation", "Cut billing cycles and generate statements.", $tags="capabilities")
-  ' aac CAP_BILL_02: company_domain="Servicing"
-  System(CAP_BILL_04, "Rewards Earn, Accrual & Redemption", "Operate the rewards ledger, accrual, and redemption.", $tags="capabilities")
+  System(CAP_BILL_04, "Rewards Account Management", "Operate the rewards ledger, accrual, and redemption.", $tags="capabilities")
   ' aac CAP_BILL_04: company_domain="Servicing"
+  System(CAP_BILL_02, "Statement Generation", "Cut billing cycles and generate statements.", $tags="capabilities")
+  ' aac CAP_BILL_02: company_domain=""
 }
 Boundary(b_Control, "Control") {
   System(CTL_CYCLE_VALID, "Cycle assessment validation", "Interest, fee, and minimum-payment computation is validated against the cardholder agreement on every pricing or product change, and sampled each cycle.", $tags="controls")

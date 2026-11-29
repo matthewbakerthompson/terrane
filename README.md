@@ -93,11 +93,16 @@ repository adds is listed in [AAC-07](00_METHOD/AAC-07_METAMODEL_CONTRACT.md).
   here ([AAC-13](00_METHOD/AAC-13_GOVERNANCE_LAYER.md)).
 - **The change layer.** Roadmaps, work packages and change requests: when a
   planned system lands, under which initiative, and on whose decision.
+- **The portfolio.** Each system's lifecycle as quarters, in LeanIX's five
+  phases, its functional and technical fit on LeanIX's scales, the TIME
+  decision about it (Invest, Tolerate, Migrate, Eliminate) and its
+  successor. A system marked Migrate or Eliminate with no successor and no
+  work package is a warning: decided, and scheduled by nobody.
 
 ## Views
 
-Forty-eight views ship: twenty-four architecture diagrams, twelve landscape
-maps, eleven reports and a timeline. A view says which records it shows, by type
+Fifty-nine views ship: twenty-five architecture diagrams, twenty landscape
+maps, twelve reports and two timelines. A view says which records it shows, by type
 and field values, which relationships it draws, and which field it groups into
 boundaries; it never names a system. A view can take a subject, such as one
 system or one product, and is then drawn for every subject its selection
@@ -123,11 +128,11 @@ answers. The library, from the vocabulary up:
 
 | Layer | Folder | What it is |
 |---|---|---|
-| **Component types** (159) | `25_COMPONENTS/` | *A load balancer.* A category, a shape on the drawing, and what each cloud calls it |
-| **Building blocks** (23) | `26_BLOCKS/` | *A public web tier.* Components that always arrive together |
-| **Patterns** (23) | `27_PATTERNS/` | *Public web entry.* A block plus the decision: what it is for, what it costs, when not to use it, and its status |
+| **Component types** (162) | `25_COMPONENTS/` | *A load balancer.* A category, a shape on the drawing, and what each cloud calls it |
+| **Building blocks** (24) | `26_BLOCKS/` | *A public web tier.* Components that always arrive together |
+| **Patterns** (24) | `27_PATTERNS/` | *Public web entry.* A block plus the decision: what it is for, what it costs, when not to use it, and its status |
 | **Parts** (45) | `28_MODULES/` | *An outbound API gateway. A return feed. SSO federation.* The systems, interfaces, data, people, controls and pattern that arrive together, with parameters. Nine are kits of other parts |
-| **Connection kinds** (12) | `24_CONNECTIONS/` | *An event on the bus. A scheduled file.* The ways two systems connect, each with its style, protocols and pattern |
+| **Connection kinds** (16) | `24_CONNECTIONS/` | *An event on the bus. A scheduled file.* The ways two systems connect, each with its style, protocols and pattern |
 | **Shapes** (9) | `20_ARCHETYPES/` | *A SaaS onboarding.* A whole product composed from parts on blocks, with slots where it varies |
 
 No block or pattern names a vendor. Resolved against AWS, a public web tier is
@@ -221,6 +226,7 @@ Each format, how it is read, and what writes the estate out in it:
 | draw.io | `--from-drawio` | `terrane export drawio` |
 | Visio | `--from-visio` | |
 | A spreadsheet of systems: CSV, TSV or Excel | `--from-inventory` | `terrane export csv`, `terrane export excel` |
+| A LeanIX inventory export, a workbook per fact sheet type | `terrane import csv --map` with [`60_SOURCES/leanix/mapping.yaml`](60_SOURCES/leanix/README.md) | |
 | PowerPoint | | `terrane pack` |
 | Backstage catalog | | `terrane export backstage` |
 
@@ -295,9 +301,9 @@ it.
 
 ## The sample estates
 
-The repository ships with a made-up card issuer and lender: 98 systems, 13
-products, 48 views, four transaction flows, a business layer of 230
-capabilities and 210 processes, and a governance register of 53 controls and
+The repository ships with a made-up card issuer and lender: 111 systems, 13
+products, 59 views, four transaction flows, a business layer of 266
+capabilities and 264 processes, and a governance register of 53 controls and
 12 policies. Every
 product is on one of the library's nine shapes or assembled from its parts
 ([90_EXAMPLE](90_EXAMPLE/README.md)).
@@ -313,6 +319,18 @@ two connection kinds of its own, HL7 v2 feeds and DICOM transfers. The app opens
 it with `terrane --root 90_EXAMPLE/thurman-health app --port 8021`,
 and every `terrane` command takes the same `--root`.
 
+[`90_EXAMPLE/halbrook-flow`](90_EXAMPLE/halbrook-flow/README.md) is a third: a
+made-up maker of industrial pumps and valves moving its ERP from SAP ECC to a
+clean SAP S/4HANA, 29 systems and 64 interfaces, today's through PI/PO and the
+target's through Integration Suite and business events in one model. Its
+lifecycle timeline draws the migration, its portfolio is assessed, and the
+clean-core checks name what the migration has left: a direct call around the
+integration platform, a replica of the core's tables, and configuration exits
+converted into the core. Twenty-one of its twenty-two views are the shipped
+views unchanged; the twenty-second, the clean core, is its own. Its LeanIX inventory is
+the sample in [`60_SOURCES/leanix/`](60_SOURCES/leanix/README.md). The app
+opens it with `terrane --root 90_EXAMPLE/halbrook-flow app --port 8022`.
+
 ![The HL7 interface engine at the center, with every system that exchanges messages through it](docs/screenshots/thurman-interface-engine.png)
 
 *The health system's HL7 interface engine and every system that exchanges
@@ -324,11 +342,11 @@ messages through it, drawn by the shipped hub-and-spoke view.*
 |---|---|
 | [`CHANGELOG.md`](CHANGELOG.md) | What each release changed |
 | [`docs/COMMANDS.md`](docs/COMMANDS.md) | Every command and its arguments |
-| `00_METHOD/` | AAC-01 to AAC-17: the method, one chapter per part of it, from model conventions to drawing from Python |
+| `00_METHOD/` | AAC-01 to AAC-18: the method, one chapter per part of it, from model conventions to drawing from Python; AAC-18 is how the model is built, and why, the place to start |
 | `10_MODEL/` | The model. One file per system, relations in `relations/` |
 | `20_ARCHETYPES/` | The shapes products are built on |
 | `24_CONNECTIONS/` to `29_TYPES/` | The library: connection kinds, component types, building blocks, patterns, parts, and the kinds of product and application the organization builds |
-| `30_VIEWS/` | The 48 views, each a query |
+| `30_VIEWS/` | The 59 views, each a query |
 | `40_SCHEMAS/` | Generated JSON Schemas, for editor completion while authoring |
 | `50_ENGINE/` | The engine and its tests |
 | `60_SOURCES/` | External inputs: a ServiceNow CI export, a portfolio export and the mappings that import them |

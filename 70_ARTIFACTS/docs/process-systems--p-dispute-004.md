@@ -10,8 +10,8 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_SERV_04{{"Correspondence &<br/>Notification Management"}}
-    CAP_FRAUD_03{{"Dispute Intake &<br/>Provisional Credit"}}
+    CAP_SERV_04{{"Correspondence Management"}}
+    CAP_FRAUD_03{{"Dispute Intake"}}
   end
 
   subgraph grp_Control["Control"]

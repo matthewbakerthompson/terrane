@@ -1,0 +1,61 @@
+@startuml
+' Deposit Account — What Manages, Keeps and Uses It
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Deposit Account — What Manages, Keeps and Uses It
+
+AddElementTag("business_objects", $bgColor="#d1fae5", $borderColor="#059669", $fontColor="#0f172a", $legendText="business object")
+AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
+AddElementTag("data_assets", $bgColor="#a7f3d0", $borderColor="#047857", $fontColor="#0f172a", $legendText="data asset")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Business_Object, "Business Object") {
+  System(BO_ACCOUNT, "Account", "An agreement that carries a balance the issuer keeps and reports on.", $tags="business_objects")
+  ' aac BO_ACCOUNT: company_domain=""
+  System(BO_DEPOSIT_ACCOUNT, "Deposit Account", "A savings account or certificate of deposit that funds the issuer's lending.", $tags="business_objects")
+  ' aac BO_DEPOSIT_ACCOUNT: company_domain=""
+}
+Boundary(b_Capability, "Capability") {
+  System(CAP_DEP, "Deposit Management", "The ability to offer, open, service and insure consumer CDs and savings, direct and brokered: the bank's funding engine.", $tags="capabilities")
+  ' aac CAP_DEP: company_domain="Deposits"
+}
+Boundary(b_Data_Asset, "Data Asset") {
+  SystemDb(DA_DEPOSIT_ACCOUNT, "Deposit account and CD record", "Depositor identity and ownership category, account terms, rate, interest accrued, maturity and instructions.", $tags="data_assets")
+  ' aac DA_DEPOSIT_ACCOUNT: company_domain=""
+}
+Boundary(b_System, "System") {
+  System(SYS_BROKER_GW, "Brokered deposit settlement gateway", "Exchanges brokered CD issuance, allocation and position files with the broker-dealers and the depository.", $tags="systems")
+  ' aac SYS_BROKER_GW: company_domain="Deposits"
+  System(SYS_DEPOSIT, "Deposit platform", "System of record for CDs and savings: opening, interest accrual, maturities, early withdrawal and tax reporting.", $tags="systems")
+  ' aac SYS_DEPOSIT: company_domain="Deposits"
+  System(SYS_AML, "Financial crimes platform", "Sanctions screening, transaction monitoring, and case management.", $tags="systems")
+  ' aac SYS_AML: company_domain="Risk and Compliance"
+  System(SYS_KYC, "Identity verification", "Identity verification and customer identification program checks.", $tags="systems")
+  ' aac SYS_KYC: company_domain="Risk and Compliance"
+  System(SYS_TREASURY, "Treasury management", "Treasury, funding, and liquidity management.", $tags="systems")
+  ' aac SYS_TREASURY: company_domain="Finance"
+}
+
+Rel(BO_DEPOSIT_ACCOUNT, BO_ACCOUNT, "a kind of")
+Rel(CAP_DEP, BO_DEPOSIT_ACCOUNT, "manages")
+' aac rel: source="CAP_DEP"; target="BO_DEPOSIT_ACCOUNT"; label="manages"; relation="capability_manages_business_object"
+Rel(DA_DEPOSIT_ACCOUNT, BO_DEPOSIT_ACCOUNT, "holds")
+' aac rel: source="DA_DEPOSIT_ACCOUNT"; target="BO_DEPOSIT_ACCOUNT"; label="holds"; relation="data_asset_holds_business_object"
+Rel(DA_DEPOSIT_ACCOUNT, BO_ACCOUNT, "holds")
+' aac rel: source="DA_DEPOSIT_ACCOUNT"; target="BO_ACCOUNT"; label="holds"; relation="data_asset_holds_business_object"
+Rel(SYS_DEPOSIT, DA_DEPOSIT_ACCOUNT, "masters")
+' aac rel: source="SYS_DEPOSIT"; target="DA_DEPOSIT_ACCOUNT"; label="masters"; field="source_of_truth"
+Rel(SYS_DEPOSIT, DA_DEPOSIT_ACCOUNT, "ReadWrite")
+' aac rel: source="SYS_DEPOSIT"; target="DA_DEPOSIT_ACCOUNT"; label="ReadWrite"; relation="system_reads_writes"; operation="ReadWrite"
+Rel(SYS_BROKER_GW, DA_DEPOSIT_ACCOUNT, "Write")
+' aac rel: source="SYS_BROKER_GW"; target="DA_DEPOSIT_ACCOUNT"; label="Write"; relation="system_reads_writes"; operation="Write"
+Rel(SYS_TREASURY, DA_DEPOSIT_ACCOUNT, "Read")
+' aac rel: source="SYS_TREASURY"; target="DA_DEPOSIT_ACCOUNT"; label="Read"; relation="system_reads_writes"; operation="Read"
+Rel(SYS_KYC, DA_DEPOSIT_ACCOUNT, "Read")
+' aac rel: source="SYS_KYC"; target="DA_DEPOSIT_ACCOUNT"; label="Read"; relation="system_reads_writes"; operation="Read"
+Rel(SYS_AML, DA_DEPOSIT_ACCOUNT, "Read")
+' aac rel: source="SYS_AML"; target="DA_DEPOSIT_ACCOUNT"; label="Read"; relation="system_reads_writes"; operation="Read"
+
+SHOW_LEGEND()
+@enduml

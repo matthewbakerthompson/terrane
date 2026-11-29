@@ -1,0 +1,63 @@
+@startuml
+' Cloud landing zone — Processes and Capabilities
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Cloud landing zone — Processes and Capabilities
+
+AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
+AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColor="#0f172a", $legendText="process")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Capability, "Capability") {
+  System(CAP_TECH_02_02, "Capacity Management", "Ensure services meet demand and performance targets at acceptable cost.", $tags="capabilities")
+  ' aac CAP_TECH_02_02: company_domain=""
+  System(CAP_TECH_04_03, "Deployment Management", "Move release components into production environments.", $tags="capabilities")
+  ' aac CAP_TECH_04_03: company_domain=""
+  System(CAP_TECH_07_01, "IT Asset Management", "Track hardware and software assets through their lifecycle and cost.", $tags="capabilities")
+  ' aac CAP_TECH_07_01: company_domain=""
+  System(CAP_TECH_02_01, "Platform Management", "Provision and operate compute, storage, network, and platform services.", $tags="capabilities")
+  ' aac CAP_TECH_02_01: company_domain=""
+  System(CAP_TECH_14, "Technology Financial Management", "Budget, account for and charge back the cost of technology services.", $tags="capabilities")
+  ' aac CAP_TECH_14: company_domain=""
+}
+Boundary(b_Process, "Process") {
+  System(P_TECH_023, "Allocate technology cost to business lines", "Gather technology spend from the general ledger, cloud bills, and vendor contracts, map it to services and applications, and allocate it to the business lines that consume them under the agreed chargeback model. The monthly allocation feeds product profitability and the next year's technology budget; every dollar traces to a service and an owner.", $tags="processes")
+  ' aac P_TECH_023: company_domain=""
+  System(P_TECH_009, "Forecast capacity for peak transaction periods", "Project authorization, posting, and digital traffic for the holiday peak and other known surges from observed trends and business volume forecasts, and size each critical service to meet its performance targets with headroom. The capacity plan that leaves this process drives the scaling, purchasing, and change-freeze decisions made before the peak arrives.", $tags="processes")
+  ' aac P_TECH_009: company_domain=""
+  System(P_TECH_008, "Provision a hosting environment from standard patterns", "Build the compute, storage, network, and managed platform services a new workload needs from approved infrastructure-as-code patterns, with tagging, backup, and logging in place before handover. An environment that leaves this process is registered, monitored, and owned; hand-built infrastructure is where configuration drift and orphaned cost begin.", $tags="processes")
+  ' aac P_TECH_008: company_domain=""
+  System(P_TECH_016, "Reconcile the asset register against discovery and entitlements", "Compare the hardware and software asset register with what discovery finds on the network and in the cloud and with purchase and license entitlements, then resolve missing, unowned, and over-deployed assets. The reconciled register is what license true-ups, refresh budgets, and the certified disposal of end-of-life equipment are worked from.", $tags="processes")
+  ' aac P_TECH_016: company_domain=""
+  System(P_TECH_015, "Roll out a release to production in stages", "Move an approved release into production during its change window through a canary or staged rollout, watching health signals at each stage and rolling back when an agreed threshold is breached. The deployment record that leaves this process ties what is running in production to the change that authorized it.", $tags="processes")
+  ' aac P_TECH_015: company_domain=""
+}
+Boundary(b_System, "System") {
+  System(SYS_CLOUD, "Cloud landing zone", "Cloud landing zone: the accounts, networks and guardrails the issuer's workloads are deployed into, provisioned from infrastructure-as-code with tagging, backup and logging in place.", $tags="systems")
+  ' aac SYS_CLOUD: company_domain="Enterprise Platform"
+}
+
+Rel(P_TECH_008, SYS_CLOUD, "Primary")
+' aac rel: source="P_TECH_008"; target="SYS_CLOUD"; label="Primary"; relation="process_uses_system"; role="Primary"
+Rel(P_TECH_009, SYS_CLOUD, "Supporting")
+' aac rel: source="P_TECH_009"; target="SYS_CLOUD"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_TECH_015, SYS_CLOUD, "Supporting")
+' aac rel: source="P_TECH_015"; target="SYS_CLOUD"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_TECH_016, SYS_CLOUD, "Supporting")
+' aac rel: source="P_TECH_016"; target="SYS_CLOUD"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_TECH_023, SYS_CLOUD, "Supporting")
+' aac rel: source="P_TECH_023"; target="SYS_CLOUD"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_TECH_008, CAP_TECH_02_01, "supports")
+' aac rel: source="P_TECH_008"; target="CAP_TECH_02_01"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_009, CAP_TECH_02_02, "supports")
+' aac rel: source="P_TECH_009"; target="CAP_TECH_02_02"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_015, CAP_TECH_04_03, "supports")
+' aac rel: source="P_TECH_015"; target="CAP_TECH_04_03"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_016, CAP_TECH_07_01, "supports")
+' aac rel: source="P_TECH_016"; target="CAP_TECH_07_01"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_023, CAP_TECH_14, "supports")
+' aac rel: source="P_TECH_023"; target="CAP_TECH_14"; label="supports"; relation="process_supports_capability"
+
+SHOW_LEGEND()
+@enduml

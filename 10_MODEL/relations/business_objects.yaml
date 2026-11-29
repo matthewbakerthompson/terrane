@@ -1,0 +1,87 @@
+# Which store holds each of the card issuer's business objects.
+#
+# Written here, not imported: the stores are this estate's. The objects and
+# the capability that manages each come from the business layer with the
+# capability map (`business_objects/business_objects.yaml` and
+# `relations/business_objects_from_business_layer.yaml`). What a system uses
+# is not written: a system reads and writes the stores, and a store holds the
+# objects, so the join says it once.
+
+data_asset_holds_business_object:
+  - {data_asset_id: DA-APPLICATION, business_object_id: BO-APPLICATION}
+  - {data_asset_id: DA-AUTH-LOG, business_object_id: BO-AUTHORIZATION}
+  - {data_asset_id: DA-BUREAU-FILE, business_object_id: BO-CARD-ACCOUNT}
+  - {data_asset_id: DA-BUREAU-FILE, business_object_id: BO-LOAN-ACCOUNT}
+  - {data_asset_id: DA-CARD-ACCOUNT, business_object_id: BO-CARD-ACCOUNT}
+  - {data_asset_id: DA-CARD-ACCOUNT, business_object_id: BO-CARD}
+  - {data_asset_id: DA-CARDSVC-OPERATIONAL, business_object_id: BO-CARD-ACCOUNT}
+  - {data_asset_id: DA-CARDSVC-OPERATIONAL, business_object_id: BO-CASE}
+  - {data_asset_id: DA-CLIENT-SERV, business_object_id: BO-SERVICING-CLIENT}
+  - {data_asset_id: DA-CLIENT-SERV, business_object_id: BO-PROGRAM}
+  - {data_asset_id: DA-COLLATERAL, business_object_id: BO-COLLATERAL}
+  - {data_asset_id: DA-COLLECT-ACT, business_object_id: BO-COLLECTION-CASE}
+  - {data_asset_id: DA-COLLECT-OPERATIONAL, business_object_id: BO-COLLECTION-CASE}
+  - {data_asset_id: DA-CUST360-CURATED, business_object_id: BO-CUSTOMER}
+  - {data_asset_id: DA-CUSTOMER-PROFILE, business_object_id: BO-CUSTOMER}
+  - {data_asset_id: DA-DEALER, business_object_id: BO-DEALER}
+  - {data_asset_id: DA-DEPOSIT-ACCOUNT, business_object_id: BO-DEPOSIT-ACCOUNT}
+  - {data_asset_id: DA-DISPUTE-CASE, business_object_id: BO-DISPUTE}
+  - {data_asset_id: DA-DISPUTES-VENDOR-FEED, business_object_id: BO-DISPUTE}
+  - {data_asset_id: DA-GL, business_object_id: BO-LEDGER-ENTRY}
+  - {data_asset_id: DA-LENDING-OPERATIONAL, business_object_id: BO-LOAN-ACCOUNT}
+  - {data_asset_id: DA-LENDPERF-CURATED, business_object_id: BO-LOAN-ACCOUNT}
+  - {data_asset_id: DA-LOAN-ACCOUNT, business_object_id: BO-LOAN-ACCOUNT}
+  - {data_asset_id: DA-MERCH-SETTLE, business_object_id: BO-SETTLEMENT}
+  - {data_asset_id: DA-MERCHANT, business_object_id: BO-MERCHANT}
+  - {data_asset_id: DA-MERCHANT, business_object_id: BO-MERCHANT-AGREEMENT}
+  - {data_asset_id: DA-MERCHANT-OPERATIONAL, business_object_id: BO-MERCHANT}
+  - {data_asset_id: DA-MODEL-FEAT, business_object_id: BO-MODEL}
+  - {data_asset_id: DA-PARTNER-PROGRAM, business_object_id: BO-PROGRAM}
+  - {data_asset_id: DA-PAYMENT-INSTR, business_object_id: BO-PAYMENT}
+  - {data_asset_id: DA-POSFIN-OPERATIONAL, business_object_id: BO-LOAN-ACCOUNT}
+  - {data_asset_id: DA-PROSPECT, business_object_id: BO-PROSPECT}
+  - {data_asset_id: DA-REWARDS-OPERATIONAL, business_object_id: BO-REWARD}
+  - {data_asset_id: DA-SCREENING-OUTCOMES, business_object_id: BO-SCREENING-ALERT}
+  - {data_asset_id: DA-STATEMENTS, business_object_id: BO-STATEMENT}
+  - {data_asset_id: DA-TRANSACTION, business_object_id: BO-TRANSACTION}
+  # Drafted on 2026-11-25: the stores the objects no store held are kept in,
+  # new ones and existing ones that keep them too.
+  - {data_asset_id: DA-ACCESS-ENTITLEMENT, business_object_id: BO-ACCESS-ENTITLEMENT}
+  - {data_asset_id: DA-APPLICATION, business_object_id: BO-CREDIT-PROFILE}
+  - {data_asset_id: DA-CAMPAIGN, business_object_id: BO-CAMPAIGN}
+  - {data_asset_id: DA-CARD-ACCOUNT, business_object_id: BO-ACCOUNT}
+  - {data_asset_id: DA-CLIENT-SERV, business_object_id: BO-AGREEMENT}
+  - {data_asset_id: DA-CMDB, business_object_id: BO-IT-ASSET}
+  - {data_asset_id: DA-COMPLAINT-REGISTER, business_object_id: BO-COMPLAINT}
+  - {data_asset_id: DA-CONTRACT-REPOSITORY, business_object_id: BO-AGREEMENT}
+  - {data_asset_id: DA-CORRESPONDENCE-ARCHIVE, business_object_id: BO-CORRESPONDENCE}
+  - {data_asset_id: DA-CREDIT-PROFILE, business_object_id: BO-CREDIT-PROFILE}
+  - {data_asset_id: DA-CUSTOMER-CONSENT, business_object_id: BO-CONSENT}
+  - {data_asset_id: DA-DEALER, business_object_id: BO-AGREEMENT}
+  - {data_asset_id: DA-DEPOSIT-ACCOUNT, business_object_id: BO-ACCOUNT}
+  - {data_asset_id: DA-DISPUTE-CASE, business_object_id: BO-CORRESPONDENCE}
+  - {data_asset_id: DA-EMPLOYEE-MASTER, business_object_id: BO-EMPLOYEE}
+  - {data_asset_id: DA-FIRM-OFFER, business_object_id: BO-OFFER}
+  - {data_asset_id: DA-FRAUD-CASE, business_object_id: BO-FRAUD-CASE}
+  - {data_asset_id: DA-INCIDENT-REGISTER, business_object_id: BO-INCIDENT}
+  - {data_asset_id: DA-LEGAL-MATTER, business_object_id: BO-LEGAL-MATTER}
+  - {data_asset_id: DA-LOAN-ACCOUNT, business_object_id: BO-ACCOUNT}
+  - {data_asset_id: DA-MERCHANT, business_object_id: BO-AGREEMENT}
+  - {data_asset_id: DA-MODEL-FEAT, business_object_id: BO-CREDIT-PROFILE}
+  - {data_asset_id: DA-OBLIGATION-REGISTER, business_object_id: BO-OBLIGATION}
+  - {data_asset_id: DA-PARTNER-PROGRAM, business_object_id: BO-AGREEMENT}
+  - {data_asset_id: DA-PARTNER-PROGRAM, business_object_id: BO-PARTNER}
+  - {data_asset_id: DA-PARTY-MASTER, business_object_id: BO-PARTY}
+  - {data_asset_id: DA-PRODUCT-CATALOG, business_object_id: BO-PRODUCT}
+  - {data_asset_id: DA-RECORDS-ARCHIVE, business_object_id: BO-RECORD}
+  - {data_asset_id: DA-REFERENCE-DATA, business_object_id: BO-REFERENCE-DATA}
+  - {data_asset_id: DA-REGULATORY-FILINGS, business_object_id: BO-REGULATORY-REPORT}
+  - {data_asset_id: DA-RISK-REGISTER, business_object_id: BO-RISK}
+  - {data_asset_id: DA-SAR-FILINGS, business_object_id: BO-REGULATORY-REPORT}
+  - {data_asset_id: DA-SECURITY-EVENT-LOG, business_object_id: BO-SECURITY-EVENT}
+  - {data_asset_id: DA-SITE-LEASE, business_object_id: BO-FACILITY}
+  - {data_asset_id: DA-STATEMENTS, business_object_id: BO-CORRESPONDENCE}
+  - {data_asset_id: DA-STRATEGY-PLAN, business_object_id: BO-STRATEGY}
+  - {data_asset_id: DA-TRAINING-RECORD, business_object_id: BO-EMPLOYEE}
+  - {data_asset_id: DA-VENDOR-INVENTORY, business_object_id: BO-AGREEMENT}
+  - {data_asset_id: DA-VENDOR-INVENTORY, business_object_id: BO-VENDOR}

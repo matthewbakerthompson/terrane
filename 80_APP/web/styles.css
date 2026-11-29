@@ -2084,6 +2084,7 @@ textarea.mono.wide { width: 100%; min-height: 260px; font-size: 11.5px; line-hei
 .tband-h { margin: 0; padding-top: 2px; min-width: 0; }
 .tband-name { display: block; font-size: var(--t-lg); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
 .tband-gloss { display: block; margin-top: 3px; font-size: var(--t-small); color: var(--ink-2); text-wrap: pretty; }
+.tband-cover { display: block; margin-top: 3px; font-size: var(--t-small); color: var(--ink-2); text-wrap: pretty; }
 .tband-n { display: block; margin-top: 6px; font-family: var(--mono); font-size: var(--t-micro); color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .tband-body { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 
@@ -2107,6 +2108,9 @@ textarea.mono.wide { width: 100%; min-height: 260px; font-size: 11.5px; line-hei
 }
 .tcard-h > span:first-child { min-width: 0; text-wrap: balance; }
 .tcard-n { margin-left: auto; font-family: var(--mono); font-size: var(--t-micro); font-weight: 400; color: var(--ink-3); }
+.tcard-sub { display: block; margin-top: 2px; font-size: var(--t-small); font-weight: 400; color: var(--ink-3); }
+.tcard.is-gap { background: transparent; border-style: dashed; }
+.tcard.is-gap .tcard-h { color: var(--ink-3); }
 
 /* min(…, 100%) keeps a tile inside a card narrower than the tile's own
    minimum, which a wide window with many columns produces. */
@@ -4252,6 +4256,10 @@ textarea.cmp-input { resize: vertical; line-height: 1.45; }
 }
 .acts-menu .acts-list .btn:hover { --btn-bg: var(--ground); }
 .acts-menu .acts-list .note { display: block; font-size: var(--t-micro); color: var(--ink-3); font-weight: 400; }
+/* A file to save is a link, so the browser saves it; it reads as the
+   menu's buttons do. */
+.acts-menu .acts-list a.btn { display: flex; text-decoration: none; }
+.panel-head .data-export { margin-left: auto; }
 
 /* The sheet the drawing lies on, and its floating key and controls. */
 .sheet { background: var(--ground); }
@@ -4436,6 +4444,11 @@ textarea.cmp-input { resize: vertical; line-height: 1.45; }
 .tile-marks i { display: block; width: 7px; height: 7px; border-radius: 2px; background: var(--mc); box-shadow: 0 0 0 1px var(--sheet); }
 .tile-marks i.is-other, #tiles[data-lens="none"] .tile-marks { display: none; }
 .tile.is-lens-off { opacity: 0.25; }
+/* A tile's places in the framework chosen wrap to two lines, clamped as a
+   name is, where a technology line is cut to one (PLACE_LINES in
+   terrane/draw/tiles.py). */
+.tile-sub.is-place { white-space: normal; text-overflow: clip; display: -webkit-box; -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2; overflow-wrap: anywhere; }
 
 .lens { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .lens-tag { font-size: var(--t-small); font-weight: 600; color: var(--ink-2); margin-right: 4px; }
@@ -4480,6 +4493,9 @@ textarea.cmp-input { resize: vertical; line-height: 1.45; }
 .matrix .mx-cell { text-align: center; white-space: nowrap; }
 .matrix tbody tr:not(.mx-group):hover td { background: var(--panel); }
 .matrix .mx-foot td { font-weight: 600; color: var(--ink-2); border-bottom: 0; }
+.matrix .mx-reach td { padding-top: 4px; vertical-align: top; }
+.matrix .mx-cover .mx-of { display: block; }
+.matrix .mx-cover .mx-kind { display: block; line-height: 1.2; white-space: normal; }
 .mx-none { display: inline-block; width: 3px; height: 3px; border-radius: 50%; background: var(--rule-2); vertical-align: middle; }
 .mx-mark { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; margin: 0 3px; }
 .mx-mark.is-governed { background: var(--ink); }
@@ -5902,3 +5918,9 @@ body.cv-painting .mg-surface, body.cv-painting .mg-surface * { cursor: copy !imp
 .cv-offer { padding: 4px 10px; border: 1px solid var(--rule-2); border-radius: 999px; background: var(--sheet);
   font: inherit; font-size: var(--t-small); color: var(--ink-2); cursor: pointer; }
 .cv-offer[aria-checked="true"] { border-color: var(--accent); background: var(--accent-wash); color: var(--accent-2); font-weight: 600; }
+
+/* The Maturity section of a capability's form (frame V21): the rule sits
+   at the heading's far end, quieter than the heading. */
+.group-title.rated-title { display: flex; justify-content: space-between; align-items: baseline; }
+.group-title .rated-rule { font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--ink-3); font-family: var(--sans, inherit); }
+.brief-hint.rated-hint { margin: 6px 0 0; padding-top: 0; border-top: 0; }

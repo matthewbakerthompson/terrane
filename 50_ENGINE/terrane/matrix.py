@@ -16,22 +16,33 @@ Declared on a report view under `style.matrix`:
     style:
       matrix:
         rows: {capability_level: L0}       # which of the view's things are rows
-        group: capability_tier             # rows are sectioned by this field
+        group: architecture_domain         # rows are sectioned by this field
         columns: frameworks                # the entity type across the top
         roll_up: parent_capability_id      # what a row counts under it
         mark: capability_aligns_to_framework
         count: capability_references_framework
+        column_coverage: outline           # the field naming each column's outline
 
-Computed from the resolved graph alone, so the app, the SVG drawing and the
-Markdown table are the same grid.
+A count says how much of the map a framework reaches; `column_coverage`
+says how much of the framework the map reaches, which is the other half and
+was the question the owner asked of the card issuer's map on 2026-11-20:
+seventy-six of BIAN's 341 service domains have a capability placed in them,
+seventeen of the CRI Profile's twenty-six categories. It is counted from the
+counted relation's qualifiers, each read as a path in the column's outline
+from `22_FRAMEWORKS/`.
+
+Computed from the resolved graph alone, and the outlines of the estate it
+was resolved against, so the app, the SVG drawing and the Markdown table are
+the same grid.
 """
 
 from __future__ import annotations
 
 from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
 
+from .outlines import OutlineError, coverage, load_outlines
 from .palette import ORDINAL
-from .schema import ENTITY_TYPES
+from .schema import ENTITY_TYPES, RELATION_TYPES
 
 
 class Column(NamedTuple):
@@ -40,6 +51,11 @@ class Column(NamedTuple):
     #: A second line under the name, from the column's `kind_field`.
     detail: str
     total: int
+    #: How much of the column's outline something is placed in, "76 of 341
+    #: service domains"; blank for a column with no outline.
+    coverage: str = ""
+    #: The outline it is counted against, "BIAN Service Landscape 14.0.0".
+    outline: str = ""
 
 
 class Row(NamedTuple):
@@ -164,7 +180,34 @@ def matrix_of(graph) -> Optional[Matrix]:
         return sum(cell.count for (r, c), cell in cells.items() if c == key)
 
     kind_field = str(spec.get("column_detail") or "")
-    columns = [Column(n.key, n.label, str(n.record.get(kind_field) or "") if kind_field else "", column_total(n.key))
+    outline_field = str(spec.get("column_coverage") or "")
+    outlines = {}
+    paths: Dict[str, List[str]] = {}
+    model = getattr(graph, "model", None)
+    if outline_field and model is not None and count_kind in RELATION_TYPES:
+        try:
+            outlines = load_outlines(model.root)
+        except OutlineError:
+            # validate says why; the grid is still worth drawing without it.
+            outlines = {}
+        # Every placement, not the edges: the graph keeps one edge per
+        # capability and framework, and a capability in two of BIAN's
+        # service domains covers both. Only what the view drew is counted.
+        relation = RELATION_TYPES[count_kind]
+        drawn = {n.key for n in graph.nodes}
+        for row in model.relation_rows(count_kind):
+            left, right = str(row.get(relation.left_column) or ""), str(row.get(relation.right_column) or "")
+            if left in drawn and right in column_keys and relation.qualifier:
+                paths.setdefault(right, []).append(str(row.get(relation.qualifier) or ""))
+
+    def covered(node) -> Tuple[str, str]:
+        outline = outlines.get(str(node.record.get(outline_field) or "").strip()) if outline_field else None
+        if outline is None:
+            return "", ""
+        return coverage(outline, paths.get(node.key, [])).phrase, outline.title
+
+    columns = [Column(n.key, n.label, str(n.record.get(kind_field) or "") if kind_field else "", column_total(n.key),
+                      *covered(n))
                for n in column_nodes]
     # The most used first, then the ones only committed to, by name: the
     # left of the grid is where the estate's vocabulary actually comes from.
@@ -172,7 +215,9 @@ def matrix_of(graph) -> Optional[Matrix]:
 
     grouped: Dict[str, List[Row]] = {}
     for node in row_nodes:
-        name = str(node.record.get(group_field) or "") if group_field else ""
+        value = node.record.get(group_field) if group_field else None
+        # `or ""` read a rating of 0 as no rating at all.
+        name = "" if value in (None, "") else str(value)
         total = sum(cell.count for (r, c), cell in cells.items() if r == node.key)
         grouped.setdefault(name, []).append(Row(node.key, node.label, size.get(node.key, 0), total))
     groups = [Group(name, sorted(grouped[name], key=lambda r: r.label.lower()))

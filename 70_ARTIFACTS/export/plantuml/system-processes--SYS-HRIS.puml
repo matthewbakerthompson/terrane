@@ -5,12 +5,91 @@
 
 title Human resources information system — Processes and Capabilities
 
+AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
+AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColor="#0f172a", $legendText="process")
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
+Boundary(b_Capability, "Capability") {
+  System(CAP_CORP_07, "Compensation Management", "Set pay and incentives, run payroll and benefits, and keep incentive plans within conduct rules.", $tags="capabilities")
+  ' aac CAP_CORP_07: company_domain=""
+  System(CAP_CORP_02, "Competency Management", "Train the workforce and maintain required certifications.", $tags="capabilities")
+  ' aac CAP_CORP_02: company_domain=""
+  System(CAP_CORP_05, "Corporate Communications", "Manage internal and external communications.", $tags="capabilities")
+  ' aac CAP_CORP_05: company_domain=""
+  System(CAP_CORP_01, "Employee Lifecycle Management", "Hire, pay, and manage people.", $tags="capabilities")
+  ' aac CAP_CORP_01: company_domain=""
+  System(CAP_FACILITY_01, "Physical Security Management", "Control who enters each site, and secure the premises, the people and the equipment in them.", $tags="capabilities")
+  ' aac CAP_FACILITY_01: company_domain=""
+  System(CAP_RGOV_11, "Policy Management", "Author, approve, version and attest the enterprise's policies.", $tags="capabilities")
+  ' aac CAP_RGOV_11: company_domain=""
+  System(CAP_SEC_07, "Security Awareness", "Train the workforce to recognize and report threats, and test that the training holds.", $tags="capabilities")
+  ' aac CAP_SEC_07: company_domain=""
+  System(CAP_TECH_07_02, "Service Request Management", "Fulfill standard requests through defined, often automated, paths.", $tags="capabilities")
+  ' aac CAP_TECH_07_02: company_domain=""
+  System(CAP_CORP_06, "Workforce Planning", "Plan the headcount, skills and locations the enterprise needs, and the hiring and moves that get it there.", $tags="capabilities")
+  ' aac CAP_CORP_06: company_domain=""
+}
+Boundary(b_Process, "Process") {
+  System(P_COMPLIANCE_009, "Assign and track required training", "Assign annual and role-based required training (BSA/AML, fair lending, UDAAP, privacy, information security) to each employee and contractor, track completions and role certifications, and escalate what is overdue to managers and then Compliance. Completion records are the evidence examiners and auditors sample, so a course nobody can show was taken counts as not taken.", $tags="processes")
+  ' aac P_COMPLIANCE_009: company_domain=""
+  System(P_STRATEGY_003, "Build the annual headcount and location plan", "Turn each business line's demand forecast into the year's approved headcount by role, skill and site, with the hires, moves and contractor use needed to reach it. The approved plan sets the hiring requisitions for the year and the compensation budget Finance carries into the annual plan.", $tags="processes")
+  ' aac P_STRATEGY_003: company_domain=""
+  System(P_TECH_017, "Fulfill a standard technology request", "Take a catalog request such as a laptop, a software install, or a shared mailbox, collect the approvals it needs, and fulfill it through the item's defined task flow, automated where the item allows. Requests for access go through access provisioning rather than around it; delivery time against the catalog's promise is the part of technology most employees see every day.", $tags="processes")
+  ' aac P_TECH_017: company_domain=""
+  System(P_INFOSEC_006, "Grant and revoke site badge access", "Issue badges and grant access to each site and restricted zone (data center, card stock vault, mailroom) on manager approval, and revoke it on termination or role change from the HR feed. Restricted-zone access is recertified quarterly, and the entry log that leaves this process is the evidence PCI assessors and examiners ask for.", $tags="processes")
+  ' aac P_INFOSEC_006: company_domain=""
+  System(P_STRATEGY_002, "Prepare, approve and release corporate announcements", "Draft press statements, executive messages and employee announcements, route each one through legal and compliance review, and release it on the agreed date or when an event calls for it. Where the event requires it, regulators and affected client partners are told first; then one approved message goes to the press and staff together, so the bank never says two different things at once.", $tags="processes")
+  ' aac P_STRATEGY_002: company_domain=""
+  System(P_INFOSEC_005, "Process employee hires, transfers and terminations", "Record each hire, transfer and termination in the HR system on its effective date, with background screening cleared before a start date and final pay and equipment return settled on exit. The HR record is what access provisioning and payroll read, so a termination recorded late leaves a former employee with live access and a paycheck.", $tags="processes")
+  ' aac P_INFOSEC_005: company_domain=""
+  System(P_FINANCE_004, "Run payroll and post it to the ledger", "Calculate gross-to-net pay, tax withholdings and benefit deductions for each pay period, fund the payroll account, and pay employees and taxing authorities. The payroll journal that leaves this process posts to the general ledger, and a late tax deposit carries penalties of its own.", $tags="processes")
+  ' aac P_FINANCE_004: company_domain=""
+  System(P_INFOSEC_014, "Run phishing simulations and assign follow-up training", "Send simulated phishing emails to the workforce each month, credit the people who report them, and enroll those who click or enter credentials in short follow-up training. Click and report rates by team are the evidence the annual training holds, and they go to the cyber risk report and to the managers of repeat clickers.", $tags="processes")
+  ' aac P_INFOSEC_014: company_domain=""
+  System(P_RISK_007, "Run the annual policy review and attestation cycle", "Route each enterprise policy through owner review, legal and compliance comment, and committee approval when its review date comes up, then publish the approved version and collect employee attestations. The versioned policy and the attestation record are the first things examiners ask for.", $tags="processes")
+  ' aac P_RISK_007: company_domain=""
+}
 Boundary(b_System, "System") {
   System(SYS_HRIS, "Human resources information system", "Human resources information management.", $tags="systems")
-  ' aac SYS_HRIS: company_domain=""
+  ' aac SYS_HRIS: company_domain="Enterprise Platform"
 }
+
+Rel(P_COMPLIANCE_009, SYS_HRIS, "Supporting")
+' aac rel: source="P_COMPLIANCE_009"; target="SYS_HRIS"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_FINANCE_004, SYS_HRIS, "Primary")
+' aac rel: source="P_FINANCE_004"; target="SYS_HRIS"; label="Primary"; relation="process_uses_system"; role="Primary"
+Rel(P_INFOSEC_005, SYS_HRIS, "Primary")
+' aac rel: source="P_INFOSEC_005"; target="SYS_HRIS"; label="Primary"; relation="process_uses_system"; role="Primary"
+Rel(P_INFOSEC_006, SYS_HRIS, "Supporting")
+' aac rel: source="P_INFOSEC_006"; target="SYS_HRIS"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_INFOSEC_014, SYS_HRIS, "Supporting")
+' aac rel: source="P_INFOSEC_014"; target="SYS_HRIS"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_RISK_007, SYS_HRIS, "Supporting")
+' aac rel: source="P_RISK_007"; target="SYS_HRIS"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_STRATEGY_002, SYS_HRIS, "Supporting")
+' aac rel: source="P_STRATEGY_002"; target="SYS_HRIS"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_STRATEGY_003, SYS_HRIS, "Primary")
+' aac rel: source="P_STRATEGY_003"; target="SYS_HRIS"; label="Primary"; relation="process_uses_system"; role="Primary"
+Rel(P_TECH_017, SYS_HRIS, "Supporting")
+' aac rel: source="P_TECH_017"; target="SYS_HRIS"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_COMPLIANCE_009, CAP_CORP_02, "supports")
+' aac rel: source="P_COMPLIANCE_009"; target="CAP_CORP_02"; label="supports"; relation="process_supports_capability"
+Rel(P_FINANCE_004, CAP_CORP_07, "supports")
+' aac rel: source="P_FINANCE_004"; target="CAP_CORP_07"; label="supports"; relation="process_supports_capability"
+Rel(P_INFOSEC_005, CAP_CORP_01, "supports")
+' aac rel: source="P_INFOSEC_005"; target="CAP_CORP_01"; label="supports"; relation="process_supports_capability"
+Rel(P_INFOSEC_006, CAP_FACILITY_01, "supports")
+' aac rel: source="P_INFOSEC_006"; target="CAP_FACILITY_01"; label="supports"; relation="process_supports_capability"
+Rel(P_INFOSEC_014, CAP_SEC_07, "supports")
+' aac rel: source="P_INFOSEC_014"; target="CAP_SEC_07"; label="supports"; relation="process_supports_capability"
+Rel(P_RISK_007, CAP_RGOV_11, "supports")
+' aac rel: source="P_RISK_007"; target="CAP_RGOV_11"; label="supports"; relation="process_supports_capability"
+Rel(P_STRATEGY_002, CAP_CORP_05, "supports")
+' aac rel: source="P_STRATEGY_002"; target="CAP_CORP_05"; label="supports"; relation="process_supports_capability"
+Rel(P_STRATEGY_003, CAP_CORP_06, "supports")
+' aac rel: source="P_STRATEGY_003"; target="CAP_CORP_06"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_017, CAP_TECH_07_02, "supports")
+' aac rel: source="P_TECH_017"; target="CAP_TECH_07_02"; label="supports"; relation="process_supports_capability"
 
 SHOW_LEGEND()
 @enduml

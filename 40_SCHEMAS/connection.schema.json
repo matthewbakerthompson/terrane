@@ -69,6 +69,15 @@
             "both"
           ],
           "description": "Which end is a data store, a component type drawn as a cylinder, where the kind is a way into one (target), out of one (source) or between two (both): the chooser offers it first there."
+        },
+        "core_access": {
+          "enum": [
+            "Published",
+            "Classic",
+            "Internal",
+            "Modification"
+          ],
+          "description": "How a connection of this kind reaches into a packaged core tagged clean-core: a published interface, a classic one the vendor still supports, its internals, or by modifying it. SAP's clean-core levels A to D. The last two are reported."
         }
       }
     },
@@ -139,6 +148,15 @@
               "both"
             ],
             "description": "Which end is a data store, a component type drawn as a cylinder, where the kind is a way into one (target), out of one (source) or between two (both): the chooser offers it first there."
+          },
+          "core_access": {
+            "enum": [
+              "Published",
+              "Classic",
+              "Internal",
+              "Modification"
+            ],
+            "description": "How a connection of this kind reaches into a packaged core tagged clean-core: a published interface, a classic one the vendor still supports, its internals, or by modifying it. SAP's clean-core levels A to D. The last two are reported."
           }
         }
       }

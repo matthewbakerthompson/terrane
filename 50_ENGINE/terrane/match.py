@@ -702,9 +702,11 @@ def _written(name: str) -> Set[str]:
 
 
 def _place(model: Any, type_name: str, record: Mapping[str, Any], field: str) -> str:
+    from .rollup import value_of
     from .schema import ENTITY_TYPES
 
-    value = str(record.get(field) or "")
+    # A capability's business domain is its parent's when it names none.
+    value = str(value_of(model, dict(record, _type=type_name), field) or "")
     spec = next((f for f in ENTITY_TYPES[type_name].fields if f.name == field), None)
     if value and spec is not None and spec.ref:
         found = model.get(spec.ref, value)
@@ -740,7 +742,10 @@ def _reading(model: Any, type_name: str, a: Mapping[str, Any], b: Mapping[str, A
         return {"reading": "copy", "copy": "recovery" if differ & RECOVERY else "letter"}
     held = {f.name for f in ENTITY_TYPES[type_name].fields}
     for field in PLACES:
-        if field not in held or not a.get(field) or not b.get(field) or str(a[field]) == str(b[field]):
+        if field not in held:
+            continue
+        va, vb = _place(model, type_name, a, field), _place(model, type_name, b, field)
+        if not va or not vb or va == vb:
             continue
         return {"reading": "elsewhere", "place": field,
                 "places": [_place(model, type_name, a, field), _place(model, type_name, b, field)]}

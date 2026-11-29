@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="910.1" viewBox="0 0 1100 910.1" font-family="Geist, system-ui, sans-serif" data-layout="elk">
+<title>Employee master record — Where It Lives and Who Uses It</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g class="head"><text x="28" y="52" font-size="24" font-weight="600" fill="#101828">Employee master record — Where It Lives and Who Uses It</text>
+<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   8 nodes · 8 edges</text>
+<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One data asset in full: the system that masters it, the systems that read or write it, the processes that use it, the controls that govern it and the policies it is subject</text>
+<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">to. The page a privacy or audit question starts from.</text>
+<line x1="28" y1="112" x2="1072" y2="112" stroke="#d2dae5" stroke-width="1"/></g>
+<g class="drawing" transform="translate(218.53 99.05)">
+<g class="boundary" data-id="grp::Data Asset">
+<rect x="429.9" y="196.7" width="222.6" height="136.6" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="471.9" y="214.1" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Data Asset</text>
+</g>
+<g class="boundary" data-id="grp::System">
+<rect x="10.45" y="24.45" width="221.1" height="647.1" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="40.25" y="41.86" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
+</g>
+<g class="edge" data-id="e0::SYS-HRIS::DA-EMPLOYEE-MASTER">
+<title>masters</title>
+<path d="M206 72.67 L234.94 73 A10 10 0 0 0 235.06 73 L312.1 73 L371.2 73 A10 10 0 0 1 381.2 83 L381.2 220.13 A10 10 0 0 0 391.07 230.13 L407.14 230.33 A10 10 0 0 0 407.26 230.33 L445.2 230.33 A1 1 0 0 1 446.2 231.33 L446.2 231.33 A1 1 0 0 0 447.2 232.33 L452.68 232.33" fill="none" stroke="#7b8798" stroke-width="1.6" stroke-dasharray="6 3"/>
+<path d="M456.2 232.33 L446.63 237.12 L446.63 227.55 Z" fill="#7b8798"/>
+</g>
+<g class="edge" data-id="e1::SYS-AWARENESS::DA-EMPLOYEE-MASTER">
+<title>Read</title>
+<path d="M206 172 L235 172 L351.2 172 A10 10 0 0 1 361.2 182 L361.2 240.07 A10 10 0 0 0 371.13 250.07 L407.16 250.33 A10 10 0 0 0 407.24 250.33 L445.87 250.33 A0.33 0.33 0 0 1 446.2 250.67 L446.2 250.67 A0.33 0.33 0 0 0 446.53 251 L452.68 251" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M456.2 251 L446.63 255.78 L446.63 246.22 Z" fill="#7b8798"/>
+</g>
+<g class="edge-label" data-edge="e1::SYS-AWARENESS::DA-EMPLOYEE-MASTER">
+<rect x="297.06" y="178.5" width="30.09" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
+<text x="312.1" y="190.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Read</text>
+</g>
+<g class="edge" data-id="e2::SYS-COMMS::DA-EMPLOYEE-MASTER">
+<title>Read</title>
+<path d="M206 436 L235 436 L361.2 436 A10 10 0 0 0 371.2 426 L371.2 290.09 A10 10 0 0 1 381.29 280.09 L407.15 280.33 A10 10 0 0 0 407.25 280.33 L445.53 280.33 A0.67 0.67 0 0 0 446.2 279.67 L446.2 279.67 A0.67 0.67 0 0 1 446.87 279 L452.68 279" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M456.2 279 L446.63 283.79 L446.63 274.21 Z" fill="#7b8798"/>
+</g>
+<g class="edge-label" data-edge="e2::SYS-COMMS::DA-EMPLOYEE-MASTER">
+<rect x="297.06" y="442.5" width="30.09" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
+<text x="312.1" y="454.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Read</text>
+</g>
+<g class="edge" data-id="e3::SYS-HRIS::DA-EMPLOYEE-MASTER">
+<title>ReadWrite</title>
+<path d="M206 95.33 L234.94 95 A10 10 0 0 1 235.06 95 L361.2 95 A10 10 0 0 1 371.2 105 L371.2 230.09 A10 10 0 0 0 381.11 240.09 L407.15 240.33 A10 10 0 0 0 407.25 240.33 L445.53 240.33 A0.67 0.67 0 0 1 446.2 241 L446.2 241 A0.67 0.67 0 0 0 446.87 241.67 L452.68 241.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M456.2 241.67 L446.63 246.45 L446.63 236.88 Z" fill="#7b8798"/>
+</g>
+<g class="edge-label" data-edge="e3::SYS-HRIS::DA-EMPLOYEE-MASTER">
+<rect x="284.71" y="101.5" width="54.78" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
+<text x="312.1" y="113.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">ReadWrite</text>
+</g>
+<g class="edge" data-id="e4::SYS-IAM::DA-EMPLOYEE-MASTER">
+<title>Read</title>
+<path d="M206 524 L235 524 L371.2 524 A10 10 0 0 0 381.2 514 L381.2 300.13 A10 10 0 0 1 391.33 290.13 L407.14 290.33 A10 10 0 0 0 407.26 290.33 L445.2 290.33 A1 1 0 0 0 446.2 289.33 L446.2 289.33 A1 1 0 0 1 447.2 288.33 L452.68 288.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M456.2 288.33 L446.63 293.12 L446.63 283.55 Z" fill="#7b8798"/>
+</g>
+<g class="edge-label" data-edge="e4::SYS-IAM::DA-EMPLOYEE-MASTER">
+<rect x="297.06" y="530.5" width="30.09" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
+<text x="312.1" y="542.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Read</text>
+</g>
+<g class="edge" data-id="e5::SYS-IWMS::DA-EMPLOYEE-MASTER">
+<title>Read</title>
+<path d="M206 612 L235 612 L381.2 612 A10 10 0 0 0 391.2 602 L391.2 308 A7.84 7.84 0 0 1 399.2 300.17 L407.1 300.33 A10 10 0 0 0 407.3 300.33 L444.87 300.33 A1.33 1.33 0 0 0 446.2 299 L446.2 299 A1.33 1.33 0 0 1 447.53 297.67 L452.68 297.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M456.2 297.67 L446.63 302.45 L446.63 292.88 Z" fill="#7b8798"/>
+</g>
+<g class="edge-label" data-edge="e5::SYS-IWMS::DA-EMPLOYEE-MASTER">
+<rect x="297.06" y="618.5" width="30.09" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
+<text x="312.1" y="630.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Read</text>
+</g>
+<g class="edge" data-id="e6::SYS-LMS::DA-EMPLOYEE-MASTER">
+<title>Read</title>
+<path d="M206 260 L234.99 260 A10 10 0 0 1 235.01 260 L407.19 260.33 A10 10 0 0 0 407.21 260.33 L452.68 260.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M456.2 260.33 L446.63 265.12 L446.63 255.55 Z" fill="#7b8798"/>
+</g>
+<g class="edge-label" data-edge="e6::SYS-LMS::DA-EMPLOYEE-MASTER">
+<rect x="297.06" y="266.5" width="30.09" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
+<text x="312.1" y="278.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Read</text>
+</g>
+<g class="edge" data-id="e7::SYS-PACS::DA-EMPLOYEE-MASTER">
+<title>Read</title>
+<path d="M206 348 L235 348 L351.2 348 A10 10 0 0 0 361.2 338 L361.2 280.07 A10 10 0 0 1 371.27 270.07 L407.16 270.33 A10 10 0 0 0 407.24 270.33 L445.87 270.33 A0.33 0.33 0 0 0 446.2 270 L446.2 270 A0.33 0.33 0 0 1 446.53 269.67 L452.68 269.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M456.2 269.67 L446.63 274.45 L446.63 264.88 Z" fill="#7b8798"/>
+</g>
+<g class="edge-label" data-edge="e7::SYS-PACS::DA-EMPLOYEE-MASTER">
+<rect x="297.06" y="354.5" width="30.09" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
+<text x="312.1" y="366.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Read</text>
+</g>
+<g class="node" data-id="DA-EMPLOYEE-MASTER" data-type="data_assets">
+<title>Employee master record</title>
+<path d="M456.2 227.2 Q464.7 223 498.7 223 L583.7 223 Q617.7 223 626.2 227.2 L626.2 302.8 Q617.7 307 583.7 307 L498.7 307 Q464.7 307 456.2 302.8 Z" fill="#70c9a7" stroke="#047857" stroke-width="2.6"/>
+<text x="537.2" y="263.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Employee master</text>
+<text x="537.2" y="275.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">record</text>
+<svg x="608.2" y="228" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#047857" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
+</g>
+<g class="node" data-id="SYS-AWARENESS" data-type="systems">
+<title>Security awareness and phishing simulation</title>
+<rect x="36" y="138" width="170" height="68" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.1"/>
+<text x="117" y="164.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Security awareness</text>
+<text x="117" y="176.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">and phishing</text>
+<text x="117" y="188.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">simulation</text>
+<svg x="188" y="143" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
+</g>
+<g class="node" data-id="SYS-COMMS" data-type="systems">
+<title>Corporate communications publishing</title>
+<rect x="36" y="402" width="170" height="68" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.1"/>
+<text x="117" y="428.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Corporate</text>
+<text x="117" y="440.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">communications</text>
+<text x="117" y="452.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">publishing</text>
+<svg x="188" y="407" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
+</g>
+<g class="node" data-id="SYS-HRIS" data-type="systems">
+<title>Human resources information system</title>
+<rect x="36" y="50" width="170" height="68" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.1"/>
+<text x="117" y="82.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Human resources</text>
+<text x="117" y="94.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">information system</text>
+<svg x="188" y="55" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
+</g>
+<g class="node" data-id="SYS-IAM" data-type="systems">
+<title>Identity and access management</title>
+<rect x="36" y="490" width="170" height="68" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.1"/>
+<text x="117" y="522.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Identity and access</text>
+<text x="117" y="534.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">management</text>
+<svg x="188" y="495" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
+</g>
+<g class="node" data-id="SYS-IWMS" data-type="systems">
+<title>Integrated workplace management system</title>
+<rect x="36" y="578" width="170" height="68" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.1"/>
+<text x="117" y="610.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Integrated workplace</text>
+<text x="117" y="622.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">management system</text>
+<svg x="188" y="583" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
+</g>
+<g class="node" data-id="SYS-LMS" data-type="systems">
+<title>Learning management system</title>
+<rect x="36" y="226" width="170" height="68" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.1"/>
+<text x="117" y="258.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Learning</text>
+<text x="117" y="270.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">management system</text>
+<svg x="188" y="231" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
+</g>
+<g class="node" data-id="SYS-PACS" data-type="systems">
+<title>Physical access control system</title>
+<rect x="36" y="314" width="170" height="68" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.1"/>
+<text x="117" y="346.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Physical access</text>
+<text x="117" y="358.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">control system</text>
+<svg x="188" y="319" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
+</g>
+</g>
+<g class="foot"><line x1="28" y1="786.1" x2="1072" y2="786.1" stroke="#d2dae5" stroke-width="1"/>
+<text x="28" y="810.1" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">TYPE</text>
+<g transform="translate(67.2 799.1)" fill="#a7f3d0" stroke="#047857" stroke-width="1.4"><path d="M3 1h14c1.5 0 2 1 2 2v8c0 1-.5 2-2 2H3c-1.5 0-2-1-2-2V3c0-1 .5-2 2-2z"/></g>
+<text x="93.2" y="810.1" font-size="12" font-weight="400" fill="#343d50">data asset · 1</text>
+<g transform="translate(181.3 799.1)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
+<text x="207.3" y="810.1" font-size="12" font-weight="400" fill="#343d50">system · 7</text>
+<text x="28" y="832.1" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">CLASSIFICATION</text>
+<g transform="translate(130.2 821.1)" fill="#70c9a7" stroke="#047857" stroke-width="2.6"><path d="M3 1h14c1.5 0 2 1 2 2v8c0 1-.5 2-2 2H3c-1.5 0-2-1-2-2V3c0-1 .5-2 2-2z"/></g>
+<text x="156.2" y="832.1" font-size="12" font-weight="400" fill="#343d50">Restricted · 1</text>
+<g transform="translate(243.85 821.1)" fill="#a7f3d0" stroke="#047857" stroke-width="1.1"><path d="M3 1h14c1.5 0 2 1 2 2v8c0 1-.5 2-2 2H3c-1.5 0-2-1-2-2V3c0-1 .5-2 2-2z"/></g>
+<text x="269.85" y="832.1" font-size="12" font-weight="400" fill="#343d50">not recorded · 7</text>
+<text x="28" y="854.1" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">LINES</text>
+<g transform="translate(73.5 843.1)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6" stroke-dasharray="6 3"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="99.5" y="854.1" font-size="12" font-weight="400" fill="#343d50">masters</text>
+<g transform="translate(161.76 843.1)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="187.76" y="854.1" font-size="12" font-weight="400" fill="#343d50">reads / writes</text>
+<text x="28" y="888.1" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · data-asset-context--da-employee-master · edit the model, not the picture</text></g>
+</svg>

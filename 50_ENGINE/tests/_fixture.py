@@ -26,7 +26,7 @@ EXAMPLE_CSV = REPO / "90_EXAMPLE" / "csv"
 
 #: Folders a sandbox needs to behave like the real repository.
 _COPIED = (
-    "20_ARCHETYPES", "24_CONNECTIONS", "25_COMPONENTS", "26_BLOCKS", "27_PATTERNS", "28_MODULES", "29_TYPES", "30_VIEWS",
+    "20_ARCHETYPES", "22_FRAMEWORKS", "24_CONNECTIONS", "25_COMPONENTS", "26_BLOCKS", "27_PATTERNS", "28_MODULES", "29_TYPES", "30_VIEWS",
     "50_ENGINE", "90_EXAMPLE",
 )
 
@@ -35,7 +35,7 @@ _COPIED = (
 #: turned a two-minute suite into one that did not finish. The second example
 #: estate is read where it lies (`test_second_estate.py`), so no sandbox
 #: carries a copy of it.
-_SKIP = shutil.ignore_patterns("node_modules", "__pycache__", "*.pyc", "site", "thurman-health")
+_SKIP = shutil.ignore_patterns("node_modules", "__pycache__", "*.pyc", "site", "thurman-health", "halbrook-flow")
 
 
 def laid_on(fixture: dict) -> tuple:

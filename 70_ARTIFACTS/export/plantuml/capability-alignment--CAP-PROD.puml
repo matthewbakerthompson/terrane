@@ -1,9 +1,9 @@
 @startuml
-' Product Management & Pricing — Frameworks, Controls, Systems
+' Product Management — Frameworks, Controls, Systems
 ' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
 !include <C4/C4_Deployment>
 
-title Product Management & Pricing — Frameworks, Controls, Systems
+title Product Management — Frameworks, Controls, Systems
 
 AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
 AddElementTag("controls", $bgColor="#fca5a5", $borderColor="#b91c1c", $fontColor="#0f172a", $legendText="control")
@@ -12,18 +12,18 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_PROD_02, "Pricing, Fee & APR Management", "Set and maintain rate, fee, and pricing structures across products.", $tags="capabilities")
-  ' aac CAP_PROD_02: company_domain="Products"
-  System(CAP_PROD_01, "Product Design & Configuration", "Define product features, eligibility, and operating parameters.", $tags="capabilities")
-  ' aac CAP_PROD_01: company_domain="Products"
-  System(CAP_PROD_05, "Product Lifecycle & Retirement", "Launch, amend, sunset, and migrate products through their lifecycle.", $tags="capabilities")
-  ' aac CAP_PROD_05: company_domain="Products"
-  System(CAP_PROD, "Product Management & Pricing", "Product Management & Pricing. Level 0 enterprise capability domain (Direct tier).", $tags="capabilities")
+  System(CAP_PROD_01, "Product Design", "Define product features, eligibility, and operating parameters.", $tags="capabilities")
+  ' aac CAP_PROD_01: company_domain=""
+  System(CAP_PROD_05, "Product Lifecycle Management", "Launch, amend, sunset, and migrate products through their lifecycle.", $tags="capabilities")
+  ' aac CAP_PROD_05: company_domain=""
+  System(CAP_PROD, "Product Management", "The ability to design, price, launch and retire the card, loan and deposit products the issuer offers, and the terms that come with them.", $tags="capabilities")
   ' aac CAP_PROD: company_domain="Products"
+  System(CAP_PROD_02, "Product Pricing", "Set and maintain rate, fee, and pricing structures across products.", $tags="capabilities")
+  ' aac CAP_PROD_02: company_domain=""
+  System(CAP_PROD_03, "Product Terms Management", "Author, version, and control cardholder agreements and disclosures.", $tags="capabilities")
+  ' aac CAP_PROD_03: company_domain=""
   System(CAP_PROD_04, "Rewards Program Design", "Define earn, accrual, and redemption economics for rewards programs.", $tags="capabilities")
-  ' aac CAP_PROD_04: company_domain="Products"
-  System(CAP_PROD_03, "Terms & Disclosure Management", "Author, version, and control cardholder agreements and disclosures.", $tags="capabilities")
-  ' aac CAP_PROD_03: company_domain="Products"
+  ' aac CAP_PROD_04: company_domain=""
 }
 Boundary(b_Control, "Control") {
   System(CTL_MKT_REVIEW, "Marketing material compliance review", "No creative or offer reaches market without documented compliance sign-off.", $tags="controls")
@@ -51,9 +51,9 @@ Boundary(b_System, "System") {
   System(SYS_CORE_LEDGER, "Core Card Ledger", "The mainframe card ledger holding balances, limits, postings and interest. Everything else in the estate is downstream of this.", $tags="systems")
   ' aac SYS_CORE_LEDGER: company_domain="Card Issuing"; hosting="On-prem"
   System(SYS_DOC, "Document management and archive", "Document generation, management, and archive.", $tags="systems")
-  ' aac SYS_DOC: company_domain=""
+  ' aac SYS_DOC: company_domain="Enterprise Platform"
   System(SYS_REWARDS, "Rewards ledger", "Rewards accrual ledger and redemption.", $tags="systems")
-  ' aac SYS_REWARDS: company_domain=""
+  ' aac SYS_REWARDS: company_domain="Card Issuing"
 }
 
 Rel(CAP_PROD_01, CAP_PROD, "part of")

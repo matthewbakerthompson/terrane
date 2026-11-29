@@ -10,7 +10,7 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_MERCH_06{{"Merchant Monitoring &<br/>Exposure Management"}}
+    CAP_MERCH_06{{"Merchant Exposure<br/>Monitoring"}}
   end
 
   subgraph grp_Control["Control"]

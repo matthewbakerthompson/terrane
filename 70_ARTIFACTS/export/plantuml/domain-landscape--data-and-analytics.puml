@@ -17,12 +17,18 @@ Boundary(b_Card_Issuing, "Card Issuing") {
   ' aac SYS_CORE_LEDGER: company_domain="Card Issuing"; hosting="On-prem"
 }
 Boundary(b_Data_and_Analytics, "Data and Analytics") {
+  System(SYS_CREDIT_DATA, "Credit data and decisioning environment", "Credit data, analytics, and decisioning environment. Built with Snowflake Data Cloud.", $tags="systems")
+  ' aac SYS_CREDIT_DATA: company_domain="Data and Analytics"; technology="Snowflake Data Cloud"
   System(SYS_CUST360_PIPELINE, "Customer 360 Pipeline", "Ingestion and curation jobs building Customer 360. Built with Snowflake Data Cloud +1.", $tags="systems")
   ' aac SYS_CUST360_PIPELINE: company_domain="Data and Analytics"; hosting="Azure"; technology="Snowflake Data Cloud +1"
   System_Ext(SYS_CUST360_SEMANTIC, "Customer 360 Semantic Layer", "Governed models and metrics exposed to analysts for Customer 360. Built with Snowflake Data Cloud.", $tags="systems")
   ' aac SYS_CUST360_SEMANTIC: company_domain="Data and Analytics"; hosting="SaaS"; technology="Snowflake Data Cloud"
   System(SYS_DATA_INGEST, "Enterprise Data Ingestion Hub", "Landing zone and ingestion orchestration for inbound file and event feeds before they reach the warehouse. Built with Service Bus · Snowflake Data Cloud.", $tags="systems")
   ' aac SYS_DATA_INGEST: company_domain="Data and Analytics"; hosting="Azure"; technology="Service Bus · Snowflake Data Cloud"
+  System(SYS_CATALOG, "Governance catalog", "Governance catalog and metadata system of record. Built with Collibra Data Intelligence.", $tags="systems")
+  ' aac SYS_CATALOG: company_domain="Data and Analytics"; technology="Collibra Data Intelligence"
+  System(SYS_MODEL, "Model platform", "Model development, deployment, and monitoring.", $tags="systems")
+  ' aac SYS_MODEL: company_domain="Data and Analytics"
 }
 Boundary(b_Lending, "Lending") {
   System(SYS_LENDING_WORKER, "Installment Lending Async Worker", "Consumes Installment Lending domain events and drives long-running work. Built with EKS · MSK.", $tags="systems")
@@ -40,12 +46,6 @@ Boundary(b_Servicing, "Servicing") {
   System_Ext(SYS_DISPUTES_SAAS, "Pega Smart Dispute", "Dispute Management Platform, provided by Pegasystems and running in the vendor tenancy. Built with Pegasystems.", $tags="systems")
   ' aac SYS_DISPUTES_SAAS: company_domain="Servicing"; hosting="SaaS"; technology="Pegasystems"
 }
-System(SYS_CREDIT_DATA, "Credit data and decisioning environment", "Credit data, analytics, and decisioning environment. Built with Snowflake Data Cloud.", $tags="systems")
-' aac SYS_CREDIT_DATA: company_domain=""; technology="Snowflake Data Cloud"
-System(SYS_CATALOG, "Governance catalog", "Governance catalog and metadata system of record. Built with Collibra Data Intelligence.", $tags="systems")
-' aac SYS_CATALOG: company_domain=""; technology="Collibra Data Intelligence"
-System(SYS_MODEL, "Model platform", "Model development, deployment, and monitoring.", $tags="systems")
-' aac SYS_MODEL: company_domain=""
 
 Rel(SYS_DATA_INGEST, SYS_MODEL, "Enterprise Data Platform to Model Platform", "SQL", $tags="pipeline-load")
 ' aac rel: source="SYS_DATA_INGEST"; target="SYS_MODEL"; label="Enterprise Data Platform to Model Platform"; interface_id="INT-INGEST-MODEL"; kind="pipeline-load"; integration_style="Batch"; auth_method="ManagedIdentity"; frequency="Daily"; direction="Outbound"; patterns="analytics-landing-zone;governed-model-lifecycle"

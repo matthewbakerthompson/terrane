@@ -12,8 +12,10 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_PAY_02, "Clearing & Transaction Posting", "Receive clearing files and post transactions to accounts.", $tags="capabilities")
-  ' aac CAP_PAY_02: company_domain="Servicing"
+  System(CAP_PAY_02, "Card Clearing", "Receive and validate the card networks' clearing files.", $tags="capabilities")
+  ' aac CAP_PAY_02: company_domain=""
+  System(CAP_PAY_08, "Card Transaction Posting", "Post cleared transactions to accounts, on the day they clear.", $tags="capabilities")
+  ' aac CAP_PAY_08: company_domain=""
 }
 Boundary(b_Control, "Control") {
   System(CTL_DAILY_RECON, "Daily settlement and clearing reconciliation", "Network settlement, clearing files, and interchange postings reconcile to network totals daily; unreconciled variances stop downstream posting.", $tags="controls")
@@ -48,6 +50,8 @@ Rel(P_PAYMENTS_002, CTL_DAILY_RECON, "governed by")
 ' aac rel: source="P_PAYMENTS_002"; target="CTL_DAILY_RECON"; label="governed by"; relation="process_governed_by_control"
 Rel(P_PAYMENTS_002, CAP_PAY_02, "supports")
 ' aac rel: source="P_PAYMENTS_002"; target="CAP_PAY_02"; label="supports"; relation="process_supports_capability"
+Rel(P_PAYMENTS_002, CAP_PAY_08, "supports")
+' aac rel: source="P_PAYMENTS_002"; target="CAP_PAY_08"; label="supports"; relation="process_supports_capability"
 
 SHOW_LEGEND()
 @enduml

@@ -10,7 +10,7 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_SERV_09{{"Retention, Product Change<br/>& Account Closure"}}
+    CAP_SERV_10{{"Account Product Change"}}
   end
 
   subgraph grp_Control["Control"]
@@ -42,14 +42,14 @@ flowchart LR
   P_SERVICING_013 -->|"Supporting"| SYS_CARD_FULFILL
   P_SERVICING_013 -->|"Read"| DA_CUSTOMER_PROFILE
   P_SERVICING_013 -->|"governed by"| CTL_NOTICE_CONTENT
-  P_SERVICING_013 -->|"supports"| CAP_SERV_09
+  P_SERVICING_013 -->|"supports"| CAP_SERV_10
 
   classDef s_capabilities__capabilities fill:#ddd6fe,stroke:#6d28d9,color:#0f172a,stroke-width:1.4px;
   classDef s_controls__controls fill:#fca5a5,stroke:#b91c1c,color:#0f172a,stroke-width:1.4px;
   classDef s_data_assets__data_assets fill:#a7f3d0,stroke:#047857,color:#0f172a,stroke-width:1.4px;
   classDef s_processes__processes fill:#bae6fd,stroke:#0369a1,color:#0f172a,stroke-width:1.4px;
   classDef s_systems__systems fill:#c7d6ff,stroke:#4338ca,color:#0f172a,stroke-width:1.4px;
-  class CAP_SERV_09 s_capabilities__capabilities;
+  class CAP_SERV_10 s_capabilities__capabilities;
   class CTL_NOTICE_CONTENT s_controls__controls;
   class DA_CUSTOMER_PROFILE s_data_assets__data_assets;
   class P_SERVICING_013 s_processes__processes;

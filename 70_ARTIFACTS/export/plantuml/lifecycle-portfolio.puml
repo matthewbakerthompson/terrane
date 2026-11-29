@@ -21,91 +21,117 @@ AddRelTag("sign-on-federation", $legendText="Sign-on federation")
 
 Boundary(b_Proposed, "Proposed") {
   System(SYS_APPFRAUD, "Application fraud screening", "Application fraud and identity risk screening.", $tags="systems")
-  ' aac SYS_APPFRAUD: company_domain=""
+  ' aac SYS_APPFRAUD: company_domain="Risk and Compliance"
   System_Ext(SYS_ARCHREPO, "Architecture repository", "Architecture models, standards, decisions, and the application inventory. Built with SaaS.", $tags="systems")
-  ' aac SYS_ARCHREPO: company_domain=""; hosting="SaaS"; technology="SaaS"
+  ' aac SYS_ARCHREPO: company_domain="Enterprise Platform"; hosting="SaaS"; technology="SaaS"
+  System(SYS_BACKUP, "Backup and recovery", "Backup and recovery: takes immutable, isolated copies of systems and data on a schedule, and restores them to a chosen point in time after an outage or a cyberattack.", $tags="systems")
+  ' aac SYS_BACKUP: company_domain="Enterprise Platform"
   System(SYS_BROKER_GW, "Brokered deposit settlement gateway", "Exchanges brokered CD issuance, allocation and position files with the broker-dealers and the depository.", $tags="systems")
-  ' aac SYS_BROKER_GW: company_domain=""
+  ' aac SYS_BROKER_GW: company_domain="Deposits"
   System(SYS_MARKETING, "Campaign management", "Campaign management and execution.", $tags="systems")
-  ' aac SYS_MARKETING: company_domain=""
+  ' aac SYS_MARKETING: company_domain="Marketing"
   System_Ext(SYS_CARD_FULFILL, "Card production and fulfillment", "Card production, personalization, and fulfillment. Built with external.", $tags="systems")
-  ' aac SYS_CARD_FULFILL: company_domain=""; hosting="External"; technology="external"
+  ' aac SYS_CARD_FULFILL: company_domain="Card Issuing"; hosting="External"; technology="external"
   System(SYS_MOBILE, "Cardholder mobile application", "Cardholder mobile self-service.", $tags="systems")
-  ' aac SYS_MOBILE: company_domain=""
+  ' aac SYS_MOBILE: company_domain="Servicing"
+  System(SYS_CLOUD, "Cloud landing zone", "Cloud landing zone: the accounts, networks and guardrails the issuer's workloads are deployed into, provisioned from infrastructure-as-code with tagging, backup and logging in place.", $tags="systems")
+  ' aac SYS_CLOUD: company_domain="Enterprise Platform"
   System(SYS_CONTACT, "Contact center platform", "Contact center routing, voice, and digital channels.", $tags="systems")
-  ' aac SYS_CONTACT: company_domain=""
+  ' aac SYS_CONTACT: company_domain="Servicing"
+  System(SYS_COMMS, "Corporate communications publishing", "Corporate communications publishing: the employee intranet, the external newsroom and the hand-off to the press release wire service, with the review and approval trail behind each release.", $tags="systems")
+  ' aac SYS_COMMS: company_domain="Enterprise Platform"
   System(SYS_BUREAU_GW, "Credit bureau gateway", "Credit bureau furnishing and consumer dispute exchange.", $tags="systems")
-  ' aac SYS_BUREAU_GW: company_domain=""
+  ' aac SYS_BUREAU_GW: company_domain="Collections"
   System(SYS_CREDIT_DATA, "Credit data and decisioning environment", "Credit data, analytics, and decisioning environment. Built with Snowflake Data Cloud.", $tags="systems")
-  ' aac SYS_CREDIT_DATA: company_domain=""; technology="Snowflake Data Cloud"
+  ' aac SYS_CREDIT_DATA: company_domain="Data and Analytics"; technology="Snowflake Data Cloud"
   System_Ext(SYS_DEALER_PORTAL, "Dealer portal", "Where dealers submit applications, see decisions and stipulations, upload contracts, and track funding and reserve. Built with SaaS.", $tags="systems")
-  ' aac SYS_DEALER_PORTAL: company_domain=""; hosting="SaaS"; technology="SaaS"
+  ' aac SYS_DEALER_PORTAL: company_domain="Lending"; hosting="SaaS"; technology="SaaS"
   System(SYS_DEPOSIT, "Deposit platform", "System of record for CDs and savings: opening, interest accrual, maturities, early withdrawal and tax reporting.", $tags="systems")
-  ' aac SYS_DEPOSIT: company_domain=""
+  ' aac SYS_DEPOSIT: company_domain="Deposits"
   System(SYS_DOC, "Document management and archive", "Document generation, management, and archive.", $tags="systems")
-  ' aac SYS_DOC: company_domain=""
+  ' aac SYS_DOC: company_domain="Enterprise Platform"
   System(SYS_AML, "Financial crimes platform", "Sanctions screening, transaction monitoring, and case management.", $tags="systems")
-  ' aac SYS_AML: company_domain=""
+  ' aac SYS_AML: company_domain="Risk and Compliance"
   System(SYS_GL, "General ledger", "General ledger and financial accounting.", $tags="systems")
-  ' aac SYS_GL: company_domain=""
+  ' aac SYS_GL: company_domain="Finance"
   System(SYS_CATALOG, "Governance catalog", "Governance catalog and metadata system of record. Built with Collibra Data Intelligence.", $tags="systems")
-  ' aac SYS_CATALOG: company_domain=""; technology="Collibra Data Intelligence"
+  ' aac SYS_CATALOG: company_domain="Data and Analytics"; technology="Collibra Data Intelligence"
   System(SYS_GRC, "Governance, risk and compliance platform", "Policy, control, issue, and risk register management.", $tags="systems")
-  ' aac SYS_GRC: company_domain=""
+  ' aac SYS_GRC: company_domain="Risk and Compliance"
   System(SYS_HRIS, "Human resources information system", "Human resources information management.", $tags="systems")
-  ' aac SYS_HRIS: company_domain=""
+  ' aac SYS_HRIS: company_domain="Enterprise Platform"
   System(SYS_IAM, "Identity and access management", "Workforce identity, authentication, and access governance.", $tags="systems")
-  ' aac SYS_IAM: company_domain=""
+  ' aac SYS_IAM: company_domain="Enterprise Platform"
   System(SYS_KYC, "Identity verification", "Identity verification and customer identification program checks.", $tags="systems")
-  ' aac SYS_KYC: company_domain=""
+  ' aac SYS_KYC: company_domain="Risk and Compliance"
   System(SYS_LOS, "Indirect loan origination system", "Takes dealer applications, runs the credit decision and counteroffers, and carries the contract package to funding.", $tags="systems")
-  ' aac SYS_LOS: company_domain=""
+  ' aac SYS_LOS: company_domain="Lending"
   System(SYS_LOAN_SVC, "Installment loan servicing platform", "System of record for installment loans: boarding, billing, payment posting, payoff quotes, deferrals and ancillary product refunds.", $tags="systems")
-  ' aac SYS_LOAN_SVC: company_domain=""
+  ' aac SYS_LOAN_SVC: company_domain="Lending"
+  System(SYS_IWMS, "Integrated workplace management system", "Integrated workplace management system: holds the site and lease portfolio with each lease's critical dates, space and occupancy, and the planned and reactive maintenance work orders for every site.", $tags="systems")
+  ' aac SYS_IWMS: company_domain="Enterprise Platform"
   System_Ext(SYS_ITSM, "IT service management", "Incident, change, and service management. Built with SaaS.", $tags="systems")
-  ' aac SYS_ITSM: company_domain=""; hosting="SaaS"; technology="SaaS"
+  ' aac SYS_ITSM: company_domain="Enterprise Platform"; hosting="SaaS"; technology="SaaS"
   System(SYS_IVR, "IVR and self-service voice", "Interactive voice response and voice self-service.", $tags="systems")
-  ' aac SYS_IVR: company_domain=""
+  ' aac SYS_IVR: company_domain="Servicing"
+  System(SYS_KMS, "Key and certificate management", "Key and certificate management: generates and stores encryption keys in hardware security modules, rotates and retires them on their cryptoperiods, and issues and renews the TLS certificates services and partner connections present.", $tags="systems")
+  ' aac SYS_KMS: company_domain="Enterprise Platform"
+  System(SYS_LMS, "Learning management system", "Learning management system: assigns required and role-based courses by role, delivers and tracks them, and holds completion and certification records for audit and examination.", $tags="systems")
+  ' aac SYS_LMS: company_domain="Enterprise Platform"
   System_Ext(SYS_LEGAL_MATTER, "Legal matter management", "Tracks litigation, outside counsel, filings, judgments and legal placements. Built with SaaS.", $tags="systems")
-  ' aac SYS_LEGAL_MATTER: company_domain=""; hosting="SaaS"; technology="SaaS"
+  ' aac SYS_LEGAL_MATTER: company_domain="Collections"; hosting="SaaS"; technology="SaaS"
+  System(SYS_MDM, "Master data management hub", "Master data management: matches and merges party, product and reference code records from the source systems into golden records, queues conflicts for data stewards, and publishes the result to subscribing systems.", $tags="systems")
+  ' aac SYS_MDM: company_domain="Data and Analytics"
   System_Ext(SYS_MERCH_ACQ, "Merchant acquiring platform", "Processor platform for merchant boarding, clearing, settlement, reserves, fees and statements. Built with external.", $tags="systems")
-  ' aac SYS_MERCH_ACQ: company_domain=""; hosting="External"; technology="external"
+  ' aac SYS_MERCH_ACQ: company_domain="Payments"; hosting="External"; technology="external"
   System(SYS_MERCH_RISK, "Merchant risk monitoring", "Monitors merchant volume, chargeback ratios and exposure, and checks merchants against the networks' terminated-merchant file.", $tags="systems")
-  ' aac SYS_MERCH_RISK: company_domain=""
+  ' aac SYS_MERCH_RISK: company_domain="Risk and Compliance"
   System(SYS_MODEL, "Model platform", "Model development, deployment, and monitoring.", $tags="systems")
-  ' aac SYS_MODEL: company_domain=""
+  ' aac SYS_MODEL: company_domain="Data and Analytics"
+  System(SYS_NETSEC, "Network security policy management", "Network security policy management: holds the firewall and segmentation rule sets, checks each requested change for risk, and records the business owner and approval behind every rule.", $tags="systems")
+  ' aac SYS_NETSEC: company_domain="Enterprise Platform"
   System_Ext(SYS_OBSERV, "Observability platform", "Logs, metrics, traces, and production monitoring. Built with SaaS.", $tags="systems")
-  ' aac SYS_OBSERV: company_domain=""; hosting="SaaS"; technology="SaaS"
+  ' aac SYS_OBSERV: company_domain="Enterprise Platform"; hosting="SaaS"; technology="SaaS"
   System(SYS_ORIG_DECISION, "Originations decision engine", "Application processing and credit decision execution.", $tags="systems")
-  ' aac SYS_ORIG_DECISION: company_domain=""
+  ' aac SYS_ORIG_DECISION: company_domain="Card Issuing"
   System(SYS_DIALER, "Outbound contact platform", "Outbound dialer and contact campaign execution.", $tags="systems")
-  ' aac SYS_DIALER: company_domain=""
+  ' aac SYS_DIALER: company_domain="Collections"
+  System(SYS_CONFIG, "Patch and hardening management", "Patch and hardening management: deploys operating system and software patches to servers and endpoints, and checks their configuration against the approved hardening baselines. Not the configuration management database, which is part of IT service management.", $tags="systems")
+  ' aac SYS_CONFIG: company_domain="Enterprise Platform"
   System(SYS_PAYMENT_GW, "Payment capture gateway", "Payment capture across ACH, debit, lockbox, and wallet channels.", $tags="systems")
-  ' aac SYS_PAYMENT_GW: company_domain=""
+  ' aac SYS_PAYMENT_GW: company_domain="Payments"
+  System(SYS_PACS, "Physical access control system", "Physical access control system: issues badges, holds each badge's access levels by site and zone, controls the door readers, and logs every entry and alarm.", $tags="systems")
+  ' aac SYS_PACS: company_domain="Enterprise Platform"
   System(SYS_PROSPECT_DATA, "Prospect and marketing data services", "Prospect and marketing data services.", $tags="systems")
-  ' aac SYS_PROSPECT_DATA: company_domain=""
+  ' aac SYS_PROSPECT_DATA: company_domain="Marketing"
   System(SYS_RECON, "Reconciliation platform", "Automated reconciliation and exception management.", $tags="systems")
-  ' aac SYS_RECON: company_domain=""
+  ' aac SYS_RECON: company_domain="Finance"
   System_Ext(SYS_REMARKET, "Repossession and remarketing management", "Assigns repossession agents, tracks condition reports and notices, and runs auction and retail remarketing. Built with external.", $tags="systems")
-  ' aac SYS_REMARKET: company_domain=""; hosting="External"; technology="external"
+  ' aac SYS_REMARKET: company_domain="Collections"; hosting="External"; technology="external"
   System(SYS_REWARDS, "Rewards ledger", "Rewards accrual ledger and redemption.", $tags="systems")
-  ' aac SYS_REWARDS: company_domain=""
+  ' aac SYS_REWARDS: company_domain="Card Issuing"
+  System(SYS_AWARENESS, "Security awareness and phishing simulation", "Security awareness platform: delivers annual and role-based security training, runs simulated phishing campaigns, and reports completion, click and report rates by person and team.", $tags="systems")
+  ' aac SYS_AWARENESS: company_domain="Enterprise Platform"
   System(SYS_CLIENT_PORTAL, "Servicing client portal", "Client reporting, data exchange, and interaction.", $tags="systems")
-  ' aac SYS_CLIENT_PORTAL: company_domain=""
+  ' aac SYS_CLIENT_PORTAL: company_domain="Servicing"
   System_Ext(SYS_SCM, "Source control and CI/CD pipeline", "Source repositories, build, and deployment pipeline. Built with SaaS.", $tags="systems")
-  ' aac SYS_SCM: company_domain=""; hosting="SaaS"; technology="SaaS"
+  ' aac SYS_SCM: company_domain="Enterprise Platform"; hosting="SaaS"; technology="SaaS"
+  System(SYS_TECHCOST, "Technology cost management", "Technology cost management: maps spend from the general ledger, cloud bills, and vendor contracts to services and applications, and produces showback and chargeback by business line.", $tags="systems")
+  ' aac SYS_TECHCOST: company_domain="Enterprise Platform"
   System_Ext(SYS_TESTMGMT, "Test management and automation", "Test case management, automated test execution, and results. Built with SaaS.", $tags="systems")
-  ' aac SYS_TESTMGMT: company_domain=""; hosting="SaaS"; technology="SaaS"
+  ' aac SYS_TESTMGMT: company_domain="Enterprise Platform"; hosting="SaaS"; technology="SaaS"
   System_Ext(SYS_TITLE, "Title and lien management", "Electronic lien and title tracking across the titling states, title custody, and release on payoff. Built with external.", $tags="systems")
-  ' aac SYS_TITLE: company_domain=""; hosting="External"; technology="external"
+  ' aac SYS_TITLE: company_domain="Lending"; hosting="External"; technology="external"
   System(SYS_TOKEN, "Tokenization and credential management", "Token and credential lifecycle management.", $tags="systems")
-  ' aac SYS_TOKEN: company_domain=""
+  ' aac SYS_TOKEN: company_domain="Payments"
   System(SYS_FRAUD_DETECT, "Transaction fraud detection", "Real-time transaction fraud scoring and alerting.", $tags="systems")
-  ' aac SYS_FRAUD_DETECT: company_domain=""
+  ' aac SYS_FRAUD_DETECT: company_domain="Risk and Compliance"
   System(SYS_TREASURY, "Treasury management", "Treasury, funding, and liquidity management.", $tags="systems")
-  ' aac SYS_TREASURY: company_domain=""
+  ' aac SYS_TREASURY: company_domain="Finance"
+  System(SYS_VULN, "Vulnerability management", "Vulnerability management: scans servers, endpoints, network devices, containers and web applications for known vulnerabilities, rates each finding, and confirms closure on rescan.", $tags="systems")
+  ' aac SYS_VULN: company_domain="Enterprise Platform"
   System_Ext(SYS_WORKTRACK, "Work and change tracking", "Work item and change tracking. Built with SaaS.", $tags="systems")
-  ' aac SYS_WORKTRACK: company_domain=""; hosting="SaaS"; technology="SaaS"
+  ' aac SYS_WORKTRACK: company_domain="Enterprise Platform"; hosting="SaaS"; technology="SaaS"
 }
 Boundary(b_Planned, "Planned") {
   System_Ext(SYS_IDV_VENDOR, "Identity Document Verification", "Document and liveness verification, operated by Onfido in their own tenancy. Contractually pinned to EU processing; images are deleted at the vendor once the result is returned. Built with Onfido.", $tags="systems")

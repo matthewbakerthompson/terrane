@@ -771,6 +771,51 @@ spec:
 apiVersion: "backstage.io/v1alpha1"
 kind: "System"
 metadata:
+  name: "sys-auth-switch"
+  title: "Authorization Switch"
+  description: "Real-time card authorization switch connected to the scheme networks."
+  tags:
+    - "core"
+    - "criticality-high"
+    - "realtime"
+  annotations:
+    architecture-as-code/id: "SYS-AUTH-SWITCH"
+    servicenow.com/cmdb-ci-sys-id: "b2c3d4e5f6071829"
+spec:
+  owner: "org-payments"
+  lifecycle: "active"
+---
+apiVersion: "backstage.io/v1alpha1"
+kind: "System"
+metadata:
+  name: "sys-awareness"
+  title: "Security awareness and phishing simulation"
+  description: "Security awareness platform: delivers annual and role-based security training, runs simulated phishing campaigns, and reports completion, click and report rates by person and team."
+  tags:
+    - "criticality-medium"
+  annotations:
+    architecture-as-code/id: "SYS-AWARENESS"
+spec:
+  owner: "org-infosec"
+  lifecycle: "proposed"
+---
+apiVersion: "backstage.io/v1alpha1"
+kind: "System"
+metadata:
+  name: "sys-backup"
+  title: "Backup and recovery"
+  description: "Backup and recovery: takes immutable, isolated copies of systems and data on a schedule, and restores them to a chosen point in time after an outage or a cyberattack."
+  tags:
+    - "criticality-medium"
+  annotations:
+    architecture-as-code/id: "SYS-BACKUP"
+spec:
+  owner: "org-tech"
+  lifecycle: "proposed"
+---
+apiVersion: "backstage.io/v1alpha1"
+kind: "System"
+metadata:
   name: "sys-broker-gw"
   title: "Brokered deposit settlement gateway"
   description: "Exchanges brokered CD issuance, allocation and position files with the broker-dealers and the depository."
@@ -841,6 +886,48 @@ spec:
 apiVersion: "backstage.io/v1alpha1"
 kind: "System"
 metadata:
+  name: "sys-cloud"
+  title: "Cloud landing zone"
+  description: "Cloud landing zone: the accounts, networks and guardrails the issuer's workloads are deployed into, provisioned from infrastructure-as-code with tagging, backup and logging in place."
+  tags:
+    - "criticality-medium"
+  annotations:
+    architecture-as-code/id: "SYS-CLOUD"
+spec:
+  owner: "org-tech"
+  lifecycle: "proposed"
+---
+apiVersion: "backstage.io/v1alpha1"
+kind: "System"
+metadata:
+  name: "sys-comms"
+  title: "Corporate communications publishing"
+  description: "Corporate communications publishing: the employee intranet, the external newsroom and the hand-off to the press release wire service, with the review and approval trail behind each release."
+  tags:
+    - "criticality-medium"
+  annotations:
+    architecture-as-code/id: "SYS-COMMS"
+spec:
+  owner: "org-comms"
+  lifecycle: "proposed"
+---
+apiVersion: "backstage.io/v1alpha1"
+kind: "System"
+metadata:
+  name: "sys-config"
+  title: "Patch and hardening management"
+  description: "Patch and hardening management: deploys operating system and software patches to servers and endpoints, and checks their configuration against the approved hardening baselines. Not the configuration management database, which is part of IT service management."
+  tags:
+    - "criticality-medium"
+  annotations:
+    architecture-as-code/id: "SYS-CONFIG"
+spec:
+  owner: "org-tech"
+  lifecycle: "proposed"
+---
+apiVersion: "backstage.io/v1alpha1"
+kind: "System"
+metadata:
   name: "sys-contact"
   title: "Contact center platform"
   description: "Contact center routing, voice, and digital channels."
@@ -855,6 +942,41 @@ spec:
 apiVersion: "backstage.io/v1alpha1"
 kind: "System"
 metadata:
+  name: "sys-core-ledger"
+  title: "Core Card Ledger"
+  description: "The mainframe card ledger holding balances, limits, postings and interest. Everything else in the estate is downstream of this."
+  tags:
+    - "core"
+    - "criticality-high"
+    - "legacy"
+    - "mainframe"
+  annotations:
+    architecture-as-code/id: "SYS-CORE-LEDGER"
+    servicenow.com/cmdb-ci-sys-id: "a1b2c3d4e5f60718293a4b5c6d7e8f90"
+spec:
+  owner: "org-payments"
+  lifecycle: "active"
+---
+apiVersion: "backstage.io/v1alpha1"
+kind: "System"
+metadata:
+  name: "sys-credit-bureau"
+  title: "Experian Credit Bureau"
+  description: "External credit reference agency used for affordability and bureau search at application time. Reached over PrivateLink from the lending workload account.\n"
+  tags:
+    - "criticality-high"
+    - "external"
+    - "third-party"
+    - "vendor"
+  annotations:
+    architecture-as-code/id: "SYS-CREDIT-BUREAU"
+spec:
+  owner: "org-compliance"
+  lifecycle: "active"
+---
+apiVersion: "backstage.io/v1alpha1"
+kind: "System"
+metadata:
   name: "sys-credit-data"
   title: "Credit data and decisioning environment"
   description: "Credit data, analytics, and decisioning environment."
@@ -865,6 +987,40 @@ metadata:
 spec:
   owner: "org-credit"
   lifecycle: "proposed"
+---
+apiVersion: "backstage.io/v1alpha1"
+kind: "System"
+metadata:
+  name: "sys-crm"
+  title: "Dynamics 365 Customer Service"
+  description: "Contact center desktop and case management for servicing agents."
+  tags:
+    - "criticality-medium"
+    - "servicing"
+    - "vendor"
+  annotations:
+    architecture-as-code/id: "SYS-CRM"
+    servicenow.com/cmdb-ci-sys-id: "d4e5f60718293040"
+spec:
+  owner: "org-servicing"
+  lifecycle: "active"
+---
+apiVersion: "backstage.io/v1alpha1"
+kind: "System"
+metadata:
+  name: "sys-data-ingest"
+  title: "Enterprise Data Ingestion Hub"
+  description: "Landing zone and ingestion orchestration for inbound file and event feeds before they reach the warehouse."
+  tags:
+    - "criticality-medium"
+    - "data-platform"
+    - "ingestion"
+  annotations:
+    architecture-as-code/id: "SYS-DATA-INGEST"
+    servicenow.com/cmdb-ci-sys-id: "c3d4e5f607182930"
+spec:
+  owner: "org-dataeng"
+  lifecycle: "active"
 ---
 apiVersion: "backstage.io/v1alpha1"
 kind: "System"
@@ -1023,6 +1179,34 @@ spec:
 apiVersion: "backstage.io/v1alpha1"
 kind: "System"
 metadata:
+  name: "sys-iwms"
+  title: "Integrated workplace management system"
+  description: "Integrated workplace management system: holds the site and lease portfolio with each lease's critical dates, space and occupancy, and the planned and reactive maintenance work orders for every site."
+  tags:
+    - "criticality-medium"
+  annotations:
+    architecture-as-code/id: "SYS-IWMS"
+spec:
+  owner: "org-facilities"
+  lifecycle: "proposed"
+---
+apiVersion: "backstage.io/v1alpha1"
+kind: "System"
+metadata:
+  name: "sys-kms"
+  title: "Key and certificate management"
+  description: "Key and certificate management: generates and stores encryption keys in hardware security modules, rotates and retires them on their cryptoperiods, and issues and renews the TLS certificates services and partner connections present."
+  tags:
+    - "criticality-medium"
+  annotations:
+    architecture-as-code/id: "SYS-KMS"
+spec:
+  owner: "org-infosec"
+  lifecycle: "proposed"
+---
+apiVersion: "backstage.io/v1alpha1"
+kind: "System"
+metadata:
   name: "sys-kyc"
   title: "Identity verification"
   description: "Identity verification and customer identification program checks."
@@ -1046,6 +1230,20 @@ metadata:
     architecture-as-code/id: "SYS-LEGAL-MATTER"
 spec:
   owner: "org-legal"
+  lifecycle: "proposed"
+---
+apiVersion: "backstage.io/v1alpha1"
+kind: "System"
+metadata:
+  name: "sys-lms"
+  title: "Learning management system"
+  description: "Learning management system: assigns required and role-based courses by role, delivers and tracks them, and holds completion and certification records for audit and examination."
+  tags:
+    - "criticality-medium"
+  annotations:
+    architecture-as-code/id: "SYS-LMS"
+spec:
+  owner: "org-hr"
   lifecycle: "proposed"
 ---
 apiVersion: "backstage.io/v1alpha1"
@@ -1088,6 +1286,20 @@ metadata:
     architecture-as-code/id: "SYS-MARKETING"
 spec:
   owner: "org-marketing"
+  lifecycle: "proposed"
+---
+apiVersion: "backstage.io/v1alpha1"
+kind: "System"
+metadata:
+  name: "sys-mdm"
+  title: "Master data management hub"
+  description: "Master data management: matches and merges party, product and reference code records from the source systems into golden records, queues conflicts for data stewards, and publishes the result to subscribing systems."
+  tags:
+    - "criticality-medium"
+  annotations:
+    architecture-as-code/id: "SYS-MDM"
+spec:
+  owner: "org-datagov"
   lifecycle: "proposed"
 ---
 apiVersion: "backstage.io/v1alpha1"
@@ -1149,6 +1361,20 @@ spec:
 apiVersion: "backstage.io/v1alpha1"
 kind: "System"
 metadata:
+  name: "sys-netsec"
+  title: "Network security policy management"
+  description: "Network security policy management: holds the firewall and segmentation rule sets, checks each requested change for risk, and records the business owner and approval behind every rule."
+  tags:
+    - "criticality-medium"
+  annotations:
+    architecture-as-code/id: "SYS-NETSEC"
+spec:
+  owner: "org-infosec"
+  lifecycle: "proposed"
+---
+apiVersion: "backstage.io/v1alpha1"
+kind: "System"
+metadata:
   name: "sys-observ"
   title: "Observability platform"
   description: "Logs, metrics, traces, and production monitoring."
@@ -1172,6 +1398,20 @@ metadata:
     architecture-as-code/id: "SYS-ORIG-DECISION"
 spec:
   owner: "org-orig"
+  lifecycle: "proposed"
+---
+apiVersion: "backstage.io/v1alpha1"
+kind: "System"
+metadata:
+  name: "sys-pacs"
+  title: "Physical access control system"
+  description: "Physical access control system: issues badges, holds each badge's access levels by site and zone, controls the door readers, and logs every entry and alarm."
+  tags:
+    - "criticality-medium"
+  annotations:
+    architecture-as-code/id: "SYS-PACS"
+spec:
+  owner: "org-facilities"
   lifecycle: "proposed"
 ---
 apiVersion: "backstage.io/v1alpha1"
@@ -1219,6 +1459,22 @@ spec:
 apiVersion: "backstage.io/v1alpha1"
 kind: "System"
 metadata:
+  name: "sys-reg-reporting"
+  title: "Regulatory Reporting Engine"
+  description: "Planned replacement for the spreadsheet-based regulatory reporting process, sourcing from the warehouse rather than from the ledger directly."
+  tags:
+    - "criticality-high"
+    - "planned"
+    - "regulatory"
+  annotations:
+    architecture-as-code/id: "SYS-REG-REPORTING"
+spec:
+  owner: "org-compliance"
+  lifecycle: "planned"
+---
+apiVersion: "backstage.io/v1alpha1"
+kind: "System"
+metadata:
   name: "sys-remarket"
   title: "Repossession and remarketing management"
   description: "Assigns repossession agents, tracks condition reports and notices, and runs auction and retail remarketing."
@@ -1256,6 +1512,53 @@ metadata:
     architecture-as-code/id: "SYS-SCM"
 spec:
   owner: "org-appdev"
+  lifecycle: "proposed"
+---
+apiVersion: "backstage.io/v1alpha1"
+kind: "System"
+metadata:
+  name: "sys-siem"
+  title: "Security Monitoring"
+  description: "Security information and event management: the audit trails of the estate and of every bought service, correlated in one place, and the console the incident response playbook runs from.\n"
+  tags:
+    - "criticality-high"
+    - "platform"
+    - "security"
+    - "shared-service"
+  annotations:
+    architecture-as-code/id: "SYS-SIEM"
+spec:
+  owner: "org-infosec"
+  lifecycle: "active"
+---
+apiVersion: "backstage.io/v1alpha1"
+kind: "System"
+metadata:
+  name: "sys-statements"
+  title: "Statement Generation"
+  description: "Composes, renders and dispatches customer statements."
+  tags:
+    - "batch"
+    - "criticality-medium"
+    - "servicing"
+  annotations:
+    architecture-as-code/id: "SYS-STATEMENTS"
+spec:
+  owner: "org-servicing"
+  lifecycle: "active"
+---
+apiVersion: "backstage.io/v1alpha1"
+kind: "System"
+metadata:
+  name: "sys-techcost"
+  title: "Technology cost management"
+  description: "Technology cost management: maps spend from the general ledger, cloud bills, and vendor contracts to services and applications, and produces showback and chargeback by business line."
+  tags:
+    - "criticality-medium"
+  annotations:
+    architecture-as-code/id: "SYS-TECHCOST"
+spec:
+  owner: "org-tech"
   lifecycle: "proposed"
 ---
 apiVersion: "backstage.io/v1alpha1"
@@ -1317,6 +1620,20 @@ spec:
 apiVersion: "backstage.io/v1alpha1"
 kind: "System"
 metadata:
+  name: "sys-vuln"
+  title: "Vulnerability management"
+  description: "Vulnerability management: scans servers, endpoints, network devices, containers and web applications for known vulnerabilities, rates each finding, and confirms closure on rescan."
+  tags:
+    - "criticality-medium"
+  annotations:
+    architecture-as-code/id: "SYS-VULN"
+spec:
+  owner: "org-infosec"
+  lifecycle: "proposed"
+---
+apiVersion: "backstage.io/v1alpha1"
+kind: "System"
+metadata:
   name: "sys-worktrack"
   title: "Work and change tracking"
   description: "Work item and change tracking."
@@ -1327,141 +1644,6 @@ metadata:
 spec:
   owner: "org-tech"
   lifecycle: "proposed"
----
-apiVersion: "backstage.io/v1alpha1"
-kind: "System"
-metadata:
-  name: "sys-auth-switch"
-  title: "Authorization Switch"
-  description: "Real-time card authorization switch connected to the scheme networks."
-  tags:
-    - "core"
-    - "criticality-high"
-    - "realtime"
-  annotations:
-    architecture-as-code/id: "SYS-AUTH-SWITCH"
-    servicenow.com/cmdb-ci-sys-id: "b2c3d4e5f6071829"
-spec:
-  owner: "org-payments"
-  lifecycle: "active"
----
-apiVersion: "backstage.io/v1alpha1"
-kind: "System"
-metadata:
-  name: "sys-core-ledger"
-  title: "Core Card Ledger"
-  description: "The mainframe card ledger holding balances, limits, postings and interest. Everything else in the estate is downstream of this."
-  tags:
-    - "core"
-    - "criticality-high"
-    - "legacy"
-    - "mainframe"
-  annotations:
-    architecture-as-code/id: "SYS-CORE-LEDGER"
-    servicenow.com/cmdb-ci-sys-id: "a1b2c3d4e5f60718293a4b5c6d7e8f90"
-spec:
-  owner: "org-payments"
-  lifecycle: "active"
----
-apiVersion: "backstage.io/v1alpha1"
-kind: "System"
-metadata:
-  name: "sys-credit-bureau"
-  title: "Experian Credit Bureau"
-  description: "External credit reference agency used for affordability and bureau search at application time. Reached over PrivateLink from the lending workload account.\n"
-  tags:
-    - "criticality-high"
-    - "external"
-    - "third-party"
-    - "vendor"
-  annotations:
-    architecture-as-code/id: "SYS-CREDIT-BUREAU"
-spec:
-  owner: "org-compliance"
-  lifecycle: "active"
----
-apiVersion: "backstage.io/v1alpha1"
-kind: "System"
-metadata:
-  name: "sys-crm"
-  title: "Dynamics 365 Customer Service"
-  description: "Contact center desktop and case management for servicing agents."
-  tags:
-    - "criticality-medium"
-    - "servicing"
-    - "vendor"
-  annotations:
-    architecture-as-code/id: "SYS-CRM"
-    servicenow.com/cmdb-ci-sys-id: "d4e5f60718293040"
-spec:
-  owner: "org-servicing"
-  lifecycle: "active"
----
-apiVersion: "backstage.io/v1alpha1"
-kind: "System"
-metadata:
-  name: "sys-data-ingest"
-  title: "Enterprise Data Ingestion Hub"
-  description: "Landing zone and ingestion orchestration for inbound file and event feeds before they reach the warehouse."
-  tags:
-    - "criticality-medium"
-    - "data-platform"
-    - "ingestion"
-  annotations:
-    architecture-as-code/id: "SYS-DATA-INGEST"
-    servicenow.com/cmdb-ci-sys-id: "c3d4e5f607182930"
-spec:
-  owner: "org-dataeng"
-  lifecycle: "active"
----
-apiVersion: "backstage.io/v1alpha1"
-kind: "System"
-metadata:
-  name: "sys-reg-reporting"
-  title: "Regulatory Reporting Engine"
-  description: "Planned replacement for the spreadsheet-based regulatory reporting process, sourcing from the warehouse rather than from the ledger directly."
-  tags:
-    - "criticality-high"
-    - "planned"
-    - "regulatory"
-  annotations:
-    architecture-as-code/id: "SYS-REG-REPORTING"
-spec:
-  owner: "org-compliance"
-  lifecycle: "planned"
----
-apiVersion: "backstage.io/v1alpha1"
-kind: "System"
-metadata:
-  name: "sys-siem"
-  title: "Security Monitoring"
-  description: "Security information and event management: the audit trails of the estate and of every bought service, correlated in one place, and the console the incident response playbook runs from.\n"
-  tags:
-    - "criticality-high"
-    - "platform"
-    - "security"
-    - "shared-service"
-  annotations:
-    architecture-as-code/id: "SYS-SIEM"
-spec:
-  owner: "org-infosec"
-  lifecycle: "active"
----
-apiVersion: "backstage.io/v1alpha1"
-kind: "System"
-metadata:
-  name: "sys-statements"
-  title: "Statement Generation"
-  description: "Composes, renders and dispatches customer statements."
-  tags:
-    - "batch"
-    - "criticality-medium"
-    - "servicing"
-  annotations:
-    architecture-as-code/id: "SYS-STATEMENTS"
-spec:
-  owner: "org-servicing"
-  lifecycle: "active"
 ---
 apiVersion: "backstage.io/v1alpha1"
 kind: "System"

@@ -10,12 +10,12 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_ORIG_05, "Adverse Action & Notice Generation", "Produce compliant decline and counter-offer notices.", $tags="capabilities")
-  ' aac CAP_ORIG_05: company_domain="Originations"
-  System(CAP_CRED_03, "Credit Line Assignment & Management", "Set initial lines and manage increases, decreases, and reallocation.", $tags="capabilities")
-  ' aac CAP_CRED_03: company_domain="Originations"
-  System(CAP_CRED_03_02, "Credit Line Decrease & Account Action", "Decrease lines and restrict accounts on risk, with the adverse action notices that requires.", $tags="capabilities")
-  ' aac CAP_CRED_03_02: company_domain="Originations"
+  System(CAP_ORIG_05, "Adverse Action Notification", "Produce compliant decline and counter-offer notices.", $tags="capabilities")
+  ' aac CAP_ORIG_05: company_domain=""
+  System(CAP_CRED_03_02, "Credit Line Decrease", "Decrease lines and restrict accounts on risk, with the adverse action notices that requires.", $tags="capabilities")
+  ' aac CAP_CRED_03_02: company_domain=""
+  System(CAP_CRED_03, "Credit Line Management", "Set initial lines and manage increases, decreases, and reallocation.", $tags="capabilities")
+  ' aac CAP_CRED_03: company_domain=""
 }
 Boundary(b_Process, "Process") {
   System(P_CREDIT_004, "Execute credit line decrease or account action", "Apply risk-driven line decreases or account actions, with required notice. Adverse action obligations apply to decreases and closures just as they do to declines; the notice must state the principal reasons and bureau information used.", $tags="processes")
@@ -25,7 +25,7 @@ Boundary(b_System, "System") {
   System(SYS_CORE_LEDGER, "Core Card Ledger", "The mainframe card ledger holding balances, limits, postings and interest. Everything else in the estate is downstream of this.", $tags="systems")
   ' aac SYS_CORE_LEDGER: company_domain="Card Issuing"; hosting="On-prem"
   System(SYS_DOC, "Document management and archive", "Document generation, management, and archive.", $tags="systems")
-  ' aac SYS_DOC: company_domain=""
+  ' aac SYS_DOC: company_domain="Enterprise Platform"
 }
 
 Rel(P_CREDIT_004, SYS_CORE_LEDGER, "Primary")

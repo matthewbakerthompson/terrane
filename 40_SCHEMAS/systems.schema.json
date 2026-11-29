@@ -126,6 +126,14 @@
             "null"
           ]
         },
+        "source_key": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
         "owner_org_id": {
           "type": "string",
           "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$"
@@ -300,6 +308,78 @@
             "Single-AZ",
             "Single-node"
           ]
+        },
+        "lifecycle_plan": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "lifecycle_phase_in": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "lifecycle_active": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "lifecycle_phase_out": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "lifecycle_end_of_life": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "functional_fit": {
+          "enum": [
+            "Perfect",
+            "Appropriate",
+            "Insufficient",
+            "Unreasonable"
+          ]
+        },
+        "technical_fit": {
+          "enum": [
+            "Fully appropriate",
+            "Adequate",
+            "Unreasonable",
+            "Inappropriate"
+          ]
+        },
+        "time_disposition": {
+          "enum": [
+            "Invest",
+            "Tolerate",
+            "Migrate",
+            "Eliminate"
+          ]
+        },
+        "successor_system_id": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$"
+        },
+        "extends_system_id": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$"
         },
         "parameters": {
           "type": "object"
@@ -565,6 +645,14 @@
               "null"
             ]
           },
+          "source_key": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
           "owner_org_id": {
             "type": "string",
             "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$"
@@ -739,6 +827,78 @@
               "Single-AZ",
               "Single-node"
             ]
+          },
+          "lifecycle_plan": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "lifecycle_phase_in": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "lifecycle_active": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "lifecycle_phase_out": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "lifecycle_end_of_life": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "functional_fit": {
+            "enum": [
+              "Perfect",
+              "Appropriate",
+              "Insufficient",
+              "Unreasonable"
+            ]
+          },
+          "technical_fit": {
+            "enum": [
+              "Fully appropriate",
+              "Adequate",
+              "Unreasonable",
+              "Inappropriate"
+            ]
+          },
+          "time_disposition": {
+            "enum": [
+              "Invest",
+              "Tolerate",
+              "Migrate",
+              "Eliminate"
+            ]
+          },
+          "successor_system_id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$"
+          },
+          "extends_system_id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$"
           },
           "parameters": {
             "type": "object"

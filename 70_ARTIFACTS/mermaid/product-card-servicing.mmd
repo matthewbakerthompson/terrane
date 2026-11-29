@@ -28,10 +28,9 @@ flowchart LR
     SYS_CARDSVC_EVENTS["Card Servicing Event<br/>Publisher<br/>[Service Bus]"]
     SYS_CARDSVC_API["Card Servicing Service<br/>[AKS · Card Servicing Cache]"]
     SYS_CARDSVC_WEB["Card Servicing Web<br/>[AKS]"]
+    SYS_MOBILE["Cardholder mobile<br/>application"]
+    SYS_IVR["IVR and self-service voice"]
   end
-
-  SYS_MOBILE["Cardholder mobile<br/>application"]
-  SYS_IVR["IVR and self-service voice"]
 
   PRD_CARD_SERVICING -->|"includes"| SYS_CARDSVC_API
   PRD_CARD_SERVICING -->|"includes"| SYS_CARDSVC_WEB

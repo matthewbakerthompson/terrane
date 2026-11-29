@@ -12,6 +12,11 @@
 
 description: The insurer's application portfolio export and its integration list.
 
+# The tool the codes are from. Its ids are kept in source_key behind its
+# name, `portfolio:APP001`; only `source: ServiceNow` keeps a code in
+# cmdb_ci_sys_id, where the reconcile reads a sys_id.
+source: Portfolio
+
 # The departments are not a file of their own: every application names the
 # one that owns it, and rows that name the same department are one record.
 org_units:
@@ -24,8 +29,8 @@ org_units:
 
 systems:
   file: application_portfolio.csv
-  # The portfolio tool's own id. Kept in cmdb_ci_sys_id, where the drift
-  # report looks first, and never the model's id.
+  # The portfolio tool's own id. Kept in source_key, where a later
+  # export's rows find the record, and never the model's id.
   code: App ID
   id: {prefix: SYS-, from: name}
   columns:

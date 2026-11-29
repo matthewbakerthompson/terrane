@@ -11,12 +11,12 @@ flowchart LR
   subgraph grp_Capability["Capability"]
     direction LR
     CAP_PAY_01{{"Authorization Processing"}}
-    CAP_RGOV_07{{"Financial Crimes & BSA/AML<br/>Compliance"}}
-    CAP_MERCH_02_02{{"Merchant Screening & Brand<br/>Risk"}}
-    CAP_MERCH_02{{"Merchant Underwriting &<br/>Risk Vetting"}}
-    CAP_PAY{{"Payments & Transaction<br/>Processing"}}
+    CAP_RGOV_07{{"Financial Crime Compliance"}}
+    CAP_MERCH_02_02{{"Merchant Screening"}}
+    CAP_MERCH_02{{"Merchant Underwriting"}}
     CAP_RGOV_07_01{{"Sanctions Screening"}}
     CAP_PAY_01_04{{"Stand-In Processing"}}
+    CAP_PAY{{"Transaction Management"}}
     CAP_PAY_01_05{{"Transaction Switching"}}
   end
 

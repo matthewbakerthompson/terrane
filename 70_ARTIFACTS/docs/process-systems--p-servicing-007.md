@@ -10,7 +10,7 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_SERV_04{{"Correspondence &<br/>Notification Management"}}
+    CAP_SERV_04{{"Correspondence Management"}}
   end
 
   subgraph grp_Control["Control"]

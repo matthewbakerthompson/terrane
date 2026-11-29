@@ -1,0 +1,43 @@
+# Thurman Health's business objects: the store that keeps each, and the
+# domain of the capability map that manages it. Every domain manages one;
+# no store is recorded for quality measures or supply items yet.
+
+data_asset_holds_business_object:
+  - {data_asset_id: DA-PATIENT-IDENTITY, business_object_id: BO-PATIENT}
+  - {data_asset_id: DA-ENCOUNTER, business_object_id: BO-ENCOUNTER}
+  - {data_asset_id: DA-APPOINTMENT, business_object_id: BO-APPOINTMENT}
+  - {data_asset_id: DA-PROBLEM-LIST, business_object_id: BO-DIAGNOSIS}
+  - {data_asset_id: DA-CLINICAL-ORDER, business_object_id: BO-ORDER}
+  - {data_asset_id: DA-MEDICATION-ORDER, business_object_id: BO-MEDICATION-ORDER}
+  - {data_asset_id: DA-MED-ADMIN, business_object_id: BO-MED-ADMIN}
+  - {data_asset_id: DA-VITAL-SIGNS, business_object_id: BO-OBSERVATION}
+  - {data_asset_id: DA-CARE-SUMMARY, business_object_id: BO-CLINICAL-DOCUMENT}
+  - {data_asset_id: DA-BED-STATUS, business_object_id: BO-BED}
+  - {data_asset_id: DA-LAB-RESULT, business_object_id: BO-RESULT}
+  - {data_asset_id: DA-IMAGING-STUDY, business_object_id: BO-IMAGING-STUDY}
+  - {data_asset_id: DA-IMAGING-REPORT, business_object_id: BO-CLINICAL-DOCUMENT}
+  - {data_asset_id: DA-TREATMENT-PLAN, business_object_id: BO-TREATMENT-PLAN}
+  - {data_asset_id: DA-CANCER-CASE, business_object_id: BO-REGISTRY-CASE}
+  - {data_asset_id: DA-CHARGE, business_object_id: BO-CHARGE}
+  - {data_asset_id: DA-CLAIM, business_object_id: BO-CLAIM}
+  - {data_asset_id: DA-GL-JOURNAL, business_object_id: BO-LEDGER-ENTRY}
+  - {data_asset_id: DA-ACCESS-AUDIT, business_object_id: BO-ACCESS-RECORD}
+
+capability_manages_business_object:
+  - {capability_id: CAP-PATIENT-ACCESS, business_object_id: BO-PATIENT}
+  - {capability_id: CAP-PATIENT-ACCESS, business_object_id: BO-APPOINTMENT}
+  - {capability_id: CAP-CARE-DELIVERY, business_object_id: BO-ENCOUNTER}
+  - {capability_id: CAP-CARE-DELIVERY, business_object_id: BO-ORDER}
+  - {capability_id: CAP-CARE-DELIVERY, business_object_id: BO-MED-ADMIN}
+  - {capability_id: CAP-CARE-DELIVERY, business_object_id: BO-BED}
+  - {capability_id: CAP-DIAGNOSTICS, business_object_id: BO-RESULT}
+  - {capability_id: CAP-DIAGNOSTICS, business_object_id: BO-IMAGING-STUDY}
+  - {capability_id: CAP-CANCER-CARE, business_object_id: BO-TREATMENT-PLAN}
+  - {capability_id: CAP-CANCER-CARE, business_object_id: BO-REGISTRY-CASE}
+  - {capability_id: CAP-CARE-COORDINATION, business_object_id: BO-CLINICAL-DOCUMENT}
+  - {capability_id: CAP-REVENUE-CYCLE, business_object_id: BO-CHARGE}
+  - {capability_id: CAP-REVENUE-CYCLE, business_object_id: BO-CLAIM}
+  - {capability_id: CAP-PRIVACY-SECURITY, business_object_id: BO-ACCESS-RECORD}
+  - {capability_id: CAP-FINANCE, business_object_id: BO-LEDGER-ENTRY}
+  - {capability_id: CAP-DATA-ANALYTICS, business_object_id: BO-QUALITY-MEASURE}
+  - {capability_id: CAP-SUPPLY, business_object_id: BO-SUPPLY-ITEM}

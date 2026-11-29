@@ -1,0 +1,55 @@
+view_id: clean-core
+title: "{system} — The Clean Core"
+category: Application
+section: Integration
+kind: diagram
+up: domain-landscape
+description: >
+  A core kept as its vendor ships it, and everything that touches it: the
+  systems that reach it, each line labeled with its protocol, and the
+  extensions built for it, beside it or in it. Read the lines that do not
+  come from the integration platform or the event broker, and the
+  extensions with no line at all: `terrane validate` names each one
+  (clean_core.reach_in, clean_core.point_to_point, clean_core.in_core).
+  Halbrook's own view, since neither shipped estate keeps a core clean.
+layout: LR
+node_label: name
+renderers: [mermaid]
+
+parameters:
+  - name: system
+    type: systems
+    required: true
+    description: The core this diagram is about
+
+scope:
+  include:
+    - type: systems
+      where:
+        id_in: ["{system}"]
+  expand:
+    - relation: interfaces
+      depth: 1
+      types: [systems]
+    # The extensions: a reference to the core, followed back.
+    - relation: extends_system_id
+      depth: 1
+      types: [systems]
+
+edges:
+  - via: interfaces
+    label: protocol
+  - via: extends_system_id
+    text: extends
+
+style:
+  color_by: status
+
+limits:
+  max_nodes: 40
+
+render_for:
+  parameter: system
+  type: systems
+  where:
+    tags_any: [clean-core]

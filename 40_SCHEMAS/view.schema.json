@@ -497,6 +497,7 @@
                 "enum": [
                   "actors",
                   "architecture_change_requests",
+                  "business_objects",
                   "capabilities",
                   "controls",
                   "data_assets",
@@ -542,6 +543,7 @@
           "enum": [
             "actors",
             "architecture_change_requests",
+            "business_objects",
             "capabilities",
             "controls",
             "data_assets",
@@ -856,6 +858,7 @@
                 "enum": [
                   "actors",
                   "architecture_change_requests",
+                  "business_objects",
                   "capabilities",
                   "controls",
                   "data_assets",
@@ -896,6 +899,7 @@
                 "enum": [
                   "actors",
                   "architecture_change_requests",
+                  "business_objects",
                   "capabilities",
                   "controls",
                   "data_assets",
@@ -958,6 +962,7 @@
                   "enum": [
                     "actors",
                     "architecture_change_requests",
+                    "business_objects",
                     "capabilities",
                     "controls",
                     "data_assets",
@@ -995,20 +1000,25 @@
               "approver_org_id",
               "capability_aligns_to_framework",
               "capability_governed_by_control",
+              "capability_manages_business_object",
               "capability_references_framework",
               "capability_subject_to_policy",
               "change_request_affects_system",
               "change_request_id",
+              "data_asset_holds_business_object",
               "data_governed_by_control",
               "data_owner_org_id",
               "data_steward_org_id",
               "data_subject_to_policy",
+              "extends_system_id",
               "flow_step",
+              "interface_carries_business_object",
               "interface_transports_data_asset",
               "interfaces",
               "offered_interface_id",
               "owner",
               "owner_org_id",
+              "parent_business_object_id",
               "parent_capability_id",
               "parent_org_unit_id",
               "policy_id",
@@ -1024,11 +1034,13 @@
               "source_of_truth",
               "source_system_id",
               "stage_crosses_capability",
+              "successor_system_id",
               "system_governed_by_control",
               "system_id",
               "system_reads_writes",
               "system_realizes_capability",
               "system_subject_to_policy",
+              "system_uses_business_object",
               "system_uses_tech_service",
               "target_system_id",
               "tech_service_connects_to",
@@ -1055,17 +1067,24 @@
         "color_by": {
           "type": "string"
         },
+        "outline": {
+          "type": "string",
+          "description": "The framework, usually `{framework}`, whose outline in 22_FRAMEWORKS/ the view is drawn from: every box in its order, the empty ones as gaps."
+        },
         "marks": {
           "enum": [
             "actor_uses_system",
             "capability_aligns_to_framework",
             "capability_governed_by_control",
+            "capability_manages_business_object",
             "capability_references_framework",
             "capability_subject_to_policy",
             "change_request_affects_system",
+            "data_asset_holds_business_object",
             "data_governed_by_control",
             "data_subject_to_policy",
             "flow_step",
+            "interface_carries_business_object",
             "interface_transports_data_asset",
             "process_governed_by_control",
             "process_subject_to_policy",
@@ -1079,11 +1098,16 @@
             "system_reads_writes",
             "system_realizes_capability",
             "system_subject_to_policy",
+            "system_uses_business_object",
             "system_uses_tech_service",
             "tech_service_connects_to",
             "work_package_affects_system"
           ],
           "description": "A relation whose other ends each node carries, for the app to show one at a time: the frameworks a capability is placed in."
+        },
+        "lens": {
+          "type": "string",
+          "description": "The one of the marks the map opens on, by id (FW-BIAN): each thing placed in it says where under its name, and the rest are faded. A map with nothing placed in it opens on all of them."
         },
         "matrix": {
           "type": "object",
@@ -1105,6 +1129,7 @@
               "enum": [
                 "actors",
                 "architecture_change_requests",
+                "business_objects",
                 "capabilities",
                 "controls",
                 "data_assets",
@@ -1136,12 +1161,15 @@
                 "actor_uses_system",
                 "capability_aligns_to_framework",
                 "capability_governed_by_control",
+                "capability_manages_business_object",
                 "capability_references_framework",
                 "capability_subject_to_policy",
                 "change_request_affects_system",
+                "data_asset_holds_business_object",
                 "data_governed_by_control",
                 "data_subject_to_policy",
                 "flow_step",
+                "interface_carries_business_object",
                 "interface_transports_data_asset",
                 "process_governed_by_control",
                 "process_subject_to_policy",
@@ -1155,6 +1183,7 @@
                 "system_reads_writes",
                 "system_realizes_capability",
                 "system_subject_to_policy",
+                "system_uses_business_object",
                 "system_uses_tech_service",
                 "tech_service_connects_to",
                 "work_package_affects_system"
@@ -1165,12 +1194,15 @@
                 "actor_uses_system",
                 "capability_aligns_to_framework",
                 "capability_governed_by_control",
+                "capability_manages_business_object",
                 "capability_references_framework",
                 "capability_subject_to_policy",
                 "change_request_affects_system",
+                "data_asset_holds_business_object",
                 "data_governed_by_control",
                 "data_subject_to_policy",
                 "flow_step",
+                "interface_carries_business_object",
                 "interface_transports_data_asset",
                 "process_governed_by_control",
                 "process_subject_to_policy",
@@ -1184,10 +1216,15 @@
                 "system_reads_writes",
                 "system_realizes_capability",
                 "system_subject_to_policy",
+                "system_uses_business_object",
                 "system_uses_tech_service",
                 "tech_service_connects_to",
                 "work_package_affects_system"
               ]
+            },
+            "column_coverage": {
+              "type": "string",
+              "description": "The column's field naming its outline in 22_FRAMEWORKS/: how much of each framework the counted paths reach."
             }
           }
         }
@@ -1292,6 +1329,7 @@
                       "enum": [
                         "actors",
                         "architecture_change_requests",
+                        "business_objects",
                         "capabilities",
                         "controls",
                         "data_assets",
@@ -1332,6 +1370,7 @@
                       "enum": [
                         "actors",
                         "architecture_change_requests",
+                        "business_objects",
                         "capabilities",
                         "controls",
                         "data_assets",
@@ -1394,6 +1433,7 @@
                         "enum": [
                           "actors",
                           "architecture_change_requests",
+                          "business_objects",
                           "capabilities",
                           "controls",
                           "data_assets",

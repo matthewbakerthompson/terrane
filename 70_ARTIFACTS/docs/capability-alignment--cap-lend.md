@@ -1,23 +1,23 @@
-# Consumer & Recreation Lending — Frameworks, Controls, Systems
+# Loan Management — Frameworks, Controls, Systems
 
 One capability domain and everything connected to it: its level-1 capabilities, the frameworks it aligns to, the controls that govern it, and the systems that realize it. Click any capability to continue from there.
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}} }%%
 flowchart LR
-  %% Consumer & Recreation Lending — Frameworks, Controls, Systems
+  %% Loan Management — Frameworks, Controls, Systems
   %% Generated from the model by `terrane render`. Do not edit by hand.
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_LEND_07{{"Ancillary Product & Dealer<br/>Reserve Administration"}}
-    CAP_LEND_04{{"Collateral, Title & Lien<br/>Management"}}
-    CAP_LEND{{"Consumer & Recreation<br/>Lending"}}
-    CAP_LEND_01{{"Dealer Network & Program<br/>Management"}}
-    CAP_LEND_02{{"Indirect Application &<br/>Underwriting"}}
+    CAP_LEND_04{{"Collateral Management"}}
+    CAP_LEND_01{{"Dealer Program Management"}}
+    CAP_LEND_07{{"Dealer Reserve<br/>Administration"}}
+    CAP_LEND_02{{"Indirect Loan Origination"}}
     CAP_LEND_05{{"Installment Loan Servicing"}}
-    CAP_LEND_03{{"Loan Boarding & Dealer<br/>Funding"}}
-    CAP_LEND_06{{"Repossession & Asset<br/>Remarketing"}}
+    CAP_LEND_03{{"Loan Boarding"}}
+    CAP_LEND{{"Loan Management"}}
+    CAP_LEND_06{{"Repossession Management"}}
   end
 
   subgraph grp_Control["Control"]
@@ -164,7 +164,7 @@ flowchart LR
 
 The same view as the app draws it, written beside the Mermaid by `terrane render`:
 
-![Consumer & Recreation Lending — Frameworks, Controls, Systems](../svg/capability-alignment--cap-lend.svg)
+![Loan Management — Frameworks, Controls, Systems](../svg/capability-alignment--cap-lend.svg)
 
 **Hue is the entity type.**
 

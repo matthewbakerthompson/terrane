@@ -29,7 +29,9 @@ from .connections import kind_of, load_connections
 from .exports import _clean, _flatten
 from .library import LibraryError
 from .model import Model
-from .schema import ENTITY_TYPES, RELATION_TYPES
+from .assessment import COLUMNS as DERIVED_COLUMNS, cells as assessment_cells
+from .outlines import FRAMEWORKS_COLUMN, framework_cells
+from .schema import ENTITY_TYPES, MATURITY_LEVELS, RELATION_TYPES, SCALED_FIELDS, maturity_of
 from .shipped import shipped_root
 
 
@@ -75,7 +77,49 @@ class _Strings:
         return self.index[text]
 
 
-def _sheet_xml(rows: Sequence[Sequence[str]], strings: _Strings) -> str:
+def rating_text(value) -> str:
+    """A rating as a workbook shows it, "3 Defined", so a reader sees what the
+    number means; the reader takes the number back. Anything off the scale is
+    written as it is, for validate to name."""
+    level = maturity_of(value)
+    return "%d %s" % (level, MATURITY_LEVELS[level]) if level is not None else _flatten(value)
+
+
+def _choices(name: str, header: Sequence[str], offers: Optional[Dict[str, List[str]]] = None) -> Dict[int, List[str]]:
+    """The columns of a type's sheet that hold a rating, each with its words
+    as the list Excel offers: worked out from the sheet, so every workbook
+    that writes a capabilities sheet offers the scale without being told.
+    `offers` adds lists the estate keeps, by column: the company's roll-ups."""
+    if name not in ENTITY_TYPES:
+        return {}
+    out = {i: ["%d %s" % pair for pair in enumerate(SCALED_FIELDS[column])]
+           for i, column in enumerate(header) if column in SCALED_FIELDS}
+    for i, column in enumerate(header):
+        if (offers or {}).get(column) and _inline(offers[column]):
+            out[i] = list(offers[column])
+    return out
+
+
+def _inline(names: Sequence[str]) -> bool:
+    """Whether Excel can offer `names` as a list written in the cell rule:
+    a comma would split a name in two, a quote end the list, and past 255
+    characters Excel repairs the file by dropping the rule. A list that
+    cannot be held is not offered; the column stays free text."""
+    return all("," not in n and '"' not in n for n in names) and len(",".join(names)) <= 255
+
+
+def estate_offers(model) -> Dict[str, Dict[str, List[str]]]:
+    """The lists an estate's workbook offers beyond the schema's: the
+    company's roll-ups on the capabilities sheet, when model.yaml lists them,
+    so a remap in Excel picks a name rather than types one."""
+    from .rollup import order
+
+    names = order(model)
+    return {"capabilities": {"company_domain": names}} if names else {}
+
+
+def _sheet_xml(rows: Sequence[Sequence[str]], strings: _Strings,
+               choices: Optional[Dict[int, List[str]]] = None) -> str:
     widths: List[int] = []
     for row in rows:
         for i, text in enumerate(row):
@@ -100,12 +144,25 @@ def _sheet_xml(rows: Sequence[Sequence[str]], strings: _Strings) -> str:
             style = ' s="1"' if r == 1 else ""
             cells.append('<c r="%s%d" t="s"%s><v>%d</v></c>' % (_column(c), r, style, strings(text)))
         out.append('<row r="%d">%s</row>' % (r, "".join(cells)))
-    out.append("</sheetData></worksheet>")
+    out.append("</sheetData>")
+    if choices:
+        # A warning, not a stop, when a typed value is off the list: a
+        # reviewer's "3 - Defined" still comes back, and validate says what
+        # is wrong with anything that is not a rating.
+        out.append('<dataValidations count="%d">' % len(choices))
+        for index in sorted(choices):
+            letter = _column(index)
+            out.append('<dataValidation type="list" allowBlank="1" showErrorMessage="1" errorStyle="warning" '
+                       'sqref="%s2:%s1048576"><formula1>%s</formula1></dataValidation>'
+                       % (letter, letter, escape('"%s"' % ",".join(choices[index]), {'"': "&quot;"})))
+        out.append("</dataValidations>")
+    out.append("</worksheet>")
     return "".join(out)
 
 
-def workbook_bytes(sheets: Sequence[Sheet]) -> bytes:
-    """A workbook of the sheets given, each a name and its rows of text."""
+def workbook_bytes(sheets: Sequence[Sheet], offers: Optional[Dict[str, Dict[str, List[str]]]] = None) -> bytes:
+    """A workbook of the sheets given, each a name and its rows of text;
+    `offers` is the lists a sheet's columns offer beyond the schema's."""
     strings = _Strings()
     names: List[str] = []
     parts: List[Tuple[str, str]] = []
@@ -114,7 +171,8 @@ def workbook_bytes(sheets: Sequence[Sheet]) -> bytes:
         while clean in names:
             clean = sheet_name(clean[:28] + " %d" % n)
         names.append(clean)
-        parts.append(("xl/worksheets/sheet%d.xml" % n, _sheet_xml(rows, strings)))
+        offered = _choices(name, rows[0], (offers or {}).get(name)) if rows else {}
+        parts.append(("xl/worksheets/sheet%d.xml" % n, _sheet_xml(rows, strings, offered)))
     workbook = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
                 '<workbook xmlns="%s" xmlns:r="%s"><sheets>' % (NS, RNS)]
     rels = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
@@ -191,9 +249,32 @@ def estate_sheets(model: Model) -> List[Sheet]:
             # Each connection's kind, read off its style and protocol: the
             # one word a reviewer changes to change both.
             columns.append("kind")
+        cells = {}
+        derived: Dict[str, Dict[str, str]] = {}
+        if type_name == "capabilities":
+            # Each capability's frameworks beside its name, for the person
+            # the workbook is sent to; the placements themselves are the
+            # relations sheet's rows, which is what the reader takes back.
+            cells = framework_cells(model)
+            columns.insert(2, FRAMEWORKS_COLUMN)
+            # And what the model works out about each one (`assessment.py`),
+            # after its frameworks: read-only, dropped when the workbook
+            # comes back, since the processes, systems and work packages
+            # they are worked out from are the rows to change.
+            derived = assessment_cells(model)
+            for offset, column in enumerate(DERIVED_COLUMNS, 3):
+                columns.insert(offset, column)
         rows: List[List[str]] = [list(columns)]
         for record in sorted(records, key=lambda r: str(r[entity_type.pk])):
             clean = _clean(record)
+            if type_name == "capabilities":
+                # Worked out apart from the frameworks: an estate that places
+                # nothing in a framework still has coverage and risk.
+                clean[FRAMEWORKS_COLUMN] = cells.get(str(record[entity_type.pk]), "")
+                clean.update(derived.get(str(record[entity_type.pk]), {}))
+            for column in SCALED_FIELDS:
+                if clean.get(column) not in (None, ""):
+                    clean[column] = rating_text(clean[column])
             if type_name == "interfaces":
                 clean["kind"] = kind_of(record, kinds) or ""
             rows.append([_flatten(clean.get(c)) for c in columns])
@@ -204,7 +285,7 @@ def estate_sheets(model: Model) -> List[Sheet]:
             relation_rows.append([relation, _flatten(row.get(spec.left_column)), _flatten(row.get(spec.right_column)),
                                   spec.qualifier or "", _flatten(row.get(spec.qualifier)) if spec.qualifier else ""])
     contents: List[List[str]] = [["Sheet", "Holds", "Rows"],
-                                 ["Contents", "%s, exported by architecture-as-code; edit the model, not the workbook." % name, ""]]
+                                 ["Contents", "%s, exported by Terrane; edit the model, not the workbook." % name, ""]]
     for type_name, rows in typed:
         contents.append([type_name, ENTITY_TYPES[type_name].label, str(len(rows) - 1)])
     contents.append(["relations", "every row of every relation: the relation, its two ends, and the qualifier where it has one",
@@ -279,7 +360,7 @@ def record_cells(record: dict, where: str, notes: Optional[List[str]] = None) ->
                 return
             cells[column] = ";".join(str(v) for v in value)
             return
-        cells[column] = _flatten(value)
+        cells[column] = rating_text(value) if column in SCALED_FIELDS else _flatten(value)
 
     for key, value in record.items():
         if str(key).startswith("_"):
@@ -344,14 +425,20 @@ def view_rows(views) -> List[List[str]]:
     return [list(columns)] + [[cells.get(c, "") for c in columns] for cells in found]
 
 
-def sketch_sheets(doc: dict, notes: Optional[List[str]] = None, root: Optional[Path] = None) -> List[Sheet]:
+def sketch_sheets(doc: dict, notes: Optional[List[str]] = None, root: Optional[Path] = None,
+                  model: Optional[Model] = None) -> List[Sheet]:
     """A sketch's own records as sheets: what a drawing said, and nothing
     the quick door filled in to draw it. A sheet per type present, the id
     first and then every column any record of the type has, in the order
     they first appear (`record_cells`); the relations as the estate's
     workbook has them; the views. What is not a cell is said in `notes`;
     `root` is the estate whose connection kinds the interfaces sheet goes
-    by, the shipped ones alone when the sketch is nobody's estate."""
+    by, the shipped ones alone when the sketch is nobody's estate.
+
+    The capabilities sheet always offers the rating and its basis, empty or
+    not, since a pack is how an owner is asked to rate; given the estate's
+    `model`, it carries what the model works out about each capability too,
+    read-only, worked out from the whole estate and not the pictures."""
     typed: List[Sheet] = []
     kinds = _kinds(root if root is not None else shipped_root())
     order = ["systems"] + [t for t in ENTITY_TYPES if t != "systems"]
@@ -372,6 +459,15 @@ def sketch_sheets(doc: dict, notes: Optional[List[str]] = None, root: Optional[P
                 if column not in columns:
                     columns.append(column)
             cells_of.append((str(record.get(pk, "")), cells))
+        if type_name == "capabilities":
+            for column in ("maturity_level", "maturity_basis"):
+                if column not in columns:
+                    columns.append(column)
+            if model is not None:
+                derived = assessment_cells(model)
+                for entity_id, cells in cells_of:
+                    cells.update(derived.get(entity_id, {}))
+                columns += [c for c in DERIVED_COLUMNS if c not in columns]
         rows: List[List[str]] = [list(columns)]
         for _entity_id, cells in cells_of:
             rows.append([cells.get(c, "") for c in columns])
@@ -423,7 +519,7 @@ def change_sheets(d) -> List[Sheet]:
     is sent, read off the model's own terms rather than off a git diff."""
     sheets_: List[Sheet] = []
     contents: List[List[str]] = [["Sheet", "Holds", "Rows"],
-                                 ["Contents", "What changed from %s to %s, by architecture-as-code." % (d.since, d.until), ""]]
+                                 ["Contents", "What changed from %s to %s, by Terrane." % (d.since, d.until), ""]]
 
     def sheet(name: str, holds: str, rows: List[List[str]]) -> None:
         if len(rows) > 1:
@@ -474,5 +570,5 @@ def export_excel(model: Model, out_path: Path) -> Path:
     """Write the estate as one workbook at `out_path`."""
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_bytes(workbook_bytes(estate_sheets(model)))
+    out_path.write_bytes(workbook_bytes(estate_sheets(model), estate_offers(model)))
     return out_path

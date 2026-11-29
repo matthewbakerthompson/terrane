@@ -140,7 +140,7 @@ paragraph that records the decision.
 An architecture review board governs patterns. With them modeled, "did this
 design use the approved pattern" is a query over the model.
 
-**Built.** Twenty-three patterns in [`27_PATTERNS/`](../27_PATTERNS/README.md),
+**Built.** Twenty-four patterns in [`27_PATTERNS/`](../27_PATTERNS/README.md),
 each with a status (candidate, approved, deprecated, retired), the blocks it
 is made of, the controls it is designed to satisfy, and three paragraphs:
 intent, what it costs, and when not to use it. Twenty name the reference
@@ -157,6 +157,52 @@ same treatment in `library/modules.md` and `library/shapes.md`: where each part
 is used and which products sit on each shape, read off the library and the
 model, so the modular layer is readable in the repository without running
 anything.
+
+### Clean core
+
+A bought core -- an ERP above all -- is kept *clean* when it stays as its
+vendor ships it, so that an upgrade is the vendor's release and not a project.
+The pattern `clean-core-extension` says how: what the core does not do is built
+beside it on an extension platform (the `side-by-side-extension` block:
+extension platform, integration platform, event broker, identity), and
+reaches the core only through interfaces the vendor publishes; everything else
+reaches it through the integration platform or by its business events, never
+point to point and never through its tables. Neither the block nor the
+pattern names a vendor. Resolved against SAP's products it is SAP BTP,
+Integration Suite and Advanced Event Mesh around S/4HANA; the same block
+keeps a Dynamics or an Oracle core clean.
+
+The model records three things, and `terrane validate` reads them:
+
+| Recorded | Where | Read as |
+|---|---|---|
+| The core is kept clean | the tag `clean-core` on the system | the checks below apply to it, and to nothing until one is tagged |
+| How a kind of connection reaches a core | `core_access` on a connection kind: `Published`, `Classic`, `Internal`, `Modification` | `clean_core.reach_in` for an interface into the core by an Internal or Modification kind |
+| What an extension extends | `extends_system_id` on the system | `clean_core.in_core` for an extension that reaches its core by no interface, which is what one built inside it looks like |
+
+and a fourth finding needs nothing new: `clean_core.point_to_point`, an
+interface between the core and a system that is neither an integration
+platform (a system whose component type is in the Integration category) nor an
+extension calling the core's published interface. It is asked only where the
+estate records an integration platform; with none, it would be said of every
+interface. An interface that records the patterns it applies is a design
+written down -- SAP's analytics platform reads S/4HANA's released views
+directly, by SAP's design -- and is not asked; whether it reaches in still is.
+
+The four `core_access` words are SAP's clean-core levels in vendor-neutral
+terms. SAP rates an S/4HANA extension from A to D (since August 2025, replacing
+its three-tier model): A uses released APIs and extension points, B classic
+APIs such as BAPIs, BAdIs and RFCs, C internal objects, D modifications and
+unsupported writes to SAP's tables. A and B keep the core clean, C and D do not,
+which is why only Internal and Modification are reported. A classic interface
+is not a breach and need not be rebuilt before its released successor exists.
+SAP's own wording of the levels varies between its documents; the guide to
+read is its ABAP extensibility guide. The shipped kinds that say: an API call,
+an event and a scheduled pull are Published; a change-data-capture feed, a
+scheduled extract and a database replica are Internal, since each reads a
+core's tables. An estate's own library adds its core's protocols -- the third
+estate's carries IDocs and remote function calls as Classic, and its released
+OData APIs as Published ([`90_EXAMPLE/halbrook-flow`](../90_EXAMPLE/halbrook-flow/README.md)).
 
 ### The chain
 

@@ -10,8 +10,8 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_FRAUD_04_02{{"Arbitration &<br/>Pre-Arbitration"}}
-    CAP_FRAUD_04{{"Chargeback & Representment<br/>Processing"}}
+    CAP_FRAUD_04_02{{"Chargeback Arbitration"}}
+    CAP_FRAUD_04{{"Chargeback Management"}}
   end
 
   subgraph grp_Process["Process"]

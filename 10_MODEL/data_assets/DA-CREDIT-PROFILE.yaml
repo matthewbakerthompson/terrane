@@ -1,0 +1,18 @@
+# Drafted on 2026-11-25 as the store a business object of the card issuer's
+# is kept in, where the model held none: a straw-man for its data owner to
+# confirm or correct. Who reads and writes it is in
+# relations/enterprise_stores.yaml.
+data_asset_id: DA-CREDIT-PROFILE
+name: Customer credit profile
+description: For each customer, the bureau attributes and scores from the periodic account-review refreshes, and the risk grade each line increase, line decrease or account-review decision used, with their history over time. The internal behavior scores themselves are kept in the model feature store and read from there. Credit Risk relies on it for line management, account review and portfolio monitoring.
+status: Proposed
+togaf_layer: Data
+architecture_domain: Data
+company_domain: Data and Analytics
+data_owner_org_id: ORG-CREDIT
+data_steward_org_id: ORG-DATAGOV
+source_of_truth: SYS-CREDIT-DATA
+classification: Restricted
+risk_level: High
+pii_flag: "Yes"
+pii_types: Name;Social Security number;Credit score;Credit attributes

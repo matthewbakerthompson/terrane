@@ -999,7 +999,7 @@ def frame_sheet(payload: dict, m: Metrics, drawing: str, extent: Box, drawn_by: 
                 x += m.width(key["text"], "Geist", 400, 12) + 18
             y += 22
         parts.append(text(pad, height - pad + 6,
-                          "Generated from the model by architecture-as-code · %s · edit the model, not the picture"
+                          "Generated from the model by Terrane · %s · edit the model, not the picture"
                           % str(payload.get("viewId") or ""), 11, 400, "#495366", MONO))
         foot = "\n".join(parts)
         offset = ((width - draw_w) / 2 - dx1, head_h - dy1)
@@ -1053,8 +1053,11 @@ def paint_tiles(lay: TileLayout, m: Metrics) -> str:
         for tl in g.tiles:
             d = tl.data
             b = tl.border
+            # Faded as the app fades it: `.is-lens-off` for a tile the
+            # framework the map opens on has no place for, `.is-faded` else.
+            fade = ' opacity="0.25"' if d.get("lensOff") else ' opacity="0.6"' if d.get("faded") else ""
             out.append('<g class="tile" data-id="%s" data-type="%s"%s>' % (
-                attr(tl.id), attr(d.get("entityType") or ""), ' opacity="0.6"' if d.get("faded") else ""))
+                attr(tl.id), attr(d.get("entityType") or ""), fade))
             key = str(d.get("styleKey") or "")
             out.append("<title>%s</title>" % escape(str(d.get("label") or "") + (" · " + key if key and key != "default"
                                                                                 else "")))
@@ -1070,12 +1073,18 @@ def paint_tiles(lay: TileLayout, m: Metrics) -> str:
 
     def cards(cs: Cards) -> None:
         for c in cs.cards:
-            out.append('<g class="card" data-id="%s">' % attr(c.id))
-            out.append('<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="%s" stroke="%s" stroke-width="%s"/>' % (
+            out.append('<g class="card%s" data-id="%s">' % (" gap" if c.gap else "", attr(c.id)))
+            # A gap is drawn dashed on the sheet's own color, its name muted:
+            # a box of the framework with nothing of the estate in it.
+            out.append('<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="%s" stroke="%s" stroke-width="%s"%s/>' % (
                 fmt(c.x + CARD_BORDER / 2), fmt(c.y + CARD_BORDER / 2), fmt(c.w - CARD_BORDER), fmt(c.h - CARD_BORDER),
-                fmt(CARD_RADIUS - CARD_BORDER / 2), PANEL, RULE_2, fmt(CARD_BORDER)))
-            run(c.name, INK)
-            run(c.count, INK_3, anchor="end")
+                fmt(CARD_RADIUS - CARD_BORDER / 2), "none" if c.gap else PANEL, RULE_2, fmt(CARD_BORDER),
+                ' stroke-dasharray="3 3"' if c.gap else ""))
+            run(c.name, INK_3 if c.gap else INK)
+            if c.count is not None:
+                run(c.count, INK_3, anchor="end")
+            if c.sub is not None:
+                run(c.sub, INK_3)
             if c.grid:
                 grid(c.grid)
             if c.cards:
@@ -1091,6 +1100,8 @@ def paint_tiles(lay: TileLayout, m: Metrics) -> str:
         if band.gloss:
             run(band.gloss, INK_2)
         run(band.count, INK_3)
+        if band.cover:
+            run(band.cover, INK_2)
         if band.cards:
             cards(band.cards)
         if band.grid:
@@ -1149,11 +1160,11 @@ def legend_rows(payload: dict) -> List[dict]:
              "width": 1.4, "text": "%s · %d" % (t["label"], t["count"])} for t in types]})
     dim = legend.get("dimension") or {}
     keys = dim.get("keys") or []
-    if dim.get("name") and len(keys) > 1 and dim.get("role") in ("ordinal", "status"):
+    if dim.get("name") and (len(keys) > 1 or (keys and dim.get("heat"))) and dim.get("role") in ("ordinal", "status"):
         sample = types[0]["key"] if types else "systems"
-        rows.append({"cap": str(dim["name"]).replace("_", " "), "keys": [
+        rows.append({"cap": dim.get("label") or str(dim["name"]).replace("_", " "), "keys": [
             {"kind": "shape", "type": sample, "fill": k["fill"], "stroke": k["stroke"], "dash": k.get("dash") or "solid",
-             "width": k.get("width") or 1.4, "text": "%s · %d" % (key_label(k["value"]), k["count"])}
+             "width": k.get("width") or 1.4, "text": "%s · %d" % (k.get("label") or key_label(k["value"]), k["count"])}
             for k in keys]})
     bounds = legend.get("boundaries") or []
     if bounds:
@@ -1170,7 +1181,35 @@ def legend_rows(payload: dict) -> List[dict]:
         line_keys.append({"kind": "line", "dash": e["style"], "text": word, "bare": e["kind"] in HEADLESS})
     if line_keys:
         rows.append({"cap": "lines", "keys": line_keys})
+    rows.extend(lens_rows(payload))
     return rows
+
+
+def lens_rows(payload: dict) -> List[dict]:
+    """A map drawn as it opens on one framework says so: the app names the
+    framework in its pressed pill, and a sheet has no pill, so a gray line
+    under each name would otherwise be a line of nobody's."""
+    from .mode import is_tile_map
+    from .tiles import lens_of
+
+    lens = lens_of(payload)
+    # Only a tile map is drawn through the lens; a packed or ranked picture
+    # of the same marks draws no line under a name and fades nothing.
+    if not lens or not is_tile_map(payload):
+        return []
+    label = next((str(k.get("label") or lens) for k in (payload.get("marks") or {}).get("keys") or []
+                  if k.get("key") == lens), lens)
+    nodes = [e["data"] for e in payload.get("elements", [])
+             if not e["data"].get("source") and not e["data"].get("isGroup") and e["data"].get("marks") is not None]
+    placed = sum(1 for d in nodes if lens in (d.get("marks") or []))
+    sample = next((d for d in nodes if lens in (d.get("marks") or [])), {})
+    fill, stroke = sample.get("fill") or PANEL, sample.get("stroke") or "#9aa3b5"
+    keys = [{"kind": "place", "fill": fill, "stroke": stroke,
+             "text": "under each name, where it sits in %s · %d" % (label, placed)}]
+    if len(nodes) > placed:
+        keys.append({"kind": "place", "fill": fill, "stroke": stroke, "faded": True,
+                     "text": "faded, not placed in %s · %d" % (label, len(nodes) - placed)})
+    return [{"cap": label, "keys": keys}]
 
 
 def legend_key(key: dict, x: float, y: float) -> str:
@@ -1181,6 +1220,13 @@ def legend_key(key: dict, x: float, y: float) -> str:
                 else "" if key.get("bare") else '<path d="M16 4l5 3-5 3z" fill="%s"/>' % EDGE)
         return ('<g transform="translate(%s %s)"><path d="M0 7h20" fill="none" stroke="%s" stroke-width="1.6"%s/>'
                 '%s</g>' % (fmt(x), fmt(y), EDGE, dash(key["dash"], True), head))
+    if key["kind"] == "place":
+        # A tile in small: its name, and the gray line under it.
+        return ('<g transform="translate(%s %s)"%s><rect x="0.7" y="0.7" width="18.6" height="12.6" rx="2" fill="%s" '
+                'stroke="%s" stroke-width="1.4"/><path d="M3.5 5h10" stroke="%s" stroke-width="1.6"/>'
+                '<path d="M3.5 9h7" stroke="%s" stroke-width="1.2"/></g>' % (
+                    fmt(x), fmt(y), ' opacity="0.25"' if key.get("faded") else "", key["fill"], key["stroke"],
+                    INK, INK_3))
     if key["kind"] == "dot":
         return ('<g transform="translate(%s %s)"><circle cx="10" cy="7" r="4" fill="%s" stroke="%s" '
                 'stroke-width="1.5"/></g>' % (fmt(x), fmt(y), key["fill"], key["stroke"]))

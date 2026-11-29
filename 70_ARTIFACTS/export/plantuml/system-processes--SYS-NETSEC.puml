@@ -1,0 +1,31 @@
+@startuml
+' Network security policy management — Processes and Capabilities
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Network security policy management — Processes and Capabilities
+
+AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
+AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColor="#0f172a", $legendText="process")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Capability, "Capability") {
+  System(CAP_SEC_09, "Network Security", "Protect networks and environments from unauthorized access and use, and keep them resilient.", $tags="capabilities")
+  ' aac CAP_SEC_09: company_domain=""
+}
+Boundary(b_Process, "Process") {
+  System(P_INFOSEC_016, "Recertify firewall and segmentation rules", "Have each firewall and segmentation rule confirmed by its business owner, remove the ones no longer needed, and test that the cardholder data environment is still isolated from the rest of the network. PCI DSS asks for the rule review at least every six months, and segmentation that holds is what keeps the assessment's scope small.", $tags="processes")
+  ' aac P_INFOSEC_016: company_domain=""
+}
+Boundary(b_System, "System") {
+  System(SYS_NETSEC, "Network security policy management", "Network security policy management: holds the firewall and segmentation rule sets, checks each requested change for risk, and records the business owner and approval behind every rule.", $tags="systems")
+  ' aac SYS_NETSEC: company_domain="Enterprise Platform"
+}
+
+Rel(P_INFOSEC_016, SYS_NETSEC, "Primary")
+' aac rel: source="P_INFOSEC_016"; target="SYS_NETSEC"; label="Primary"; relation="process_uses_system"; role="Primary"
+Rel(P_INFOSEC_016, CAP_SEC_09, "supports")
+' aac rel: source="P_INFOSEC_016"; target="CAP_SEC_09"; label="supports"; relation="process_supports_capability"
+
+SHOW_LEGEND()
+@enduml

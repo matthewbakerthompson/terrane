@@ -593,7 +593,8 @@ class Drawings(Dict[str, Drawing]):
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
         # What is not a cell is said among the notes the command prints.
-        path.write_bytes(workbook_bytes(sketch_sheets(doc, self.notes, root)))
+        estate = self.shown.model if self.sketch is None and self.shown is not None else None
+        path.write_bytes(workbook_bytes(sketch_sheets(doc, self.notes, root, estate)))
         return path
 
     def save(self, folder, stem: str, *, rasterize=None, png: bool = False, plantuml: bool = False) -> List[Path]:

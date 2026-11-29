@@ -10,8 +10,8 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_PART_05{{"Co-Brand & Program Partner<br/>Management"}}
-    CAP_PART_05_01{{"Partner Agreement &<br/>Program Governance"}}
+    CAP_PART_05{{"Co-Brand Partner<br/>Management"}}
+    CAP_PART_05_01{{"Partner Agreement<br/>Management"}}
   end
 
   subgraph grp_Control["Control"]

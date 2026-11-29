@@ -1,0 +1,66 @@
+# The decisions the program runs on, and one it put off.
+
+- change_request_id: ACR-2025-014
+  name: Convert ECC to S/4HANA Cloud Private Edition
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Governance
+  abstraction_level: Conceptual
+  requestor_org_id: ORG-ERP-PROGRAM
+  approver_org_id: ORG-EA
+  request_date: 2025-09-15
+  decision_date: 2025-11-03
+  governance_decision: Approved
+  decision_rationale: "ECC mainstream maintenance ends in 2027. A conversion keeps the history and the processes that fit; the fit-gap found 61 percent of custom objects unused."
+
+- change_request_id: ACR-2025-019
+  name: Keep the core clean
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Governance
+  abstraction_level: Conceptual
+  requestor_org_id: ORG-EA
+  approver_org_id: ORG-EA
+  request_date: 2025-11-03
+  decision_date: 2025-12-01
+  governance_decision: Approved
+  decision_rationale: "Extensions of S/4HANA are built on BTP and reach it through released APIs; integration goes through Integration Suite or business events. Exceptions are the board's to record."
+
+- change_request_id: ACR-2026-004
+  name: Replace APO with IBP
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Governance
+  abstraction_level: Conceptual
+  requestor_org_id: ORG-SUPPLY-CHAIN
+  approver_org_id: ORG-EA
+  request_date: 2026-02-10
+  decision_date: 2026-03-02
+  governance_decision: Approved
+  decision_rationale: APO's maintenance ends with ECC's.
+
+- change_request_id: ACR-2026-011
+  name: Pump failure prediction with a person in the loop
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Governance
+  abstraction_level: Conceptual
+  requestor_org_id: ORG-SERVICE
+  approver_org_id: ORG-EA
+  request_date: 2026-05-04
+  decision_date: 2026-06-01
+  governance_decision: Approved
+  decision_rationale: Approved on the condition that the model proposes and a planner approves every service order it raises.
+
+- change_request_id: ACR-2026-017
+  name: Move the portal's price and availability call behind Integration Suite
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Governance
+  abstraction_level: Conceptual
+  requestor_org_id: ORG-EA
+  approver_org_id: ORG-EA
+  request_date: 2026-08-12
+  decision_date: 2026-09-07
+  governance_decision: Deferred
+  decision_rationale: "Deferred until after go-live: the portal's response time through the platform is not yet measured."

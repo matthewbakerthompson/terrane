@@ -1,0 +1,119 @@
+@startuml
+' Loan Account — What Manages, Keeps and Uses It
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Loan Account — What Manages, Keeps and Uses It
+
+AddElementTag("business_objects", $bgColor="#d1fae5", $borderColor="#059669", $fontColor="#0f172a", $legendText="business object")
+AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
+AddElementTag("data_assets", $bgColor="#a7f3d0", $borderColor="#047857", $fontColor="#0f172a", $legendText="data asset")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Business_Object, "Business Object") {
+  System(BO_ACCOUNT, "Account", "An agreement that carries a balance the issuer keeps and reports on.", $tags="business_objects")
+  ' aac BO_ACCOUNT: company_domain=""
+  System(BO_LOAN_ACCOUNT, "Loan Account", "An installment loan, from a point-of-sale purchase to a boat or a recreational vehicle.", $tags="business_objects")
+  ' aac BO_LOAN_ACCOUNT: company_domain=""
+}
+Boundary(b_Capability, "Capability") {
+  System(CAP_LEND, "Loan Management", "The ability to originate, fund, service and recover dealer-originated RV, marine and powersports loans and direct consumer loans.", $tags="capabilities")
+  ' aac CAP_LEND: company_domain="Lending"
+}
+Boundary(b_Data_Asset, "Data Asset") {
+  SystemDb(DA_BUREAU_FILE, "Credit bureau furnishing file", "Monthly tradeline furnishing extract and consumer-dispute responses.", $tags="data_assets")
+  ' aac DA_BUREAU_FILE: company_domain=""
+  SystemDb(DA_LENDING_OPERATIONAL, "Installment Lending operational data", "Operational records held by Installment Lending.", $tags="data_assets")
+  ' aac DA_LENDING_OPERATIONAL: company_domain="Lending"
+  SystemDb(DA_LOAN_ACCOUNT, "Installment loan account", "Loan terms, payment schedule, balances, payment history and status for each installment loan.", $tags="data_assets")
+  ' aac DA_LOAN_ACCOUNT: company_domain=""
+  SystemDb(DA_LENDPERF_CURATED, "Lending Portfolio Performance curated dataset", "Curated, governed dataset produced by Lending Portfolio Performance, held in BigQuery.", $tags="data_assets")
+  ' aac DA_LENDPERF_CURATED: company_domain="Lending"
+  SystemDb(DA_POSFIN_OPERATIONAL, "Point-of-Sale Finance operational data", "Operational records held by Point-of-Sale Finance.", $tags="data_assets")
+  ' aac DA_POSFIN_OPERATIONAL: company_domain="Lending"
+}
+Boundary(b_System, "System") {
+  System(SYS_COLLECT_API, "Collections Workspace Service", "The service behind the Collections Workspace API, backing the channel. Built with AKS · Collections Workspace Cache.", $tags="systems")
+  ' aac SYS_COLLECT_API: company_domain="Collections"; hosting="Azure"; technology="AKS · Collections Workspace Cache"
+  System(SYS_BUREAU_GW, "Credit bureau gateway", "Credit bureau furnishing and consumer dispute exchange.", $tags="systems")
+  ' aac SYS_BUREAU_GW: company_domain="Collections"
+  System_Ext(SYS_CREDIT_BUREAU, "Experian Credit Bureau", "External credit reference agency used for affordability and bureau search at application time. Reached over PrivateLink from the lending workload account. Built with Experian.", $tags="systems")
+  ' aac SYS_CREDIT_BUREAU: company_domain="Risk and Compliance"; hosting="SaaS"; technology="Experian"
+  System(SYS_LENDING_WORKER, "Installment Lending Async Worker", "Consumes Installment Lending domain events and drives long-running work. Built with EKS · MSK.", $tags="systems")
+  ' aac SYS_LENDING_WORKER: company_domain="Lending"; hosting="AWS"; technology="EKS · MSK"
+  System(SYS_LENDING_DB, "Installment Lending Database", "Relational database for Installment Lending, encrypted with a customer managed key. Built with RDS.", $tags="systems")
+  ' aac SYS_LENDING_DB: company_domain="Lending"; hosting="AWS"; technology="RDS"
+  System(SYS_LENDING_API, "Installment Lending Service", "Domain service for Installment Lending, behind the Installment Lending API. Built with EKS · Installment Lending Cache.", $tags="systems")
+  ' aac SYS_LENDING_API: company_domain="Lending"; hosting="AWS"; technology="EKS · Installment Lending Cache"
+  System(SYS_LOAN_SVC, "Installment loan servicing platform", "System of record for installment loans: boarding, billing, payment posting, payoff quotes, deferrals and ancillary product refunds.", $tags="systems")
+  ' aac SYS_LOAN_SVC: company_domain="Lending"
+  System(SYS_LENDPERF_PIPELINE, "Lending Portfolio Performance Pipeline", "Dataflow jobs on a Composer schedule, ingesting the source events of Lending Portfolio Performance from Pub/Sub and curating them into BigQuery. Built with BigQuery · Dataflow +3.", $tags="systems")
+  ' aac SYS_LENDPERF_PIPELINE: company_domain="Lending"; hosting="GCP"; technology="BigQuery · Dataflow +3"
+  System(SYS_LENDPERF_SEMANTIC, "Lending Portfolio Performance Semantic Layer", "Governed models and metrics exposed to analysts for Lending Portfolio Performance, served from BigQuery through Looker. Built with BigQuery · Looker.", $tags="systems")
+  ' aac SYS_LENDPERF_SEMANTIC: company_domain="Lending"; hosting="GCP"; technology="BigQuery · Looker"
+  System(SYS_POSFIN_DB, "Point-of-Sale Finance Database", "Relational database for Point-of-Sale Finance, encrypted with a customer managed key. Built with Cloud SQL.", $tags="systems")
+  ' aac SYS_POSFIN_DB: company_domain="Lending"; hosting="GCP"; technology="Cloud SQL"
+  System(SYS_POSFIN_API, "Point-of-Sale Finance Service", "Domain API for point-of-sale finance: dealer applications, shopper identity and consent, decisions, and the payment schedule that follows. Built with GKE · Point-of-Sale Finance Cache.", $tags="systems")
+  ' aac SYS_POSFIN_API: company_domain="Lending"; hosting="GCP"; technology="GKE · Point-of-Sale Finance Cache"
+  System(SYS_REG_REPORTING, "Regulatory Reporting Engine", "Planned replacement for the spreadsheet-based regulatory reporting process, sourcing from the warehouse rather than from the ledger directly. Built with AKS · Snowflake Data Cloud.", $tags="systems")
+  ' aac SYS_REG_REPORTING: company_domain="Risk and Compliance"; hosting="Azure"; technology="AKS · Snowflake Data Cloud"
+  System_Ext(SYS_REMARKET, "Repossession and remarketing management", "Assigns repossession agents, tracks condition reports and notices, and runs auction and retail remarketing. Built with external.", $tags="systems")
+  ' aac SYS_REMARKET: company_domain="Collections"; hosting="External"; technology="external"
+}
+
+Rel(BO_LOAN_ACCOUNT, BO_ACCOUNT, "a kind of")
+Rel(CAP_LEND, BO_LOAN_ACCOUNT, "manages")
+' aac rel: source="CAP_LEND"; target="BO_LOAN_ACCOUNT"; label="manages"; relation="capability_manages_business_object"
+Rel(DA_BUREAU_FILE, BO_LOAN_ACCOUNT, "holds")
+' aac rel: source="DA_BUREAU_FILE"; target="BO_LOAN_ACCOUNT"; label="holds"; relation="data_asset_holds_business_object"
+Rel(DA_LENDING_OPERATIONAL, BO_LOAN_ACCOUNT, "holds")
+' aac rel: source="DA_LENDING_OPERATIONAL"; target="BO_LOAN_ACCOUNT"; label="holds"; relation="data_asset_holds_business_object"
+Rel(DA_LENDPERF_CURATED, BO_LOAN_ACCOUNT, "holds")
+' aac rel: source="DA_LENDPERF_CURATED"; target="BO_LOAN_ACCOUNT"; label="holds"; relation="data_asset_holds_business_object"
+Rel(DA_LOAN_ACCOUNT, BO_LOAN_ACCOUNT, "holds")
+' aac rel: source="DA_LOAN_ACCOUNT"; target="BO_LOAN_ACCOUNT"; label="holds"; relation="data_asset_holds_business_object"
+Rel(DA_POSFIN_OPERATIONAL, BO_LOAN_ACCOUNT, "holds")
+' aac rel: source="DA_POSFIN_OPERATIONAL"; target="BO_LOAN_ACCOUNT"; label="holds"; relation="data_asset_holds_business_object"
+Rel(DA_LOAN_ACCOUNT, BO_ACCOUNT, "holds")
+' aac rel: source="DA_LOAN_ACCOUNT"; target="BO_ACCOUNT"; label="holds"; relation="data_asset_holds_business_object"
+Rel(SYS_BUREAU_GW, DA_BUREAU_FILE, "masters")
+' aac rel: source="SYS_BUREAU_GW"; target="DA_BUREAU_FILE"; label="masters"; field="source_of_truth"
+Rel(SYS_LOAN_SVC, DA_LOAN_ACCOUNT, "masters")
+' aac rel: source="SYS_LOAN_SVC"; target="DA_LOAN_ACCOUNT"; label="masters"; field="source_of_truth"
+Rel(SYS_LENDING_DB, DA_LENDING_OPERATIONAL, "masters")
+' aac rel: source="SYS_LENDING_DB"; target="DA_LENDING_OPERATIONAL"; label="masters"; field="source_of_truth"
+Rel(SYS_LENDPERF_PIPELINE, DA_LENDPERF_CURATED, "masters")
+' aac rel: source="SYS_LENDPERF_PIPELINE"; target="DA_LENDPERF_CURATED"; label="masters"; field="source_of_truth"
+Rel(SYS_POSFIN_DB, DA_POSFIN_OPERATIONAL, "masters")
+' aac rel: source="SYS_POSFIN_DB"; target="DA_POSFIN_OPERATIONAL"; label="masters"; field="source_of_truth"
+Rel(SYS_LENDING_API, DA_LENDING_OPERATIONAL, "ReadWrite")
+' aac rel: source="SYS_LENDING_API"; target="DA_LENDING_OPERATIONAL"; label="ReadWrite"; relation="system_reads_writes"; operation="ReadWrite"
+Rel(SYS_LENDING_WORKER, DA_LENDING_OPERATIONAL, "Read")
+' aac rel: source="SYS_LENDING_WORKER"; target="DA_LENDING_OPERATIONAL"; label="Read"; relation="system_reads_writes"; operation="Read"
+Rel(SYS_LENDPERF_PIPELINE, DA_LENDPERF_CURATED, "Write")
+' aac rel: source="SYS_LENDPERF_PIPELINE"; target="DA_LENDPERF_CURATED"; label="Write"; relation="system_reads_writes"; operation="Write"
+Rel(SYS_LENDPERF_SEMANTIC, DA_LENDPERF_CURATED, "Read")
+' aac rel: source="SYS_LENDPERF_SEMANTIC"; target="DA_LENDPERF_CURATED"; label="Read"; relation="system_reads_writes"; operation="Read"
+Rel(SYS_REG_REPORTING, DA_LENDPERF_CURATED, "Read")
+' aac rel: source="SYS_REG_REPORTING"; target="DA_LENDPERF_CURATED"; label="Read"; relation="system_reads_writes"; operation="Read"
+Rel(SYS_POSFIN_API, DA_POSFIN_OPERATIONAL, "ReadWrite")
+' aac rel: source="SYS_POSFIN_API"; target="DA_POSFIN_OPERATIONAL"; label="ReadWrite"; relation="system_reads_writes"; operation="ReadWrite"
+Rel(SYS_POSFIN_DB, DA_POSFIN_OPERATIONAL, "ReadWrite")
+' aac rel: source="SYS_POSFIN_DB"; target="DA_POSFIN_OPERATIONAL"; label="ReadWrite"; relation="system_reads_writes"; operation="ReadWrite"
+Rel(SYS_BUREAU_GW, DA_BUREAU_FILE, "ReadWrite")
+' aac rel: source="SYS_BUREAU_GW"; target="DA_BUREAU_FILE"; label="ReadWrite"; relation="system_reads_writes"; operation="ReadWrite"
+Rel(SYS_CREDIT_BUREAU, DA_BUREAU_FILE, "Read")
+' aac rel: source="SYS_CREDIT_BUREAU"; target="DA_BUREAU_FILE"; label="Read"; relation="system_reads_writes"; operation="Read"
+Rel(SYS_LOAN_SVC, DA_LOAN_ACCOUNT, "ReadWrite")
+' aac rel: source="SYS_LOAN_SVC"; target="DA_LOAN_ACCOUNT"; label="ReadWrite"; relation="system_reads_writes"; operation="ReadWrite"
+Rel(SYS_REMARKET, DA_LOAN_ACCOUNT, "Read")
+' aac rel: source="SYS_REMARKET"; target="DA_LOAN_ACCOUNT"; label="Read"; relation="system_reads_writes"; operation="Read"
+Rel(SYS_COLLECT_API, DA_LOAN_ACCOUNT, "Read")
+' aac rel: source="SYS_COLLECT_API"; target="DA_LOAN_ACCOUNT"; label="Read"; relation="system_reads_writes"; operation="Read"
+Rel(SYS_BUREAU_GW, DA_LOAN_ACCOUNT, "Read")
+' aac rel: source="SYS_BUREAU_GW"; target="DA_LOAN_ACCOUNT"; label="Read"; relation="system_reads_writes"; operation="Read"
+Rel(SYS_LENDPERF_SEMANTIC, DA_LOAN_ACCOUNT, "Read")
+' aac rel: source="SYS_LENDPERF_SEMANTIC"; target="DA_LOAN_ACCOUNT"; label="Read"; relation="system_reads_writes"; operation="Read"
+
+SHOW_LEGEND()
+@enduml

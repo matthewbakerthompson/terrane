@@ -1,9 +1,9 @@
 @startuml
-' Billing, Statements & Rewards — Frameworks, Controls, Systems
+' Statement Management — Frameworks, Controls, Systems
 ' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
 !include <C4/C4_Deployment>
 
-title Billing, Statements & Rewards — Frameworks, Controls, Systems
+title Statement Management — Frameworks, Controls, Systems
 
 AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
 AddElementTag("controls", $bgColor="#fca5a5", $borderColor="#b91c1c", $fontColor="#0f172a", $legendText="control")
@@ -12,20 +12,18 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_BILL_05, "Billing Adjustment & Credit Processing", "Apply goodwill credits, fee reversals, and billing corrections.", $tags="capabilities")
-  ' aac CAP_BILL_05: company_domain="Servicing"
-  System(CAP_BILL, "Billing, Statements & Rewards", "Billing, Statements & Rewards. Level 0 enterprise capability domain (Core tier).", $tags="capabilities")
+  System(CAP_BILL_05, "Balance Adjustment", "Apply goodwill credits, fee reversals, and billing corrections.", $tags="capabilities")
+  ' aac CAP_BILL_05: company_domain=""
+  System(CAP_BILL_06, "Credit Balance Refund", "Refund credit balances on request or after the regulatory period, and report and remit unclaimed balances to the states.", $tags="capabilities")
+  ' aac CAP_BILL_06: company_domain=""
+  System(CAP_BILL_01, "Finance Charge Assessment", "Calculate interest, fees, and minimum payment.", $tags="capabilities")
+  ' aac CAP_BILL_01: company_domain=""
+  System(CAP_BILL_03, "Statement Delivery", "Deliver statements by print and electronic channels, and retain and retrieve them.", $tags="capabilities")
+  ' aac CAP_BILL_03: company_domain=""
+  System(CAP_BILL_02, "Statement Generation", "Cut billing cycles and generate statements.", $tags="capabilities")
+  ' aac CAP_BILL_02: company_domain=""
+  System(CAP_BILL, "Statement Management", "The ability to charge interest and fees, cut the billing cycle, produce and deliver the statement, and correct and refund the balances on it.", $tags="capabilities")
   ' aac CAP_BILL: company_domain="Servicing"
-  System(CAP_BILL_06, "Credit Balance Refund & Unclaimed Property", "Refund credit balances on request or after the regulatory period, and report and remit unclaimed balances to the states.", $tags="capabilities")
-  ' aac CAP_BILL_06: company_domain="Servicing"
-  System(CAP_BILL_02, "Cycle & Statement Generation", "Cut billing cycles and generate statements.", $tags="capabilities")
-  ' aac CAP_BILL_02: company_domain="Servicing"
-  System(CAP_BILL_01, "Interest & Fee Assessment", "Calculate interest, fees, and minimum payment.", $tags="capabilities")
-  ' aac CAP_BILL_01: company_domain="Servicing"
-  System(CAP_BILL_04, "Rewards Earn, Accrual & Redemption", "Operate the rewards ledger, accrual, and redemption.", $tags="capabilities")
-  ' aac CAP_BILL_04: company_domain="Servicing"
-  System(CAP_BILL_03, "Statement Delivery & Archive", "Deliver statements by print and electronic channels, and retain and retrieve them.", $tags="capabilities")
-  ' aac CAP_BILL_03: company_domain="Servicing"
 }
 Boundary(b_Control, "Control") {
   System(CTL_CREDIT_BAL, "Credit balance refund and escheatment", "Credit balances are refunded on request or at the regulatory age, and unreturnable balances are reported to the states on their schedules.", $tags="controls")
@@ -38,8 +36,6 @@ Boundary(b_Framework, "Framework") {
   ' aac FW_BIAN: company_domain=""
 }
 Boundary(b_Process, "Process") {
-  System(P_REWARDS_001, "Accrue rewards earn", "Calculate and post rewards earn to the rewards ledger for qualifying activity. Earn accrues per the program terms with promotional multipliers; the accrual creates the liability finance reconciles, so earn rules and accounting stay in lockstep.", $tags="processes")
-  ' aac P_REWARDS_001: company_domain=""
   System(P_SERVICING_001, "Assess interest, fees, and minimum payment", "Calculate interest, fees, and the minimum payment due for the billing cycle. Cycle assessment applies the cardholder agreement exactly: interest method, fee triggers, and minimum-payment formula, because a systematic error here is a remediation event.", $tags="processes")
   ' aac P_SERVICING_001: company_domain=""
   System(P_STMT_GEN_001, "Cut cycle and generate statement", "Cut the billing cycle and generate the cardholder statement including the rewards position. Cycle cut is the hard deadline that sequences assessment, statement generation, and delivery; a late cut cascades into payment due dates and regulatory timing.", $tags="processes")
@@ -48,22 +44,12 @@ Boundary(b_Process, "Process") {
   ' aac P_SERVICING_002: company_domain=""
   System(P_SERVICING_003, "Process billing adjustment or goodwill credit", "Apply approved goodwill credits, fee reversals, and billing corrections. Adjustments carry approval limits and reason codes; patterns feed complaint and conduct analysis because repeated goodwill on the same defect is a signal.", $tags="processes")
   ' aac P_SERVICING_003: company_domain=""
-  System(P_REWARDS_002, "Process rewards redemption", "Execute a cardholder rewards redemption and settle the resulting obligation. Redemption executes across cash, statement credit, and partner channels; partner settlement follows the program contract, and failed redemptions reverse cleanly.", $tags="processes")
-  ' aac P_REWARDS_002: company_domain=""
-  System(P_REWARDS_003, "Reconcile rewards liability", "Reconcile the rewards ledger to the recorded liability and resolve differences. The rewards liability reconciliation catches earn, redemption, and expiry drift between the ledger and finance; differences are investigated, not plugged.", $tags="processes")
-  ' aac P_REWARDS_003: company_domain=""
   System(P_SERVICING_016, "Refund credit balance and report unclaimed property", "Refund a credit balance when the cardholder asks or once it reaches the regulatory age, by check or deposit, and report and remit balances that cannot be returned to the states as unclaimed property. Both clocks are regulatory, and a refund check that is never cashed starts the unclaimed property clock again.", $tags="processes")
   ' aac P_SERVICING_016: company_domain=""
-  System(P_REWARDS_004, "Serve redemption catalog and fulfill orders", "Serve the rewards catalog, take redemptions for statement credit, gift cards, merchandise and travel, send orders to the fulfillment partners, and reverse the points when an order fails or comes back. The rewards liability is relieved only when value is delivered, so undelivered orders are tracked until they close.", $tags="processes")
-  ' aac P_REWARDS_004: company_domain=""
 }
 Boundary(b_System, "System") {
   System(SYS_CORE_LEDGER, "Core Card Ledger", "The mainframe card ledger holding balances, limits, postings and interest. Everything else in the estate is downstream of this.", $tags="systems")
   ' aac SYS_CORE_LEDGER: company_domain="Card Issuing"; hosting="On-prem"
-  System(SYS_REWARDS, "Rewards ledger", "Rewards accrual ledger and redemption.", $tags="systems")
-  ' aac SYS_REWARDS: company_domain=""
-  System(SYS_REWARDS_API, "Rewards Redemption Service", "Domain service for Rewards Redemption, behind the Rewards Redemption API. Built with AKS · Rewards Redemption Cache.", $tags="systems")
-  ' aac SYS_REWARDS_API: company_domain="Card Issuing"; hosting="Azure"; technology="AKS · Rewards Redemption Cache"
   System(SYS_STATEMENTS, "Statement Generation", "Composes, renders and dispatches customer statements.", $tags="systems")
   ' aac SYS_STATEMENTS: company_domain="Servicing"; hosting="On-prem"
 }
@@ -71,7 +57,6 @@ Boundary(b_System, "System") {
 Rel(CAP_BILL_01, CAP_BILL, "part of")
 Rel(CAP_BILL_02, CAP_BILL, "part of")
 Rel(CAP_BILL_03, CAP_BILL, "part of")
-Rel(CAP_BILL_04, CAP_BILL, "part of")
 Rel(CAP_BILL_05, CAP_BILL, "part of")
 Rel(CAP_BILL_06, CAP_BILL, "part of")
 Rel(CAP_BILL, FW_BIAN, "Aligned to")
@@ -82,8 +67,6 @@ Rel(CAP_BILL_02, FW_BIAN, "Operations and Execution > Cards > Credit Card / Bill
 ' aac rel: source="CAP_BILL_02"; target="FW_BIAN"; label="Operations and Execution > Cards > Credit Card / Billing"; relation="capability_references_framework"; ref="Operations and Execution > Cards > Credit Card / Billing"
 Rel(CAP_BILL_03, FW_BIAN, "Business Support > Document Management and Archive > Document Services")
 ' aac rel: source="CAP_BILL_03"; target="FW_BIAN"; label="Business Support > Document Management and Archive > Document Services"; relation="capability_references_framework"; ref="Business Support > Document Management and Archive > Document Services"
-Rel(CAP_BILL_04, FW_BIAN, "Operations and Execution > Operational Services > Reward Points Awards And Redemption")
-' aac rel: source="CAP_BILL_04"; target="FW_BIAN"; label="Operations and Execution > Operational Services > Reward Points Awards And Redemption"; relation="capability_references_framework"; ref="Operations and Execution > Operational Services > Reward Points Awards And Redemption"
 Rel(CAP_BILL_05, FW_BIAN, "Operations and Execution > Operational Services > Customer Billing")
 ' aac rel: source="CAP_BILL_05"; target="FW_BIAN"; label="Operations and Execution > Operational Services > Customer Billing"; relation="capability_references_framework"; ref="Operations and Execution > Operational Services > Customer Billing"
 Rel(CAP_BILL_06, FW_BIAN, "Operations and Execution > Operational Services > Disbursement")
@@ -92,22 +75,12 @@ Rel(P_SERVICING_001, CAP_BILL_01, "supported by")
 ' aac rel: source="P_SERVICING_001"; target="CAP_BILL_01"; label="supported by"; relation="process_supports_capability"
 Rel(P_STMT_GEN_001, CAP_BILL_02, "supported by")
 ' aac rel: source="P_STMT_GEN_001"; target="CAP_BILL_02"; label="supported by"; relation="process_supports_capability"
-Rel(P_STMT_GEN_001, CAP_BILL_04, "supported by")
-' aac rel: source="P_STMT_GEN_001"; target="CAP_BILL_04"; label="supported by"; relation="process_supports_capability"
 Rel(P_SERVICING_002, CAP_BILL_03, "supported by")
 ' aac rel: source="P_SERVICING_002"; target="CAP_BILL_03"; label="supported by"; relation="process_supports_capability"
 Rel(P_SERVICING_003, CAP_BILL_05, "supported by")
 ' aac rel: source="P_SERVICING_003"; target="CAP_BILL_05"; label="supported by"; relation="process_supports_capability"
-Rel(P_REWARDS_001, CAP_BILL_04, "supported by")
-' aac rel: source="P_REWARDS_001"; target="CAP_BILL_04"; label="supported by"; relation="process_supports_capability"
-Rel(P_REWARDS_002, CAP_BILL_04, "supported by")
-' aac rel: source="P_REWARDS_002"; target="CAP_BILL_04"; label="supported by"; relation="process_supports_capability"
-Rel(P_REWARDS_003, CAP_BILL_04, "supported by")
-' aac rel: source="P_REWARDS_003"; target="CAP_BILL_04"; label="supported by"; relation="process_supports_capability"
 Rel(P_SERVICING_016, CAP_BILL_06, "supported by")
 ' aac rel: source="P_SERVICING_016"; target="CAP_BILL_06"; label="supported by"; relation="process_supports_capability"
-Rel(P_REWARDS_004, CAP_BILL_04, "supported by")
-' aac rel: source="P_REWARDS_004"; target="CAP_BILL_04"; label="supported by"; relation="process_supports_capability"
 Rel(CAP_BILL, CTL_CREDIT_BAL, "governed by")
 ' aac rel: source="CAP_BILL"; target="CTL_CREDIT_BAL"; label="governed by"; relation="capability_governed_by_control"; basis="Descendant"
 Rel(CAP_BILL, CTL_CYCLE_VALID, "governed by")
@@ -116,24 +89,16 @@ Rel(CAP_BILL_01, CTL_CYCLE_VALID, "governed by")
 ' aac rel: source="CAP_BILL_01"; target="CTL_CYCLE_VALID"; label="governed by"; relation="capability_governed_by_control"; basis="Process"
 Rel(CAP_BILL_02, CTL_CYCLE_VALID, "governed by")
 ' aac rel: source="CAP_BILL_02"; target="CTL_CYCLE_VALID"; label="governed by"; relation="capability_governed_by_control"; basis="Process"
-Rel(CAP_BILL_04, CTL_CYCLE_VALID, "governed by")
-' aac rel: source="CAP_BILL_04"; target="CTL_CYCLE_VALID"; label="governed by"; relation="capability_governed_by_control"; basis="Process"
 Rel(CAP_BILL_06, CTL_CREDIT_BAL, "governed by")
 ' aac rel: source="CAP_BILL_06"; target="CTL_CREDIT_BAL"; label="governed by"; relation="capability_governed_by_control"; basis="Process"
 Rel(SYS_CORE_LEDGER, CAP_BILL_01, "realizes")
 ' aac rel: source="SYS_CORE_LEDGER"; target="CAP_BILL_01"; label="realizes"; relation="system_realizes_capability"
 Rel(SYS_CORE_LEDGER, CAP_BILL_02, "realizes")
 ' aac rel: source="SYS_CORE_LEDGER"; target="CAP_BILL_02"; label="realizes"; relation="system_realizes_capability"
-Rel(SYS_CORE_LEDGER, CAP_BILL_04, "realizes")
-' aac rel: source="SYS_CORE_LEDGER"; target="CAP_BILL_04"; label="realizes"; relation="system_realizes_capability"
 Rel(SYS_CORE_LEDGER, CAP_BILL_05, "realizes")
 ' aac rel: source="SYS_CORE_LEDGER"; target="CAP_BILL_05"; label="realizes"; relation="system_realizes_capability"
 Rel(SYS_CORE_LEDGER, CAP_BILL_06, "realizes")
 ' aac rel: source="SYS_CORE_LEDGER"; target="CAP_BILL_06"; label="realizes"; relation="system_realizes_capability"
-Rel(SYS_REWARDS, CAP_BILL_04, "realizes")
-' aac rel: source="SYS_REWARDS"; target="CAP_BILL_04"; label="realizes"; relation="system_realizes_capability"
-Rel(SYS_REWARDS_API, CAP_BILL_04, "realizes")
-' aac rel: source="SYS_REWARDS_API"; target="CAP_BILL_04"; label="realizes"; relation="system_realizes_capability"
 Rel(SYS_STATEMENTS, CAP_BILL_03, "realizes")
 ' aac rel: source="SYS_STATEMENTS"; target="CAP_BILL_03"; label="realizes"; relation="system_realizes_capability"
 

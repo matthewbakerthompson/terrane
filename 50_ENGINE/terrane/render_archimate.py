@@ -58,6 +58,7 @@ ELEMENT_TYPES: Dict[str, str] = {
     "work_packages": "WorkPackage", "architecture_change_requests": "WorkPackage",
     "policies": "Principle", "controls": "Requirement", "tech_services": "Node", "org_units": "BusinessActor",
     "frameworks": "Grouping", "offered_interfaces": "ApplicationInterface",
+    "business_objects": "BusinessObject",
 }
 SOFTWARE = re.compile(r"\b(database|db|sql|postgres|postgresql|oracle|mongo|mongodb|dynamo|cache|redis|runtime|"
                       r"middleware|broker|queue|kafka|message)\b", re.I)
@@ -88,6 +89,14 @@ RELATIONSHIPS: Dict[str, Tuple[str, bool]] = {
     "stage_crosses_capability": ("Association", False),
     "work_package_affects_system": ("Association", False),
     "change_request_affects_system": ("Association", False),
+    # A store realizes what it holds, in ArchiMate's own words: a data
+    # object realizes a business object. What manages it, uses it or carries
+    # it is an association; ArchiMate's access is from behavior, and a
+    # capability, an application and an interface are not behavior.
+    "data_asset_holds_business_object": ("Realization", False),
+    "capability_manages_business_object": ("Association", False),
+    "system_uses_business_object": ("Association", False),
+    "interface_carries_business_object": ("", False),  # a relation of a relationship; left out
     "interface_transports_data_asset": ("", False),  # a relation of a relationship; left out
     "flow_step": ("", False),
 }
@@ -326,7 +335,7 @@ def geometry(payload: dict) -> Optional[Dict[str, Tuple[float, float, float, flo
     when the drawing is one those would have to make."""
     m = default_metrics()
     if drawing_mode(payload).kind == "tiles":
-        lay = layout_tiles(payload, 1240, m)
+        lay = layout_tiles(payload, 1240, m, lens=False)
         boxes: Dict[str, Tuple[float, float, float, float]] = {}
         for tile in lay.all_tiles():
             boxes[tile.id] = (tile.x, tile.y, tile.w, tile.h)
@@ -431,7 +440,7 @@ def render(model: Model, exported: Exported, views: Sequence[ViewNodes]) -> str:
                       '<model xmlns=%s xmlns:xsi=%s identifier=%s>' % (quoteattr(NS), quoteattr(XSI),
                                                                         quoteattr(_id("model"))),
                       '  <name xml:lang="en">%s</name>' % escape(name),
-                      '  <documentation xml:lang="en">Exported from the model by architecture-as-code. Edit the '
+                      '  <documentation xml:lang="en">Exported from the model by Terrane. Edit the '
                       'model, not the export.</documentation>',
                       "  <elements>"]
     def write_properties(properties: Dict[str, str], indent: str) -> None:

@@ -10,26 +10,28 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_MERCH_05, "Acquiring Chargeback Processing", "Work chargebacks from the acquiring side: represent on behalf of merchants and pass losses to the right party.", $tags="capabilities")
-  ' aac CAP_MERCH_05: company_domain="Merchant Services"
-  System(CAP_MERCH_01, "ISO & Agent Program Management", "Recruit, contract, and oversee ISOs and agents who bring merchant volume; manage program economics and liability.", $tags="capabilities")
-  ' aac CAP_MERCH_01: company_domain="Merchant Services"
-  System(CAP_MERCH_03, "Merchant Boarding & Network Sponsorship", "Board approved merchants and sponsor them into the card networks under the bank's licenses.", $tags="capabilities")
-  ' aac CAP_MERCH_03: company_domain="Merchant Services"
+  System(CAP_MERCH_01, "ISO Program Management", "Recruit, contract, and oversee ISOs and agents who bring merchant volume; manage program economics and liability.", $tags="capabilities")
+  ' aac CAP_MERCH_01: company_domain=""
+  System(CAP_DATA_10, "Master Data Management", "Keep one trusted record of each party, product and code set, and share it with every system that needs it.", $tags="capabilities")
+  ' aac CAP_DATA_10: company_domain=""
+  System(CAP_MERCH_03, "Merchant Boarding", "Board approved merchants and sponsor them into the card networks under the bank's licenses.", $tags="capabilities")
+  ' aac CAP_MERCH_03: company_domain=""
+  System(CAP_MERCH_05, "Merchant Chargeback Processing", "Work chargebacks from the acquiring side: represent on behalf of merchants and pass losses to the right party.", $tags="capabilities")
+  ' aac CAP_MERCH_05: company_domain=""
   System(CAP_MERCH_02_01, "Merchant Credit Underwriting", "Assess a merchant's credit and chargeback exposure, and set its limits and reserve terms.", $tags="capabilities")
-  ' aac CAP_MERCH_02_01: company_domain="Merchant Services"
+  ' aac CAP_MERCH_02_01: company_domain=""
+  System(CAP_MERCH_06, "Merchant Exposure Monitoring", "Monitor merchant transaction behavior, credit exposure, and collusion or bust-out patterns across the portfolio.", $tags="capabilities")
+  ' aac CAP_MERCH_06: company_domain=""
   System(CAP_MERCH_04_01, "Merchant Funding", "Net fees, chargebacks and holds from the day's volume, and fund each merchant.", $tags="capabilities")
-  ' aac CAP_MERCH_04_01: company_domain="Merchant Services"
-  System(CAP_MERCH_06, "Merchant Monitoring & Exposure Management", "Monitor merchant transaction behavior, credit exposure, and collusion or bust-out patterns across the portfolio.", $tags="capabilities")
-  ' aac CAP_MERCH_06: company_domain="Merchant Services"
+  ' aac CAP_MERCH_04_01: company_domain=""
   System(CAP_MERCH_04_02, "Merchant Reserve Management", "Set, adjust and release the reserves merchants carry against future chargebacks.", $tags="capabilities")
-  ' aac CAP_MERCH_04_02: company_domain="Merchant Services"
-  System(CAP_MERCH_07, "Merchant Servicing & Billing", "Bill merchant fees, deliver statements, pay ISO residuals and answer merchant and ISO questions.", $tags="capabilities")
-  ' aac CAP_MERCH_07: company_domain="Merchant Services"
-  System(CAP_MERCH_04, "Merchant Settlement & Funding", "Clear and settle merchant card volume and fund merchant accounts daily, with reserves where risk requires them.", $tags="capabilities")
-  ' aac CAP_MERCH_04: company_domain="Merchant Services"
-  System(CAP_MERCH_02, "Merchant Underwriting & Risk Vetting", "Underwrite merchants against credit and brand risk appetite — the specialty-vertical appetite is the differentiator.", $tags="capabilities")
-  ' aac CAP_MERCH_02: company_domain="Merchant Services"
+  ' aac CAP_MERCH_04_02: company_domain=""
+  System(CAP_MERCH_07, "Merchant Servicing", "Bill merchant fees, deliver statements, pay ISO residuals and answer merchant and ISO questions.", $tags="capabilities")
+  ' aac CAP_MERCH_07: company_domain=""
+  System(CAP_MERCH_04, "Merchant Settlement", "Clear and settle merchant card volume and fund merchant accounts daily, with reserves where risk requires them.", $tags="capabilities")
+  ' aac CAP_MERCH_04: company_domain=""
+  System(CAP_MERCH_02, "Merchant Underwriting", "Underwrite merchants against credit and brand risk appetite — the specialty-vertical appetite is the differentiator.", $tags="capabilities")
+  ' aac CAP_MERCH_02: company_domain=""
 }
 Boundary(b_Process, "Process") {
   System(P_MERCHANT_011, "Bill merchant fees and serve statements", "Calculate the month's processing, network and service fees, deliver the merchant statement, pay ISO residuals, and answer merchant and ISO questions about funding and fees. Statements are what a merchant checks its funding against, so a pricing error found here is a refund to many merchants at once.", $tags="processes")
@@ -38,6 +40,8 @@ Boundary(b_Process, "Process") {
   ' aac P_MERCHANT_005: company_domain=""
   System(P_MERCHANT_002, "Capture merchant application", "Take a merchant's application, sent by an ISO or made directly in the merchant portal, with its owners, processing history, business model and bank account, and check it is complete before underwriting. Beneficial ownership is collected here because sanctions screening and the network's terminated-merchant check both read it.", $tags="processes")
   ' aac P_MERCHANT_002: company_domain=""
+  System(P_DATAGOV_007, "Match and steward party master records", "Match incoming customer, merchant and dealer records from the card, deposit, merchant acquiring and dealer lending systems to a single golden party record, and send suspected duplicates and conflicting attributes to data stewards to resolve. The golden record and its cross-reference are what downstream systems, reports and regulatory filings use to count one customer once.", $tags="processes")
+  ' aac P_DATAGOV_007: company_domain=""
   System(P_MERCHANT_009, "Monitor merchant exposure and activity", "Watch merchant volume, ticket size, refund and chargeback ratios and future delivery exposure against approved limits, and investigate spikes, collusion and bust-out patterns. Excessive chargeback ratios put the merchant and the bank into network monitoring programs, with fines.", $tags="processes")
   ' aac P_MERCHANT_009: company_domain=""
   System(P_MERCHANT_001, "Onboard and oversee ISO or agent", "Diligence and contract an independent sales organization or agent, register it with the networks, and review its portfolio quality, complaints and residuals each month. The bank sponsors the ISO's merchants into the networks and carries their liability, so an ISO's underwriting shortcuts become the bank's chargeback losses.", $tags="processes")
@@ -55,7 +59,7 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System_Ext(SYS_MERCH_ACQ, "Merchant acquiring platform", "Processor platform for merchant boarding, clearing, settlement, reserves, fees and statements. Built with external.", $tags="systems")
-  ' aac SYS_MERCH_ACQ: company_domain=""; hosting="External"; technology="external"
+  ' aac SYS_MERCH_ACQ: company_domain="Payments"; hosting="External"; technology="external"
 }
 
 Rel(P_MERCHANT_001, SYS_MERCH_ACQ, "Primary")
@@ -78,6 +82,8 @@ Rel(P_MERCHANT_010, SYS_MERCH_ACQ, "Supporting")
 ' aac rel: source="P_MERCHANT_010"; target="SYS_MERCH_ACQ"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_MERCHANT_011, SYS_MERCH_ACQ, "Supporting")
 ' aac rel: source="P_MERCHANT_011"; target="SYS_MERCH_ACQ"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_DATAGOV_007, SYS_MERCH_ACQ, "Supporting")
+' aac rel: source="P_DATAGOV_007"; target="SYS_MERCH_ACQ"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_MERCHANT_001, CAP_MERCH_01, "supports")
 ' aac rel: source="P_MERCHANT_001"; target="CAP_MERCH_01"; label="supports"; relation="process_supports_capability"
 Rel(P_MERCHANT_002, CAP_MERCH_02_01, "supports")
@@ -106,6 +112,8 @@ Rel(P_MERCHANT_006, CAP_MERCH_04, "supports")
 ' aac rel: source="P_MERCHANT_006"; target="CAP_MERCH_04"; label="supports"; relation="process_supports_capability"
 Rel(P_MERCHANT_007, CAP_MERCH_04, "supports")
 ' aac rel: source="P_MERCHANT_007"; target="CAP_MERCH_04"; label="supports"; relation="process_supports_capability"
+Rel(P_DATAGOV_007, CAP_DATA_10, "supports")
+' aac rel: source="P_DATAGOV_007"; target="CAP_DATA_10"; label="supports"; relation="process_supports_capability"
 
 SHOW_LEGEND()
 @enduml

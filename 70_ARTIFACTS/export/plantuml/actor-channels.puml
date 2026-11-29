@@ -51,49 +51,49 @@ Boundary(b_Yes, "Yes") {
 System(SYS_AUTH_SWITCH, "Authorization Switch", "Real-time card authorization switch connected to the scheme networks.", $tags="systems")
 ' aac SYS_AUTH_SWITCH: company_domain="Payments"; hosting="On-prem"
 System(SYS_BROKER_GW, "Brokered deposit settlement gateway", "Exchanges brokered CD issuance, allocation and position files with the broker-dealers and the depository.", $tags="systems")
-' aac SYS_BROKER_GW: company_domain=""
+' aac SYS_BROKER_GW: company_domain="Deposits"
 System(SYS_CARDSVC_WEB, "Card Servicing Web", "Browser front end for Card Servicing. Built with AKS.", $tags="systems")
 ' aac SYS_CARDSVC_WEB: company_domain="Servicing"; hosting="Azure"; technology="AKS"
 System(SYS_MOBILE, "Cardholder mobile application", "Cardholder mobile self-service.", $tags="systems")
-' aac SYS_MOBILE: company_domain=""
+' aac SYS_MOBILE: company_domain="Servicing"
 System(SYS_COLLECT_API, "Collections Workspace Service", "The service behind the Collections Workspace API, backing the channel. Built with AKS · Collections Workspace Cache.", $tags="systems")
 ' aac SYS_COLLECT_API: company_domain="Collections"; hosting="Azure"; technology="AKS · Collections Workspace Cache"
 System(SYS_COLLECT_WEB, "Collections Workspace Web", "Browser front end for Collections Workspace. Built with AKS.", $tags="systems")
 ' aac SYS_COLLECT_WEB: company_domain="Collections"; hosting="Azure"; technology="AKS"
 System(SYS_CONTACT, "Contact center platform", "Contact center routing, voice, and digital channels.", $tags="systems")
-' aac SYS_CONTACT: company_domain=""
+' aac SYS_CONTACT: company_domain="Servicing"
 System(SYS_CREDIT_DATA, "Credit data and decisioning environment", "Credit data, analytics, and decisioning environment. Built with Snowflake Data Cloud.", $tags="systems")
-' aac SYS_CREDIT_DATA: company_domain=""; technology="Snowflake Data Cloud"
+' aac SYS_CREDIT_DATA: company_domain="Data and Analytics"; technology="Snowflake Data Cloud"
 System_Ext(SYS_DEALER_PORTAL, "Dealer portal", "Where dealers submit applications, see decisions and stipulations, upload contracts, and track funding and reserve. Built with SaaS.", $tags="systems")
-' aac SYS_DEALER_PORTAL: company_domain=""; hosting="SaaS"; technology="SaaS"
+' aac SYS_DEALER_PORTAL: company_domain="Lending"; hosting="SaaS"; technology="SaaS"
 System(SYS_DEPOSIT, "Deposit platform", "System of record for CDs and savings: opening, interest accrual, maturities, early withdrawal and tax reporting.", $tags="systems")
-' aac SYS_DEPOSIT: company_domain=""
+' aac SYS_DEPOSIT: company_domain="Deposits"
 System(SYS_DOC, "Document management and archive", "Document generation, management, and archive.", $tags="systems")
-' aac SYS_DOC: company_domain=""
+' aac SYS_DOC: company_domain="Enterprise Platform"
 System_Ext(SYS_CRM, "Dynamics 365 Customer Service", "Contact center desktop and case management for servicing agents. Built with Microsoft.", $tags="systems")
 ' aac SYS_CRM: company_domain="Servicing"; hosting="SaaS"; technology="Microsoft"
 System(SYS_LOS, "Indirect loan origination system", "Takes dealer applications, runs the credit decision and counteroffers, and carries the contract package to funding.", $tags="systems")
-' aac SYS_LOS: company_domain=""
+' aac SYS_LOS: company_domain="Lending"
 System(SYS_LENDING_WEB, "Installment Lending Web", "Customer-facing front end for Installment Lending. Built with EKS.", $tags="systems")
 ' aac SYS_LENDING_WEB: company_domain="Lending"; hosting="AWS"; technology="EKS"
 System(SYS_LOAN_SVC, "Installment loan servicing platform", "System of record for installment loans: boarding, billing, payment posting, payoff quotes, deferrals and ancillary product refunds.", $tags="systems")
-' aac SYS_LOAN_SVC: company_domain=""
+' aac SYS_LOAN_SVC: company_domain="Lending"
 System(SYS_IVR, "IVR and self-service voice", "Interactive voice response and voice self-service.", $tags="systems")
-' aac SYS_IVR: company_domain=""
+' aac SYS_IVR: company_domain="Servicing"
 System(SYS_MERCHANT_WEB, "Merchant Portal Web", "Customer-facing front end for Merchant Portal. Built with AKS.", $tags="systems")
 ' aac SYS_MERCHANT_WEB: company_domain="Payments"; hosting="Azure"; technology="AKS"
 System(SYS_ORIG_DECISION, "Originations decision engine", "Application processing and credit decision execution.", $tags="systems")
-' aac SYS_ORIG_DECISION: company_domain=""
+' aac SYS_ORIG_DECISION: company_domain="Card Issuing"
 System(SYS_DIALER, "Outbound contact platform", "Outbound dialer and contact campaign execution.", $tags="systems")
-' aac SYS_DIALER: company_domain=""
+' aac SYS_DIALER: company_domain="Collections"
 System(SYS_PAYMENT_GW, "Payment capture gateway", "Payment capture across ACH, debit, lockbox, and wallet channels.", $tags="systems")
-' aac SYS_PAYMENT_GW: company_domain=""
+' aac SYS_PAYMENT_GW: company_domain="Payments"
 System_Ext(SYS_DISPUTES_SAAS, "Pega Smart Dispute", "Dispute Management Platform, provided by Pegasystems and running in the vendor tenancy. Built with Pegasystems.", $tags="systems")
 ' aac SYS_DISPUTES_SAAS: company_domain="Servicing"; hosting="SaaS"; technology="Pegasystems"
 System(SYS_REG_REPORTING, "Regulatory Reporting Engine", "Planned replacement for the spreadsheet-based regulatory reporting process, sourcing from the warehouse rather than from the ledger directly. Built with AKS · Snowflake Data Cloud.", $tags="systems")
 ' aac SYS_REG_REPORTING: company_domain="Risk and Compliance"; hosting="Azure"; technology="AKS · Snowflake Data Cloud"
 System(SYS_CLIENT_PORTAL, "Servicing client portal", "Client reporting, data exchange, and interaction.", $tags="systems")
-' aac SYS_CLIENT_PORTAL: company_domain=""
+' aac SYS_CLIENT_PORTAL: company_domain="Servicing"
 System(SYS_STATEMENTS, "Statement Generation", "Composes, renders and dispatches customer statements.", $tags="systems")
 ' aac SYS_STATEMENTS: company_domain="Servicing"; hosting="On-prem"
 

@@ -563,12 +563,15 @@ class TestProbablyHere(unittest.TestCase):
     def test_the_likely_ones_and_the_ones_left_to_a_person(self) -> None:
         # V15's Same record, ticked before a person looks: the ArchiMate
         # sample's switch and ledger, alone and of a type with no levels;
-        # its two capabilities, whose names repeat at every level of a map,
-        # listed and left.
+        # its capability, whose name repeats at every level of a map,
+        # listed and left. Its Payment Processing was listed too, beside
+        # Payments & Transaction Processing, until the map took BIZBOK's
+        # names (2026-11-23): Transaction Management shares none of its
+        # words, so it arrives as new, and the dry run says so.
         with Sandbox(seed=True) as root:
             doc, _ = read_any(QUICK / "sample.archimate", root)
             result = join_estate(doc, root, source_name="sample.archimate", dry_run=True)
-            self.assertEqual(sorted(result.probable), ["CAP-FRAUD-DETECTION", "CAP-PAYMENT-PROCESSING",
+            self.assertEqual(sorted(result.probable), ["CAP-FRAUD-DETECTION",
                                                        "SYS-AUTHORIZATION-SWITCH", "SYS-CARD-LEDGER"])
             self.assertEqual(likely_same(doc, result.probable), {"SYS-AUTHORIZATION-SWITCH": "SYS-AUTH-SWITCH",
                                                                  "SYS-CARD-LEDGER": "SYS-CORE-LEDGER"})

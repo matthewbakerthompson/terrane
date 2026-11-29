@@ -1,0 +1,172 @@
+# Halbrook Flow Controls' LeanIX workbooks, in the model's words.
+#
+#   cd 50_ENGINE
+#   python -m terrane import csv --from ../60_SOURCES/leanix --map ../60_SOURCES/leanix/mapping.yaml
+#
+# LeanIX exports one workbook per fact sheet type, the attribute's technical
+# key in the first row and its translation in the second (`skip_rows: 1`).
+# A relation is a column headed by its key and holding the targets' display
+# names, `;` between them; a display name is the parents' names and its own
+# joined by ` / ` (`path_separator`), and the model names a record alone, so
+# a name that does not resolve whole resolves by its last part.
+#
+# Every column read here is one LeanIX's own documentation shows. Three are
+# not, and are left out rather than guessed; the lines that would read them
+# are below, commented, for a workspace's own export to confirm. Choose
+# `Get Data Model` on the Integration API's processor page in LeanIX, or read
+# the first row of an export, and put the key where it says KEY.
+#
+# LeanIX stays the inventory of record. What comes in is a starting estate
+# to draw and govern from, and a later export comes in through the same
+# file: a fact sheet's id is its code, kept on the record, so a renamed
+# application is found as the record it already is (AAC-15).
+
+description: Halbrook Flow Controls' LeanIX inventory, one workbook per fact sheet type.
+
+# The tool the codes are from: each fact sheet's id is kept in source_key as
+# `leanix:<id>`, and never in cmdb_ci_sys_id, which is ServiceNow's.
+source: LeanIX
+
+capabilities:
+  file: business_capabilities.xlsx
+  skip_rows: 1
+  code: id
+  id: {prefix: CAP-, from: name}
+  path_separator: " / "
+  columns:
+    name: name
+    relToParent: parent_capability_id
+  ignore: [type, displayName]
+  defaults:
+    status: Active
+
+# A LeanIX Data Object is what the business keeps records about -- a
+# customer, a sales order -- not the store that keeps it, so it is a business
+# object here, as CSDM's Information Object and ArchiMate's Business Object
+# are. Which database holds it is not in the fact sheet.
+business_objects:
+  file: data_objects.xlsx
+  skip_rows: 1
+  code: id
+  id: {prefix: BO-, from: name}
+  columns:
+    name: name
+    description: description
+  ignore: [type, displayName]
+  defaults:
+    status: Active
+
+tech_services:
+  file: it_components.xlsx
+  skip_rows: 1
+  code: id
+  id: {prefix: TS-, from: name}
+  columns:
+    name: name
+    description: description
+    # The provider is a relation to a Provider fact sheet in LeanIX, and a
+    # field here: a vendor has no record of its own in the model.
+    # KEY: provider
+  ignore: [type, displayName]
+  defaults:
+    status: Active
+
+systems:
+  file: applications.xlsx
+  skip_rows: 1
+  # The fact sheet's id, kept in source_key where a later export's rows
+  # look for it.
+  code: id
+  id: {prefix: SYS-, from: name}
+  path_separator: " / "
+  columns:
+    name: name
+    description: description
+    businessCriticality: [criticality, service_tier]
+    functionalSuitability: functional_fit
+    technicalSuitability: technical_fit
+    # LeanIX models an extension deployed on its host as the host's child
+    # (its Extension Modeling Guidelines), so a child here extends its
+    # parent. A workspace whose children are the modules of a suite maps
+    # this column to nothing.
+    relToParent: extends_system_id
+    # The five lifecycle phases, as dates; each is read as the quarter it
+    # falls in. LeanIX's Integration API names them plan, phaseIn, active,
+    # phaseOut and endOfLife; the Excel columns' keys are the workspace's.
+    # KEY: lifecycle_plan
+    # KEY: lifecycle_phase_in
+    # KEY: lifecycle_active
+    # KEY: lifecycle_phase_out
+    # KEY: lifecycle_end_of_life
+    # Who owns it is a relation to an Organization fact sheet.
+    # KEY: owner_org_id
+  ignore: [type, displayName]
+  values:
+    # LeanIX's four business criticalities onto the model's three and its
+    # service tiers. Mission critical and business critical are both High;
+    # the tier keeps them apart.
+    criticality:
+      missionCritical: High
+      businessCritical: High
+      businessOperational: Medium
+      administrativeService: Low
+    service_tier:
+      missionCritical: Tier 1
+      businessCritical: Tier 2
+      businessOperational: Tier 3
+      administrativeService: Tier 3
+    # The fit scales are LeanIX's own, so only the key written as one word
+    # needs saying; perfect, appropriate, adequate and the rest are the
+    # model's values with the case set aside.
+    technical_fit:
+      fullyAppropriate: Fully appropriate
+  defaults:
+    status: Active
+    # Until the organization column is mapped, everything is given to one
+    # owner, which has to be in the model first.
+    owner_org_id: ORG-IT
+  relations:
+    relApplicationToBusinessCapability: system_realizes_capability
+    relApplicationToITComponent: system_uses_tech_service
+    # CSDM's Uses / Used By: the application uses the business object. Read
+    # or write is the data asset's question, and the fact sheet does not
+    # name a store.
+    relApplicationToDataObject: system_uses_business_object
+
+# A LeanIX interface is owned by one provider application and used by any
+# number of consumers, which is the model's offered interface; each consumer
+# is a connection through it, from the consumer to the provider. Provider
+# and consumer are ownership in LeanIX, not the way data moves, so no
+# integration style is set.
+offered_interfaces:
+  file: interfaces.xlsx
+  skip_rows: 1
+  code: id
+  id: {prefix: OI-, from: name}
+  path_separator: " / "
+  columns:
+    name: name
+    description: description
+    relProviderApplicationToInterface: system_id
+  ignore: [type, displayName, relConsumerApplicationToInterface, relInterfaceToDataObject]
+  defaults:
+    status: Active
+
+interfaces:
+  file: interfaces.xlsx
+  skip_rows: 1
+  code: id
+  id: {prefix: INT-, from: name}
+  path_separator: " / "
+  # One connection per consumer, named and identified for it.
+  each: relConsumerApplicationToInterface
+  columns:
+    name: [name, offered_interface_id]
+    description: description
+    relConsumerApplicationToInterface: source_system_id
+    relProviderApplicationToInterface: target_system_id
+  ignore: [type, displayName]
+  defaults:
+    status: Active
+  relations:
+    relInterfaceToDataObject: interface_carries_business_object

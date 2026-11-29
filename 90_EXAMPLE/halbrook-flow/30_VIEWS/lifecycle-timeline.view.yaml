@@ -1,0 +1,44 @@
+view_id: lifecycle-timeline
+title: System Lifecycles
+category: Change
+section: Plans
+kind: timeline
+description: >
+  Every system with a phase-in, a phase-out or an end of life on a quarterly
+  timeline, grouped by business domain: a leaving system from its phase-out
+  to the quarter it is switched off, an arriving one from its phase-in to its
+  go-live, and one with both ends recorded across its whole life. Read a
+  replacement as two bars; where they overlap is the time the old and the new
+  run side by side.
+node_label: name
+group_by: company_domain
+order_by: lifecycle_phase_in
+renderers: [mermaid]
+
+scope:
+  include:
+    - type: systems
+      where:
+        lifecycle_phase_in: {exists: true}
+    - type: systems
+      where:
+        lifecycle_phase_out: {exists: true}
+    - type: systems
+      where:
+        lifecycle_end_of_life: {exists: true}
+  # What takes over, listed under the bar of what it replaces when it has no
+  # dates of its own: a timeline lists the undated things a bar reaches.
+  expand:
+    - relation: successor_system_id
+      depth: 1
+      types: [systems]
+
+edges:
+  - via: successor_system_id
+    text: succeeded by
+
+style:
+  color_by: type
+
+limits:
+  max_nodes: 60

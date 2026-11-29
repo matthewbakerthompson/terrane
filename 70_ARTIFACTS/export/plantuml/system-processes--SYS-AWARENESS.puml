@@ -1,0 +1,31 @@
+@startuml
+' Security awareness and phishing simulation — Processes and Capabilities
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Security awareness and phishing simulation — Processes and Capabilities
+
+AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
+AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColor="#0f172a", $legendText="process")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Capability, "Capability") {
+  System(CAP_SEC_07, "Security Awareness", "Train the workforce to recognize and report threats, and test that the training holds.", $tags="capabilities")
+  ' aac CAP_SEC_07: company_domain=""
+}
+Boundary(b_Process, "Process") {
+  System(P_INFOSEC_014, "Run phishing simulations and assign follow-up training", "Send simulated phishing emails to the workforce each month, credit the people who report them, and enroll those who click or enter credentials in short follow-up training. Click and report rates by team are the evidence the annual training holds, and they go to the cyber risk report and to the managers of repeat clickers.", $tags="processes")
+  ' aac P_INFOSEC_014: company_domain=""
+}
+Boundary(b_System, "System") {
+  System(SYS_AWARENESS, "Security awareness and phishing simulation", "Security awareness platform: delivers annual and role-based security training, runs simulated phishing campaigns, and reports completion, click and report rates by person and team.", $tags="systems")
+  ' aac SYS_AWARENESS: company_domain="Enterprise Platform"
+}
+
+Rel(P_INFOSEC_014, SYS_AWARENESS, "Primary")
+' aac rel: source="P_INFOSEC_014"; target="SYS_AWARENESS"; label="Primary"; relation="process_uses_system"; role="Primary"
+Rel(P_INFOSEC_014, CAP_SEC_07, "supports")
+' aac rel: source="P_INFOSEC_014"; target="CAP_SEC_07"; label="supports"; relation="process_supports_capability"
+
+SHOW_LEGEND()
+@enduml

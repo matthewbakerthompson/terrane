@@ -94,6 +94,22 @@ class TestEstate(unittest.TestCase):
             self.assertEqual(said[interface["interface_id"]], kind_of(interface, kinds) or "", interface["interface_id"])
         self.assertGreater(sum(1 for k in said.values() if k), len(said) // 2)
 
+    def test_the_capabilities_sheet_says_each_capabilitys_frameworks(self) -> None:
+        """Placements are relations, so the sheet of a capability's fields said
+        no framework for any capability; the owner sends this sheet as the
+        org-wide capability list (2026-11-25)."""
+        from terrane.outlines import FRAMEWORKS_COLUMN, framework_cells
+
+        sheet = dict(self.sheets)["capabilities"]
+        self.assertEqual(sheet[0][:3], ["capability_id", "name", FRAMEWORKS_COLUMN])
+        cells = framework_cells(self.model)
+        said = {row[0]: row[2] for row in sheet[1:]}
+        self.assertEqual(said, {c["capability_id"]: cells.get(c["capability_id"], "")
+                                for c in self.model.all_of("capabilities")})
+        placed = {r["capability_id"] for r in self.model.relation_rows("capability_references_framework")}
+        self.assertTrue(placed)
+        self.assertTrue(all(said[c] for c in placed))
+
     def test_the_workbook_reads_back_as_the_inventory_and_opens_the_same_twice(self) -> None:
         folder = Path(tempfile.mkdtemp(prefix="aac-xlsx-"))
         self.addCleanup(remove_scratch, folder, "aac-xlsx-")
@@ -106,6 +122,10 @@ class TestEstate(unittest.TestCase):
         # Every sheet but the contents page is in the method's own vocabulary, so the
         # whole estate comes back: every system by id, every relation row.
         self.assertTrue(notes[0].endswith("; left alone: 'Contents'"), notes[0])
+        # The frameworks column is the export's own, passed by without a word;
+        # the placements come back as the relations sheet's rows.
+        self.assertFalse([n for n in notes if "no field for" in n and "frameworks" in n], notes)
+        self.assertFalse([c for c in doc["capabilities"] if "frameworks" in c])
         ids = {s["system_id"] for s in doc["systems"]}
         self.assertEqual(ids, set(self.model.entities["systems"]))
         from terrane.schema import RELATION_TYPES as _RELATIONS

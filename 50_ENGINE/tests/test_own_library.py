@@ -255,7 +255,10 @@ class AnInventoryImportedBesideIt(unittest.TestCase):
             self.assertEqual(len(model.all_of("systems")), 10)
             self.assertEqual({f.code for f in report.errors}, {"view.unresolvable"})
             written = {str(p) for p in outcome.written}
-            self.assertEqual([f.format() for f in report.findings if f.where in written], [])
+            # As without one: the portfolio's ids are not ServiceNow's, so each
+            # of its ten systems is, truly, linked to no CI, and nothing else.
+            about = [f for f in report.findings if f.where in written]
+            self.assertEqual(({f.code for f in about}, len(about)), ({"cmdb.unlinked"}, 10))
             self.assertTrue(all(Path(p).is_relative_to(root / "10_MODEL") for p in written))
             self.assertEqual({p: p.read_bytes() for p in ours}, ours)
             self.assertEqual(load_patterns(root)["api-front-door"].library, "our-library")

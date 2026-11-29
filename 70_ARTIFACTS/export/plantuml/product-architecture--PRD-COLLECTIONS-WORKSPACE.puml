@@ -92,18 +92,18 @@ Person(ACT_COLLECTIONS_AGENT, "Collections Agent", "Handles arrears treatment an
 SystemDb(DA_COLLECT_OPERATIONAL, "Collections Workspace operational data", "Operational records held by Collections Workspace.", $tags="data_assets")
 ' aac DA_COLLECT_OPERATIONAL: company_domain="Collections"
 System(SYS_DOC, "Document management and archive", "Document generation, management, and archive.", $tags="systems")
-' aac SYS_DOC: company_domain=""
+' aac SYS_DOC: company_domain="Enterprise Platform"
 SystemDb(DA_LOAN_ACCOUNT, "Installment loan account", "Loan terms, payment schedule, balances, payment history and status for each installment loan.", $tags="data_assets")
 ' aac DA_LOAN_ACCOUNT: company_domain=""
 System(SYS_LOAN_SVC, "Installment loan servicing platform", "System of record for installment loans: boarding, billing, payment posting, payoff quotes, deferrals and ancillary product refunds.", $tags="systems")
-' aac SYS_LOAN_SVC: company_domain=""
+' aac SYS_LOAN_SVC: company_domain="Lending"
 System_Ext(SYS_LEGAL_MATTER, "Legal matter management", "Tracks litigation, outside counsel, filings, judgments and legal placements. Built with SaaS.", $tags="systems")
-' aac SYS_LEGAL_MATTER: company_domain=""; hosting="SaaS"; technology="SaaS"
+' aac SYS_LEGAL_MATTER: company_domain="Collections"; hosting="SaaS"; technology="SaaS"
 Deployment_Node(TS_ENTRA_ID, "Microsoft Entra ID", "Identity provider", "Workforce and customer identity provider.", $tags="tech_services") {
   ' aac TS_ENTRA_ID: company_domain="Enterprise Platform"; technology="Identity provider"
 }
 System(SYS_DIALER, "Outbound contact platform", "Outbound dialer and contact campaign execution.", $tags="systems")
-' aac SYS_DIALER: company_domain=""
+' aac SYS_DIALER: company_domain="Collections"
 
 Rel(SYS_COLLECT_API, SYS_DIALER, "Collections Platform to Outbound Contact Platform", "FileTransfer", $tags="scheduled-file")
 ' aac rel: source="SYS_COLLECT_API"; target="SYS_DIALER"; label="Collections Platform to Outbound Contact Platform"; interface_id="INT-COLLECT-DIALER"; kind="scheduled-file"; integration_style="Batch"; auth_method="MutualTLS"; frequency="Daily"; direction="Outbound"; patterns="contact-center-integration"

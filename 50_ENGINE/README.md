@@ -5,9 +5,10 @@ the model rather than a drawing of it: add a system, and it appears on every
 view whose filter it matches. Terrane draws the diagrams in Python, opens the
 model in an app in your browser, and carries the preset views (context,
 landscape, product, deployment, network, governance, lifecycle, roadmap,
-flows), a library of building blocks and parts a product is composed from,
-and the provider marks the pictures use. It runs on a bare interpreter, with
-nothing else required.
+flows, capability maps and heat maps), a library of building blocks and parts
+a product is composed from, the outlines of the frameworks a capability map
+is read through, and the provider marks the pictures use. It runs on a bare
+interpreter, with nothing else required.
 
 ## Install
 
@@ -78,6 +79,35 @@ governance repository. A colleague joins with `terrane connect <url>`, which
 clones the estate and fetches the governance it pins; git signs in, and
 Terrane holds no password or token.
 
+## Capabilities, frameworks and the rest of the model
+
+The model is more than boxes and lines, and the sample estate shows each of
+these filled in:
+
+- **A capability map on BIZBOK's rules.** A capability is named for the thing
+  it manages and what is done to it ("Agreement Management"), never two things
+  joined; `terrane validate` says where a map breaks the rules, and each
+  top-level domain manages a business object of its own.
+- **Frameworks as lenses on the map.** A capability is placed in BIAN, the CRI
+  Profile, ITIL 4, DAMA-DMBOK, APQC or COBIT, whose outlines ship in the
+  package (BIAN 14 and the CRI Profile 2.0 whole, so `terrane validate` flags
+  a placement they lack). A framework's landscape shows what the map reaches
+  and the gaps, and the capability map opens on BIAN, each capability saying
+  its service domains under its name.
+- **The company's own business domains.** `company_domain` on a capability is
+  how the company itself groups it, the parent's when it names none, listed
+  once in `model.yaml`; one map draws the company's view, with the map's
+  domains inside it and BIAN still under each name.
+- **Capability assessment.** Maturity rated by its owner on evidence, and heat
+  maps of what the model can tell for itself: system coverage, process risk,
+  duplication and investment.
+- **ServiceNow and LeanIX.** `terrane export csdm` writes the estate as CSDM 5
+  tables, the record's id as each row's correlation id; the drift report
+  compares a CMDB export with the model for systems, capabilities, business
+  objects and services; a LeanIX inventory comes in through a mapping.
+- **The portfolio.** Lifecycles, fit, the TIME decision, and a clean-core
+  check for an ERP estate moving to S/4HANA.
+
 ## The commands
 
 | Command | What it does |
@@ -89,7 +119,7 @@ Terrane holds no password or token.
 | `terrane validate` | run the model's quality gates |
 | `terrane render` | draw every view into `70_ARTIFACTS/` |
 | `terrane pack` | the review pack: a PowerPoint slide per view |
-| `terrane export` | the estate as ArchiMate, draw.io, C4-PlantUML, Excel, CSV, JSON or Backstage |
+| `terrane export` | the estate as ArchiMate, draw.io, C4-PlantUML, Excel, CSV, JSON, Backstage or ServiceNow's CSDM |
 | `terrane diff` | what changed between two revisions, drawn |
 | `terrane needs` | what each diagram needs from the records, and how many lack it |
 | `terrane search` | the records a query finds, best first, and by which words |

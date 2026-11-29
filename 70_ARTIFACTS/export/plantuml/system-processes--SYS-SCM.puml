@@ -10,20 +10,28 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_SEC_04, "Data Protection & Cryptography", "Protect data at rest and in transit, and manage keys and cardholder data scope.", $tags="capabilities")
-  ' aac CAP_SEC_04: company_domain="Cross-Functional Services"
-  System(CAP_TECH_02, "Platform & Infrastructure Operations", "Run the technology estate.", $tags="capabilities")
-  ' aac CAP_TECH_02: company_domain="Technology"
-  System(CAP_TECH_08, "Quality Engineering & Testing", "Prove that a change does what it claims before and after it reaches production: test strategy, automation, performance, acceptance, defects, and release certification.", $tags="capabilities")
-  ' aac CAP_TECH_08: company_domain="Technology"
-  System(CAP_TECH_04, "Release & Change Management", "Move change into production safely.", $tags="capabilities")
-  ' aac CAP_TECH_04: company_domain="Technology"
-  System(CAP_TECH_03, "Service Management & Incident Response", "Detect, triage, and resolve service incidents.", $tags="capabilities")
-  ' aac CAP_TECH_03: company_domain="Technology"
-  System(CAP_TECH_01, "Solution Delivery & Engineering", "Build and change software.", $tags="capabilities")
-  ' aac CAP_TECH_01: company_domain="Technology"
-  System(CAP_SEC_03, "Vulnerability & Patch Management", "Find and remediate technical exposure.", $tags="capabilities")
-  ' aac CAP_SEC_03: company_domain="Cross-Functional Services"
+  System(CAP_DATA_09, "Data Model Management", "Design and keep the conceptual, logical and physical models of the enterprise's data.", $tags="capabilities")
+  ' aac CAP_DATA_09: company_domain=""
+  System(CAP_SEC_04, "Data Protection", "Protect data at rest and in transit, and keep cardholder data in scope.", $tags="capabilities")
+  ' aac CAP_SEC_04: company_domain=""
+  System(CAP_TECH_04_03, "Deployment Management", "Move release components into production environments.", $tags="capabilities")
+  ' aac CAP_TECH_04_03: company_domain=""
+  System(CAP_TECH_02, "Infrastructure Management", "Run the technology estate.", $tags="capabilities")
+  ' aac CAP_TECH_02: company_domain=""
+  System(CAP_TECH_02_01, "Platform Management", "Provision and operate compute, storage, network, and platform services.", $tags="capabilities")
+  ' aac CAP_TECH_02_01: company_domain=""
+  System(CAP_TECH_08, "Quality Engineering", "Prove that a change does what it claims before and after it reaches production: test strategy, automation, performance, acceptance, defects, and release certification.", $tags="capabilities")
+  ' aac CAP_TECH_08: company_domain=""
+  System(CAP_TECH_01_01, "Software Development", "Design, build, and maintain application software through its lifecycle.", $tags="capabilities")
+  ' aac CAP_TECH_01_01: company_domain=""
+  System(CAP_TECH_01, "Solution Delivery", "Build and change software.", $tags="capabilities")
+  ' aac CAP_TECH_01: company_domain=""
+  System(CAP_TECH_04, "Technology Change Management", "Move change into production safely.", $tags="capabilities")
+  ' aac CAP_TECH_04: company_domain=""
+  System(CAP_TECH_03, "Technology Service Support", "Detect, triage, and resolve service incidents.", $tags="capabilities")
+  ' aac CAP_TECH_03: company_domain=""
+  System(CAP_SEC_03, "Vulnerability Management", "Find and remediate technical exposure.", $tags="capabilities")
+  ' aac CAP_SEC_03: company_domain=""
 }
 Boundary(b_Process, "Process") {
   System(P_QE_002, "Build and maintain the automated regression suite", "Author, review, and prune automated tests so the regression suite stays fast, trusted, and aligned to current behavior.", $tags="processes")
@@ -32,22 +40,30 @@ Boundary(b_Process, "Process") {
   ' aac P_APPDEV_002: company_domain=""
   System(P_QE_003, "Execute functional and regression testing", "Run planned functional tests and the regression suite against a candidate build, and record results against the plan.", $tags="processes")
   ' aac P_QE_003: company_domain=""
+  System(P_DATAGOV_006, "Extend and approve logical data model changes", "Extend the conceptual and logical models when a new product, source or regulatory requirement brings in data the enterprise does not model yet, and approve the physical design that implements it. The approved model is kept in the architecture repository and its business definitions are published to the catalog, so new tables arrive with names and meanings that already agree with the rest of the estate.", $tags="processes")
+  ' aac P_DATAGOV_006: company_domain=""
   System(P_APPDEV_007, "Manage application configuration and feature flags", "Control configuration and feature-flag changes so behavior can be changed or reverted without a code release, with an audit trail.", $tags="processes")
   ' aac P_APPDEV_007: company_domain=""
+  System(P_TECH_008, "Provision a hosting environment from standard patterns", "Build the compute, storage, network, and managed platform services a new workload needs from approved infrastructure-as-code patterns, with tagging, backup, and logging in place before handover. An environment that leaves this process is registered, monitored, and owned; hand-built infrastructure is where configuration drift and orphaned cost begin.", $tags="processes")
+  ' aac P_TECH_008: company_domain=""
   System(P_QE_007, "Provision test environments and masked data", "Stand up and refresh non-production environments with representative, masked data, and retire them on schedule.", $tags="processes")
   ' aac P_QE_007: company_domain=""
   System(P_APPDEV_003, "Review and merge code", "Peer-review a change for correctness, security, and standards before it is merged to the main line. Merge rights sit with reviewers, not authors, which is the segregation the change-control audit tests; review evidence stays on the pull request.", $tags="processes")
   ' aac P_APPDEV_003: company_domain=""
+  System(P_TECH_015, "Roll out a release to production in stages", "Move an approved release into production during its change window through a canary or staged rollout, watching health signals at each stage and rolling back when an agreed threshold is breached. The deployment record that leaves this process ties what is running in production to the change that authorized it.", $tags="processes")
+  ' aac P_TECH_015: company_domain=""
   System(P_APPDEV_004, "Run the build and deployment pipeline", "Build, package, scan, and promote a change through environments automatically, with gates that stop a failing build.", $tags="processes")
   ' aac P_APPDEV_004: company_domain=""
   System(P_APPDEV_005, "Scan code and dependencies for security defects", "Run static, dependency, and secret scanning on every change and remediate findings within the applicable service level.", $tags="processes")
   ' aac P_APPDEV_005: company_domain=""
   System(P_APPDEV_008, "Support a production application", "Diagnose and fix application defects escalated from service management, and feed root causes back into the backlog.", $tags="processes")
   ' aac P_APPDEV_008: company_domain=""
+  System(P_APPDEV_010, "Upgrade application runtimes and frameworks", "Plan and carry out upgrades of the language runtimes, frameworks, and libraries an application depends on before vendor support ends. An application left on an unsupported runtime stops getting security fixes; the upgrade plan that leaves this process goes into the backlog and the lifecycle view EA keeps.", $tags="processes")
+  ' aac P_APPDEV_010: company_domain=""
 }
 Boundary(b_System, "System") {
   System_Ext(SYS_SCM, "Source control and CI/CD pipeline", "Source repositories, build, and deployment pipeline. Built with SaaS.", $tags="systems")
-  ' aac SYS_SCM: company_domain=""; hosting="SaaS"; technology="SaaS"
+  ' aac SYS_SCM: company_domain="Enterprise Platform"; hosting="SaaS"; technology="SaaS"
 }
 
 Rel(P_QE_002, SYS_SCM, "Supporting")
@@ -68,6 +84,14 @@ Rel(P_APPDEV_007, SYS_SCM, "Primary")
 ' aac rel: source="P_APPDEV_007"; target="SYS_SCM"; label="Primary"; relation="process_uses_system"; role="Primary"
 Rel(P_APPDEV_008, SYS_SCM, "Supporting")
 ' aac rel: source="P_APPDEV_008"; target="SYS_SCM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_APPDEV_010, SYS_SCM, "Primary")
+' aac rel: source="P_APPDEV_010"; target="SYS_SCM"; label="Primary"; relation="process_uses_system"; role="Primary"
+Rel(P_DATAGOV_006, SYS_SCM, "Supporting")
+' aac rel: source="P_DATAGOV_006"; target="SYS_SCM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_TECH_008, SYS_SCM, "Supporting")
+' aac rel: source="P_TECH_008"; target="SYS_SCM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_TECH_015, SYS_SCM, "Primary")
+' aac rel: source="P_TECH_015"; target="SYS_SCM"; label="Primary"; relation="process_uses_system"; role="Primary"
 Rel(P_QE_002, CAP_TECH_08, "supports")
 ' aac rel: source="P_QE_002"; target="CAP_TECH_08"; label="supports"; relation="process_supports_capability"
 Rel(P_QE_003, CAP_TECH_08, "supports")
@@ -98,6 +122,14 @@ Rel(P_APPDEV_008, CAP_TECH_01, "supports")
 ' aac rel: source="P_APPDEV_008"; target="CAP_TECH_01"; label="supports"; relation="process_supports_capability"
 Rel(P_APPDEV_008, CAP_TECH_03, "supports")
 ' aac rel: source="P_APPDEV_008"; target="CAP_TECH_03"; label="supports"; relation="process_supports_capability"
+Rel(P_APPDEV_010, CAP_TECH_01_01, "supports")
+' aac rel: source="P_APPDEV_010"; target="CAP_TECH_01_01"; label="supports"; relation="process_supports_capability"
+Rel(P_DATAGOV_006, CAP_DATA_09, "supports")
+' aac rel: source="P_DATAGOV_006"; target="CAP_DATA_09"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_008, CAP_TECH_02_01, "supports")
+' aac rel: source="P_TECH_008"; target="CAP_TECH_02_01"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_015, CAP_TECH_04_03, "supports")
+' aac rel: source="P_TECH_015"; target="CAP_TECH_04_03"; label="supports"; relation="process_supports_capability"
 
 SHOW_LEGEND()
 @enduml

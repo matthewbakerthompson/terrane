@@ -11,19 +11,19 @@ flowchart LR
   subgraph grp_Capability["Capability"]
     direction LR
     CAP_DEP_03{{"Brokered CD Program<br/>Management"}}
-    CAP_DEP_03_02{{"Brokered CD Settlement &<br/>Record Keeping"}}
-    CAP_FIN_06{{"Cash & Settlement<br/>Reconciliation"}}
-    CAP_DATA_02{{"Data Sourcing &<br/>Integration"}}
-    CAP_FIN_01{{"General Ledger & Financial<br/>Close"}}
-    CAP_FIN_02{{"Interchange & Revenue<br/>Accounting"}}
+    CAP_DEP_03_02{{"Brokered CD Settlement"}}
+    CAP_PAY_03{{"Cardholder Payment<br/>Management"}}
+    CAP_FIN_06{{"Cash Reconciliation"}}
+    CAP_DATA_02{{"Data Integration"}}
+    CAP_FIN_01{{"General Ledger Management"}}
     CAP_MERCH_04_01{{"Merchant Funding"}}
-    CAP_MERCH_04{{"Merchant Settlement &<br/>Funding"}}
-    CAP_PAY_06{{"Network & Merchant<br/>Reconciliation"}}
-    CAP_PAY_05{{"Network Settlement &<br/>Interchange"}}
-    CAP_PAY_03{{"Payment Capture &<br/>Application"}}
+    CAP_MERCH_04{{"Merchant Settlement"}}
+    CAP_PAY_06{{"Network Reconciliation"}}
+    CAP_PAY_05{{"Network Settlement"}}
     CAP_PAY_03_01{{"Payment Channel Capture"}}
-    CAP_TPS_02{{"Portfolio Conversion &<br/>Deconversion"}}
-    CAP_BILL_04{{"Rewards Earn, Accrual &<br/>Redemption"}}
+    CAP_TPS_02{{"Portfolio Conversion"}}
+    CAP_FIN_02{{"Revenue Accounting"}}
+    CAP_BILL_04{{"Rewards Account Management"}}
   end
 
   subgraph grp_Process["Process"]

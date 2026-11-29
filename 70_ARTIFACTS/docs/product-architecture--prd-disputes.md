@@ -45,6 +45,7 @@ flowchart LR
   end
 
   DA_DISPUTES_VENDOR_FEED[("Dispute Management<br/>Platform vendor feed")]
+  DA_FRAUD_CASE[("Fraud case file")]
   ACT_SERVICING_AGENT(["Servicing Agent"])
 
   SYS_CRM -->|"HTTPS"| SYS_DISPUTES_GATEWAY
@@ -59,6 +60,7 @@ flowchart LR
   SYS_DISPUTES_GATEWAY -.->|"runs on"| TS_NET_SUB_AZ_CARDS_APP
   SYS_DISPUTES_SAAS -->|"Write"| DA_DISPUTES_VENDOR_FEED
   SYS_DATA_INGEST -->|"Read"| DA_DISPUTES_VENDOR_FEED
+  SYS_DISPUTES_SAAS -->|"ReadWrite"| DA_FRAUD_CASE
   ACT_SERVICING_AGENT -->|"Handles cases"| SYS_CRM
   ACT_SERVICING_AGENT -->|"Raises disputes"| SYS_DISPUTES_SAAS
 
@@ -67,7 +69,7 @@ flowchart LR
   classDef s_systems__systems fill:#c7d6ff,stroke:#4338ca,color:#0f172a,stroke-width:1.4px;
   classDef s_tech_services__tech_services fill:#fed7aa,stroke:#c2410c,color:#0f172a,stroke-width:1.4px;
   class ACT_SERVICING_AGENT s_actors__actors;
-  class DA_DISPUTES_VENDOR_FEED s_data_assets__data_assets;
+  class DA_DISPUTES_VENDOR_FEED,DA_FRAUD_CASE s_data_assets__data_assets;
   class SYS_CORE_LEDGER,SYS_CRM,SYS_DATA_INGEST,SYS_DISPUTES_GATEWAY,SYS_DISPUTES_SAAS s_systems__systems;
   class TS_AZURE_AKS,TS_AZURE_APIM,TS_AZURE_KEYVAULT,TS_NET_SUB_AZ_CARDS_APP s_tech_services__tech_services;
   classDef boundary1 fill:#f1f6fb,stroke:#5b9bd5,color:#2f5d8a;
@@ -124,4 +126,4 @@ Each flow is a recorded sequence of interfaces. The steps drawn on this diagram 
 3. Customer 360 Pipeline → Customer 360 Semantic Layer (SQL) — not on this diagram
 4. Customer 360 Semantic Layer → Regulatory Reporting Engine (SQL) — not on this diagram
 
-11 entities, 14 relationships. Generated from the model; edit the model, not this file.
+12 entities, 15 relationships. Generated from the model; edit the model, not this file.

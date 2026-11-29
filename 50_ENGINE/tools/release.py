@@ -124,7 +124,9 @@ def main(argv: list | None = None) -> int:
         return _stop("the sample estate fails the gate.")
     if not _run([sys.executable, "-m", "terrane", "--root", "../90_EXAMPLE/thurman-health", "validate"]):
         return _stop("the second estate fails the gate.")
-    print("both estates pass the gate")
+    if not _run([sys.executable, "-m", "terrane", "--root", "../90_EXAMPLE/halbrook-flow", "validate"]):
+        return _stop("the third estate fails the gate.")
+    print("all three estates pass the gate")
 
     try:
         wheel_check.main()

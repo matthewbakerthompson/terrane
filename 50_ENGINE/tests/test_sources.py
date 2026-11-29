@@ -27,6 +27,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from terrane import inventory, model as model_module, sources  # noqa: E402
+from terrane.schema import ENTITY_TYPES  # noqa: E402
 from terrane.loader import read_data_file  # noqa: E402
 from terrane.query import load_views  # noqa: E402
 from terrane.render_excel import workbook_bytes  # noqa: E402
@@ -186,6 +187,45 @@ class TestMapping(unittest.TestCase):
         # A word that is already the model's needs no line.
         self.assertNotIn("azure", maps["systems"].values.get("hosting", {}))
 
+    def test_a_file_named_in_another_script_gets_a_tool_name_the_engine_keys_by(self) -> None:
+        """The source was inferred from the file's name, and a name with no
+        ASCII letter gave one the engine refused, with no step to change it."""
+        table = sources.read_table("\u30a2\u30d7\u30ea\u4e00\u89a7.csv", b"App ID,Name,Status\nA1,Ledger,Active\n")
+        data = sources.build_mapping(table, "systems", {"Name": ["name"], "Status": ["status"]}, code="App ID",
+                                     prefix="SYS-")
+        self.assertEqual(data["source"], "Inventory")
+        self.assertEqual(inventory.parse_mapping(data)["systems"].source, "Inventory")
+        named = sources.build_mapping(sources.read_table("portfolio.csv", b"App ID,Name\nA1,Ledger\n"), "systems",
+                                      {"Name": ["name"]}, code="App ID", prefix="SYS-")
+        self.assertEqual(named["source"], "portfolio")
+        snow = sources.build_mapping(sources.read_table("cis.csv", b"sys_id,Name\nab12,Ledger\n"), "systems",
+                                     {"Name": ["name"]}, code="sys_id", prefix="SYS-")
+        self.assertEqual(snow["source"], "ServiceNow")
+        # A list export named for ServiceNow whose code is its Number is no
+        # sys_id: the name that would send it to cmdb_ci_sys_id is not used.
+        numbered = sources.build_mapping(sources.read_table("ServiceNow.csv", b"Number,Name\nAPM0001,Ledger\n"),
+                                         "systems", {"Name": ["name"]}, code="Number", prefix="SYS-")
+        self.assertEqual(numbered["source"], "ServiceNow export")
+        self.assertEqual(inventory.code_home(ENTITY_TYPES["systems"], numbered["source"]), "source_key")
+
+    def test_a_source_kept_before_a_mapping_named_its_tool_still_opens(self) -> None:
+        """A mapping this page kept before 2026-11-25 has a code and no
+        source; Mapping and Bring in again ended on the refusal. It opens as
+        the tool its kept name implies, and the next save writes the line."""
+        tmp = Path(tempfile.mkdtemp(prefix="terrane-kept-"))
+        self.addCleanup(remove_scratch, tmp, "terrane-kept-")
+        folder = tmp / "60_SOURCES" / "portfolio-export"
+        folder.mkdir(parents=True)
+        (folder / "apps.csv").write_text("App ID,Name,Status\nA1,Ledger,Active\n", encoding="utf-8")
+        (folder / "mapping.yaml").write_text(
+            "systems:\n  file: \"apps.csv\"\n  code: \"App ID\"\n  id: {prefix: \"SYS-\", from: name}\n"
+            "  columns:\n    \"Name\": name\n    \"Status\": status\n  defaults:\n    criticality: \"Low\"\n"
+            "    owner_org_id: \"ORG-IT\"\n", encoding="utf-8")
+        (folder / "source.yaml").write_text("name: Portfolio export\n", encoding="utf-8")
+        _folder, data = sources.mapping_of(tmp, "portfolio-export")
+        self.assertEqual(data["source"], "Portfolio export")
+        self.assertIn('source: "Portfolio export"', sources.render_mapping(data))
+
     def test_the_kept_file_reads_back_as_the_same_mapping(self) -> None:
         table = sources.read_table("apps.csv", b"Name,Status,Owner\nLedger,Yes,ORG-A\nSwitch,01,ORG-B\n")
         data = sources.build_mapping(table, "systems", {"Name": ["name"], "Status": ["status"]},
@@ -264,7 +304,10 @@ class TestKeeping(unittest.TestCase):
         self.assertFalse(listed["inventory"]["simple"])
         self.assertEqual(listed["servicenow"]["kind"], "compares")
         counts = sources.compare_counts(_SHARED["model"], REPO, listed["servicenow"])
-        self.assertEqual(counts["records"], 16)
+        # The applications' sixteen and, since 2026-11-25, a sample per CSDM
+        # table: eight capabilities, six information objects, eight offerings.
+        self.assertEqual(counts["records"], 38)
+        self.assertEqual(len(listed["servicenow"]["files"]), 4)
 
 
 class TestWorkbooks(unittest.TestCase):

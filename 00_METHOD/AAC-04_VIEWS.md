@@ -81,6 +81,30 @@ named for all of them, joined with `; `. The same key works in `where`, with
 `exists`, `not` or a list of values. A key that names no relation, or a relation that carries no
 value to group by, is refused when the view resolves.
 
+A map can also carry a relation on its tiles without drawing it as boxes.
+`style.marks` names the relation, and the app offers its other ends as a row
+of pills above the map: the capability map carries
+`capability_references_framework`, so each framework a capability is placed
+in is a pill. Under one framework the tiles placed in it say where under
+their name, in a few words: the place at the level the framework is counted
+at, written as its outline writes it (a BIAN service domain, never a
+qualifier of one, a CRI category, an ITIL practice), and the tiles not
+placed in it are faded. `style.lens` names the one the map opens on:
+
+```yaml
+style:
+  marks: capability_references_framework
+  lens: FW-BIAN
+```
+
+A lens the map cannot carry, because nothing on it is placed there, opens
+the map on all of them; the `view.lens` warning says so when the estate
+places things and the lens names none of them. A map drawn for a subject
+opens on none, its picker standing where the pills would. The SVG drawing and
+the app's PNG export draw the map as it opens, the lens named in the legend;
+the editable exports (draw.io, the review pack's shapes, ArchiMate) carry it
+without the lens, since they have no legend to name it in.
+
 Two collapses keep a partially populated model drawing a smaller diagram rather
 than a broken one:
 
@@ -100,7 +124,7 @@ diagram reads edge to data whatever the traffic does, and a lifecycle view
 reads proposed to retired. A grouped field with a reading order takes it by
 default: the network tiers, a lifecycle `status`, and the ordinal scales the
 legend lists in order (`criticality`, `service_tier`, `classification`,
-`capability_tier` and the rest). A field that is merely enumerated, a
+`strategic_importance` and the rest). A field that is merely enumerated, a
 provider or a kind of actor, has no reading order and its boundaries follow
 the edges, which put what talks most next to each other. A view can give
 its own order with `lanes`, a list for the innermost `group_by` field or a
@@ -306,7 +330,8 @@ file as anything made by hand; the sketch only fills in what it knows.
 | `dr-topology` | Primary and recovery regions, and the replication between them |
 | `integration-architecture` | Systems by the role they play, with the protocol on every edge |
 | `harvested-estate` | The systems the business layer harvested, with the connections drafted from the process map, Proposed until an owner confirms or strikes them |
-| `capability-map` | The whole capability map on one page: every level-1 capability in its domain, the domains banded Direct / Core / Enable, and a framework's placements marked on it when one is chosen |
+| `capability-map` | The whole capability map on one page: every level-1 capability in its domain, opened on BIAN, each capability placed in it saying its service domains under its name; another framework chosen above the map says its own places |
+| `capability-rollup` | The capability map as the company sees itself: a band for each of its own business domains, in the order `company_domains` in model.yaml lists them, the map's domains inside, opened on BIAN as the map is. A capability is in its domain's business domain unless it names another ([AAC-10](AAC-10_BUSINESS_LAYER.md)) |
 | `value-streams` | The value streams and their stages, in order, with exit criteria |
 | `value-stream-capabilities` | One stream, its stages, and what each stage depends on |
 | `system-context` | Who is outside the estate and what they touch. The first diagram to draw |
@@ -314,6 +339,7 @@ file as anything made by hand; the sketch only fills in what it knows.
 | `ownership` | Every system under the org unit accountable for it |
 | `technology-stack` | What we run on, by the job each service does |
 | `lifecycle-portfolio` | The estate by where each system is in its life |
+| `rationalization-map` | Every assessed system in its TIME box -- Invest, Tolerate, Migrate, Eliminate -- shaded by criticality |
 | `data-lineage` | Where each asset is mastered, and who else reads or writes it |
 | `data-landscape` | Every data asset by business domain, shaded by classification |
 | `data-dissemination` | Each data asset and the one system that masters it. An asset with no line has no system of record |
@@ -321,7 +347,7 @@ file as anything made by hand; the sketch only fills in what it knows.
 | `restricted-data-governance` | The Restricted data assets, the system that masters each, and the controls and policies over them |
 | `data-asset-context` | One data asset: the system that masters it, who reads or writes it, and the processes, controls and policies on it. Takes a subject |
 | `frameworks` | Every framework against every capability domain, in one grid: how firmly the domain follows it, and how many of its capabilities are placed in it |
-| `framework-landscape` | One framework's own shape, with the capabilities placed in it. Takes a subject, one per framework something is placed in |
+| `framework-landscape` | One framework's own shape, with the capabilities placed in it; drawn from the framework's outline when it has one, in its order and with what nothing is placed in shown as gaps. Takes a subject, one per framework something is placed in |
 | `capability-alignment` | One domain: its children, frameworks and references, controls, processes, and the systems that realize it. Takes a subject |
 | `process-landscape` | Every process under the value stream it serves, tinted by criticality |
 | `process-systems` | One process: the systems it uses and in what role, the data, the controls. Takes a subject |
@@ -335,6 +361,8 @@ file as anything made by hand; the sketch only fills in what it knows.
 | `change-roadmap` | Every work package under way, inside its roadmap and ordered by start quarter, with what it builds and what it changes |
 | `change-register` | Which package sits on which roadmap, on whose decision, and which decisions reach the estate with no delivery behind them |
 | `change-footprint` | One work package: the systems it builds or changes, and the data, capabilities and processes that depend on them. Takes a subject |
+| `rationalization` | Every system marked Migrate or Eliminate, its successor and the work packages that touch it. One with neither is `rationalization.no_exit` |
+| `lifecycle-timeline` | Every system with a phase-in, a phase-out or an end of life on the calendar of quarters: a replacement read as two bars and their overlap |
 
 Each is a filter. `change-evidence-chain` names the ten systems of the evidence
 chain by id, and `harvested-estate` leaves the same ten out; no other view names
@@ -470,13 +498,19 @@ Full reasoning in [AAC-11](AAC-11_DIAGRAM_KINDS_AND_BUILDING_BLOCKS.md).
 | `diagram` | A subject, at a level. Read closely by someone about to change something | Layered, shapes carry meaning | Warns past 40 nodes |
 | `map` | No subject: everything, cut one way. Scanned rather than read | Packed, color carries the cut | Any |
 | `report` | A question, answered with a set | A table | Any |
-| `timeline` | Dated things on a calendar of quarters | A bar per thing with a `start_date` and `end_date`, sectioned by what the view groups by; a Mermaid `gantt` in the artifacts, a grid in the app | Any |
+| `timeline` | Dated things on a calendar of quarters | A bar per thing with a `start_date` and `end_date`, or a system's lifecycle, sectioned by what the view groups by; a Mermaid `gantt` in the artifacts, a grid in the app | Any |
 
 A timeline is the one kind where the layout chooses nothing: time is the
 axis. What a bar's edges reach that carries no quarter -- the systems a work
-package delivers -- is listed under the bar rather than drawn, and the only
-timeline so far is `change-roadmap`, which is what the change layer's
-quarters were for.
+package delivers -- is listed under the bar rather than drawn. `change-roadmap`
+is what the change layer's quarters were for. `lifecycle-timeline` places
+systems by their lifecycle quarters instead (`lifecycle_phase_in` to
+`lifecycle_end_of_life`, or whichever of the five are recorded: the departure
+alone, phase-out to end of life, or the arrival alone, phase-in to go-live).
+A lifecycle places a system only on a timeline that includes systems by name:
+the roadmap reaches the systems its packages build, and lists them under the
+package that delivers them whatever their lifecycle says
+([`lifecycle.py`](../50_ENGINE/terrane/lifecycle.py)).
 
 Reports were drawn as graphs until the kinds were split. The first six were
 each grouped by entity type or carried a single edge kind, which shows
@@ -720,10 +754,24 @@ holds in the app and in every committed artifact, because both draw from
 
 | Dimension | How it is drawn |
 |---|---|
-| Ordered — `criticality`, `classification`, `service_tier`, `resilience`, `capability_level`, `capability_tier`, `strategic_importance` | Border weight and a tint of the type's own hue, strongest first. The legend lists the values in their order, not alphabetically |
+| Ordered — `criticality`, `classification`, `service_tier`, `resilience`, `capability_level`, `strategic_importance` | Border weight and a tint of the type's own hue, strongest first. The legend lists the values in their order, not alphabetically |
 | `status` | Border style: solid for Active, dashed for Planned, dotted for Proposed, faded for Deprecated and Retired |
-| Anything nominal the view also groups by — `network_zone`, `actor_kind`, `capability_tier` on the map | Nothing extra. The boundary already says it, and the legend says that the boundary says it |
+| Anything nominal the view also groups by — `network_zone`, `actor_kind`, `parent_capability_id` on the map | Nothing extra. The boundary already says it, and the legend says that the boundary says it |
 | `type` | Nothing extra; hue and shape already are the type |
+| A heat map's dimension: `maturity_level` and the five the model works out about a capability (below) | A fill for every step, from the deepest tint of the type's hue the names stay readable on to its plain fill, and gray for nothing to read (not rated, unmodeled). The ordered channel spread five tints over however many values a dimension had, so a rating's 2 and 3 came out one fill, and a tile draws its border at one pixel |
+
+A view can also color and group by what the model works out about each
+capability, never stored on it (`50_ENGINE/terrane/assessment.py`):
+`system_coverage` (whether the processes that support it name a system: Full,
+Partial, Manual, None, or Unmodeled when none supports it), `process_risk` (the
+highest risk level of those processes), `duplication` (how many systems realize
+it), `investment` (how many open work packages change a system that realizes
+it) and `assessment` (strategic importance read against maturity: Invest,
+Protect, Remediate, Sustain, Buy or outsource, Rationalize, or Not rated). They
+are worked out each time a view is drawn, for the whole table, so they are never
+a second copy of the processes, systems and work packages they come from; they
+cannot be filtered on with `where:`. A rating is said with its word, `3 Defined`,
+in every legend.
 
 The first version of this palette handed one nine-hue ramp to every
 dimension, and the same green came to mean Low criticality, Active status and

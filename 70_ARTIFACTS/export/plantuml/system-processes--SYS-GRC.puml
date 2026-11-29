@@ -10,68 +10,102 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_TECH_05, "Business Continuity & Disaster Recovery", "Recover the business to committed objectives.", $tags="capabilities")
-  ' aac CAP_TECH_05: company_domain="Technology"
-  System(CAP_TPS_05, "Client Audit & Oversight Support", "Support client and client-regulator oversight activity.", $tags="capabilities")
-  ' aac CAP_TPS_05: company_domain="Cross-Functional Services"
-  System(CAP_PART_05, "Co-Brand & Program Partner Management", "Manage co-brand and program partner economics and obligations.", $tags="capabilities")
-  ' aac CAP_PART_05: company_domain="Cross-Functional Services"
-  System(CAP_SERV_05, "Complaint Capture & Resolution", "Capture, classify, resolve, and evidence complaints.", $tags="capabilities")
-  ' aac CAP_SERV_05: company_domain="Servicing"
-  System(CAP_RGOV_06, "Complaint Oversight & UDAAP Management", "Aggregate, analyze, and act on complaint signal for unfair practice risk.", $tags="capabilities")
-  ' aac CAP_RGOV_06: company_domain="Cross-Functional Services"
-  System(CAP_RGOV_03, "Compliance Monitoring & Testing", "Test whether controls operate as designed and report the result.", $tags="capabilities")
-  ' aac CAP_RGOV_03: company_domain="Cross-Functional Services"
-  System(CAP_TPRM_02, "Contract & SLA Management", "Contract suppliers and hold them to commitments.", $tags="capabilities")
-  ' aac CAP_TPRM_02: company_domain="Cross-Functional Services"
-  System(CAP_SEC_04, "Data Protection & Cryptography", "Protect data at rest and in transit, and manage keys and cardholder data scope.", $tags="capabilities")
-  ' aac CAP_SEC_04: company_domain="Cross-Functional Services"
-  System(CAP_LEND_01, "Dealer Network & Program Management", "Recruit, contract, monitor, and manage the dealer network that originates recreation loans, including program terms and dealer performance.", $tags="capabilities")
-  ' aac CAP_LEND_01: company_domain="Lending"
-  System(CAP_STRAT_04, "Enterprise Architecture & Change Portfolio", "Govern the shape of the estate and the pipeline of change.", $tags="capabilities")
-  ' aac CAP_STRAT_04: company_domain="Cross-Functional Services"
+  System(CAP_TPS_05, "Client Oversight Support", "Support client and client-regulator oversight activity.", $tags="capabilities")
+  ' aac CAP_TPS_05: company_domain=""
+  System(CAP_PART_05, "Co-Brand Partner Management", "Manage co-brand and program partner economics and obligations.", $tags="capabilities")
+  ' aac CAP_PART_05: company_domain=""
+  System(CAP_CORP_02, "Competency Management", "Train the workforce and maintain required certifications.", $tags="capabilities")
+  ' aac CAP_CORP_02: company_domain=""
+  System(CAP_SERV_05, "Complaint Management", "Capture, classify, resolve, and evidence complaints.", $tags="capabilities")
+  ' aac CAP_SERV_05: company_domain=""
+  System(CAP_RGOV_06, "Complaint Oversight", "Aggregate, analyze, and act on complaint signal for unfair practice risk.", $tags="capabilities")
+  ' aac CAP_RGOV_06: company_domain=""
+  System(CAP_RGOV_03, "Compliance Testing", "Test whether controls operate as designed and report the result.", $tags="capabilities")
+  ' aac CAP_RGOV_03: company_domain=""
+  System(CAP_SEC_06, "Cyber Risk Management", "Identify, assess and treat cybersecurity risk to the appetite the board has set.", $tags="capabilities")
+  ' aac CAP_SEC_06: company_domain=""
+  System(CAP_SEC_04, "Data Protection", "Protect data at rest and in transit, and keep cardholder data in scope.", $tags="capabilities")
+  ' aac CAP_SEC_04: company_domain=""
+  System(CAP_SEC_04_01, "Data-at-Rest Protection", "Protect stored data with encryption and key management to policy.", $tags="capabilities")
+  ' aac CAP_SEC_04_01: company_domain=""
+  System(CAP_LEND_01, "Dealer Program Management", "Recruit, contract, monitor, and manage the dealer network that originates recreation loans, including program terms and dealer performance.", $tags="capabilities")
+  ' aac CAP_LEND_01: company_domain=""
+  System(CAP_STRAT_04, "Enterprise Architecture Management", "Govern the shape of the estate and the pipeline of change.", $tags="capabilities")
+  ' aac CAP_STRAT_04: company_domain=""
   System(CAP_RGOV_09, "Fair Lending Monitoring", "Test credit decisions, pricing and dealer markup for disparities, and remediate what the testing finds.", $tags="capabilities")
-  ' aac CAP_RGOV_09: company_domain="Cross-Functional Services"
-  System(CAP_RGOV_05, "Internal Audit & Examination Management", "Coordinate internal audits and regulatory examinations.", $tags="capabilities")
-  ' aac CAP_RGOV_05: company_domain="Cross-Functional Services"
-  System(CAP_MERCH_01, "ISO & Agent Program Management", "Recruit, contract, and oversee ISOs and agents who bring merchant volume; manage program economics and liability.", $tags="capabilities")
-  ' aac CAP_MERCH_01: company_domain="Merchant Services"
-  System(CAP_RGOV_04, "Issue & Remediation Management", "Track findings and issues to evidenced closure.", $tags="capabilities")
-  ' aac CAP_RGOV_04: company_domain="Cross-Functional Services"
-  System(CAP_PART_01, "Issuing Bank & Sponsor Relationship", "Manage the issuing bank relationship and its obligations.", $tags="capabilities")
-  ' aac CAP_PART_01: company_domain="Cross-Functional Services"
+  ' aac CAP_RGOV_09: company_domain=""
+  System(CAP_RGOV_10, "Internal Audit", "Independently test the enterprise's controls and governance, and report to the audit committee.", $tags="capabilities")
+  ' aac CAP_RGOV_10: company_domain=""
+  System(CAP_MERCH_01, "ISO Program Management", "Recruit, contract, and oversee ISOs and agents who bring merchant volume; manage program economics and liability.", $tags="capabilities")
+  ' aac CAP_MERCH_01: company_domain=""
+  System(CAP_RGOV_04, "Issue Management", "Track findings and issues to evidenced closure.", $tags="capabilities")
+  ' aac CAP_RGOV_04: company_domain=""
   System(CAP_RGOV_08, "Model Risk Governance", "Independently validate and monitor models in production use.", $tags="capabilities")
-  ' aac CAP_RGOV_08: company_domain="Cross-Functional Services"
+  ' aac CAP_RGOV_08: company_domain=""
+  System(CAP_TPRM_03_01, "Ongoing Third-Party Monitoring", "Monitor supplier risk posture continuously between assessments.", $tags="capabilities")
+  ' aac CAP_TPRM_03_01: company_domain=""
   System(CAP_TPRM_03, "Ongoing Vendor Risk Monitoring", "Monitor supplier risk through the life of the relationship.", $tags="capabilities")
-  ' aac CAP_TPRM_03: company_domain="Cross-Functional Services"
-  System(CAP_PART_05_01, "Partner Agreement & Program Governance", "Negotiate co-brand and affinity agreements, and govern the partner's obligations.", $tags="capabilities")
-  ' aac CAP_PART_05_01: company_domain="Cross-Functional Services"
+  ' aac CAP_TPRM_03: company_domain=""
+  System(CAP_PART_05_01, "Partner Agreement Management", "Negotiate co-brand and affinity agreements, and govern the partner's obligations.", $tags="capabilities")
+  ' aac CAP_PART_05_01: company_domain=""
+  System(CAP_SEC_08, "Platform Security", "Harden and maintain the configuration of hardware, software and services to the security baseline.", $tags="capabilities")
+  ' aac CAP_SEC_08: company_domain=""
+  System(CAP_RGOV_11, "Policy Management", "Author, approve, version and attest the enterprise's policies.", $tags="capabilities")
+  ' aac CAP_RGOV_11: company_domain=""
   System(CAP_SEC_05, "Privacy Management", "Operate privacy obligations including consumer rights requests.", $tags="capabilities")
-  ' aac CAP_SEC_05: company_domain="Cross-Functional Services"
+  ' aac CAP_SEC_05: company_domain=""
+  System(CAP_PROD_03, "Product Terms Management", "Author, version, and control cardholder agreements and disclosures.", $tags="capabilities")
+  ' aac CAP_PROD_03: company_domain=""
   System(CAP_RGOV_02, "Regulatory Change Management", "Detect, interpret, and land regulatory change across the enterprise.", $tags="capabilities")
-  ' aac CAP_RGOV_02: company_domain="Cross-Functional Services"
-  System(CAP_PART_03, "Servicing Client Origination & Contracting", "Win and contract third-party servicing engagements.", $tags="capabilities")
-  ' aac CAP_PART_03: company_domain="Cross-Functional Services"
-  System(CAP_TECH_01, "Solution Delivery & Engineering", "Build and change software.", $tags="capabilities")
-  ' aac CAP_TECH_01: company_domain="Technology"
-  System(CAP_PROD_03, "Terms & Disclosure Management", "Author, version, and control cardholder agreements and disclosures.", $tags="capabilities")
-  ' aac CAP_PROD_03: company_domain="Products"
-  System(CAP_TPRM_04, "Vendor Exit & Continuity Planning", "Maintain exit and continuity plans for critical suppliers.", $tags="capabilities")
-  ' aac CAP_TPRM_04: company_domain="Cross-Functional Services"
-  System(CAP_TPRM_01, "Vendor Sourcing & Due Diligence", "Select and diligence suppliers.", $tags="capabilities")
-  ' aac CAP_TPRM_01: company_domain="Cross-Functional Services"
-  System(CAP_SEC_03, "Vulnerability & Patch Management", "Find and remediate technical exposure.", $tags="capabilities")
-  ' aac CAP_SEC_03: company_domain="Cross-Functional Services"
+  ' aac CAP_RGOV_02: company_domain=""
+  System(CAP_RGOV_05, "Regulatory Examination Management", "Coordinate regulatory examinations and the responses to what they find.", $tags="capabilities")
+  ' aac CAP_RGOV_05: company_domain=""
+  System(CAP_RGOV_01, "Risk Appetite Management", "Define the risk appetite and the limits that hold the enterprise to it.", $tags="capabilities")
+  ' aac CAP_RGOV_01: company_domain=""
+  System(CAP_TECH_01_02, "Secure Development", "Integrate security practice into the development lifecycle: scanning, secrets, dependency hygiene.", $tags="capabilities")
+  ' aac CAP_TECH_01_02: company_domain=""
+  System(CAP_SEC_11, "Security Assessment", "Test controls through assessments, penetration tests and exercises, and act on what they find.", $tags="capabilities")
+  ' aac CAP_SEC_11: company_domain=""
+  System(CAP_TECH_05, "Service Continuity Management", "Recover the business to committed objectives.", $tags="capabilities")
+  ' aac CAP_TECH_05: company_domain=""
+  System(CAP_PART_03, "Servicing Client Contracting", "Win and contract third-party servicing engagements.", $tags="capabilities")
+  ' aac CAP_PART_03: company_domain=""
+  System(CAP_TECH_01, "Solution Delivery", "Build and change software.", $tags="capabilities")
+  ' aac CAP_TECH_01: company_domain=""
+  System(CAP_PART_01, "Sponsor Bank Relationship", "Manage the sponsor bank relationship that issues the cards, and its obligations.", $tags="capabilities")
+  ' aac CAP_PART_01: company_domain=""
+  System(CAP_TPRM_03_02, "Third-Party Performance Review", "Review supplier performance and risk on the contracted cadence.", $tags="capabilities")
+  ' aac CAP_TPRM_03_02: company_domain=""
+  System(CAP_TPRM_02, "Vendor Contract Management", "Contract suppliers and hold them to commitments.", $tags="capabilities")
+  ' aac CAP_TPRM_02: company_domain=""
+  System(CAP_TPRM_01, "Vendor Due Diligence", "Select and diligence suppliers.", $tags="capabilities")
+  ' aac CAP_TPRM_01: company_domain=""
+  System(CAP_TPRM_04, "Vendor Exit Planning", "Maintain exit and continuity plans for critical suppliers.", $tags="capabilities")
+  ' aac CAP_TPRM_04: company_domain=""
+  System(CAP_SEC_03, "Vulnerability Management", "Find and remediate technical exposure.", $tags="capabilities")
+  ' aac CAP_SEC_03: company_domain=""
 }
 Boundary(b_Process, "Process") {
   System(P_COMPLIANCE_005, "Analyze complaint signal for conduct risk", "Aggregate and analyze complaint data for unfair or deceptive practice risk. Feeds the UDAAP program: complaint taxonomy, root cause, and trend analysis across channels, including complaints held by servicing clients about serviced portfolios.", $tags="processes")
   ' aac P_COMPLIANCE_005: company_domain=""
   System(P_COMPLIANCE_001, "Assess and land regulatory change", "Detect a regulatory change, assess applicability and impact, and drive implementation. Starts at horizon scanning and ends when the change is implemented and evidenced in the affected processes; applicability calls are documented even when the answer is not applicable.", $tags="processes")
   ' aac P_COMPLIANCE_001: company_domain=""
+  System(P_INFOSEC_013, "Assess cyber risk scenarios against the board's appetite", "Rate the top cyber risk scenarios, such as ransomware, a third-party breach or card data theft, for likelihood and impact, compare residual risk with the appetite the board has set, and record a treatment decision with an owner for each one above it. The register that leaves this process feeds the quarterly risk report to the board's risk committee and sets the priorities of the security roadmap.", $tags="processes")
+  ' aac P_INFOSEC_013: company_domain=""
+  System(P_COMPLIANCE_009, "Assign and track required training", "Assign annual and role-based required training (BSA/AML, fair lending, UDAAP, privacy, information security) to each employee and contractor, track completions and role certifications, and escalate what is overdue to managers and then Compliance. Completion records are the evidence examiners and auditors sample, so a course nobody can show was taken counts as not taken.", $tags="processes")
+  ' aac P_COMPLIANCE_009: company_domain=""
   System(P_PRODUCT_002, "Author and version disclosure", "Author, review, approve, and version cardholder agreements and disclosures. Agreements and disclosures are versioned with effective dates; every account references the version it was disclosed under, which is what makes remediation tractable.", $tags="processes")
   ' aac P_PRODUCT_002: company_domain=""
+  System(P_RISK_005, "Calibrate risk appetite limits and escalate breaches", "Turn the board-approved risk appetite statement into metrics, limits and early-warning triggers for each risk type, and check actuals against them every month. A breach, or a new client program that would push a limit, goes to the risk committee with a remediation or exception decision on record.", $tags="processes")
+  ' aac P_RISK_005: company_domain=""
   System(P_SERVICING_006, "Capture and resolve complaint", "Capture, classify, resolve, and evidence a cardholder complaint. Complaint handling runs intake through evidenced resolution with regulatory routing where required; the taxonomy feeds UDAAP analysis, so classification is not clerical.", $tags="processes")
   ' aac P_SERVICING_006: company_domain=""
+  System(P_INFOSEC_015, "Check configurations against hardening baselines and fix drift", "Compare servers, endpoints, databases and network devices with the approved hardening baselines, and send each deviation to its owner to fix or to document as an exception. PCI DSS requires configuration standards for every system in the cardholder data environment; the drift report this process produces is how the bank shows they are applied.", $tags="processes")
+  ' aac P_INFOSEC_015: company_domain=""
+  System(P_INFOSEC_017, "Commission penetration tests and track findings to closure", "Scope and commission internal and external penetration tests of the cardholder data environment, internet-facing applications and major changes, then log each finding as an issue with an owner and a due date set by severity. PCI DSS asks for these tests at least once a year and after significant change; a finding closes only when a retest confirms the fix.", $tags="processes")
+  ' aac P_INFOSEC_017: company_domain=""
+  System(P_INFOSEC_010, "Confirm encryption at rest for sensitive data stores", "Match the data stores the governance catalog classifies as holding cardholder or personal data against the keys under management, and get every store that is unencrypted, or encrypted under a key nobody manages, fixed or excepted. PCI DSS requires stored card numbers to be unreadable; the coverage report this process produces is the evidence, and each exception carries an owner and an end date.", $tags="processes")
+  ' aac P_INFOSEC_010: company_domain=""
   System(P_RISK_003, "Coordinate regulatory examination", "Coordinate the response to a regulatory examination, including evidence and findings. Exam coordination controls the single flow of requests, evidence, and meetings; every submission is logged and consistent with what other responses have said.", $tags="processes")
   ' aac P_RISK_003: company_domain=""
   System(P_EA_008, "Evaluate and select a technology or platform", "Run the evaluation for a new technology or vendor platform: requirements, options, proof of concept, and a recommendation into procurement.", $tags="processes")
@@ -100,22 +134,32 @@ Boundary(b_Process, "Process") {
   ' aac P_VENDORMGMT_001: company_domain=""
   System(P_MERCHANT_001, "Onboard and oversee ISO or agent", "Diligence and contract an independent sales organization or agent, register it with the networks, and review its portfolio quality, complaints and residuals each month. The bank sponsors the ISO's merchants into the networks and carries their liability, so an ISO's underwriting shortcuts become the bank's chargeback losses.", $tags="processes")
   ' aac P_MERCHANT_001: company_domain=""
+  System(P_RISK_006, "Plan and execute risk-based audit engagements", "Build the annual risk-based audit plan, test how controls are designed and whether they operate in each engagement, and track management's remediation of findings. Issued audit reports and the status of open issues go to the audit committee each quarter, independent of the first and second lines.", $tags="processes")
+  ' aac P_RISK_006: company_domain=""
   System(P_CLIENTMGMT_001, "Qualify, price, and contract servicing client", "Qualify a lender that wants its card portfolio serviced, price the work from the portfolio's size and the services chosen, answer the client's own diligence of the bank, and sign the servicing agreement and service levels. The agreement sets the reporting, service levels and change process every later step is held to.", $tags="processes")
   ' aac P_CLIENTMGMT_001: company_domain=""
   System(P_LENDING_001, "Recruit, vet, and contract dealer", "Recruit a dealer, check its licensing, ownership and complaint history, and sign the dealer agreement and program terms. A dealer takes credit applications in the bank's name, so diligence before the first application is the control that matters; an unvetted dealer is a fair lending and fraud exposure on every loan it sends.", $tags="processes")
   ' aac P_LENDING_001: company_domain=""
+  System(P_RISK_007, "Run the annual policy review and attestation cycle", "Route each enterprise policy through owner review, legal and compliance comment, and committee approval when its review date comes up, then publish the approved version and collect employee attestations. The versioned policy and the attestation record are the first things examiners ask for.", $tags="processes")
+  ' aac P_RISK_007: company_domain=""
   System(P_APPDEV_005, "Scan code and dependencies for security defects", "Run static, dependency, and secret scanning on every change and remediate findings within the applicable service level.", $tags="processes")
   ' aac P_APPDEV_005: company_domain=""
+  System(P_VENDORMGMT_005, "Score supplier service levels and claim service credits", "Each quarter, score every critical supplier against its contracted service levels and obligations from incident and service-level data, review the scorecard with the business owner and the supplier, claim the service credits the contract gives for each miss, and put a supplier with repeated misses on a remediation plan or forward it to the exit decision. Risk posture, financial condition and control assessments stay with ongoing supplier risk monitoring; this review asks only whether the supplier delivered what the contract says.", $tags="processes")
+  ' aac P_VENDORMGMT_005: company_domain=""
   System(P_TPS_007, "Support client audit or examination", "Assemble evidence and respond to client and client-regulator oversight requests. Client audits and client-regulator exams get coordinated evidence with the same discipline as the bank's own exams; commitments made in responses are tracked.", $tags="processes")
   ' aac P_TPS_007: company_domain=""
   System(P_COMPLIANCE_006, "Test credit decisions and pricing for fair lending", "Test approvals, lines, pricing, dealer markup and collections treatment for disparities across protected classes, using proxy methods where the data is not collected, and investigate and remediate what the testing finds. Fair lending findings lead to restitution and consent orders, and discretionary dealer markup is the classic exposure.", $tags="processes")
   ' aac P_COMPLIANCE_006: company_domain=""
+  System(P_APPDEV_011, "Threat-model a design before build", "Walk a new or materially changed design through a threat model with application security, and record the security requirements and abuse cases the build must meet. The requirements become acceptance criteria and test cases; a design that touches cardholder data, authentication, or secrets does not enter build without a reviewed model.", $tags="processes")
+  ' aac P_APPDEV_011: company_domain=""
+  System(P_VENDORMGMT_004, "Triage third-party risk alerts between assessments", "Watch each critical and high-risk supplier for security-rating drops, breach disclosures, financial downgrades, adverse news and sanctions hits, triage each alert with the relationship owner, and order an off-cycle reassessment where the risk has moved. A supplier's breach becomes the bank's incident when the supplier holds cardholder data, so an alert set aside here can come back as a notification duty.", $tags="processes")
+  ' aac P_VENDORMGMT_004: company_domain=""
   System(P_RISK_002, "Validate model independently", "Perform independent validation of a model and record the outcome and conditions. Independent validation is organizationally separate from development; findings condition or block production use, and revalidation triggers are set at approval.", $tags="processes")
   ' aac P_RISK_002: company_domain=""
 }
 Boundary(b_System, "System") {
   System(SYS_GRC, "Governance, risk and compliance platform", "Policy, control, issue, and risk register management.", $tags="systems")
-  ' aac SYS_GRC: company_domain=""
+  ' aac SYS_GRC: company_domain="Risk and Compliance"
 }
 
 Rel(P_SERVICING_006, SYS_GRC, "Supporting")
@@ -166,6 +210,28 @@ Rel(P_CLIENTMGMT_001, SYS_GRC, "Supporting")
 ' aac rel: source="P_CLIENTMGMT_001"; target="SYS_GRC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_COMPLIANCE_006, SYS_GRC, "Supporting")
 ' aac rel: source="P_COMPLIANCE_006"; target="SYS_GRC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_APPDEV_011, SYS_GRC, "Supporting")
+' aac rel: source="P_APPDEV_011"; target="SYS_GRC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_COMPLIANCE_009, SYS_GRC, "Supporting")
+' aac rel: source="P_COMPLIANCE_009"; target="SYS_GRC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_INFOSEC_010, SYS_GRC, "Supporting")
+' aac rel: source="P_INFOSEC_010"; target="SYS_GRC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_INFOSEC_013, SYS_GRC, "Primary")
+' aac rel: source="P_INFOSEC_013"; target="SYS_GRC"; label="Primary"; relation="process_uses_system"; role="Primary"
+Rel(P_INFOSEC_015, SYS_GRC, "Supporting")
+' aac rel: source="P_INFOSEC_015"; target="SYS_GRC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_INFOSEC_017, SYS_GRC, "Primary")
+' aac rel: source="P_INFOSEC_017"; target="SYS_GRC"; label="Primary"; relation="process_uses_system"; role="Primary"
+Rel(P_RISK_005, SYS_GRC, "Primary")
+' aac rel: source="P_RISK_005"; target="SYS_GRC"; label="Primary"; relation="process_uses_system"; role="Primary"
+Rel(P_RISK_006, SYS_GRC, "Primary")
+' aac rel: source="P_RISK_006"; target="SYS_GRC"; label="Primary"; relation="process_uses_system"; role="Primary"
+Rel(P_RISK_007, SYS_GRC, "Primary")
+' aac rel: source="P_RISK_007"; target="SYS_GRC"; label="Primary"; relation="process_uses_system"; role="Primary"
+Rel(P_VENDORMGMT_004, SYS_GRC, "Primary")
+' aac rel: source="P_VENDORMGMT_004"; target="SYS_GRC"; label="Primary"; relation="process_uses_system"; role="Primary"
+Rel(P_VENDORMGMT_005, SYS_GRC, "Primary")
+' aac rel: source="P_VENDORMGMT_005"; target="SYS_GRC"; label="Primary"; relation="process_uses_system"; role="Primary"
 Rel(P_SERVICING_006, CAP_SERV_05, "supports")
 ' aac rel: source="P_SERVICING_006"; target="CAP_SERV_05"; label="supports"; relation="process_supports_capability"
 Rel(P_SERVICING_006, CAP_RGOV_06, "supports")
@@ -226,6 +292,28 @@ Rel(P_COMPLIANCE_006, CAP_RGOV_09, "supports")
 ' aac rel: source="P_COMPLIANCE_006"; target="CAP_RGOV_09"; label="supports"; relation="process_supports_capability"
 Rel(P_PARTNERSHIPS_002, CAP_PART_05, "supports")
 ' aac rel: source="P_PARTNERSHIPS_002"; target="CAP_PART_05"; label="supports"; relation="process_supports_capability"
+Rel(P_APPDEV_011, CAP_TECH_01_02, "supports")
+' aac rel: source="P_APPDEV_011"; target="CAP_TECH_01_02"; label="supports"; relation="process_supports_capability"
+Rel(P_COMPLIANCE_009, CAP_CORP_02, "supports")
+' aac rel: source="P_COMPLIANCE_009"; target="CAP_CORP_02"; label="supports"; relation="process_supports_capability"
+Rel(P_INFOSEC_010, CAP_SEC_04_01, "supports")
+' aac rel: source="P_INFOSEC_010"; target="CAP_SEC_04_01"; label="supports"; relation="process_supports_capability"
+Rel(P_INFOSEC_013, CAP_SEC_06, "supports")
+' aac rel: source="P_INFOSEC_013"; target="CAP_SEC_06"; label="supports"; relation="process_supports_capability"
+Rel(P_INFOSEC_015, CAP_SEC_08, "supports")
+' aac rel: source="P_INFOSEC_015"; target="CAP_SEC_08"; label="supports"; relation="process_supports_capability"
+Rel(P_INFOSEC_017, CAP_SEC_11, "supports")
+' aac rel: source="P_INFOSEC_017"; target="CAP_SEC_11"; label="supports"; relation="process_supports_capability"
+Rel(P_RISK_005, CAP_RGOV_01, "supports")
+' aac rel: source="P_RISK_005"; target="CAP_RGOV_01"; label="supports"; relation="process_supports_capability"
+Rel(P_RISK_006, CAP_RGOV_10, "supports")
+' aac rel: source="P_RISK_006"; target="CAP_RGOV_10"; label="supports"; relation="process_supports_capability"
+Rel(P_RISK_007, CAP_RGOV_11, "supports")
+' aac rel: source="P_RISK_007"; target="CAP_RGOV_11"; label="supports"; relation="process_supports_capability"
+Rel(P_VENDORMGMT_004, CAP_TPRM_03_01, "supports")
+' aac rel: source="P_VENDORMGMT_004"; target="CAP_TPRM_03_01"; label="supports"; relation="process_supports_capability"
+Rel(P_VENDORMGMT_005, CAP_TPRM_03_02, "supports")
+' aac rel: source="P_VENDORMGMT_005"; target="CAP_TPRM_03_02"; label="supports"; relation="process_supports_capability"
 
 SHOW_LEGEND()
 @enduml

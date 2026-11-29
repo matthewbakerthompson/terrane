@@ -1,0 +1,26 @@
+# Halbrook's business objects: the store that keeps each, and the domain
+# of the capability map that manages it. Each domain is named for its
+# object; no store is recorded for management reports yet.
+
+data_asset_holds_business_object:
+  - {data_asset_id: DA-MATERIAL, business_object_id: BO-MATERIAL}
+  - {data_asset_id: DA-CUSTOMER, business_object_id: BO-CUSTOMER}
+  - {data_asset_id: DA-SALES-ORDER, business_object_id: BO-SALES-ORDER}
+  - {data_asset_id: DA-BOM, business_object_id: BO-BOM}
+  - {data_asset_id: DA-PRODUCTION-ORDER, business_object_id: BO-PRODUCTION-ORDER}
+  - {data_asset_id: DA-INVOICE, business_object_id: BO-INVOICE}
+  - {data_asset_id: DA-WARRANTY-CLAIM, business_object_id: BO-WARRANTY-CLAIM}
+  - {data_asset_id: DA-TELEMETRY, business_object_id: BO-INSTALLED-PRODUCT}
+  - {data_asset_id: DA-EMPLOYEE, business_object_id: BO-EMPLOYEE}
+
+capability_manages_business_object:
+  - {capability_id: CAP-SELL, business_object_id: BO-CUSTOMER}
+  - {capability_id: CAP-ORDER-MGMT, business_object_id: BO-SALES-ORDER}
+  - {capability_id: CAP-MAKE, business_object_id: BO-PRODUCTION-ORDER}
+  - {capability_id: CAP-SERVICE, business_object_id: BO-INSTALLED-PRODUCT}
+  - {capability_id: CAP-SERVICE, business_object_id: BO-WARRANTY-CLAIM}
+  - {capability_id: CAP-PLAN-DELIVER, business_object_id: BO-MATERIAL}
+  - {capability_id: CAP-ENGINEER, business_object_id: BO-BOM}
+  - {capability_id: CAP-FINANCE, business_object_id: BO-INVOICE}
+  - {capability_id: CAP-ENABLE, business_object_id: BO-EMPLOYEE}
+  - {capability_id: CAP-DATA, business_object_id: BO-REPORT}

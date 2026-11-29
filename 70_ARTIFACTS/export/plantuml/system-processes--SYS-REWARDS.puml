@@ -10,24 +10,26 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_PART_05, "Co-Brand & Program Partner Management", "Manage co-brand and program partner economics and obligations.", $tags="capabilities")
-  ' aac CAP_PART_05: company_domain="Cross-Functional Services"
-  System(CAP_FIN_02, "Interchange & Revenue Accounting", "Account for interchange, fees, and servicing revenue.", $tags="capabilities")
-  ' aac CAP_FIN_02: company_domain="Cross-Functional Services"
+  System(CAP_SERV_11, "Account Closure", "Close an account and settle its final balance, rewards and notices.", $tags="capabilities")
+  ' aac CAP_SERV_11: company_domain="Servicing"
+  System(CAP_SERV_10, "Account Product Change", "Move an account to another product, up or down, with its balances, rewards and notices carried over.", $tags="capabilities")
+  ' aac CAP_SERV_10: company_domain="Servicing"
+  System(CAP_PART_05, "Co-Brand Partner Management", "Manage co-brand and program partner economics and obligations.", $tags="capabilities")
+  ' aac CAP_PART_05: company_domain=""
   System(CAP_PART_05_02, "Partner Revenue Share Settlement", "Calculate and settle the partner's share of program revenue and its rewards funding.", $tags="capabilities")
-  ' aac CAP_PART_05_02: company_domain="Cross-Functional Services"
-  System(CAP_SERV_09, "Retention, Product Change & Account Closure", "Keep customers who ask to leave, move accounts between products, and close accounts with balances, rewards and notices settled.", $tags="capabilities")
-  ' aac CAP_SERV_09: company_domain="Servicing"
-  System(CAP_BILL_04_03, "Rewards Delivery", "Deliver redeemed value to the cardholder or partner.", $tags="capabilities")
-  ' aac CAP_BILL_04_03: company_domain="Servicing"
-  System(CAP_BILL_04_01, "Rewards Earn & Accrual", "Accrue earn against qualifying activity per program terms.", $tags="capabilities")
-  ' aac CAP_BILL_04_01: company_domain="Servicing"
-  System(CAP_BILL_04, "Rewards Earn, Accrual & Redemption", "Operate the rewards ledger, accrual, and redemption.", $tags="capabilities")
+  ' aac CAP_PART_05_02: company_domain=""
+  System(CAP_FIN_02, "Revenue Accounting", "Account for interchange, fees, and servicing revenue.", $tags="capabilities")
+  ' aac CAP_FIN_02: company_domain=""
+  System(CAP_BILL_04, "Rewards Account Management", "Operate the rewards ledger, accrual, and redemption.", $tags="capabilities")
   ' aac CAP_BILL_04: company_domain="Servicing"
+  System(CAP_BILL_04_01, "Rewards Accrual", "Accrue earn against qualifying activity per program terms.", $tags="capabilities")
+  ' aac CAP_BILL_04_01: company_domain=""
+  System(CAP_BILL_04_03, "Rewards Delivery", "Deliver redeemed value to the cardholder or partner.", $tags="capabilities")
+  ' aac CAP_BILL_04_03: company_domain=""
   System(CAP_PROD_04, "Rewards Program Design", "Define earn, accrual, and redemption economics for rewards programs.", $tags="capabilities")
-  ' aac CAP_PROD_04: company_domain="Products"
+  ' aac CAP_PROD_04: company_domain=""
   System(CAP_BILL_04_02, "Rewards Redemption", "Execute redemptions across cash, credit, and partner channels.", $tags="capabilities")
-  ' aac CAP_BILL_04_02: company_domain="Servicing"
+  ' aac CAP_BILL_04_02: company_domain=""
 }
 Boundary(b_Process, "Process") {
   System(P_REWARDS_001, "Accrue rewards earn", "Calculate and post rewards earn to the rewards ledger for qualifying activity. Earn accrues per the program terms with promotional multipliers; the accrual creates the liability finance reconciles, so earn rules and accounting stay in lockstep.", $tags="processes")
@@ -49,7 +51,7 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System(SYS_REWARDS, "Rewards ledger", "Rewards accrual ledger and redemption.", $tags="systems")
-  ' aac SYS_REWARDS: company_domain=""
+  ' aac SYS_REWARDS: company_domain="Card Issuing"
 }
 
 Rel(P_REWARDS_001, SYS_REWARDS, "Primary")
@@ -76,10 +78,10 @@ Rel(P_REWARDS_003, CAP_BILL_04, "supports")
 ' aac rel: source="P_REWARDS_003"; target="CAP_BILL_04"; label="supports"; relation="process_supports_capability"
 Rel(P_REWARDS_003, CAP_FIN_02, "supports")
 ' aac rel: source="P_REWARDS_003"; target="CAP_FIN_02"; label="supports"; relation="process_supports_capability"
-Rel(P_SERVICING_013, CAP_SERV_09, "supports")
-' aac rel: source="P_SERVICING_013"; target="CAP_SERV_09"; label="supports"; relation="process_supports_capability"
-Rel(P_SERVICING_015, CAP_SERV_09, "supports")
-' aac rel: source="P_SERVICING_015"; target="CAP_SERV_09"; label="supports"; relation="process_supports_capability"
+Rel(P_SERVICING_013, CAP_SERV_10, "supports")
+' aac rel: source="P_SERVICING_013"; target="CAP_SERV_10"; label="supports"; relation="process_supports_capability"
+Rel(P_SERVICING_015, CAP_SERV_11, "supports")
+' aac rel: source="P_SERVICING_015"; target="CAP_SERV_11"; label="supports"; relation="process_supports_capability"
 Rel(P_REWARDS_004, CAP_BILL_04_02, "supports")
 ' aac rel: source="P_REWARDS_004"; target="CAP_BILL_04_02"; label="supports"; relation="process_supports_capability"
 Rel(P_REWARDS_004, CAP_BILL_04_03, "supports")

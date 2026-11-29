@@ -12,8 +12,8 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_COLL_01, "Delinquency Segmentation & Treatment Strategy", "Decide which accounts are contacted, how, and when.", $tags="capabilities")
-  ' aac CAP_COLL_01: company_domain="Collections"
+  System(CAP_COLL_01, "Delinquency Treatment Strategy", "Decide which accounts are contacted, how, and when.", $tags="capabilities")
+  ' aac CAP_COLL_01: company_domain=""
 }
 Boundary(b_Control, "Control") {
   System(CTL_TREATMENT_APPR, "Treatment strategy approval", "Collections treatment strategies and authorization strategies deploy only with documented risk and compliance approval and champion-challenger evidence.", $tags="controls")

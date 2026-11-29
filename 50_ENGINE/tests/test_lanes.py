@@ -53,7 +53,7 @@ class TestLanes(unittest.TestCase):
         self.assertEqual(parse_view(dict(BASE, group_by="actor_kind")).lanes, {})
         self.assertEqual(parse_view(dict(BASE, group_by="company_domain")).lanes, {})
         self.assertEqual(parse_view(dict(BASE, group_by="status")).lanes["status"][:3], ["Proposed", "Planned", "Active"])
-        self.assertEqual(parse_view(dict(BASE, group_by="capability_tier")).lanes["capability_tier"], list(ORDINAL["capability_tier"]))
+        self.assertEqual(parse_view(dict(BASE, group_by="strategic_importance")).lanes["strategic_importance"], list(ORDINAL["strategic_importance"]))
         self.assertEqual(parse_view(dict(BASE, group_by="cloud_provider", lanes=["SaaS", "AWS"])).lanes, {"cloud_provider": ["SaaS", "AWS"]})
         with self.assertRaises(ViewError):
             parse_view(dict(BASE, lanes="Edge"))

@@ -10,8 +10,8 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_COLL_06{{"Bankruptcy, Deceased &<br/>Legal Account Handling"}}
-    CAP_COLL_06_03{{"Legal Placement &<br/>Litigation"}}
+    CAP_COLL_06{{"Account Legal Status<br/>Management"}}
+    CAP_COLL_06_03{{"Collection Litigation"}}
   end
 
   subgraph grp_Control["Control"]

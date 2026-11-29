@@ -64,11 +64,12 @@ class TestRoundTrip(unittest.TestCase):
                         # its own parentheses (`Lending VPC (DR)`) are its own.
                         self.assertNotRegex(str(record.get("name") or ""), r'^[\\"/]|[\\"/]$', record)
 
-    def test_the_roadmap_is_not_a_flowchart_and_is_refused(self) -> None:
+    def test_the_timelines_are_not_flowcharts_and_are_refused(self) -> None:
         gantt = [p for p in sorted(MERMAID.glob("*.mmd")) if p not in _flowcharts()]
-        self.assertEqual([p.stem for p in gantt], ["change-roadmap"])
-        with self.assertRaises(MermaidError):
-            sketch_from_mermaid(gantt[0].read_text(encoding="utf-8"))
+        self.assertEqual([p.stem for p in gantt], ["change-roadmap", "lifecycle-timeline"])
+        for path in gantt:
+            with self.subTest(path.stem), self.assertRaises(MermaidError):
+                sketch_from_mermaid(path.read_text(encoding="utf-8"))
 
     def test_three_of_the_sketches_draw(self) -> None:
         for name in ("application-landscape", "system-context", "capability-alignment--cap-bill"):

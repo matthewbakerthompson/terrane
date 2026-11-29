@@ -10,7 +10,7 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_TPS_01{{"Client Program<br/>Configuration & Setup"}}
+    CAP_TPS_01{{"Client Program Setup"}}
   end
 
   subgraph grp_Control["Control"]

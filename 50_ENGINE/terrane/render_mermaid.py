@@ -12,8 +12,10 @@ import re
 from pathlib import Path
 from typing import Dict, Iterable, List
 
+from .lifecycle import placed
 from .matrix import matrix_of
-from .palette import Palette, boundary_label, boundary_style, legend_order, role_of
+from .assessment import DIMENSIONS
+from .palette import HEAT, Palette, boundary_label, boundary_style, legend_order, role_of, value_label
 from .query import ViewGraph, group_kinds
 
 _SAFE_ID = re.compile(r"[^A-Za-z0-9_]")
@@ -231,6 +233,9 @@ def render(graph: ViewGraph, palette: Palette, model=None) -> str:
         lines.append("%s  direction %s" % (indent, inner))
         for node in sorted(by_path.get(path, []), key=lambda n: n.sort_key):
             emit_node(node, indent + "  ")
+        # A box of a framework's outline with nothing placed in it is drawn
+        # empty. A "Nothing placed" node inside it was tried and read back,
+        # through the Mermaid reader, as a capability of that name.
         for child in children_of(path):
             emit_boundary(child, depth + 1)
         lines.append("%send" % indent)
@@ -400,7 +405,21 @@ def render_markdown(graph: ViewGraph, palette: Palette, model=None, picture: str
     dimension = view.style.get("color_by")
     role = role_of(dimension)
     values = legend_order(dimension, (node.style_key for node in graph.nodes))
-    if role == "ordinal" and len(values) > 1:
+    if dimension in HEAT and values:
+        # A heat map's legend says every step's fill, and keeps its row with
+        # one value, since a map that is all "not rated" says exactly that.
+        parts.append(
+            "**%s** is drawn as the fill, deepest first; gray is nothing to read."
+            % (DIMENSIONS[dimension].label if dimension in DIMENSIONS else dimension.replace("_", " "))
+        )
+        parts.append("")
+        parts.append("| Fill | Value |")
+        parts.append("|---|---|")
+        for value in values:
+            style = palette.node_style(types[0], dimension, value)
+            parts.append("| `%s` | %s |" % (style.fill, value_label(dimension, value)))
+        parts.append("")
+    elif role == "ordinal" and len(values) > 1:
         parts.append(
             "**%s** is drawn as border weight and tint, strongest first."
             % dimension.replace("_", " ")
@@ -490,8 +509,8 @@ def _timeline_tasks(graph: ViewGraph):
     groups by, so a work package sits under its roadmap's name."""
     rows = []
     for node in graph.nodes:
-        start = quarter_bounds(node.record.get("start_date"))
-        end = quarter_bounds(node.record.get("end_date"))
+        first, last = placed(graph.view, node.entity_type, node.record)
+        start, end = quarter_bounds(first), quarter_bounds(last)
         if not start or not end:
             continue
         rows.append((node.groups[-1] if node.groups else "", node, start[0], end[1]))
@@ -566,8 +585,8 @@ def render_timeline_markdown(graph: ViewGraph, picture: str = "") -> str:
         ) or "—"
         parts.append(
             "| %s | %s <br>`%s` | %s | %s | %s | %s |"
-            % (section or "—", node.label, node.key, str(node.record.get("start_date") or ""),
-               str(node.record.get("end_date") or ""), str(node.record.get("status") or "—"), under)
+            % (section or "—", node.label, node.key, placed(view, node.entity_type, node.record)[0],
+               placed(view, node.entity_type, node.record)[1], str(node.record.get("status") or "—"), under)
         )
     undated = len(graph.nodes) - len(tasks)
     parts.extend([
@@ -670,6 +689,8 @@ def _matrix_markdown(graph: ViewGraph, grid, picture: str = "") -> str:
                 cells.append(" · ".join(part for part in (cell.mark, str(cell.count) if cell.count else "") if part))
             parts.append("| %s | %s | %s |" % (row.label, " | ".join(cells), row.total or ""))
     parts.append("| Placed in each | " + " | ".join(str(c.total or "") for c in columns) + " | |")
+    if any(c.coverage for c in columns):
+        parts.append("| Of the framework | " + " | ".join(c.coverage for c in columns) + " | |")
     parts.extend([
         "",
         "A word is how firmly the domain follows the framework (%s). A number is how many "
@@ -677,4 +698,10 @@ def _matrix_markdown(graph: ViewGraph, grid, picture: str = "") -> str:
                                                                     grid.count.replace("_", " ")),
         "",
     ])
+    if any(c.coverage for c in columns):
+        parts[-1:-1] = [
+            "",
+            "The last row is how much of each framework the map reaches: the nodes of its outline, "
+            "at the level a capability answers to, with something placed in them.",
+        ]
     return "\n".join(parts)

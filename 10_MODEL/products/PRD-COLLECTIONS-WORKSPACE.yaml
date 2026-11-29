@@ -37,6 +37,12 @@ overrides:
   SYS-COLLECT-API:
     description: The service behind the Collections Workspace API, backing the channel.
     tags: [digital, service]
+    # It serves the agents well and reads the ledger's tables through the
+    # deprecated shared database, which is the technical fit. Tolerated
+    # until that read has a contract of its own.
+    functional_fit: Appropriate
+    technical_fit: Unreasonable
+    time_disposition: Tolerate
   SYS-COLLECT-WEB:
     description: Browser front end for Collections Workspace.
     tags: [digital, customer-facing]

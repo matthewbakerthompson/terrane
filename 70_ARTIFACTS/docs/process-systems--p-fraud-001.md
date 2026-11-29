@@ -11,7 +11,7 @@ flowchart LR
   subgraph grp_Capability["Capability"]
     direction LR
     CAP_PAY_01_02{{"Authorization Fraud<br/>Screening"}}
-    CAP_FRAUD_01{{"Transaction Fraud<br/>Detection & Strategy"}}
+    CAP_FRAUD_01{{"Transaction Fraud<br/>Detection"}}
   end
 
   subgraph grp_Control["Control"]

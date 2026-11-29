@@ -41,9 +41,10 @@ from typing import Any, Callable, Dict, List, NamedTuple, Optional, Tuple, Type
 from .loader import load_folder, read_data_file
 
 #: Every layer folder, in the order the library reads up: shapes, then what
-#: they are made of.
+#: they are made of. The framework outlines stand apart from the rest, read
+#: by nothing a shape is built from, and sit in the folder order.
 LAYER_FOLDERS = (
-    "20_ARCHETYPES", "24_CONNECTIONS", "25_COMPONENTS", "26_BLOCKS", "27_PATTERNS",
+    "20_ARCHETYPES", "22_FRAMEWORKS", "24_CONNECTIONS", "25_COMPONENTS", "26_BLOCKS", "27_PATTERNS",
     "28_MODULES", "29_TYPES",
 )
 

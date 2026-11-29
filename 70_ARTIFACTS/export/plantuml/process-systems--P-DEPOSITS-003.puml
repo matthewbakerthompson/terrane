@@ -12,10 +12,10 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_DEP_03_01, "Broker Network & Issuance", "Agree brokered CD issues with Treasury and place them through the broker-dealer network.", $tags="capabilities")
-  ' aac CAP_DEP_03_01: company_domain="Deposits"
+  System(CAP_DEP_03_01, "Brokered CD Issuance", "Agree brokered CD issues with Treasury and place them through the broker-dealer network.", $tags="capabilities")
+  ' aac CAP_DEP_03_01: company_domain=""
   System(CAP_DEP_03, "Brokered CD Program Management", "Issue and administer CDs through broker-dealer networks: allocations, settlement, and broker relationships. A primary funding channel.", $tags="capabilities")
-  ' aac CAP_DEP_03: company_domain="Deposits"
+  ' aac CAP_DEP_03: company_domain=""
 }
 Boundary(b_Control, "Control") {
   System(CTL_BROKERED_RECON, "Brokered deposit position reconciliation", "The brokered CD position is reconciled daily to the depository and the brokers' allocations, and breaks are cleared.", $tags="controls")
@@ -31,11 +31,11 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System(SYS_BROKER_GW, "Brokered deposit settlement gateway", "Exchanges brokered CD issuance, allocation and position files with the broker-dealers and the depository.", $tags="systems")
-  ' aac SYS_BROKER_GW: company_domain=""
+  ' aac SYS_BROKER_GW: company_domain="Deposits"
   System(SYS_DEPOSIT, "Deposit platform", "System of record for CDs and savings: opening, interest accrual, maturities, early withdrawal and tax reporting.", $tags="systems")
-  ' aac SYS_DEPOSIT: company_domain=""
+  ' aac SYS_DEPOSIT: company_domain="Deposits"
   System(SYS_TREASURY, "Treasury management", "Treasury, funding, and liquidity management.", $tags="systems")
-  ' aac SYS_TREASURY: company_domain=""
+  ' aac SYS_TREASURY: company_domain="Finance"
 }
 
 Rel(P_DEPOSITS_003, SYS_BROKER_GW, "Primary")

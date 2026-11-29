@@ -9,6 +9,10 @@
     "description": {
       "type": "string"
     },
+    "source": {
+      "type": "string",
+      "description": "The tool the codes are from, needed when a kind names a code: ServiceNow keeps a sys_id in cmdb_ci_sys_id, any other name keeps the tool's ids in source_key as tool:id."
+    },
     "systems": {
       "allOf": [
         {
@@ -82,6 +86,21 @@
             },
             "resilience": {
               "$ref": "#/$defs/resilience-values"
+            },
+            "functional_fit": {
+              "$ref": "#/$defs/functional_fit-values"
+            },
+            "technical_fit": {
+              "$ref": "#/$defs/technical_fit-values"
+            },
+            "time_disposition": {
+              "$ref": "#/$defs/time_disposition-values"
+            },
+            "successor_system_id": {
+              "$ref": "#/$defs/id-values"
+            },
+            "extends_system_id": {
+              "$ref": "#/$defs/id-values"
             }
           }
         },
@@ -121,6 +140,21 @@
             },
             "resilience": {
               "$ref": "#/$defs/resilience"
+            },
+            "functional_fit": {
+              "$ref": "#/$defs/functional_fit"
+            },
+            "technical_fit": {
+              "$ref": "#/$defs/technical_fit"
+            },
+            "time_disposition": {
+              "$ref": "#/$defs/time_disposition"
+            },
+            "successor_system_id": {
+              "$ref": "#/$defs/id"
+            },
+            "extends_system_id": {
+              "$ref": "#/$defs/id"
             }
           }
         }
@@ -411,6 +445,87 @@
         }
       }
     },
+    "business_objects": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/entry"
+        }
+      ],
+      "properties": {
+        "columns": {
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "anyOf": [
+                  {
+                    "const": "business_object_id"
+                  },
+                  {
+                    "$ref": "#/$defs/business_objects-fields"
+                  }
+                ]
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "anyOf": [
+                    {
+                      "const": "business_object_id"
+                    },
+                    {
+                      "$ref": "#/$defs/business_objects-fields"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "values": {
+          "propertyNames": {
+            "$ref": "#/$defs/business_objects-fields"
+          },
+          "allOf": [
+            {
+              "$ref": "#/$defs/common-values"
+            }
+          ],
+          "properties": {
+            "owner_org_id": {
+              "$ref": "#/$defs/id-values"
+            },
+            "parent_business_object_id": {
+              "$ref": "#/$defs/id-values"
+            },
+            "classification": {
+              "$ref": "#/$defs/data_classification_supported-values"
+            }
+          }
+        },
+        "defaults": {
+          "propertyNames": {
+            "$ref": "#/$defs/business_objects-fields"
+          },
+          "allOf": [
+            {
+              "$ref": "#/$defs/common-defaults"
+            }
+          ],
+          "properties": {
+            "owner_org_id": {
+              "$ref": "#/$defs/id"
+            },
+            "parent_business_object_id": {
+              "$ref": "#/$defs/id"
+            },
+            "classification": {
+              "$ref": "#/$defs/data_classification_supported"
+            }
+          }
+        }
+      }
+    },
     "tech_services": {
       "allOf": [
         {
@@ -548,9 +663,6 @@
             "capability_level": {
               "$ref": "#/$defs/capability_level-values"
             },
-            "capability_tier": {
-              "$ref": "#/$defs/capability_tier-values"
-            },
             "strategic_importance": {
               "$ref": "#/$defs/strategic_importance-values"
             }
@@ -574,9 +686,6 @@
             },
             "capability_level": {
               "$ref": "#/$defs/capability_level"
-            },
-            "capability_tier": {
-              "$ref": "#/$defs/capability_tier"
             },
             "strategic_importance": {
               "$ref": "#/$defs/strategic_importance"
@@ -1644,6 +1753,7 @@
         "tags",
         "module",
         "source",
+        "source_key",
         "actor_kind",
         "internal",
         "owner_org_id",
@@ -1664,6 +1774,7 @@
         "tags",
         "module",
         "source",
+        "source_key",
         "requestor_org_id",
         "approver_org_id",
         "request_date",
@@ -1702,6 +1813,28 @@
         ]
       }
     },
+    "business_objects-fields": {
+      "enum": [
+        "name",
+        "description",
+        "status",
+        "togaf_layer",
+        "architecture_domain",
+        "abstraction_level",
+        "last_reviewed",
+        "company_domain",
+        "company_subdomain",
+        "tags",
+        "module",
+        "source",
+        "source_key",
+        "owner_org_id",
+        "parent_business_object_id",
+        "classification",
+        "bian_control_record",
+        "cmdb_ci_sys_id"
+      ]
+    },
     "capabilities-fields": {
       "enum": [
         "name",
@@ -1716,12 +1849,14 @@
         "tags",
         "module",
         "source",
+        "source_key",
         "owner_org_id",
         "maturity_level",
+        "maturity_basis",
         "parent_capability_id",
         "capability_level",
-        "capability_tier",
-        "strategic_importance"
+        "strategic_importance",
+        "cmdb_ci_sys_id"
       ]
     },
     "capability_level": {
@@ -1738,29 +1873,6 @@
         "anyOf": [
           {
             "$ref": "#/$defs/capability_level"
-          },
-          {
-            "enum": [
-              "",
-              null
-            ]
-          }
-        ]
-      }
-    },
-    "capability_tier": {
-      "enum": [
-        "Direct",
-        "Core",
-        "Enable"
-      ]
-    },
-    "capability_tier-values": {
-      "type": "object",
-      "additionalProperties": {
-        "anyOf": [
-          {
-            "$ref": "#/$defs/capability_tier"
           },
           {
             "enum": [
@@ -1865,6 +1977,7 @@
         "tags",
         "module",
         "source",
+        "source_key",
         "control_type",
         "frequency",
         "regulatory_framework",
@@ -1912,6 +2025,7 @@
         "tags",
         "module",
         "source",
+        "source_key",
         "data_owner_org_id",
         "data_steward_org_id",
         "source_of_truth",
@@ -1962,7 +2076,12 @@
           "columns",
           "ignore",
           "values",
-          "defaults"
+          "defaults",
+          "relations",
+          "each",
+          "skip_rows",
+          "separator",
+          "path_separator"
         ]
       },
       "properties": {
@@ -1976,7 +2095,7 @@
         },
         "code": {
           "type": "string",
-          "description": "The column holding the inventory's own id. Kept in cmdb_ci_sys_id where the type has it, and matched when another row names this one."
+          "description": "The column holding the inventory's own id, matched when another row names this one. Kept in cmdb_ci_sys_id when the mapping's source is ServiceNow and the type has it, and otherwise in source_key behind the tool's name."
         },
         "id": {
           "type": "object",
@@ -2016,6 +2135,105 @@
         "defaults": {
           "type": "object",
           "description": "Per field, the value when the inventory's is empty or there is no column."
+        },
+        "relations": {
+          "type": "object",
+          "description": "Inventory column of names: the relation they are rows of, this record at one end, as `relation` or {relation: ..., <qualifier>: value} where the relation has one.",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "enum": [
+                  "actor_uses_system",
+                  "capability_aligns_to_framework",
+                  "capability_governed_by_control",
+                  "capability_manages_business_object",
+                  "capability_references_framework",
+                  "capability_subject_to_policy",
+                  "change_request_affects_system",
+                  "data_asset_holds_business_object",
+                  "data_governed_by_control",
+                  "data_subject_to_policy",
+                  "flow_step",
+                  "interface_carries_business_object",
+                  "interface_transports_data_asset",
+                  "process_governed_by_control",
+                  "process_subject_to_policy",
+                  "process_supports_capability",
+                  "process_uses_data_asset",
+                  "process_uses_system",
+                  "product_includes_system",
+                  "product_realizes_capability",
+                  "stage_crosses_capability",
+                  "system_governed_by_control",
+                  "system_reads_writes",
+                  "system_realizes_capability",
+                  "system_subject_to_policy",
+                  "system_uses_business_object",
+                  "system_uses_tech_service",
+                  "tech_service_connects_to",
+                  "work_package_affects_system"
+                ]
+              },
+              {
+                "type": "object",
+                "required": [
+                  "relation"
+                ],
+                "properties": {
+                  "relation": {
+                    "enum": [
+                      "actor_uses_system",
+                      "capability_aligns_to_framework",
+                      "capability_governed_by_control",
+                      "capability_manages_business_object",
+                      "capability_references_framework",
+                      "capability_subject_to_policy",
+                      "change_request_affects_system",
+                      "data_asset_holds_business_object",
+                      "data_governed_by_control",
+                      "data_subject_to_policy",
+                      "flow_step",
+                      "interface_carries_business_object",
+                      "interface_transports_data_asset",
+                      "process_governed_by_control",
+                      "process_subject_to_policy",
+                      "process_supports_capability",
+                      "process_uses_data_asset",
+                      "process_uses_system",
+                      "product_includes_system",
+                      "product_realizes_capability",
+                      "stage_crosses_capability",
+                      "system_governed_by_control",
+                      "system_reads_writes",
+                      "system_realizes_capability",
+                      "system_subject_to_policy",
+                      "system_uses_business_object",
+                      "system_uses_tech_service",
+                      "tech_service_connects_to",
+                      "work_package_affects_system"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "each": {
+          "type": "string",
+          "description": "A column of names read into one reference: a record is made per name, each named and identified for it."
+        },
+        "skip_rows": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Rows under the header that are not records, such as LeanIX's translations."
+        },
+        "separator": {
+          "type": "string",
+          "description": "What divides the names in a cell. Default: ;"
+        },
+        "path_separator": {
+          "type": "string",
+          "description": "What divides a display name's parents from its own name, as LeanIX's ` / `."
         }
       }
     },
@@ -2057,6 +2275,7 @@
         "tags",
         "module",
         "source",
+        "source_key",
         "owner_org_id",
         "trigger",
         "criticality",
@@ -2104,11 +2323,13 @@
         "tags",
         "module",
         "source",
+        "source_key",
         "publisher",
         "framework_type",
         "scope",
         "version",
-        "url"
+        "url",
+        "outline"
       ]
     },
     "frequency": {
@@ -2128,6 +2349,30 @@
         "anyOf": [
           {
             "$ref": "#/$defs/frequency"
+          },
+          {
+            "enum": [
+              "",
+              null
+            ]
+          }
+        ]
+      }
+    },
+    "functional_fit": {
+      "enum": [
+        "Perfect",
+        "Appropriate",
+        "Insufficient",
+        "Unreasonable"
+      ]
+    },
+    "functional_fit-values": {
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/functional_fit"
           },
           {
             "enum": [
@@ -2244,6 +2489,7 @@
         "tags",
         "module",
         "source",
+        "source_key",
         "source_system_id",
         "target_system_id",
         "owner_org_id",
@@ -2297,6 +2543,7 @@
         "tags",
         "module",
         "source",
+        "source_key",
         "system_id",
         "owner_org_id",
         "protocol",
@@ -2322,6 +2569,7 @@
         "tags",
         "module",
         "source",
+        "source_key",
         "dama_role",
         "parent_org_unit_id"
       ]
@@ -2362,6 +2610,7 @@
         "tags",
         "module",
         "source",
+        "source_key",
         "purpose",
         "regulatory_framework",
         "owner_org_id",
@@ -2383,6 +2632,7 @@
         "tags",
         "module",
         "source",
+        "source_key",
         "value_stream_id",
         "owner_org_id",
         "business_unit",
@@ -2411,6 +2661,7 @@
         "tags",
         "module",
         "source",
+        "source_key",
         "owner_org_id",
         "criticality",
         "product_category",
@@ -2457,6 +2708,7 @@
         "tags",
         "module",
         "source",
+        "source_key",
         "owner_org_id",
         "start_date",
         "end_date",
@@ -2553,6 +2805,7 @@
         "tags",
         "module",
         "source",
+        "source_key",
         "owner_org_id",
         "criticality",
         "service_tier",
@@ -2574,7 +2827,17 @@
         "network_zone",
         "availability_zone",
         "deployment_unit",
-        "resilience"
+        "resilience",
+        "lifecycle_plan",
+        "lifecycle_phase_in",
+        "lifecycle_active",
+        "lifecycle_phase_out",
+        "lifecycle_end_of_life",
+        "functional_fit",
+        "technical_fit",
+        "time_disposition",
+        "successor_system_id",
+        "extends_system_id"
       ]
     },
     "tech_services-fields": {
@@ -2591,6 +2854,7 @@
         "tags",
         "module",
         "source",
+        "source_key",
         "owner_org_id",
         "provider",
         "service_category",
@@ -2598,6 +2862,8 @@
         "component_type",
         "answers_for",
         "product",
+        "cmdb_ci_sys_id",
+        "cmdb_ci_class",
         "cloud_provider",
         "cloud_account",
         "region",
@@ -2605,6 +2871,54 @@
         "availability_zone",
         "cidr"
       ]
+    },
+    "technical_fit": {
+      "enum": [
+        "Fully appropriate",
+        "Adequate",
+        "Unreasonable",
+        "Inappropriate"
+      ]
+    },
+    "technical_fit-values": {
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/technical_fit"
+          },
+          {
+            "enum": [
+              "",
+              null
+            ]
+          }
+        ]
+      }
+    },
+    "time_disposition": {
+      "enum": [
+        "Invest",
+        "Tolerate",
+        "Migrate",
+        "Eliminate"
+      ]
+    },
+    "time_disposition-values": {
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/time_disposition"
+          },
+          {
+            "enum": [
+              "",
+              null
+            ]
+          }
+        ]
+      }
     },
     "togaf_layer": {
       "enum": [
@@ -2644,6 +2958,7 @@
         "tags",
         "module",
         "source",
+        "source_key",
         "value_stream_id",
         "stage_order",
         "exit_criterion",
@@ -2687,6 +3002,7 @@
         "tags",
         "module",
         "source",
+        "source_key",
         "value_stream_type",
         "stakeholders",
         "value_proposition",
@@ -2707,6 +3023,7 @@
         "tags",
         "module",
         "source",
+        "source_key",
         "owner_org_id",
         "roadmap_id",
         "change_request_id",

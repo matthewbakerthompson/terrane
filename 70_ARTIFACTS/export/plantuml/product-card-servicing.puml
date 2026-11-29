@@ -43,11 +43,11 @@ Boundary(b_Servicing, "Servicing") {
   ' aac SYS_CARDSVC_API: company_domain="Servicing"; hosting="Azure"; technology="AKS · Card Servicing Cache"
   System(SYS_CARDSVC_WEB, "Card Servicing Web", "Browser front end for Card Servicing. Built with AKS.", $tags="systems")
   ' aac SYS_CARDSVC_WEB: company_domain="Servicing"; hosting="Azure"; technology="AKS"
+  System(SYS_MOBILE, "Cardholder mobile application", "Cardholder mobile self-service.", $tags="systems")
+  ' aac SYS_MOBILE: company_domain="Servicing"
+  System(SYS_IVR, "IVR and self-service voice", "Interactive voice response and voice self-service.", $tags="systems")
+  ' aac SYS_IVR: company_domain="Servicing"
 }
-System(SYS_MOBILE, "Cardholder mobile application", "Cardholder mobile self-service.", $tags="systems")
-' aac SYS_MOBILE: company_domain=""
-System(SYS_IVR, "IVR and self-service voice", "Interactive voice response and voice self-service.", $tags="systems")
-' aac SYS_IVR: company_domain=""
 
 Rel(PRD_CARD_SERVICING, SYS_CARDSVC_API, "includes")
 ' aac rel: source="PRD_CARD_SERVICING"; target="SYS_CARDSVC_API"; label="includes"; relation="product_includes_system"

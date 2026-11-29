@@ -10,8 +10,8 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_LEND_06_02{{"Collateral Remarketing &<br/>Deficiency Recovery"}}
-    CAP_LEND_06{{"Repossession & Asset<br/>Remarketing"}}
+    CAP_LEND_06_02{{"Collateral Remarketing"}}
+    CAP_LEND_06{{"Repossession Management"}}
   end
 
   subgraph grp_Control["Control"]

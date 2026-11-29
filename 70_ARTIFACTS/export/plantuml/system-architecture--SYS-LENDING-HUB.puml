@@ -13,8 +13,14 @@ AddRelTag("api-call", $legendText="API call")
 Boundary(b_Data_Asset, "Data Asset") {
   SystemDb(DA_CARD_ACCOUNT, "Card account master", "Account, balance, limit and status records for every card account.", $tags="data_assets")
   ' aac DA_CARD_ACCOUNT: company_domain="Card Issuing"
+  SystemDb(DA_COMPLAINT_REGISTER, "Complaint register", "Every complaint from any channel, from calls and letters to the CFPB portal and regulator referrals, with its category, product, root cause, response and timeliness. Compliance relies on it to spot unfair, deceptive or abusive practice trends and to answer regulators.", $tags="data_assets")
+  ' aac DA_COMPLAINT_REGISTER: company_domain="Servicing"
   SystemDb(DA_BUREAU_FILE, "Credit bureau furnishing file", "Monthly tradeline furnishing extract and consumer-dispute responses.", $tags="data_assets")
   ' aac DA_BUREAU_FILE: company_domain=""
+  SystemDb(DA_CORRESPONDENCE_ARCHIVE, "Customer correspondence archive", "Every letter, notice, email and secure message sent to a customer, as rendered and delivered, from adverse action and change-in-terms notices to payment reminders, with the template version, channel and delivery or return status. Servicing and Compliance rely on it to prove that a required notice went out on time.", $tags="data_assets")
+  ' aac DA_CORRESPONDENCE_ARCHIVE: company_domain="Enterprise Platform"
+  SystemDb(DA_CUSTOMER_CONSENT, "Customer privacy choice record", "Each customer's privacy notice deliveries, the consents given and the opt-outs from affiliate and third-party sharing and from marketing calls, texts and email, with the date, channel and notice version behind each. The Privacy Office owns it; Marketing, servicing and outbound contact must check it before every contact or share.", $tags="data_assets")
+  ' aac DA_CUSTOMER_CONSENT: company_domain="Servicing"
   SystemDb(DA_CUSTOMER_PROFILE, "Customer profile", "Contact details, preferences and servicing history.", $tags="data_assets")
   ' aac DA_CUSTOMER_PROFILE: company_domain="Servicing"
   SystemDb(DA_DISPUTE_CASE, "Dispute case file", "Claims, evidence, correspondence, timers, and determinations for error resolution.", $tags="data_assets")
@@ -63,6 +69,12 @@ Rel(SYS_LENDING_HUB, TS_NET_SUB_LEND_APP_A, "runs on")
 ' aac rel: source="SYS_LENDING_HUB"; target="TS_NET_SUB_LEND_APP_A"; label="runs on"; relation="system_uses_tech_service"
 Rel(SYS_LENDING_HUB, TS_NET_SUB_LEND_APP_B, "runs on")
 ' aac rel: source="SYS_LENDING_HUB"; target="TS_NET_SUB_LEND_APP_B"; label="runs on"; relation="system_uses_tech_service"
+Rel(SYS_CRM, DA_COMPLAINT_REGISTER, "ReadWrite")
+' aac rel: source="SYS_CRM"; target="DA_COMPLAINT_REGISTER"; label="ReadWrite"; relation="system_reads_writes"; operation="ReadWrite"
+Rel(SYS_CRM, DA_CORRESPONDENCE_ARCHIVE, "Read")
+' aac rel: source="SYS_CRM"; target="DA_CORRESPONDENCE_ARCHIVE"; label="Read"; relation="system_reads_writes"; operation="Read"
+Rel(SYS_CRM, DA_CUSTOMER_CONSENT, "ReadWrite")
+' aac rel: source="SYS_CRM"; target="DA_CUSTOMER_CONSENT"; label="ReadWrite"; relation="system_reads_writes"; operation="ReadWrite"
 Rel(SYS_CORE_LEDGER, DA_PAYMENT_INSTR, "Read")
 ' aac rel: source="SYS_CORE_LEDGER"; target="DA_PAYMENT_INSTR"; label="Read"; relation="system_reads_writes"; operation="Read"
 Rel(SYS_CREDIT_BUREAU, DA_BUREAU_FILE, "Read")

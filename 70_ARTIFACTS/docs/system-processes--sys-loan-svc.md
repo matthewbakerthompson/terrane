@@ -10,17 +10,17 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_LEND_07{{"Ancillary Product & Dealer<br/>Reserve Administration"}}
-    CAP_LEND_06_02{{"Collateral Remarketing &<br/>Deficiency Recovery"}}
-    CAP_LEND_04{{"Collateral, Title & Lien<br/>Management"}}
+    CAP_LEND_04{{"Collateral Management"}}
+    CAP_LEND_06_02{{"Collateral Remarketing"}}
+    CAP_LEND_06_01{{"Collateral Repossession"}}
+    CAP_LEND_07{{"Dealer Reserve<br/>Administration"}}
     CAP_LEND_05{{"Installment Loan Servicing"}}
-    CAP_LEND_04_01{{"Lien Perfection & Title<br/>Custody"}}
-    CAP_LEND_03{{"Loan Boarding & Dealer<br/>Funding"}}
+    CAP_LEND_04_01{{"Lien Perfection"}}
+    CAP_LEND_04_02{{"Lien Release"}}
+    CAP_LEND_03{{"Loan Boarding"}}
     CAP_COLL_02{{"Outbound Contact<br/>Operations"}}
     CAP_COLL_02_01{{"Owned-Portfolio<br/>Collections Contact"}}
-    CAP_LEND_04_02{{"Payoff & Lien Release"}}
-    CAP_LEND_06{{"Repossession & Asset<br/>Remarketing"}}
-    CAP_LEND_06_01{{"Repossession & Redemption<br/>Notices"}}
+    CAP_LEND_06{{"Repossession Management"}}
   end
 
   subgraph grp_Process["Process"]

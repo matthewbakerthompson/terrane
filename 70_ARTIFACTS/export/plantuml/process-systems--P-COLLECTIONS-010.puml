@@ -13,9 +13,9 @@ AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor=
 
 Boundary(b_Capability, "Capability") {
   System(CAP_COLL_02, "Outbound Contact Operations", "Execute dialer, digital, and letter treatment.", $tags="capabilities")
-  ' aac CAP_COLL_02: company_domain="Collections"
+  ' aac CAP_COLL_02: company_domain=""
   System(CAP_COLL_02_02, "Serviced-Portfolio Collections Contact", "Collect on client portfolios to each client's strategy and in its name.", $tags="capabilities")
-  ' aac CAP_COLL_02_02: company_domain="Collections"
+  ' aac CAP_COLL_02_02: company_domain=""
 }
 Boundary(b_Control, "Control") {
   System(CTL_CLIENT_SLA, "Client reporting and feed monitoring", "Contracted client reporting and data feeds are monitored to schedule and specification; misses alert before the client notices and count against the SLA.", $tags="controls")
@@ -39,9 +39,9 @@ Boundary(b_System, "System") {
   System(SYS_COLLECT_API, "Collections Workspace Service", "The service behind the Collections Workspace API, backing the channel. Built with AKS · Collections Workspace Cache.", $tags="systems")
   ' aac SYS_COLLECT_API: company_domain="Collections"; hosting="Azure"; technology="AKS · Collections Workspace Cache"
   System(SYS_DIALER, "Outbound contact platform", "Outbound dialer and contact campaign execution.", $tags="systems")
-  ' aac SYS_DIALER: company_domain=""
+  ' aac SYS_DIALER: company_domain="Collections"
   System(SYS_CLIENT_PORTAL, "Servicing client portal", "Client reporting, data exchange, and interaction.", $tags="systems")
-  ' aac SYS_CLIENT_PORTAL: company_domain=""
+  ' aac SYS_CLIENT_PORTAL: company_domain="Servicing"
 }
 
 Rel(P_COLLECTIONS_010, SYS_COLLECT_API, "Primary")

@@ -10,7 +10,7 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_TPS_02{{"Portfolio Conversion &<br/>Deconversion"}}
+    CAP_TPS_02{{"Portfolio Conversion"}}
   end
 
   subgraph grp_Control["Control"]

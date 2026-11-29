@@ -1,0 +1,173 @@
+@startuml
+' Compliance Management — Frameworks, Controls, Systems
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Compliance Management — Frameworks, Controls, Systems
+
+AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
+AddElementTag("controls", $bgColor="#fca5a5", $borderColor="#b91c1c", $fontColor="#0f172a", $legendText="control")
+AddElementTag("frameworks", $bgColor="#d9f99d", $borderColor="#4d7c0f", $fontColor="#0f172a", $legendText="framework")
+AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColor="#0f172a", $legendText="process")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Capability, "Capability") {
+  System(CAP_RGOV_06, "Complaint Oversight", "Aggregate, analyze, and act on complaint signal for unfair practice risk.", $tags="capabilities")
+  ' aac CAP_RGOV_06: company_domain=""
+  System(CAP_COMP, "Compliance Management", "The ability to know the obligations law and regulation place on the issuer and show they are met: regulatory change, compliance testing, examinations, complaint oversight, financial crime and fair lending.", $tags="capabilities")
+  ' aac CAP_COMP: company_domain="Cross-Functional Services"
+  System(CAP_RGOV_03, "Compliance Testing", "Test whether controls operate as designed and report the result.", $tags="capabilities")
+  ' aac CAP_RGOV_03: company_domain=""
+  System(CAP_RGOV_09, "Fair Lending Monitoring", "Test credit decisions, pricing and dealer markup for disparities, and remediate what the testing finds.", $tags="capabilities")
+  ' aac CAP_RGOV_09: company_domain=""
+  System(CAP_RGOV_07, "Financial Crime Compliance", "Operate the KYC/CIP program, transaction monitoring, sanctions screening, and regulatory filing.", $tags="capabilities")
+  ' aac CAP_RGOV_07: company_domain=""
+  System(CAP_RGOV_02, "Regulatory Change Management", "Detect, interpret, and land regulatory change across the enterprise.", $tags="capabilities")
+  ' aac CAP_RGOV_02: company_domain=""
+  System(CAP_RGOV_05, "Regulatory Examination Management", "Coordinate regulatory examinations and the responses to what they find.", $tags="capabilities")
+  ' aac CAP_RGOV_05: company_domain=""
+}
+Boundary(b_Control, "Control") {
+  System(CTL_COMPLAINT_REG, "Complaint regulatory routing", "Complaints are classified to taxonomy, resolved to SLA, and routed to regulators where required; executive and regulator complaints carry expedited handling.", $tags="controls")
+  ' aac CTL_COMPLAINT_REG: company_domain=""
+  System(CTL_FAIR_LEND_TEST, "Fair lending testing", "Approvals, lines, pricing, markup and treatment are tested quarterly for disparities, and findings go to remediation.", $tags="controls")
+  ' aac CTL_FAIR_LEND_TEST: company_domain=""
+  System(CTL_REGCHANGE_TRACK, "Regulatory change implementation tracking", "Applicability decisions and implementation actions for regulatory changes are tracked to evidenced completion with compliance sign-off.", $tags="controls")
+  ' aac CTL_REGCHANGE_TRACK: company_domain=""
+  System(CTL_REGRPT_CERT, "Regulatory report certification", "Regulatory submissions reconcile to the ledger and prior filings and carry a named officer certification before transmission.", $tags="controls")
+  ' aac CTL_REGRPT_CERT: company_domain=""
+  System(CTL_SANCTIONS, "Sanctions and watchlist screening", "Parties are screened at onboarding and on list updates; hits are dispositioned before processing continues.", $tags="controls")
+  ' aac CTL_SANCTIONS: company_domain=""
+  System(CTL_SAR_FILING, "Suspicious activity investigation and filing", "Alerts are investigated and SARs filed within the statutory window, with supporting documentation retained.", $tags="controls")
+  ' aac CTL_SAR_FILING: company_domain=""
+}
+Boundary(b_Framework, "Framework") {
+  System(FW_BIAN, "BIAN", "The Banking Industry Architecture Network's service landscape. A reference model of banking service domains, organized into business areas. Strong on what a bank does and deliberately silent on how it is run.", $tags="frameworks")
+  ' aac FW_BIAN: company_domain=""
+}
+Boundary(b_Process, "Process") {
+  System(P_COMPLIANCE_005, "Analyze complaint signal for conduct risk", "Aggregate and analyze complaint data for unfair or deceptive practice risk. Feeds the UDAAP program: complaint taxonomy, root cause, and trend analysis across channels, including complaints held by servicing clients about serviced portfolios.", $tags="processes")
+  ' aac P_COMPLIANCE_005: company_domain=""
+  System(P_COMPLIANCE_001, "Assess and land regulatory change", "Detect a regulatory change, assess applicability and impact, and drive implementation. Starts at horizon scanning and ends when the change is implemented and evidenced in the affected processes; applicability calls are documented even when the answer is not applicable.", $tags="processes")
+  ' aac P_COMPLIANCE_001: company_domain=""
+  System(P_SERVICING_006, "Capture and resolve complaint", "Capture, classify, resolve, and evidence a cardholder complaint. Complaint handling runs intake through evidenced resolution with regulatory routing where required; the taxonomy feeds UDAAP analysis, so classification is not clerical.", $tags="processes")
+  ' aac P_SERVICING_006: company_domain=""
+  System(P_RISK_003, "Coordinate regulatory examination", "Coordinate the response to a regulatory examination, including evidence and findings. Exam coordination controls the single flow of requests, evidence, and meetings; every submission is logged and consistent with what other responses have said.", $tags="processes")
+  ' aac P_RISK_003: company_domain=""
+  System(P_COMPLIANCE_002, "Execute compliance monitoring test", "Execute a scheduled control test and record the result and any exceptions. Runs the monitoring schedule agreed with the compliance plan; exceptions become issues in remediation tracking with owners and dates rather than emails.", $tags="processes")
+  ' aac P_COMPLIANCE_002: company_domain=""
+  System(P_COMPLIANCE_004, "Investigate and file suspicious activity report", "Investigate an alert and, where warranted, prepare and file the regulatory report. The SAR decision and filing run on the BSA clock from alert qualification; the investigation file must stand on its own for examiner review, and filing is confidential by law.", $tags="processes")
+  ' aac P_COMPLIANCE_004: company_domain=""
+  System(P_COMPLIANCE_007, "Monitor transactions for suspicious activity", "Run monitoring scenarios over card, loan, deposit and merchant activity, triage the alerts, and escalate unusual activity to investigation, tuning the scenarios to the bank's risk assessment. Alerts aged past the review window put suspicious activity report deadlines at risk.", $tags="processes")
+  ' aac P_COMPLIANCE_007: company_domain=""
+  System(P_COMPLIANCE_003, "Screen for sanctions and watchlists", "Screen parties and transactions against sanctions and watchlists and adjudicate hits. Screening runs at onboarding and on list updates across cardholders, clients, and suppliers; a hit blocks processing until dispositioned, and the disposition is retained as evidence.", $tags="processes")
+  ' aac P_COMPLIANCE_003: company_domain=""
+  System(P_COMPLIANCE_008, "Screen transactions and parties against sanctions in line", "Screen card transactions in the authorization path, and customers and counterparties nightly, against sanctions, politically exposed person and adverse media lists, and hold or block the true matches. A missed sanctions match is a strict-liability violation, so list updates are applied the day they are published.", $tags="processes")
+  ' aac P_COMPLIANCE_008: company_domain=""
+  System(P_COMPLIANCE_006, "Test credit decisions and pricing for fair lending", "Test approvals, lines, pricing, dealer markup and collections treatment for disparities across protected classes, using proxy methods where the data is not collected, and investigate and remediate what the testing finds. Fair lending findings lead to restitution and consent orders, and discretionary dealer markup is the classic exposure.", $tags="processes")
+  ' aac P_COMPLIANCE_006: company_domain=""
+  System(P_ORIG_002, "Verify applicant identity and satisfy CIP", "Verify the applicant's identity and record evidence satisfying customer identification obligations. CIP evidence is retained per BSA requirements; verification failures route to document request rather than automatic decline, and synthetic identity signals feed fraud screening.", $tags="processes")
+  ' aac P_ORIG_002: company_domain=""
+}
+Boundary(b_System, "System") {
+  System(SYS_CREDIT_DATA, "Credit data and decisioning environment", "Credit data, analytics, and decisioning environment. Built with Snowflake Data Cloud.", $tags="systems")
+  ' aac SYS_CREDIT_DATA: company_domain="Data and Analytics"; technology="Snowflake Data Cloud"
+  System_Ext(SYS_CRM, "Dynamics 365 Customer Service", "Contact center desktop and case management for servicing agents. Built with Microsoft.", $tags="systems")
+  ' aac SYS_CRM: company_domain="Servicing"; hosting="SaaS"; technology="Microsoft"
+  System(SYS_AML, "Financial crimes platform", "Sanctions screening, transaction monitoring, and case management.", $tags="systems")
+  ' aac SYS_AML: company_domain="Risk and Compliance"
+  System(SYS_GRC, "Governance, risk and compliance platform", "Policy, control, issue, and risk register management.", $tags="systems")
+  ' aac SYS_GRC: company_domain="Risk and Compliance"
+  System(SYS_KYC, "Identity verification", "Identity verification and customer identification program checks.", $tags="systems")
+  ' aac SYS_KYC: company_domain="Risk and Compliance"
+  System_Ext(SYS_SCREENING_VENDOR, "NICE Actimize Screening", "Financial Crime Screening, operated by NICE Actimize in their own tenancy. Contractually pinned to EU processing; the DPA restricts sub-processors and sets a 90-day retention ceiling. Built with NICE Actimize.", $tags="systems")
+  ' aac SYS_SCREENING_VENDOR: company_domain="Risk and Compliance"; hosting="SaaS"; technology="NICE Actimize"
+}
+
+Rel(CAP_RGOV_02, CAP_COMP, "part of")
+Rel(CAP_RGOV_03, CAP_COMP, "part of")
+Rel(CAP_RGOV_05, CAP_COMP, "part of")
+Rel(CAP_RGOV_06, CAP_COMP, "part of")
+Rel(CAP_RGOV_07, CAP_COMP, "part of")
+Rel(CAP_RGOV_09, CAP_COMP, "part of")
+Rel(CAP_COMP, FW_BIAN, "Aligned to")
+' aac rel: source="CAP_COMP"; target="FW_BIAN"; label="Aligned to"; relation="capability_aligns_to_framework"; alignment="Aligned to"
+Rel(CAP_RGOV_02, FW_BIAN, "Risk and Compliance > Regulations and Compliance > Regulatory Compliance")
+' aac rel: source="CAP_RGOV_02"; target="FW_BIAN"; label="Risk and Compliance > Regulations and Compliance > Regulatory Compliance"; relation="capability_references_framework"; ref="Risk and Compliance > Regulations and Compliance > Regulatory Compliance"
+Rel(CAP_RGOV_03, FW_BIAN, "Risk and Compliance > Regulations and Compliance > Compliance Reporting")
+' aac rel: source="CAP_RGOV_03"; target="FW_BIAN"; label="Risk and Compliance > Regulations and Compliance > Compliance Reporting"; relation="capability_references_framework"; ref="Risk and Compliance > Regulations and Compliance > Compliance Reporting"
+Rel(CAP_RGOV_05, FW_BIAN, "Risk and Compliance > Regulations and Compliance > Regulatory Compliance")
+' aac rel: source="CAP_RGOV_05"; target="FW_BIAN"; label="Risk and Compliance > Regulations and Compliance > Regulatory Compliance"; relation="capability_references_framework"; ref="Risk and Compliance > Regulations and Compliance > Regulatory Compliance"
+Rel(CAP_RGOV_06, FW_BIAN, "Sales and Service > Servicing > Customer Case Management")
+' aac rel: source="CAP_RGOV_06"; target="FW_BIAN"; label="Sales and Service > Servicing > Customer Case Management"; relation="capability_references_framework"; ref="Sales and Service > Servicing > Customer Case Management"
+Rel(CAP_RGOV_07, FW_BIAN, "Risk and Compliance > Regulations and Compliance > Regulatory Compliance")
+' aac rel: source="CAP_RGOV_07"; target="FW_BIAN"; label="Risk and Compliance > Regulations and Compliance > Regulatory Compliance"; relation="capability_references_framework"; ref="Risk and Compliance > Regulations and Compliance > Regulatory Compliance"
+Rel(CAP_RGOV_09, FW_BIAN, "Risk and Compliance > Regulations and Compliance > Compliance Reporting / Compliance Assessment")
+' aac rel: source="CAP_RGOV_09"; target="FW_BIAN"; label="Risk and Compliance > Regulations and Compliance > Compliance Reporting / Compliance Assessment"; relation="capability_references_framework"; ref="Risk and Compliance > Regulations and Compliance > Compliance Reporting / Compliance Assessment"
+Rel(P_ORIG_002, CAP_RGOV_07, "supported by")
+' aac rel: source="P_ORIG_002"; target="CAP_RGOV_07"; label="supported by"; relation="process_supports_capability"
+Rel(P_SERVICING_006, CAP_RGOV_06, "supported by")
+' aac rel: source="P_SERVICING_006"; target="CAP_RGOV_06"; label="supported by"; relation="process_supports_capability"
+Rel(P_COMPLIANCE_001, CAP_RGOV_02, "supported by")
+' aac rel: source="P_COMPLIANCE_001"; target="CAP_RGOV_02"; label="supported by"; relation="process_supports_capability"
+Rel(P_COMPLIANCE_002, CAP_RGOV_03, "supported by")
+' aac rel: source="P_COMPLIANCE_002"; target="CAP_RGOV_03"; label="supported by"; relation="process_supports_capability"
+Rel(P_COMPLIANCE_003, CAP_RGOV_07, "supported by")
+' aac rel: source="P_COMPLIANCE_003"; target="CAP_RGOV_07"; label="supported by"; relation="process_supports_capability"
+Rel(P_COMPLIANCE_004, CAP_RGOV_07, "supported by")
+' aac rel: source="P_COMPLIANCE_004"; target="CAP_RGOV_07"; label="supported by"; relation="process_supports_capability"
+Rel(P_COMPLIANCE_005, CAP_RGOV_06, "supported by")
+' aac rel: source="P_COMPLIANCE_005"; target="CAP_RGOV_06"; label="supported by"; relation="process_supports_capability"
+Rel(P_RISK_003, CAP_RGOV_05, "supported by")
+' aac rel: source="P_RISK_003"; target="CAP_RGOV_05"; label="supported by"; relation="process_supports_capability"
+Rel(P_COMPLIANCE_006, CAP_RGOV_09, "supported by")
+' aac rel: source="P_COMPLIANCE_006"; target="CAP_RGOV_09"; label="supported by"; relation="process_supports_capability"
+Rel(P_COMPLIANCE_007, CAP_RGOV_07, "supported by")
+' aac rel: source="P_COMPLIANCE_007"; target="CAP_RGOV_07"; label="supported by"; relation="process_supports_capability"
+Rel(P_COMPLIANCE_008, CAP_RGOV_07, "supported by")
+' aac rel: source="P_COMPLIANCE_008"; target="CAP_RGOV_07"; label="supported by"; relation="process_supports_capability"
+Rel(CAP_COMP, CTL_COMPLAINT_REG, "governed by")
+' aac rel: source="CAP_COMP"; target="CTL_COMPLAINT_REG"; label="governed by"; relation="capability_governed_by_control"; basis="Descendant"
+Rel(CAP_COMP, CTL_FAIR_LEND_TEST, "governed by")
+' aac rel: source="CAP_COMP"; target="CTL_FAIR_LEND_TEST"; label="governed by"; relation="capability_governed_by_control"; basis="Descendant"
+Rel(CAP_COMP, CTL_REGCHANGE_TRACK, "governed by")
+' aac rel: source="CAP_COMP"; target="CTL_REGCHANGE_TRACK"; label="governed by"; relation="capability_governed_by_control"; basis="Descendant"
+Rel(CAP_COMP, CTL_REGRPT_CERT, "governed by")
+' aac rel: source="CAP_COMP"; target="CTL_REGRPT_CERT"; label="governed by"; relation="capability_governed_by_control"; basis="Descendant"
+Rel(CAP_COMP, CTL_SANCTIONS, "governed by")
+' aac rel: source="CAP_COMP"; target="CTL_SANCTIONS"; label="governed by"; relation="capability_governed_by_control"; basis="Descendant"
+Rel(CAP_COMP, CTL_SAR_FILING, "governed by")
+' aac rel: source="CAP_COMP"; target="CTL_SAR_FILING"; label="governed by"; relation="capability_governed_by_control"; basis="Descendant"
+Rel(CAP_RGOV_02, CTL_REGCHANGE_TRACK, "governed by")
+' aac rel: source="CAP_RGOV_02"; target="CTL_REGCHANGE_TRACK"; label="governed by"; relation="capability_governed_by_control"; basis="Process"
+Rel(CAP_RGOV_05, CTL_REGRPT_CERT, "governed by")
+' aac rel: source="CAP_RGOV_05"; target="CTL_REGRPT_CERT"; label="governed by"; relation="capability_governed_by_control"; basis="Process"
+Rel(CAP_RGOV_06, CTL_COMPLAINT_REG, "governed by")
+' aac rel: source="CAP_RGOV_06"; target="CTL_COMPLAINT_REG"; label="governed by"; relation="capability_governed_by_control"; basis="Process"
+Rel(CAP_RGOV_07, CTL_SANCTIONS, "governed by")
+' aac rel: source="CAP_RGOV_07"; target="CTL_SANCTIONS"; label="governed by"; relation="capability_governed_by_control"; basis="Process"
+Rel(CAP_RGOV_07, CTL_SAR_FILING, "governed by")
+' aac rel: source="CAP_RGOV_07"; target="CTL_SAR_FILING"; label="governed by"; relation="capability_governed_by_control"; basis="Process"
+Rel(CAP_RGOV_09, CTL_FAIR_LEND_TEST, "governed by")
+' aac rel: source="CAP_RGOV_09"; target="CTL_FAIR_LEND_TEST"; label="governed by"; relation="capability_governed_by_control"; basis="Process"
+Rel(SYS_AML, CAP_RGOV_07, "realizes")
+' aac rel: source="SYS_AML"; target="CAP_RGOV_07"; label="realizes"; relation="system_realizes_capability"
+Rel(SYS_CREDIT_DATA, CAP_RGOV_09, "realizes")
+' aac rel: source="SYS_CREDIT_DATA"; target="CAP_RGOV_09"; label="realizes"; relation="system_realizes_capability"
+Rel(SYS_CRM, CAP_RGOV_06, "realizes")
+' aac rel: source="SYS_CRM"; target="CAP_RGOV_06"; label="realizes"; relation="system_realizes_capability"
+Rel(SYS_GRC, CAP_RGOV_02, "realizes")
+' aac rel: source="SYS_GRC"; target="CAP_RGOV_02"; label="realizes"; relation="system_realizes_capability"
+Rel(SYS_GRC, CAP_RGOV_03, "realizes")
+' aac rel: source="SYS_GRC"; target="CAP_RGOV_03"; label="realizes"; relation="system_realizes_capability"
+Rel(SYS_GRC, CAP_RGOV_05, "realizes")
+' aac rel: source="SYS_GRC"; target="CAP_RGOV_05"; label="realizes"; relation="system_realizes_capability"
+Rel(SYS_GRC, CAP_RGOV_06, "realizes")
+' aac rel: source="SYS_GRC"; target="CAP_RGOV_06"; label="realizes"; relation="system_realizes_capability"
+Rel(SYS_KYC, CAP_RGOV_07, "realizes")
+' aac rel: source="SYS_KYC"; target="CAP_RGOV_07"; label="realizes"; relation="system_realizes_capability"
+Rel(SYS_SCREENING_VENDOR, CAP_RGOV_07, "realizes")
+' aac rel: source="SYS_SCREENING_VENDOR"; target="CAP_RGOV_07"; label="realizes"; relation="system_realizes_capability"
+
+SHOW_LEGEND()
+@enduml

@@ -73,6 +73,13 @@ BAND_COUNT = Face(11, 700, 1.5, -0.012 * 15.21)
 #: tabular figures.
 CARD_NAME = Face(13, 600, 1.3)
 CARD_COUNT = Face(11, 400, 1.3, tabular=True)
+#: `.tcard-sub`, under a card's name: how much of a framework's box is
+#: reached, or that nothing is placed in it.
+CARD_SUB = Face(12, 400, 1.3)
+#: `.tcard-sub`'s margin above it.
+SUB_GAP = 2.0
+#: What a gap says in place of its things.
+GAP_WORDS = "Nothing placed"
 #: `.tile`: 12px at 500, line-height 1.3; `.tile-sub` 10.5px at 400.
 TILE_NAME = Face(12, 500, 1.3)
 TILE_TECH = Face(10.5, 400, 1.3)
@@ -112,12 +119,13 @@ TILE_GAP = 2.0
 TILE_RADIUS = 6.0
 #: `-webkit-line-clamp: 2`.
 NAME_LINES = 2
+#: `.tile-sub.is-place`: a tile's places in the framework chosen, which wrap
+#: where a technology line is cut, and are clamped as a name is.
+PLACE_LINES = 2
 
 #: A line under a band's name, where the field is one everybody reads the
 #: same way (`BAND_GLOSS` in app.js).
 BAND_GLOSSES = {
-    "capability_tier": {"Direct": "Strategy and management", "Core": "Customer-facing operations",
-                        "Enable": "Shared support services"},
 }
 
 
@@ -451,7 +459,11 @@ def tile_meta(payload: dict) -> str:
     leaves = sum(1 for e in payload.get("elements", []) if e["data"].get("isGroup") and e["data"]["id"] not in parents)
     n = int((payload.get("counts") or {}).get("nodes", 0))
     text = "%d %s" % (n, plural(n, t.type_label))
-    if leaves:
+    # A landscape drawn from an outline says how much of the framework it
+    # reaches; its boxes, gaps among them, are not what is worth counting.
+    if payload.get("coverage"):
+        text += " · %s" % payload["coverage"]
+    elif leaves:
         text += " · %d %s" % (leaves, plural(leaves, "group"))
     return text
 
@@ -501,9 +513,14 @@ class Card(NamedTuple):
     w: float
     h: float
     name: Text
-    count: Text
+    #: None on a gap, which has nothing to count.
+    count: Optional[Text]
     grid: Optional[Grid]
     cards: Optional["Cards"]
+    #: The line under the name, when there is one.
+    sub: Optional[Text] = None
+    #: A box of a framework's outline with nothing placed in it.
+    gap: bool = False
 
 
 class Cards(NamedTuple):
@@ -528,6 +545,8 @@ class Band(NamedTuple):
     count: Text
     cards: Optional[Cards]
     grid: Optional[Grid]
+    #: How much of a framework's box is reached, under the count.
+    cover: Optional[Text] = None
 
 
 class TileLayout(NamedTuple):
@@ -610,8 +629,45 @@ class _Measured(NamedTuple):
     data: dict
     border: float
     lines: List[str]
-    tech: Optional[str]
+    #: The line under the name, as broken: a technology line cut to one,
+    #: a tile's places in the framework chosen wrapped to two.
+    tech: List[str]
     h: float
+
+
+def lens_of(payload: dict) -> str:
+    """`lensOf()` in app.js before anything is pressed: the one mark a map
+    opens on (`style.lens`), when something on it carries that mark."""
+    marks = payload.get("marks") or {}
+    lens = str(marks.get("lens") or "")
+    return lens if any(k.get("key") == lens for k in marks.get("keys") or []) else ""
+
+
+def place_line(d: dict, lens: str) -> str:
+    """A tile's places in one framework, as `applyLens()` writes them."""
+    return ", ".join(str(p) for p in ((d.get("places") or {}).get(lens) or []))
+
+
+def through_lens(payload: dict) -> dict:
+    """The payload as the app shows it on opening: under the lens a map
+    opens on, a tile placed in that framework says where in place of its
+    technology line (`place`), and a tile not placed in it is faded
+    (`lensOff`). A map with no lens is handed back as it came."""
+    lens = lens_of(payload)
+    if not lens:
+        return payload
+    elements = []
+    for e in payload.get("elements", []):
+        d = e["data"]
+        if d.get("source") or d.get("isGroup") or d.get("marks") is None:
+            elements.append(e)
+            continue
+        said = place_line(d, lens)
+        seen = dict(d, lensOff=lens not in (d.get("marks") or []), place=bool(said))
+        if said:
+            seen["tech"] = said
+        elements.append(dict(e, data=seen))
+    return dict(payload, elements=elements)
 
 
 def _measure_tile(m: Metrics, d: dict, w: float, listed: bool) -> _Measured:
@@ -620,10 +676,15 @@ def _measure_tile(m: Metrics, d: dict, w: float, listed: bool) -> _Measured:
     inner_w = w - 2 * border - 2 * pad_x
     lines = break_lines(m, str(d.get("label") or ""), inner_w, TILE_NAME, anywhere=True)
     shown = clamp_lines(m, lines, inner_w, TILE_NAME)
-    tech = str(d.get("tech") or "") or None
+    text = str(d.get("tech") or "")
+    if text and d.get("place"):
+        tech = clamp_lines(m, break_lines(m, text, inner_w, TILE_TECH, anywhere=True), inner_w, TILE_TECH,
+                           PLACE_LINES)
+    else:
+        tech = [fit_line(m, text, inner_w, TILE_TECH)] if text else []
     content = len(shown) * line_height(TILE_NAME)
     if tech:
-        content += TILE_GAP + line_height(TILE_TECH)
+        content += TILE_GAP + len(tech) * line_height(TILE_TECH)
     natural = max(LIST_MIN_H if listed else TILE_MIN_H, content + 2 * border + 2 * pad_y)
     return _Measured(d, border, shown, tech, natural)
 
@@ -647,13 +708,13 @@ def layout_grid(m: Metrics, items: Sequence[dict], x: float, y: float, w: float,
             pad_y, pad_x = LIST_PAD if listed else TILE_PAD
             inner_w = cw - 2 * t.border - 2 * pad_x
             inner_h = row_h - 2 * t.border - 2 * pad_y
-            content = len(t.lines) * line_height(TILE_NAME) + (TILE_GAP + line_height(TILE_TECH) if t.tech else 0)
+            content = len(t.lines) * line_height(TILE_NAME) + (
+                TILE_GAP + len(t.tech) * line_height(TILE_TECH) if t.tech else 0)
             top = cursor + t.border + pad_y + lu((inner_h - content) / 2)
             name = Text(tx + t.border + pad_x, top, inner_w, t.lines, TILE_NAME)
             tech = None
             if t.tech:
-                tech = Text(tx + t.border + pad_x, top + name.h + TILE_GAP, inner_w,
-                            [fit_line(m, t.tech, inner_w, TILE_TECH)], TILE_TECH)
+                tech = Text(tx + t.border + pad_x, top + name.h + TILE_GAP, inner_w, t.tech, TILE_TECH)
             tiles.append(Tile(str(t.data["id"]), t.data, tx, cursor, cw, row_h, t.border, name, tech, listed))
         cursor += row_h + gap
     height = (cursor - gap - y) if measured else 0.0
@@ -668,19 +729,33 @@ def _layout_card(m: Metrics, node: Node, x: float, y: float, w: float) -> Card:
     inner_w = w - 2 * CARD_BORDER - 2 * CARD_PAD
     head_y = y + CARD_BORDER + CARD_PAD
     head_w = inner_w - 2 * HEAD_MARGIN_X
-    count_text = str(node.count())
-    count_w = lu_ceil(text_width(m, count_text, CARD_COUNT))
-    name_w = head_w - HEAD_GAP - count_w
+    gap = bool(node.data.get("gap"))
+    # A gap has no count beside its name, and the name has the head to itself.
+    count_text = "" if gap else str(node.count())
+    count_w = 0.0 if gap else lu_ceil(text_width(m, count_text, CARD_COUNT))
+    name_w = head_w if gap else head_w - HEAD_GAP - count_w
     label = str(node.data.get("label") or "")
     lines = balance_lines(m, label, name_w, CARD_NAME)
-    # A flex item is as wide as its text when that fits on one line.
-    name = Text(cx + HEAD_MARGIN_X, head_y,
-                min(name_w, lu_ceil(text_width(m, lines[0], CARD_NAME))) if len(lines) == 1 else name_w,
-                lines, CARD_NAME)
+    words = GAP_WORDS if gap else str(node.data.get("cover") or "")
+    sub_lines = balance_lines(m, words, name_w, CARD_SUB) if words else []
+    # A flex item is as wide as its text when that fits on one line: the
+    # name's, or the line under it when that is the wider.
+    if len(lines) == 1 and len(sub_lines) <= 1:
+        span_w = min(name_w, max(lu_ceil(text_width(m, lines[0], CARD_NAME)),
+                                 lu_ceil(text_width(m, sub_lines[0], CARD_SUB)) if sub_lines else 0.0))
+    else:
+        span_w = name_w
+    name = Text(cx + HEAD_MARGIN_X, head_y, span_w, lines, CARD_NAME)
     # `align-items: baseline`: the count's first baseline on the name's.
-    count = Text(cx + HEAD_MARGIN_X + head_w - count_w, head_y + baseline(m, CARD_NAME) - baseline(m, CARD_COUNT),
-                 count_w, [count_text], CARD_COUNT)
-    cursor = head_y + name.h + HEAD_MARGIN_BOTTOM
+    count = None if gap else Text(cx + HEAD_MARGIN_X + head_w - count_w,
+                                  head_y + baseline(m, CARD_NAME) - baseline(m, CARD_COUNT),
+                                  count_w, [count_text], CARD_COUNT)
+    sub = None
+    head_h = name.h
+    if sub_lines:
+        sub = Text(cx + HEAD_MARGIN_X, head_y + name.h + SUB_GAP, span_w, sub_lines, CARD_SUB)
+        head_h = name.h + SUB_GAP + sub.h
+    cursor = head_y + head_h + HEAD_MARGIN_BOTTOM
     grid = None
     if node.nodes:
         grid = layout_grid(m, node.nodes, cx, cursor, inner_w, listed=True)
@@ -694,7 +769,7 @@ def _layout_card(m: Metrics, node: Node, x: float, y: float, w: float) -> Card:
         cards = layout_cards(m, node.groups, cx, cursor, inner_w, nested=True)
         cursor = cards.y + cards.h
     h = cursor + CARD_PAD + CARD_BORDER - y
-    return Card(str(node.data["id"]), node.data, x, y, w, h, name, count, grid, cards)
+    return Card(str(node.data["id"]), node.data, x, y, w, h, name, count, grid, cards, sub, gap)
 
 
 def layout_cards(m: Metrics, nodes: Sequence[Node], x: float, y: float, w: float, nested: bool) -> Cards:
@@ -728,7 +803,11 @@ def layout_band(m: Metrics, node: Node, x: float, y: float, w: float, first: boo
         cursor = gloss.y + gloss.h
     n = node.count()
     count = Text(x, cursor + COUNT_GAP, BAND_HEAD_W, ["%d %s" % (n, plural(n, type_label))], BAND_COUNT)
-    head_h = count.y + count.h - top
+    cover = None
+    if node.data.get("cover"):
+        cover = Text(x, count.y + count.h + GLOSS_GAP, BAND_HEAD_W,
+                     break_lines(m, str(node.data["cover"]), BAND_HEAD_W, BAND_GLOSS), BAND_GLOSS)
+    head_h = (cover or count).y + (cover or count).h - top
     body_x = x + BAND_HEAD_W + BAND_GAP
     body_w = w - BAND_HEAD_W - BAND_GAP
     cursor = top
@@ -744,16 +823,18 @@ def layout_band(m: Metrics, node: Node, x: float, y: float, w: float, first: boo
         cursor = grid.y + grid.h
     body_h = cursor - top
     h = rule + pad_top + max(head_h, body_h) + BAND_PAD_BOTTOM
-    return Band(str(node.data["id"]), node.data, x, y, w, h, first, name, gloss, count, cards, grid)
+    return Band(str(node.data["id"]), node.data, x, y, w, h, first, name, gloss, count, cards, grid, cover)
 
 
 def layout_tiles(payload: dict, width: float = 1240, metrics: Optional[Metrics] = None,
-                 padding: Tuple[float, float, float, float] = EXPORT_PADDING) -> TileLayout:
+                 padding: Tuple[float, float, float, float] = EXPORT_PADDING, lens: bool = True) -> TileLayout:
     """The tile map for a host `width` wide, every box where the browser
     puts it. `padding` is the host's: the export's by default, the
-    on-screen one when comparing with what the page shows."""
+    on-screen one when comparing with what the page shows. `lens` draws it
+    as the app opens it, through the lens its view names; an export with
+    no legend to name the lens in lays it out without one."""
     m = metrics or default_metrics()
-    t = tree(payload)
+    t = tree(through_lens(payload) if lens else payload)
     x = padding[3]
     y = padding[0]
     content_w = width - padding[1] - padding[3]

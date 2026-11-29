@@ -40,9 +40,11 @@ flowchart LR
     SYS_CONTACT["Contact center platform"]
     SYS_CUST360_PIPELINE["Customer 360 Pipeline<br/>[Snowflake Data Cloud +1]"]
     SYS_CRM["Dynamics 365 Customer<br/>Service<br/>[Microsoft]"]
+    SYS_MDM["Master data management hub"]
   end
 
   SYS_CRM -.->|"masters"| DA_CUSTOMER_PROFILE
+  SYS_MDM -->|"Read"| DA_CUSTOMER_PROFILE
   SYS_CONTACT -->|"Read"| DA_CUSTOMER_PROFILE
   SYS_CRM -->|"ReadWrite"| DA_CUSTOMER_PROFILE
   SYS_CUST360_PIPELINE -->|"Read"| DA_CUSTOMER_PROFILE
@@ -71,6 +73,6 @@ flowchart LR
   class DA_CUSTOMER_PROFILE s_data_assets__restricted;
   class POL_PRIVACY s_policies__default;
   class P_COMPLIANCE_008,P_DISPUTE_001,P_FRAUD_001,P_ORIG_006,P_PAYMENTS_002,P_PRIVACY_001,P_SERVICING_001,P_SERVICING_013,P_SERVICING_014,P_SERVICING_015,P_SERVICING_016,P_STMT_GEN_001,P_TPS_002 s_processes__default;
-  class SYS_CONTACT,SYS_CRM,SYS_CUST360_PIPELINE s_systems__default;
+  class SYS_CONTACT,SYS_CRM,SYS_CUST360_PIPELINE,SYS_MDM s_systems__default;
   classDef boundary1 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
   class grp_Control,grp_Data_Asset,grp_Policy,grp_Process,grp_System boundary1;

@@ -10,6 +10,7 @@ The last column is the adoption report. It is read off the `patterns` field of e
 | [Analytics landing zone](#analytics-landing-zone) | Approved | Data | `analytics-platform`, `data-governance` | `CTL-DQ-GATE`, `CTL-MASK-NONPROD`, `CTL-RETENTION` | Customer 360, Lending Portfolio Performance, 3 interfaces |
 | [API front door](#api-front-door) | Approved | Edge | `public-api-tier` | `CTL-AUTH-POLICY` | Card Servicing, Collections Workspace, Customer Identity Service, Point-of-Sale Finance, Rewards Redemption, 8 interfaces |
 | [Change evidence read off the systems](#change-evidence-chain) | Approved | Governance | `change-evidence` | `CTL-CHG-APPROVAL`, `CTL-REGCHANGE-TRACK` | Installment Lending, 6 interfaces |
+| [Clean core](#clean-core-extension) | Approved | Integration | `side-by-side-extension` | — | — |
 | [Contact center through the servicing gateway](#contact-center-integration) | Approved | Communications | `contact-channel` | `CTL-CONTACT-LIM`, `CTL-COMPLAINT-REG`, `CTL-AUTH-POLICY` | Collections Workspace, 5 interfaces |
 | [Customer communications through one archive](#customer-communication-archive) | Approved | Communications | `document-services` | `CTL-NOTICE-CONTENT`, `CTL-FDCPA-NOTICE`, `CTL-RETENTION` | Collections Workspace, Dispute Management, 4 interfaces |
 | [Event fan-out](#event-fanout) | Approved | Integration | `event-tier` | — | Card Servicing, Installment Lending, Merchant Portal, Point-of-Sale Finance, Rewards Redemption, 4 interfaces |
@@ -123,6 +124,25 @@ The last column is the adoption report. It is read off the `patterns` field of e
 **Applied by.** Installment Lending (`PRD-INSTALLMENT-LENDING`).
 
 **On interfaces.** Architecture Repository to Governance, Risk and Compliance (`INT-ARCHREPO-GRC`), IT Service Management to Architecture Repository (`INT-ITSM-ARCHREPO`), IT Service Management to Governance, Risk and Compliance (`INT-ITSM-GRC`), Source Control and Pipeline to IT Service Management (`INT-SCM-ITSM`), Source Control and Pipeline to Test Management (`INT-SCM-TESTMGMT`), Work Tracking to Governance, Risk and Compliance (`INT-WORKTRACK-GRC`).
+
+<a id="clean-core-extension"></a>
+## Clean core
+
+**Id:** `clean-core-extension` · **Status:** Approved · **Category:** Integration · **Owner:** Enterprise Architecture
+
+**Intent.** Keep a bought core -- the ERP, above all -- as its vendor ships it, so an upgrade is the vendor's release and not a project. What the business needs that the core does not do is built beside it, on a platform of its own, and reaches the core only through interfaces the vendor publishes and keeps stable; every other system reaches it through the integration platform or by its business events, never point to point and never through its tables. Recorded in the model as the core tagged `clean-core`, an extension's `extends_system_id`, and the connection kinds' `core_access`, which `terrane validate` reads (AAC-11).
+
+**What it costs.** Everything that touched the core's internals has to be rebuilt or retired, which is most of the cost of moving off an old ERP. A published interface does less than the table it replaces, and the first answer to a missing one is to wait for the vendor or to build the feature beside the core, not to reach in. The integration platform and the extension platform are two more things to run, and every call to the core is one hop longer.
+
+**When not to use it.** A core that is itself the product the organization builds and changes, where there is no vendor release to protect. A classic interface the vendor still supports -- a remote function call, an intermediate document -- is not a breach and need not be rebuilt before its released successor exists; the check reports internals and modifications, not age.
+
+**Made of.** Side-by-side extension (`side-by-side-extension`): Extension platform, Integration platform, Event bus, Identity provider.
+
+![Side-by-side extension, as the block is drawn](svg/block--side-by-side-extension.svg)
+
+*Side-by-side extension: the block's components with the category glyph and the services each resolves to, and the connections between them.*
+
+**Applied by.** Nothing in the model yet.
 
 <a id="contact-center-integration"></a>
 ## Contact center through the servicing gateway

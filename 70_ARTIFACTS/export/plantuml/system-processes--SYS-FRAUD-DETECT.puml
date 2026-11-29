@@ -11,25 +11,25 @@ AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor=
 
 Boundary(b_Capability, "Capability") {
   System(CAP_PAY_01_02, "Authorization Fraud Screening", "Real-time fraud scoring inside the authorization decision.", $tags="capabilities")
-  ' aac CAP_PAY_01_02: company_domain="Servicing"
+  ' aac CAP_PAY_01_02: company_domain=""
   System(CAP_PAY_01, "Authorization Processing", "Decision and respond to real-time authorization requests.", $tags="capabilities")
-  ' aac CAP_PAY_01: company_domain="Servicing"
+  ' aac CAP_PAY_01: company_domain=""
   System(CAP_CRED_06, "Authorization Strategy Management", "Set the rules governing real-time authorization decisions.", $tags="capabilities")
-  ' aac CAP_CRED_06: company_domain="Originations"
+  ' aac CAP_CRED_06: company_domain=""
   System(CAP_PAY_01_01, "Credential Authentication", "Validate card credentials and cryptograms in the authorization path.", $tags="capabilities")
-  ' aac CAP_PAY_01_01: company_domain="Servicing"
-  System(CAP_PAY_01_03, "Credit & Limit Check", "Open-to-buy and account-status verification at authorization.", $tags="capabilities")
-  ' aac CAP_PAY_01_03: company_domain="Servicing"
-  System(CAP_FRAUD_08, "First-Party Fraud & Bust-Out Management", "Detect and act on credit abuse by account holders themselves: bust-out, synthetic identities and payment fraud.", $tags="capabilities")
-  ' aac CAP_FRAUD_08: company_domain="Servicing"
+  ' aac CAP_PAY_01_01: company_domain=""
+  System(CAP_PAY_01_03, "Credit Limit Check", "Open-to-buy and account-status verification at authorization.", $tags="capabilities")
+  ' aac CAP_PAY_01_03: company_domain=""
+  System(CAP_FRAUD_08, "First-Party Fraud Management", "Detect and act on credit abuse by account holders themselves: bust-out, synthetic identities and payment fraud.", $tags="capabilities")
+  ' aac CAP_FRAUD_08: company_domain=""
   System(CAP_FRAUD_02, "Fraud Case Investigation", "Investigate and adjudicate fraud cases.", $tags="capabilities")
-  ' aac CAP_FRAUD_02: company_domain="Servicing"
-  System(CAP_MERCH_06, "Merchant Monitoring & Exposure Management", "Monitor merchant transaction behavior, credit exposure, and collusion or bust-out patterns across the portfolio.", $tags="capabilities")
-  ' aac CAP_MERCH_06: company_domain="Merchant Services"
-  System(CAP_FRAUD_01, "Transaction Fraud Detection & Strategy", "Detect fraudulent transactions in flight and set detection strategy.", $tags="capabilities")
-  ' aac CAP_FRAUD_01: company_domain="Servicing"
+  ' aac CAP_FRAUD_02: company_domain=""
+  System(CAP_MERCH_06, "Merchant Exposure Monitoring", "Monitor merchant transaction behavior, credit exposure, and collusion or bust-out patterns across the portfolio.", $tags="capabilities")
+  ' aac CAP_MERCH_06: company_domain=""
+  System(CAP_FRAUD_01, "Transaction Fraud Detection", "Detect fraudulent transactions in flight and set detection strategy.", $tags="capabilities")
+  ' aac CAP_FRAUD_01: company_domain=""
   System(CAP_PAY_01_05, "Transaction Switching", "Route authorization traffic between networks and the host.", $tags="capabilities")
-  ' aac CAP_PAY_01_05: company_domain="Servicing"
+  ' aac CAP_PAY_01_05: company_domain=""
 }
 Boundary(b_Process, "Process") {
   System(P_FRAUD_007, "Detect and act on first-party fraud and bust-out", "Spot accounts run up to the limit by their owners with no intent to repay, from rapid balance build, payments that return and links between applications, then restrict the account and route it to fraud rather than collections. Booked as credit loss, first-party fraud is worked by the wrong team and reported in the wrong line.", $tags="processes")
@@ -49,7 +49,7 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System(SYS_FRAUD_DETECT, "Transaction fraud detection", "Real-time transaction fraud scoring and alerting.", $tags="systems")
-  ' aac SYS_FRAUD_DETECT: company_domain=""
+  ' aac SYS_FRAUD_DETECT: company_domain="Risk and Compliance"
 }
 
 Rel(P_CREDIT_007, SYS_FRAUD_DETECT, "Supporting")

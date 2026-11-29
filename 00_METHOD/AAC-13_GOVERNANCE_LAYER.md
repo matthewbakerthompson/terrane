@@ -41,9 +41,10 @@ policy; a control that answers to two is two controls sharing a name.
 ## The join that is derived
 
 The business layer records which processes a control governs and which
-capabilities each process supports. Neither processes nor steps are held here
-— see [AAC-07](AAC-07_METAMODEL_CONTRACT.md) for why — so the importer does
-the join on the way in and keeps only its result:
+capabilities each process supports. Steps are not held here, and the
+processes arrive with the business layer's import ([AAC-10](AAC-10_BUSINESS_LAYER.md));
+the importer does the join on the way in and keeps its result beside the
+process rows it joined, so a capability's controls are read without it:
 
 ```
 process_governed_by_control  ×  process_supports_capability

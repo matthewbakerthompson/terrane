@@ -53,10 +53,11 @@ from __future__ import annotations
 from collections import Counter
 from typing import Any, Dict, Iterable, List, NamedTuple, Optional, Sequence, Set, Tuple
 
+from . import rollup
 from .model import Model
 from .query import _TOKEN_IN_SCOPE, View, ViewError, _related, _value_or_said, located, matches, resolve
 from .records import UNASKED
-from .schema import ENTITY_TYPES, RELATION_TYPES
+from .schema import ENTITY_TYPES, RELATION_TYPES, SCALED_FIELDS
 
 #: What a view does with a field, in the order they are listed.
 ROLES = ("selects", "groups", "lines", "shades", "orders")
@@ -315,7 +316,7 @@ def _verdict(model: Model, record: dict, key: str, expected: Any) -> str:
         return OFF
     if "@" in key:
         return RELATION if _value_or_said(model, record, key) in (None, "") else OFF
-    if not _blank(record.get(key)):
+    if not _blank(rollup.value_of(model, record, key)):
         return OFF
     return BLANK if _gap_field(record["_type"], key, expected) else OFF
 
@@ -406,7 +407,9 @@ def _count_drawing(model: Model, view: View, nodes: Sequence[Any], edges: Sequen
     def field_need(field: str, role: str) -> None:
         for node in nodes:
             if asked_of(node.record, field):
-                tally.ask((node.entity_type, field, "field"), role, node.key, _blank(node.record.get(field)))
+                # An inherited roll-up is had from the parent (rollup.py).
+                tally.ask((node.entity_type, field, "field"), role, node.key,
+                          _blank(rollup.value_of(model, node.record, field)))
 
     for field in view.group_by or ():
         if field == "type" or "{" in field:
@@ -432,8 +435,13 @@ def _count_drawing(model: Model, view: View, nodes: Sequence[Any], edges: Sequen
                 tally.ask((node.entity_type, "interfaces", "relation"), "lines", node.key,
                           ("interface", node.key) not in linked)
         elif via in RELATION_TYPES:
+            # A record lacks a line only if the records hold none, drawn or
+            # not: a business object's narrower ones come onto its diagram as
+            # boxes alone, and each was said to have no capability managing
+            # it while seven of the nine had one.
             for node in nodes:
-                tally.ask((node.entity_type, via, "relation"), "lines", node.key, (via, node.key) not in linked)
+                tally.ask((node.entity_type, via, "relation"), "lines", node.key,
+                          (via, node.key) not in linked and not _related(model, node.key, via))
         elif via:
             field_need(via, "lines")
 
@@ -538,7 +546,7 @@ def needs_of(model: Model, view: View, subject: str = "", graph=None) -> ViewNee
         for ids in roles.values():
             lacking |= ids
         if kind == "field":
-            values = values_of(model, type_name, field, view.lanes.get(field))
+            values = values_of(model, type_name, field, rollup.lanes(model, view).get(field))
         elif kind == "tag":
             values = _tag_values(view, type_name)
         else:
@@ -548,7 +556,9 @@ def needs_of(model: Model, view: View, subject: str = "", graph=None) -> ViewNee
             roles=tuple(r for r in ROLES if r in roles),
             asked=len(tally.asked[key]),
             lacking=tuple(sorted(lacking)),
-            values=values, settable=kind in ("field", "tag"),
+            # A rating is not set on many at once: its owner rates each one on
+            # evidence (`records.settable_value` refuses it too).
+            values=values, settable=kind in ("field", "tag") and not (kind == "field" and field in SCALED_FIELDS),
             by_role=tuple((r, len(roles[r])) for r in ROLES if r in roles),
             asked_ids=tuple(sorted(tally.asked[key])),
         ))

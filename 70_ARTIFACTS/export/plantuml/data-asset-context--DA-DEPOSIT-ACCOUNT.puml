@@ -35,15 +35,15 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System(SYS_BROKER_GW, "Brokered deposit settlement gateway", "Exchanges brokered CD issuance, allocation and position files with the broker-dealers and the depository.", $tags="systems")
-  ' aac SYS_BROKER_GW: company_domain=""
+  ' aac SYS_BROKER_GW: company_domain="Deposits"
   System(SYS_DEPOSIT, "Deposit platform", "System of record for CDs and savings: opening, interest accrual, maturities, early withdrawal and tax reporting.", $tags="systems")
-  ' aac SYS_DEPOSIT: company_domain=""
+  ' aac SYS_DEPOSIT: company_domain="Deposits"
   System(SYS_AML, "Financial crimes platform", "Sanctions screening, transaction monitoring, and case management.", $tags="systems")
-  ' aac SYS_AML: company_domain=""
+  ' aac SYS_AML: company_domain="Risk and Compliance"
   System(SYS_KYC, "Identity verification", "Identity verification and customer identification program checks.", $tags="systems")
-  ' aac SYS_KYC: company_domain=""
+  ' aac SYS_KYC: company_domain="Risk and Compliance"
   System(SYS_TREASURY, "Treasury management", "Treasury, funding, and liquidity management.", $tags="systems")
-  ' aac SYS_TREASURY: company_domain=""
+  ' aac SYS_TREASURY: company_domain="Finance"
 }
 
 Rel(SYS_DEPOSIT, DA_DEPOSIT_ACCOUNT, "masters")

@@ -66,6 +66,8 @@ ASSETS =("app.js", "search.js", "canvas", "styles.css", "favicon.svg", "vendor",
 ESTATES: Tuple[Tuple[str, str, str], ...] = (
     ("thurman-health", "90_EXAMPLE/thurman-health",
      "A regional health system on the same library and views"),
+    ("halbrook-flow", "90_EXAMPLE/halbrook-flow",
+     "A manufacturer moving from SAP ECC to a clean S/4HANA"),
 )
 
 #: How the other estates name the checkout's model while it is the sample.
@@ -121,6 +123,13 @@ def _bake(api: Path, written: int) -> int:
     written += 2
     # The home page's recent changes: the log of the commit the site is built from.
     _write(api / "log.json", _call(server.api_log))
+    # The estate as files, which the Model page's Export links to on the
+    # hosted copy: the workbook and the CSVs zipped, the bytes the local
+    # app's /api/export/estate sends. The page names the saved file.
+    (api / "export").mkdir(parents=True, exist_ok=True)
+    for format_, baked in (("xlsx", "estate.xlsx"), ("csv", "estate-csv.zip")):
+        (api / "export" / baked).write_bytes(server.api_export_estate({"format": [format_]})[0])
+        written += 1
     # The chunk gallery reads on the hosted copy; assembling needs the local
     # app, and the panel says so.
     chunks = _call(server.api_chunks, plain)
@@ -190,8 +199,8 @@ def _bake(api: Path, written: int) -> int:
     except server.ApiError as exc:
         _write(api / "diff.json", {"error": exc.message})
     written += 1
-    # The model against the sample CMDB export; a checkout without the
-    # sample is baked as its error, the same way.
+    # The model against the sample CMDB exports, one per table; a checkout
+    # without them is baked as its error, the same way.
     try:
         _write(api / "cmdb" / "drift.json", _call(server.api_cmdb_drift))
     except server.ApiError as exc:

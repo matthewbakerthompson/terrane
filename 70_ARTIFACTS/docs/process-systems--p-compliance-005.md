@@ -10,7 +10,7 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_RGOV_06{{"Complaint Oversight &<br/>UDAAP Management"}}
+    CAP_RGOV_06{{"Complaint Oversight"}}
   end
 
   subgraph grp_Process["Process"]

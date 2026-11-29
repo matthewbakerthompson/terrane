@@ -28,6 +28,13 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                     "aac.company_domain" "Card Issuing"
                 }
             }
+            sys_orig_decision = softwareSystem "Originations decision engine" "Application processing and credit decision execution." "System,Medium,Proposed" {
+                properties {
+                    "aac.type" "systems"
+                    "aac.id" "SYS-ORIG-DECISION"
+                    "aac.company_domain" "Card Issuing"
+                }
+            }
         }
         group "Collections" {
             act_collection_agency = softwareSystem "Collection Agency" "Works charged-off accounts placed with it under the bank's conduct requirements, and remits what it collects." "Element,Active" {
@@ -64,8 +71,30 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                     "aac.company_domain" "Collections"
                 }
             }
+            sys_dialer = softwareSystem "Outbound contact platform" "Outbound dialer and contact campaign execution." "System,Medium,Proposed" {
+                properties {
+                    "aac.type" "systems"
+                    "aac.id" "SYS-DIALER"
+                    "aac.company_domain" "Collections"
+                }
+            }
+            sys_legal_matter = softwareSystem "Legal matter management" "Tracks litigation, outside counsel, filings, judgments and legal placements." "System,Medium,Proposed,SaaS" {
+                properties {
+                    "aac.type" "systems"
+                    "aac.id" "SYS-LEGAL-MATTER"
+                    "aac.company_domain" "Collections"
+                    "aac.hosting" "SaaS"
+                }
+            }
         }
         group "Data and Analytics" {
+            sys_credit_data = softwareSystem "Credit data and decisioning environment" "Credit data, analytics, and decisioning environment." "System,Medium,Proposed" {
+                properties {
+                    "aac.type" "systems"
+                    "aac.id" "SYS-CREDIT-DATA"
+                    "aac.company_domain" "Data and Analytics"
+                }
+            }
             sys_cust360_pipeline = softwareSystem "Customer 360 Pipeline" "Ingestion and curation jobs building Customer 360." "System,Medium,Active,Azure" {
                 properties {
                     "aac.type" "systems"
@@ -102,6 +131,20 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                     "aac.internal" "No"
                 }
             }
+            sys_broker_gw = softwareSystem "Brokered deposit settlement gateway" "Exchanges brokered CD issuance, allocation and position files with the broker-dealers and the depository." "System,Medium,Proposed" {
+                properties {
+                    "aac.type" "systems"
+                    "aac.id" "SYS-BROKER-GW"
+                    "aac.company_domain" "Deposits"
+                }
+            }
+            sys_deposit = softwareSystem "Deposit platform" "System of record for CDs and savings: opening, interest accrual, maturities, early withdrawal and tax reporting." "System,Medium,Proposed" {
+                properties {
+                    "aac.type" "systems"
+                    "aac.id" "SYS-DEPOSIT"
+                    "aac.company_domain" "Deposits"
+                }
+            }
         }
         group "Edge" {
             sys_credit_bureau = softwareSystem "Experian Credit Bureau" "External credit reference agency used for affordability and bureau search at application time. Reached over PrivateLink from the lending workload account." "System,High,Active,SaaS" {
@@ -134,6 +177,13 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                 properties {
                     "aac.type" "offered_interfaces"
                     "aac.id" "OI-IDENTITY-API"
+                    "aac.company_domain" "Enterprise Platform"
+                }
+            }
+            sys_doc = softwareSystem "Document management and archive" "Document generation, management, and archive." "System,Medium,Proposed" {
+                properties {
+                    "aac.type" "systems"
+                    "aac.id" "SYS-DOC"
                     "aac.company_domain" "Enterprise Platform"
                 }
             }
@@ -186,6 +236,28 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                 properties {
                     "aac.type" "offered_interfaces"
                     "aac.id" "OI-POSFIN-API"
+                    "aac.company_domain" "Lending"
+                }
+            }
+            sys_dealer_portal = softwareSystem "Dealer portal" "Where dealers submit applications, see decisions and stipulations, upload contracts, and track funding and reserve." "System,Medium,Proposed,SaaS" {
+                properties {
+                    "aac.type" "systems"
+                    "aac.id" "SYS-DEALER-PORTAL"
+                    "aac.company_domain" "Lending"
+                    "aac.hosting" "SaaS"
+                }
+            }
+            sys_loan_svc = softwareSystem "Installment loan servicing platform" "System of record for installment loans: boarding, billing, payment posting, payoff quotes, deferrals and ancillary product refunds." "System,Medium,Proposed" {
+                properties {
+                    "aac.type" "systems"
+                    "aac.id" "SYS-LOAN-SVC"
+                    "aac.company_domain" "Lending"
+                }
+            }
+            sys_los = softwareSystem "Indirect loan origination system" "Takes dealer applications, runs the credit decision and counteroffers, and carries the contract package to funding." "System,Medium,Proposed" {
+                properties {
+                    "aac.type" "systems"
+                    "aac.id" "SYS-LOS"
                     "aac.company_domain" "Lending"
                 }
             }
@@ -258,6 +330,21 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                     "aac.company_domain" "Payments"
                 }
             }
+            sys_merch_acq = softwareSystem "Merchant acquiring platform" "Processor platform for merchant boarding, clearing, settlement, reserves, fees and statements." "System,Medium,Proposed,External" {
+                properties {
+                    "aac.type" "systems"
+                    "aac.id" "SYS-MERCH-ACQ"
+                    "aac.company_domain" "Payments"
+                    "aac.hosting" "External"
+                }
+            }
+            sys_payment_gw = softwareSystem "Payment capture gateway" "Payment capture across ACH, debit, lockbox, and wallet channels." "System,Medium,Proposed" {
+                properties {
+                    "aac.type" "systems"
+                    "aac.id" "SYS-PAYMENT-GW"
+                    "aac.company_domain" "Payments"
+                }
+            }
         }
         group "Risk and Compliance" {
             act_regulator = softwareSystem "Regulator" "Consumes periodic regulatory returns. Never integrates directly; the relationship is a reporting obligation with a deadline." "Element,Active" {
@@ -276,6 +363,13 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                     "aac.company_domain" "Risk and Compliance"
                     "aac.actor_kind" "Role"
                     "aac.internal" "Yes"
+                }
+            }
+            sys_merch_risk = softwareSystem "Merchant risk monitoring" "Monitors merchant volume, chargeback ratios and exposure, and checks merchants against the networks' terminated-merchant file." "System,Medium,Proposed" {
+                properties {
+                    "aac.type" "systems"
+                    "aac.id" "SYS-MERCH-RISK"
+                    "aac.company_domain" "Risk and Compliance"
                 }
             }
         }
@@ -321,128 +415,32 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                     "aac.company_domain" "Servicing"
                 }
             }
-        }
-        group "Unassigned" {
-            sys_broker_gw = softwareSystem "Brokered deposit settlement gateway" "Exchanges brokered CD issuance, allocation and position files with the broker-dealers and the depository." "System,Medium,Proposed" {
-                properties {
-                    "aac.type" "systems"
-                    "aac.id" "SYS-BROKER-GW"
-                    "aac.company_domain" ""
-                }
-            }
             sys_client_portal = softwareSystem "Servicing client portal" "Client reporting, data exchange, and interaction." "System,Medium,Proposed" {
                 properties {
                     "aac.type" "systems"
                     "aac.id" "SYS-CLIENT-PORTAL"
-                    "aac.company_domain" ""
+                    "aac.company_domain" "Servicing"
                 }
             }
             sys_contact = softwareSystem "Contact center platform" "Contact center routing, voice, and digital channels." "System,Medium,Proposed" {
                 properties {
                     "aac.type" "systems"
                     "aac.id" "SYS-CONTACT"
-                    "aac.company_domain" ""
-                }
-            }
-            sys_credit_data = softwareSystem "Credit data and decisioning environment" "Credit data, analytics, and decisioning environment." "System,Medium,Proposed" {
-                properties {
-                    "aac.type" "systems"
-                    "aac.id" "SYS-CREDIT-DATA"
-                    "aac.company_domain" ""
-                }
-            }
-            sys_dealer_portal = softwareSystem "Dealer portal" "Where dealers submit applications, see decisions and stipulations, upload contracts, and track funding and reserve." "System,Medium,Proposed,SaaS" {
-                properties {
-                    "aac.type" "systems"
-                    "aac.id" "SYS-DEALER-PORTAL"
-                    "aac.company_domain" ""
-                    "aac.hosting" "SaaS"
-                }
-            }
-            sys_deposit = softwareSystem "Deposit platform" "System of record for CDs and savings: opening, interest accrual, maturities, early withdrawal and tax reporting." "System,Medium,Proposed" {
-                properties {
-                    "aac.type" "systems"
-                    "aac.id" "SYS-DEPOSIT"
-                    "aac.company_domain" ""
-                }
-            }
-            sys_dialer = softwareSystem "Outbound contact platform" "Outbound dialer and contact campaign execution." "System,Medium,Proposed" {
-                properties {
-                    "aac.type" "systems"
-                    "aac.id" "SYS-DIALER"
-                    "aac.company_domain" ""
-                }
-            }
-            sys_doc = softwareSystem "Document management and archive" "Document generation, management, and archive." "System,Medium,Proposed" {
-                properties {
-                    "aac.type" "systems"
-                    "aac.id" "SYS-DOC"
-                    "aac.company_domain" ""
+                    "aac.company_domain" "Servicing"
                 }
             }
             sys_ivr = softwareSystem "IVR and self-service voice" "Interactive voice response and voice self-service." "System,Medium,Proposed" {
                 properties {
                     "aac.type" "systems"
                     "aac.id" "SYS-IVR"
-                    "aac.company_domain" ""
-                }
-            }
-            sys_legal_matter = softwareSystem "Legal matter management" "Tracks litigation, outside counsel, filings, judgments and legal placements." "System,Medium,Proposed,SaaS" {
-                properties {
-                    "aac.type" "systems"
-                    "aac.id" "SYS-LEGAL-MATTER"
-                    "aac.company_domain" ""
-                    "aac.hosting" "SaaS"
-                }
-            }
-            sys_loan_svc = softwareSystem "Installment loan servicing platform" "System of record for installment loans: boarding, billing, payment posting, payoff quotes, deferrals and ancillary product refunds." "System,Medium,Proposed" {
-                properties {
-                    "aac.type" "systems"
-                    "aac.id" "SYS-LOAN-SVC"
-                    "aac.company_domain" ""
-                }
-            }
-            sys_los = softwareSystem "Indirect loan origination system" "Takes dealer applications, runs the credit decision and counteroffers, and carries the contract package to funding." "System,Medium,Proposed" {
-                properties {
-                    "aac.type" "systems"
-                    "aac.id" "SYS-LOS"
-                    "aac.company_domain" ""
-                }
-            }
-            sys_merch_acq = softwareSystem "Merchant acquiring platform" "Processor platform for merchant boarding, clearing, settlement, reserves, fees and statements." "System,Medium,Proposed,External" {
-                properties {
-                    "aac.type" "systems"
-                    "aac.id" "SYS-MERCH-ACQ"
-                    "aac.company_domain" ""
-                    "aac.hosting" "External"
-                }
-            }
-            sys_merch_risk = softwareSystem "Merchant risk monitoring" "Monitors merchant volume, chargeback ratios and exposure, and checks merchants against the networks' terminated-merchant file." "System,Medium,Proposed" {
-                properties {
-                    "aac.type" "systems"
-                    "aac.id" "SYS-MERCH-RISK"
-                    "aac.company_domain" ""
+                    "aac.company_domain" "Servicing"
                 }
             }
             sys_mobile = softwareSystem "Cardholder mobile application" "Cardholder mobile self-service." "System,Medium,Proposed" {
                 properties {
                     "aac.type" "systems"
                     "aac.id" "SYS-MOBILE"
-                    "aac.company_domain" ""
-                }
-            }
-            sys_orig_decision = softwareSystem "Originations decision engine" "Application processing and credit decision execution." "System,Medium,Proposed" {
-                properties {
-                    "aac.type" "systems"
-                    "aac.id" "SYS-ORIG-DECISION"
-                    "aac.company_domain" ""
-                }
-            }
-            sys_payment_gw = softwareSystem "Payment capture gateway" "Payment capture across ACH, debit, lockbox, and wallet channels." "System,Medium,Proposed" {
-                properties {
-                    "aac.type" "systems"
-                    "aac.id" "SYS-PAYMENT-GW"
-                    "aac.company_domain" ""
+                    "aac.company_domain" "Servicing"
                 }
             }
         }

@@ -1,0 +1,18 @@
+# Drafted on 2026-11-25 as the store a business object of the card issuer's
+# is kept in, where the model held none: a straw-man for its data owner to
+# confirm or correct. Who reads and writes it is in
+# relations/enterprise_stores.yaml.
+data_asset_id: DA-TRAINING-RECORD
+name: Training and certification record
+description: The courses assigned to each employee by role, with completions, scores, certifications, and due and overdue dates. Kept as the evidence of required training, such as BSA/AML and fair lending, for audit and examination.
+status: Proposed
+togaf_layer: Data
+architecture_domain: Data
+company_domain: Enterprise Platform
+data_owner_org_id: ORG-HR
+data_steward_org_id: ORG-HR
+source_of_truth: SYS-LMS
+classification: Confidential
+risk_level: Medium
+pii_flag: "Yes"
+pii_types: Name;Employee ID;Email

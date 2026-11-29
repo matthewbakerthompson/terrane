@@ -46,7 +46,9 @@ from xml.etree import ElementTree
 from .compose import COMPOSE_KEY
 from .connections import find_kind, kind_of, kinds_for_reading
 from .inventory_import import InventoryError, _norm, columns_of, sketch_from_inventory
-from .schema import ENTITY_TYPES, RELATION_TYPES
+from .assessment import COLUMNS as DERIVED_COLUMNS
+from .outlines import FRAMEWORKS_COLUMN
+from .schema import ENTITY_TYPES, RELATION_TYPES, SCALED_FIELDS, rating_of
 
 #: The composition a record may carry beside its fields: a shape's answers
 #: under `parameters`, the parts added to a shape under `modules`, and a
@@ -480,6 +482,15 @@ def _apply_kind(record: dict, word: str, kinds: dict, sheet_name: str, notes: Li
     return True
 
 
+def rating_cell(text):
+    """A rating cell as the number it means, read as every writer reads a
+    rating (`schema.rating_of`): "3", "3 Defined" and "Defined" are 3.
+    Anything else comes back as written, for validate to say it is not a
+    rating, rather than vanishing here."""
+    level = rating_of(str(text))
+    return str(text).strip() if level is None else level
+
+
 def _sketch_from_typed(typed: Typed, relations: Optional[Located], views_sheet: Optional[Located],
                        model_sheet: Optional[Located], others: List[str], name: str) -> Tuple[dict, List[str]]:
     """The sketch the typed sheets hold: the records as written, the
@@ -506,6 +517,14 @@ def _sketch_from_typed(typed: Typed, relations: Optional[Located], views_sheet: 
         fields = {f.name for f in entity_type.fields} | {entity_type.pk} | set(COMPOSITION)
         if type_name == "interfaces":
             fields.add("kind")  # the one word for a connection's style and protocol
+        if type_name == "capabilities":
+            # Written out for a reader by `terrane export excel`; the
+            # placements come back from the relations sheet.
+            fields.add(FRAMEWORKS_COLUMN)
+            # What the model works out about each capability, written out
+            # beside it to be read and dropped: the rows it is worked out
+            # from are what a reviewer changes.
+            fields.update(DERIVED_COLUMNS)
         keys = [_column_key(c) for c in rows[0]]
         unknown = [c for c, k in zip(rows[0], keys) if k and k.split(".")[0] not in fields]
         if unknown:
@@ -521,6 +540,12 @@ def _sketch_from_typed(typed: Typed, relations: Optional[Located], views_sheet: 
                 if v.strip() and k.split(".")[0] in fields:
                     _set(record, k, v.strip())
             word = str(record.pop("kind", "") or "") if type_name == "interfaces" else ""
+            record.pop(FRAMEWORKS_COLUMN, None)
+            for column in DERIVED_COLUMNS:
+                record.pop(column, None)
+            for column in SCALED_FIELDS:
+                if column in record:
+                    record[column] = rating_cell(record[column])
             entity_id = record.get(entity_type.pk)
             if not entity_id:
                 notes.append("sheet %r: row %d has no %s; left out" % (sheet_name, header_at + offset, entity_type.pk))

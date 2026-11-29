@@ -178,6 +178,15 @@ interface_transports_data_asset:
   # payload, which is true.
 
 system_reads_writes:
+  # The rewards ledger keeps its rewards and reads the transactions it earns
+  # them on (2026-11-25): the stores its business objects are held in, so it
+  # reaches them through the join, as the file's other systems do.
+  - system_id: SYS-REWARDS
+    data_asset_id: DA-REWARDS-OPERATIONAL
+    operation: ReadWrite
+  - system_id: SYS-REWARDS
+    data_asset_id: DA-TRANSACTION
+    operation: Read
   - system_id: SYS-ORIG-DECISION
     data_asset_id: DA-APPLICATION
     operation: ReadWrite

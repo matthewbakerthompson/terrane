@@ -11,7 +11,7 @@ AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor=
 
 Boundary(b_Capability, "Capability") {
   System(CAP_SERV_03, "Digital Self-Service", "Enable cardholders to self-serve in web and mobile channels.", $tags="capabilities")
-  ' aac CAP_SERV_03: company_domain="Servicing"
+  ' aac CAP_SERV_03: company_domain=""
 }
 Boundary(b_Process, "Process") {
   System(P_DIGITAL_001, "Enroll cardholder in digital servicing", "Register and authenticate a cardholder for web and mobile self-service. Enrollment binds the cardholder to a verified identity with step-up options; weak enrollment is the account-takeover front door, so identity proofing follows the fraud strategy.", $tags="processes")
@@ -21,9 +21,9 @@ Boundary(b_System, "System") {
   System(SYS_CARDSVC_WEB, "Card Servicing Web", "Browser front end for Card Servicing. Built with AKS.", $tags="systems")
   ' aac SYS_CARDSVC_WEB: company_domain="Servicing"; hosting="Azure"; technology="AKS"
   System(SYS_MOBILE, "Cardholder mobile application", "Cardholder mobile self-service.", $tags="systems")
-  ' aac SYS_MOBILE: company_domain=""
+  ' aac SYS_MOBILE: company_domain="Servicing"
   System(SYS_IAM, "Identity and access management", "Workforce identity, authentication, and access governance.", $tags="systems")
-  ' aac SYS_IAM: company_domain=""
+  ' aac SYS_IAM: company_domain="Enterprise Platform"
 }
 
 Rel(P_DIGITAL_001, SYS_CARDSVC_WEB, "Primary")

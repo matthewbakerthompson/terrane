@@ -42,9 +42,11 @@ jobs:
           python -m terrane export csv
           python -m terrane export backstage
           python -m terrane export json
+          python -m terrane export archimate
           python -m terrane export drawio
           python -m terrane export plantuml
           python -m terrane export excel
+          python -m terrane export csdm
           cd ..
           if [ -n "$(git status --porcelain 70_ARTIFACTS 40_SCHEMAS)" ]; then
             echo "Generated output is stale. Run 'python -m terrane render' and commit."

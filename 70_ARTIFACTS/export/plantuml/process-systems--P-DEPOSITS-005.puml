@@ -11,10 +11,10 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_DEP_04, "Deposit Servicing, Interest & Maturities", "Accrue and pay interest, process maturities and renewals, and handle early withdrawal within terms.", $tags="capabilities")
-  ' aac CAP_DEP_04: company_domain="Deposits"
-  System(CAP_DEP_04_01, "Interest Accrual & Tax Reporting", "Accrue and pay interest, and produce year-end tax reporting.", $tags="capabilities")
-  ' aac CAP_DEP_04_01: company_domain="Deposits"
+  System(CAP_DEP_04, "Deposit Account Servicing", "Accrue and pay interest, process maturities and renewals, and handle early withdrawal within terms.", $tags="capabilities")
+  ' aac CAP_DEP_04: company_domain=""
+  System(CAP_DEP_04_01, "Deposit Interest Accrual", "Accrue and pay interest, and produce year-end tax reporting.", $tags="capabilities")
+  ' aac CAP_DEP_04_01: company_domain=""
 }
 Boundary(b_Data_Asset, "Data Asset") {
   SystemDb(DA_DEPOSIT_ACCOUNT, "Deposit account and CD record", "Depositor identity and ownership category, account terms, rate, interest accrued, maturity and instructions.", $tags="data_assets")
@@ -28,9 +28,9 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System(SYS_DEPOSIT, "Deposit platform", "System of record for CDs and savings: opening, interest accrual, maturities, early withdrawal and tax reporting.", $tags="systems")
-  ' aac SYS_DEPOSIT: company_domain=""
+  ' aac SYS_DEPOSIT: company_domain="Deposits"
   System(SYS_GL, "General ledger", "General ledger and financial accounting.", $tags="systems")
-  ' aac SYS_GL: company_domain=""
+  ' aac SYS_GL: company_domain="Finance"
 }
 
 Rel(P_DEPOSITS_005, SYS_DEPOSIT, "Primary")

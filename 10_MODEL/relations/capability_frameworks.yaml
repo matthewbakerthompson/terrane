@@ -64,8 +64,28 @@ capability_aligns_to_framework:
   - capability_id: CAP-TPS
     framework_id: FW-BIAN
     alignment: Informed by
+  # The five domains split out under BIZBOK's rules keep their parents' BIAN
+  # alignment; the card and its token are in PCI DSS's scope as payments are.
+  - capability_id: CAP-COMP
+    framework_id: FW-BIAN
+    alignment: Aligned to
+  - capability_id: CAP-CARD
+    framework_id: FW-BIAN
+    alignment: Aligned to
+  - capability_id: CAP-CARD
+    framework_id: FW-PCI-DSS
+    alignment: Governed by
+  - capability_id: CAP-ACCT
+    framework_id: FW-BIAN
+    alignment: Aligned to
+  - capability_id: CAP-REWARD
+    framework_id: FW-BIAN
+    alignment: Aligned to
+  - capability_id: CAP-DISPUTE
+    framework_id: FW-BIAN
+    alignment: Aligned to
 
-  # --- how the enterprise is run: APQC for the enabling tier -------------
+  # --- how the enterprise is run: APQC for the corporate functions -------
   - capability_id: CAP-CORP
     framework_id: FW-APQC
     alignment: Aligned to
@@ -75,6 +95,12 @@ capability_aligns_to_framework:
   - capability_id: CAP-TPRM
     framework_id: FW-APQC
     alignment: Informed by
+  - capability_id: CAP-LEGAL
+    framework_id: FW-APQC
+    alignment: Aligned to
+  - capability_id: CAP-FACILITY
+    framework_id: FW-APQC
+    alignment: Aligned to
 
   # --- technology: ITIL runs it, COBIT governs it ------------------------
   - capability_id: CAP-TECH
@@ -109,9 +135,11 @@ capability_aligns_to_framework:
   - capability_id: CAP-STRAT
     framework_id: FW-TOGAF
     alignment: Informed by
+  # The map's shape follows BIZBOK by choice since 2026-11-23 (AAC-12); the
+  # link sits on strategy, where the architecture practice is.
   - capability_id: CAP-STRAT
     framework_id: FW-BIZBOK
-    alignment: Informed by
+    alignment: Aligned to
   # The examiner's frame for cyber: the CRI Profile is what the security
   # domain is examined against, so it governs.
   - capability_id: CAP-SEC

@@ -10,9 +10,9 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_FRAUD_04_02, "Arbitration & Pre-Arbitration", "Pursue contested cases through the network's arbitration cycle.", $tags="capabilities")
-  ' aac CAP_FRAUD_04_02: company_domain="Servicing"
-  System(CAP_FRAUD_04, "Chargeback & Representment Processing", "Execute network chargeback and representment cycles.", $tags="capabilities")
+  System(CAP_FRAUD_04_02, "Chargeback Arbitration", "Pursue contested cases through the network's arbitration cycle.", $tags="capabilities")
+  ' aac CAP_FRAUD_04_02: company_domain=""
+  System(CAP_FRAUD_04, "Chargeback Management", "Execute network chargeback and representment cycles.", $tags="capabilities")
   ' aac CAP_FRAUD_04: company_domain="Servicing"
 }
 Boundary(b_Process, "Process") {

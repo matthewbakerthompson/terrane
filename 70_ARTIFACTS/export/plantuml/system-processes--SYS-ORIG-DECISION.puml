@@ -10,28 +10,28 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_ORIG_06, "Account Establishment & Card Issuance", "Open the account and issue credentials.", $tags="capabilities")
+  System(CAP_ORIG_06, "Account Establishment", "Open the account and issue credentials.", $tags="capabilities")
   ' aac CAP_ORIG_06: company_domain="Originations"
-  System(CAP_ORIG_05, "Adverse Action & Notice Generation", "Produce compliant decline and counter-offer notices.", $tags="capabilities")
-  ' aac CAP_ORIG_05: company_domain="Originations"
+  System(CAP_ORIG_05, "Adverse Action Notification", "Produce compliant decline and counter-offer notices.", $tags="capabilities")
+  ' aac CAP_ORIG_05: company_domain=""
+  System(CAP_ORIG_02, "Applicant Identity Verification", "Verify applicant identity and satisfy customer identification obligations.", $tags="capabilities")
+  ' aac CAP_ORIG_02: company_domain=""
   System(CAP_ORIG_01, "Application Capture", "Accept applications across web, mobile, phone, mail, and partner channels.", $tags="capabilities")
-  ' aac CAP_ORIG_01: company_domain="Originations"
+  ' aac CAP_ORIG_01: company_domain=""
   System(CAP_ORIG_03, "Application Fraud Screening", "Detect synthetic, stolen, and first-party application fraud.", $tags="capabilities")
-  ' aac CAP_ORIG_03: company_domain="Originations"
-  System(CAP_CRED_03, "Credit Line Assignment & Management", "Set initial lines and manage increases, decreases, and reallocation.", $tags="capabilities")
-  ' aac CAP_CRED_03: company_domain="Originations"
+  ' aac CAP_ORIG_03: company_domain=""
+  System(CAP_ORIG_04, "Application Underwriting", "Execute the credit decision against the approved strategy.", $tags="capabilities")
+  ' aac CAP_ORIG_04: company_domain=""
   System(CAP_CRED_03_01, "Credit Line Increase", "Offer and grant line increases, proactive and requested, within ability-to-pay rules.", $tags="capabilities")
-  ' aac CAP_CRED_03_01: company_domain="Originations"
-  System(CAP_CRED_01, "Credit Strategy & Scorecard Management", "Own the credit decision strategy and its cutoffs.", $tags="capabilities")
-  ' aac CAP_CRED_01: company_domain="Originations"
-  System(CAP_RGOV_07, "Financial Crimes & BSA/AML Compliance", "Operate the KYC/CIP program, transaction monitoring, sanctions screening, and regulatory filing.", $tags="capabilities")
-  ' aac CAP_RGOV_07: company_domain="Cross-Functional Services"
-  System(CAP_ORIG_02, "Identity Verification & KYC/CIP", "Verify applicant identity and satisfy customer identification obligations.", $tags="capabilities")
-  ' aac CAP_ORIG_02: company_domain="Originations"
-  System(CAP_PROD_05, "Product Lifecycle & Retirement", "Launch, amend, sunset, and migrate products through their lifecycle.", $tags="capabilities")
-  ' aac CAP_PROD_05: company_domain="Products"
-  System(CAP_ORIG_04, "Underwriting & Credit Decisioning Execution", "Execute the credit decision against the approved strategy.", $tags="capabilities")
-  ' aac CAP_ORIG_04: company_domain="Originations"
+  ' aac CAP_CRED_03_01: company_domain=""
+  System(CAP_CRED_03, "Credit Line Management", "Set initial lines and manage increases, decreases, and reallocation.", $tags="capabilities")
+  ' aac CAP_CRED_03: company_domain=""
+  System(CAP_CRED_01, "Credit Strategy Management", "Own the credit decision strategy and its cutoffs.", $tags="capabilities")
+  ' aac CAP_CRED_01: company_domain=""
+  System(CAP_RGOV_07, "Financial Crime Compliance", "Operate the KYC/CIP program, transaction monitoring, sanctions screening, and regulatory filing.", $tags="capabilities")
+  ' aac CAP_RGOV_07: company_domain=""
+  System(CAP_PROD_05, "Product Lifecycle Management", "Launch, amend, sunset, and migrate products through their lifecycle.", $tags="capabilities")
+  ' aac CAP_PROD_05: company_domain=""
 }
 Boundary(b_Process, "Process") {
   System(P_ORIG_001, "Capture card application", "Accept and validate a complete card application from any origination channel. Capture is complete when the application has every field decisioning needs and the applicant has the required disclosures; incomplete applications route to cure, not decline.", $tags="processes")
@@ -57,7 +57,7 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System(SYS_ORIG_DECISION, "Originations decision engine", "Application processing and credit decision execution.", $tags="systems")
-  ' aac SYS_ORIG_DECISION: company_domain=""
+  ' aac SYS_ORIG_DECISION: company_domain="Card Issuing"
 }
 
 Rel(P_ORIG_001, SYS_ORIG_DECISION, "Primary")

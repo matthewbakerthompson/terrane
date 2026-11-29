@@ -1,6 +1,203 @@
 # Changelog
 
-## 1.3.0 (not yet released)
+## 1.3.0 (2026-11-29)
+
+- **The company's own business domains over the map.** `company_domain`
+  on a capability is the company's roll-up of it, and a capability that
+  names none takes its parent's, so a domain is assigned once and a
+  capability that sits elsewhere says so. `company_domains` in model.yaml
+  lists them in the company's order; with it, the new Capability Map by
+  Business Domain reads in that order (a band for each, the map's domains
+  inside, BIAN under each name), the app's form and the workbook offer the
+  names, and `company_domain.unknown` and `capability.no_company_domain`
+  warn. The business layer's import writes a capability's domain only
+  where it differs from its parent's.
+- **A framework's places on the tiles.** A map that carries a relation on
+  its tiles (`style.marks`) says, under one of its pills, where each tile
+  sits at the other end: the capability map under BIAN gives each
+  capability its service domains (a qualifier of BIAN's reads as its
+  service domain), under ITIL its practices, under the CRI Profile its
+  categories. `style.lens` names the pill a map opens on, and the shipped
+  capability map opens on BIAN; a lens nothing is placed in opens on all
+  of them, and `view.lens` warns where an estate places things and the
+  lens names none of them. The SVG drawing and the app's PNG export draw
+  the map as it opens, the lens named in the legend and the unplaced tiles
+  faded; the editable exports (draw.io, the review pack's shapes,
+  ArchiMate) carry the map without the lens, having no legend to name it
+  in.
+- **No capability tiers.** `capability_tier` (Strategic, Core and
+  Supporting, the source's Direct, Core and Enable) is gone from the schema,
+  the shipped estates and the business layer's import: no framework defines
+  it, and what it set out to show is `strategic_importance`, said of each
+  capability. The capability map and its heat maps draw the domains
+  directly; the frameworks report sections its rows by
+  `architecture_domain`; views that colored by the tier color by
+  importance. An estate's own records that still carry the field are
+  reported as `field.unknown`.
+- **Capability assessment, as the business repository's method has it.** A
+  capability's `maturity_level` is a whole number from 0 None to 5
+  Optimized, said with its word (`3 Defined`) in every legend, workbook and
+  form, and `maturity_basis` records the evidence it rests on. Maturity is
+  rated by owners and left unrated here; a rating off the scale is an error
+  (`capability.maturity_scale`), one without its basis a warning
+  (`capability.maturity_no_basis`), and the needs panel no longer offers to
+  set a rating on many capabilities at once. Every writer now writes a
+  rating as an integer; it wrote the string `"3"`. Five things the model
+  already holds about a capability are worked out each time a view asks,
+  never stored: `system_coverage`, `process_risk`, `duplication`,
+  `investment` and `assessment` (importance read against maturity), each
+  usable in `style.color_by` and `group_by`. Six views draw the heat maps
+  and the grid; a heat map's dimension gets a fill for every step. The
+  workbooks offer the rating as a list of its six levels and carry the
+  worked-out values read-only.
+- **Each capability's frameworks, beside its name.** A capability's
+  placements are relations, so the Model page's capabilities table and the
+  workbook's capabilities sheet showed no framework for any capability. Both
+  now carry a `frameworks` column, every placement written as the
+  framework's name and the place's (`ITIL 4: Incident Management`) and the
+  domain's alignment after (`Aligned to BIAN`). Read-only; the workbook
+  reader passes it by.
+- **A capability's architecture domain from its source.** The business
+  layer's import wrote Business on every capability; it now reads the
+  source's word, Technology, Data or Business, and refuses one the
+  metamodel does not list.
+
+- **The estate as ServiceNow's CSDM.** `terrane export csdm` writes a CSV
+  per CSDM 5 table, business capabilities, business applications,
+  application services, information objects, technology management
+  services and their offerings, and groups, and one of CI relationships,
+  for an import set and a transform map. Every row carries the record's
+  Terrane id as `correlation_id`. Which table, column and relationship type
+  each thing becomes is `60_SOURCES/servicenow/csdm.yaml`, which an estate
+  may copy and change. Files out: nothing is written to ServiceNow.
+  `terrane refresh` runs it as the eighth export.
+- **The drift report beyond systems.** `terrane cmdb drift` reconciles a
+  CI against the kind of record its class says it is: capabilities,
+  business objects and technology services as well as systems, matching
+  first on the Terrane id a CI carries as its `correlation_id`. `--export`
+  is repeatable, a file per table. Coverage counts each linked record once;
+  it had added mismatch rows to agreeing ones. Technology services,
+  capabilities and business objects gain `cmdb_ci_sys_id`, and technology
+  services `cmdb_ci_class`. The drift CSV's `system_id` column is now
+  `record_type` and `record_id`.
+- **Each tool's id kept as its own.** An import kept any tool's id in
+  `cmdb_ci_sys_id`, so a LeanIX fact sheet's id read as a link to a CI. A
+  mapping that names a `code` now says once which tool it is from
+  (`source: LeanIX`): a ServiceNow sys_id is kept in `cmdb_ci_sys_id`, any
+  other tool's id in the new `source_key`, as `leanix:<id>`. A mapping with
+  a code and no source is refused with the line to add. An estate imported
+  before 1.3.0 keeps each tool's id in `cmdb_ci_sys_id` until it is imported
+  again with `--overwrite`; a later import from the same tool still finds
+  those records by it, and a source the Sources page kept before opens as
+  the tool its name implies.
+
+- **The whole estate downloaded from the app.** The Model page's Export
+  saves the estate as an Excel workbook, a sheet per type and the relations
+  on one more, or as its CSVs zipped, a file per type and per relation in
+  the layout `terrane import csv` reads back. The same files the command
+  line's `terrane export excel` and `terrane export csv` write, the same
+  bytes for the same estate; on the hosted copy, the files its build baked.
+
+- **Framework outlines.** `22_FRAMEWORKS/` holds each framework's own
+  structure: BIAN 14.0.0 and the CRI Profile 2.0 whole, as their publishers
+  put them out, and ITIL 4, DAMA-DMBOK 2, APQC PCF 7.4 and COBIT 2019 by name.
+  A framework names its outline in `outline`; `terrane validate` warns of a
+  placement a checked outline lacks (`framework.ref_unknown`), and the
+  frameworks grid's last row says how much of each framework the map
+  reaches, "76 of 341 service domains". An organization adds its own
+  outline in its own `22_FRAMEWORKS/`. A relation qualifier with a closed
+  list, a framework alignment, is held to it (`relation.enum`). A
+  framework's landscape is drawn from its outline: every box in the
+  framework's order, what nothing is placed in shown dashed as a gap, each
+  box saying how much of it the map reaches; and Map to a framework offers
+  the whole outline.
+
+- **BIZBOK's rules for a capability map.** `terrane validate` warns of a
+  capability name that joins two things, one that names an activity rather
+  than a business object, a domain at the top of the map that manages no
+  business object, and a business object managed in two branches of the
+  map. A capability's level is read off its parents, so a map brought in
+  from LeanIX is asked the same. The card issuer's
+  map is restructured to the rules: 266 capabilities in 29 domains, each
+  managing a business object of its own, with Technology, Security and Data
+  filled out from ITIL 4, CSF 2.0 and DMBOK.
+
+- **Business objects.** A twentieth type for what the business keeps
+  records about (a customer, an agreement, a claim), apart from the data
+  assets that store it: each data asset says which business objects it
+  holds, a capability which it manages, a system or an interface which it
+  uses or carries. ArchiMate's Business Object is written and read as one,
+  where a reader folded it into a data asset, and a LeanIX Data Object
+  comes in as one. A new diagram, `business-object-context`, draws one with
+  what manages, keeps and uses it. The sample, Thurman Health and Halbrook
+  have forty, eighteen and nine.
+
+- **A third estate: a manufacturer moving from ECC to S/4HANA.**
+  `90_EXAMPLE/halbrook-flow` is Halbrook Flow Controls, made up: a maker of
+  industrial pumps, valves and actuators, 29 systems and 64 interfaces,
+  today's through PI/PO into ECC and the target's through Integration Suite
+  and Advanced Event Mesh into a clean S/4HANA, in one model told apart by
+  status. Its lifecycle quarters draw the migration on the timeline, every
+  system is assessed and every one leaving names its successor, ten work
+  packages deliver it under five decisions, and the clean-core checks name
+  the three things the migration has left in its core. A library of its
+  own adds SAP's released APIs, IDocs, remote function calls and partner
+  EDI as connection kinds; nineteen of its twenty views are the shipped
+  ones unchanged, and the twentieth, the clean core of one system, is its
+  own. `terrane --root 90_EXAMPLE/halbrook-flow app` opens it, and the
+  read-only demo carries it beside the health system.
+
+- **The clean core.** A pattern, `clean-core-extension`, and its block,
+  `side-by-side-extension`, for keeping a bought core -- an ERP above all --
+  as its vendor ships it: extensions beside it on an extension platform,
+  calls through the integration platform or its business events, never
+  through its tables. Neither names a vendor. A connection kind may say
+  how it reaches a core (`core_access`: Published, Classic, Internal or
+  Modification, SAP's clean-core levels A to D in other words), and
+  `terrane validate` reads it for a system tagged `clean-core`: an
+  interface into it by internals or modification, one that bypasses the
+  integration platform, and an extension (`extends_system_id`) that
+  reaches its core by no interface and so is built inside it. Three new
+  kinds -- extension platform, supply chain planning, process intelligence
+  -- and SAP's products named among the providers of the kinds they are:
+  S/4HANA and ECC, BTP, Integration Suite, Advanced Event Mesh,
+  Datasphere, IBP, Signavio, Build, after the choices already there.
+
+- **A LeanIX inventory comes in through a mapping.** `60_SOURCES/leanix/`
+  is an illustrative LeanIX export, a workbook per fact sheet type laid out
+  as LeanIX documents its Excel export, for a made-up manufacturer, and the
+  mapping that brings it in: applications as systems with their
+  criticality, fit and the host an extension is deployed in, IT components
+  as technology services, business capabilities with their parents, data
+  objects, and each LeanIX interface as an offered interface with an
+  interface through it per consumer. Only keys LeanIX's documentation shows
+  are read; the lifecycle columns, the owning organization and the
+  provider are commented lines for a workspace's own export to confirm.
+  What reading it took is the mapping's now, for any inventory:
+  `relations` reads a column of names as relation rows (a portfolio tool's
+  list of what an application realizes, the item AAC-15 left open);
+  `each` makes a record per name; `skip_rows` passes over LeanIX's
+  translation row; `path_separator` finds a child by its own name in a
+  display name that carries its parents'; and a date in a quarter field is
+  read as its quarter. Systems gain `extends_system_id`.
+
+- **The portfolio: lifecycles, fit and the TIME decision.** A system
+  carries its lifecycle as quarters, in LeanIX's five phases (planned,
+  phase-in, live, phase-out, end of life), its functional and technical
+  fit on LeanIX's four-point scales, a TIME disposition (Invest, Tolerate,
+  Migrate, Eliminate) and the system that succeeds it. The disposition is
+  recorded, not computed from the fits, so a decision that differs from
+  what they suggest stands as made. Three views: Rationalization (TIME),
+  the assessed systems in their four boxes; What Is Leaving, and What
+  Takes Over, the report of every Migrate and Eliminate with its
+  successor and its work; and System Lifecycles, a timeline of each
+  system's phase-in to its end of life, or the departure or arrival alone
+  where only one end is recorded. `terrane validate` names a Migrate or
+  Eliminate with no successor and no work package touching it
+  (`rationalization.no_exit`), a successor that is the system itself or
+  retired, a phase that is not a quarter and phases out of order. The card
+  issuer's mainframe ledger is the worked example: marked Migrate, with
+  nothing yet to migrate to.
 
 - **The rest of the estate on Add.** Four shelves more: the library's
   Building blocks, and the estate's Data (by classification), Actors and

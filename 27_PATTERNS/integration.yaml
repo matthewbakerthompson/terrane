@@ -120,3 +120,34 @@
     Regulatory reports that are forms rather than files, which go through
     the reporting platform and its certification control.
   method_ref: PAT-014
+
+- pattern_id: clean-core-extension
+  name: Clean core
+  status: Approved
+  category: Integration
+  blocks: [side-by-side-extension]
+  intent: >
+    Keep a bought core -- the ERP, above all -- as its vendor ships it, so
+    an upgrade is the vendor's release and not a project. What the business
+    needs that the core does not do is built beside it, on a platform of its
+    own, and reaches the core only through interfaces the vendor publishes
+    and keeps stable; every other system reaches it through the integration
+    platform or by its business events, never point to point and never
+    through its tables. Recorded in the model as the core tagged
+    `clean-core`, an extension's `extends_system_id`, and the connection
+    kinds' `core_access`, which `terrane validate` reads (AAC-11).
+  consequences: >
+    Everything that touched the core's internals has to be rebuilt or
+    retired, which is most of the cost of moving off an old ERP. A
+    published interface does less than the table it replaces, and the
+    first answer to a missing one is to wait for the vendor or to build
+    the feature beside the core, not to reach in. The integration platform
+    and the extension platform are two more things to run, and every call
+    to the core is one hop longer.
+  when_not_to_use: >
+    A core that is itself the product the organization builds and changes,
+    where there is no vendor release to protect. A classic interface the
+    vendor still supports -- a remote function call, an intermediate
+    document -- is not a breach and need not be rebuilt before its
+    released successor exists; the check reports internals and
+    modifications, not age.

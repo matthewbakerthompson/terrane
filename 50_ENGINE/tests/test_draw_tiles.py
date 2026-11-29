@@ -31,8 +31,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from terrane.draw import TileLayout, default_metrics, drawing_mode, layout_tiles, render_svg  # noqa: E402
-from terrane.draw.tiles import (CARD_NAME, EXPORT_PADDING, TILE_NAME, balance_lines, border_px, break_lines,  # noqa: E402
-                            clamp_lines, columns, tile_meta)
+from terrane.draw.tiles import (CARD_NAME, EXPORT_PADDING, SUB_GAP, TILE_NAME, balance_lines, border_px,  # noqa: E402
+                            break_lines, clamp_lines, columns, tile_meta)
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "tiles"
 REPO = Path(__file__).resolve().parents[2]
@@ -73,7 +73,10 @@ class TestLayoutEqualsApp(unittest.TestCase):
         # Twelve: the six framework and domain maps retired when the whole
         # map and the one framework landscape took their place keep their
         # fixtures, which are still the app's geometry for six shapes of
-        # tile map that an estate's own views can draw.
+        # tile map that an estate's own views can draw. Two of them, CRI's
+        # and ITIL's, were taken again on 2026-11-24 from the one landscape
+        # drawn from each outline: nested cards with a coverage line and
+        # gaps, and bands with theirs.
         self.assertEqual(len(_fixtures()), 12, "twelve tile maps; run 80_APP/tools/dev/layout_fixture.py")
 
     def test_the_app_drew_every_fixture_as_tiles_in_geist(self) -> None:
@@ -108,27 +111,49 @@ class TestLayoutEqualsApp(unittest.TestCase):
                     self.assertBox((tile.name.x, tile.name.y, tile.name.w, tile.name.h), name["box"], tile.id + " name")
                     if tile.tech:
                         tech = next(app_techs)
-                        self.assertEqual(tile.tech.lines, [tech["text"]], tile.id)
+                        # A place line wraps and is clamped as a name is;
+                        # a technology line is one, cut.
+                        if "is-place" in tech["cls"] and len(tech["lines"]) > 2:
+                            self.assertEqual(tile.tech.lines[0], tech["lines"][0], tile.id)
+                            self.assertTrue(tile.tech.lines[1].endswith("…"), tile.id)
+                        elif "is-place" in tech["cls"]:
+                            self.assertEqual(tile.tech.lines, tech["lines"], tile.id)
+                        else:
+                            self.assertEqual(tile.tech.lines, [tech["text"]], tile.id)
                         self.assertBox((tile.tech.x, tile.tech.y, tile.tech.w, tile.tech.h), tech["box"],
                                        tile.id + " tech")
 
     def test_every_card_is_the_apps(self) -> None:
-        """Box, the name's balanced lines and box, the count's box."""
+        """Box, the name's balanced lines and box, the line under it, the
+        count's box. A gap has no count, so the counts are taken as the
+        cards that have one come, as the technology lines are."""
         for path in _fixtures():
             fixture = _load(path)
             lay = _layout(fixture)
             cards = lay.all_cards()
             with self.subTest(view=fixture["view"]):
                 app_cards = _items(fixture, "tcard")
+                app_counts = iter(_items(fixture, "tcard-n"))
+                app_subs = iter(_items(fixture, "tcard-sub"))
                 self.assertEqual(len(cards), len(app_cards))
-                for card, app, name, count in zip(cards, app_cards, _items(fixture, "tcard-name"),
-                                                  _items(fixture, "tcard-n")):
+                for card, app, name in zip(cards, app_cards, _items(fixture, "tcard-name")):
                     self.assertBox((card.x, card.y, card.w, card.h), app["box"], card.id)
                     self.assertEqual(card.name.lines, name["lines"], card.id)
-                    self.assertBox((card.name.x, card.name.y, card.name.w, card.name.h), name["box"], card.id + " name")
-                    self.assertEqual(card.count.lines, [count["text"]], card.id)
-                    self.assertBox((card.count.x, card.count.y, card.count.w, card.count.h), count["box"],
-                                   card.id + " count")
+                    # The page's name box holds the line under the name.
+                    under = SUB_GAP + card.sub.h if card.sub is not None else 0.0
+                    self.assertBox((card.name.x, card.name.y, card.name.w, card.name.h + under), name["box"],
+                                   card.id + " name")
+                    if card.sub is not None:
+                        sub = next(app_subs)
+                        self.assertEqual(card.sub.lines, sub["lines"], card.id)
+                        self.assertBox((card.sub.x, card.sub.y, card.sub.w, card.sub.h), sub["box"], card.id + " sub")
+                    if card.count is not None:
+                        count = next(app_counts)
+                        self.assertEqual(card.count.lines, [count["text"]], card.id)
+                        self.assertBox((card.count.x, card.count.y, card.count.w, card.count.h), count["box"],
+                                       card.id + " count")
+                self.assertIsNone(next(app_subs, None), "a line under a name the layout does not have")
+                self.assertIsNone(next(app_counts, None), "a count the layout does not have")
 
     def test_every_band_is_the_apps(self) -> None:
         for path in _fixtures():
@@ -234,7 +259,7 @@ class TestChromesRules(unittest.TestCase):
 
     def test_tile_meta_is_the_stage_heads(self) -> None:
         fixture = _load(FIXTURES / "capability-map.json")
-        self.assertEqual(tile_meta(fixture["payload"]), "136 capabilities · 22 groups")
+        self.assertEqual(tile_meta(fixture["payload"]), "169 capabilities · 29 groups")
 
 
 class TestPainter(unittest.TestCase):
@@ -253,8 +278,10 @@ class TestPainter(unittest.TestCase):
                                  {e["data"]["id"] for e in payload["elements"] if not e["data"].get("isGroup")})
                 groups = sum(1 for e in payload["elements"] if e["data"].get("isGroup"))
                 bands = root.findall(".//svg:g[@class='band']", ns)
-                cards = root.findall(".//svg:g[@class='card']", ns)
+                cards = root.findall(".//svg:g[@class='card']", ns) + root.findall(".//svg:g[@class='card gap']", ns)
                 self.assertEqual(len(bands) + len(cards), groups)
+                gaps = sum(1 for e in payload["elements"] if e["data"].get("isGroup") and e["data"].get("gap"))
+                self.assertEqual(len(root.findall(".//svg:g[@class='card gap']", ns)), gaps)
                 self.assertIn(payload["title"], svg)
                 self.assertIn(payload["legend"]["types"][0]["label"], svg)
                 self.assertIn(tile_meta(payload), svg)

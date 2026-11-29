@@ -18,6 +18,7 @@ from __future__ import annotations
 import copy
 from typing import Any, Dict, List, NamedTuple, Optional, Sequence, Tuple
 
+from . import rollup
 from .importer import LIST_FIELDS
 from .model import Model
 from .query import View, ViewError, bind, group_kinds, render_targets, resolve
@@ -59,7 +60,9 @@ def boundaries(graph) -> Dict[Tuple[str, ...], Boundary]:
             # that reached it through the inner one does not say its value.
             if field != kind or not settable(field):
                 continue
-            value = node.record.get(field)
+            # A capability's business domain is its parent's when it names
+            # none, and the band it is drawn in says so (rollup.py).
+            value = rollup.value_of(getattr(graph, "model", None), node.record, field)
             # Text, a number or a yes-or-no travels to the app and back as
             # itself; a date PyYAML parsed would not survive the JSON.
             if value in (None, "") or not isinstance(value, (str, int, float, bool)):
@@ -127,6 +130,9 @@ def plan(model: Model, views: Sequence[View], entity_id: str, into: Sequence[Tup
 
     changes: List[Change] = []
     blocked: Optional[str] = None
+    # An inherited field is settled after the others, since what the record
+    # would take from its parent depends on where the drop puts it.
+    deferred: List[Tuple[str, Any]] = []
     if type_name == "offered_interfaces":
         # Drawn in its owner's boundaries because it is part of its owner:
         # it holds none of the fields the boundaries are made of.
@@ -144,12 +150,28 @@ def plan(model: Model, views: Sequence[View], entity_id: str, into: Sequence[Tup
         if field not in declared:
             blocked = "%s is a %s, which has no %s." % (name, label, words(field))
             break
+        if rollup.is_inherited(type_name, field):
+            deferred.append((field, value))
+            continue
         current = record.get(field)
         if isinstance(current, (list, tuple)):
             blocked = "%s holds a list of %s; change it in the form." % (name, words(field))
             break
         if str(current if current is not None else "") != str(value):
             changes.append(Change(field, current, value))
+    if blocked is None:
+        for field, value in deferred:
+            # Written only where the parent it will have does not already
+            # give it, and cleared where it now would: a copy of the
+            # parent's value would stop following a remap of the parent.
+            parent_field = rollup.INHERITED[type_name][field]
+            parent_id = next((c.after for c in changes if c.field == parent_field), record.get(parent_field))
+            parent = model.get(type_name, str(parent_id)) if parent_id else None
+            given = rollup.inherited(model, type_name, parent, field)[0] if parent is not None else ""
+            want = "" if given == str(value) else value
+            own = record.get(field)
+            if str(own if own is not None else "") != str(want):
+                changes.append(Change(field, own, want))
 
     note = None
     if blocked is None and changes:

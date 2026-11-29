@@ -113,7 +113,9 @@ class TestTheSameAsTheCommand(unittest.TestCase):
             self.assertEqual(listed["SYS-CARD-LEDGER"]["candidates"][0]["id"], "SYS-CORE-LEDGER")
             self.assertEqual(listed["SYS-CARD-LEDGER"]["candidates"][0]["reasons"], ["card", "ledger"])
             self.assertEqual(listed["SYS-CARD-LEDGER"]["likely"], "SYS-CORE-LEDGER")
-            self.assertIsNone(listed["CAP-PAYMENT-PROCESSING"]["likely"])
+            # A capability is listed and never taken as likely: its name
+            # repeats at every level of a map.
+            self.assertIsNone(listed["CAP-FRAUD-DETECTION"]["likely"])
             # The page asks for the likely ones: two systems fewer added,
             # and two more here already.
             likely = server.api_adopt_read({}, {"token": plain["token"], "owner": owner, "same": "likely"})

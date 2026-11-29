@@ -10,7 +10,7 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_SERV_02{{"Account Maintenance &<br/>Servicing Requests"}}
+    CAP_SERV_02{{"Account Maintenance"}}
     CAP_SERV_02_02{{"Servicemember Protections"}}
   end
 

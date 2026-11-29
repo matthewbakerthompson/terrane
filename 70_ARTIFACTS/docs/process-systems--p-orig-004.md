@@ -10,9 +10,9 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_CRED_03{{"Credit Line Assignment &<br/>Management"}}
-    CAP_CRED_01{{"Credit Strategy &<br/>Scorecard Management"}}
-    CAP_ORIG_04{{"Underwriting & Credit<br/>Decisioning Execution"}}
+    CAP_ORIG_04{{"Application Underwriting"}}
+    CAP_CRED_03{{"Credit Line Management"}}
+    CAP_CRED_01{{"Credit Strategy Management"}}
   end
 
   subgraph grp_Control["Control"]

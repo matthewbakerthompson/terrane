@@ -166,6 +166,11 @@ def main() -> int:
     assert len(bundled_texts) == len(list((REPO / "LICENSES").iterdir())), "the wheel lacks a bundled license text"
     for page in ("terrane/shipped/app/server.py", "terrane/shipped/web/index.html", "terrane/shipped/web/app.js"):
         assert page in carried, "the wheel has no %s" % page
+    # The sample's frameworks name their outlines, and an estate built from
+    # the package reads them from it: without them `terrane init --sample`
+    # validates with a framework.outline_unknown per framework.
+    for outline in ("bian", "cri", "itil", "dmbok", "apqc", "cobit"):
+        assert "terrane/shipped/22_FRAMEWORKS/%s.yaml" % outline in carried, "the wheel has no %s outline" % outline
     assert "Licensor Line of Business: Terrane" in notice, "the wheel's license names no line of business"
     print("the license and its notice are in the wheel")
     env_dir = work / "venv"
@@ -200,6 +205,12 @@ def main() -> int:
     assert "library: the installed terrane" in stats and len(views) == SHIPPED_VIEWS, stats
     assert " 0 component type(s)" not in stats, "the estate read no library from the wheel"
     print("terrane init starts an estate on the wheel's library and its %d views" % len(views))
+    # The CSDM export on an estate with no mapping of its own reads the one
+    # the wheel carries, `60_SOURCES/servicenow/csdm.yaml`.
+    csdm = subprocess.run([str(terrane_cmd), "--root", "estate", "export", "csdm", "--out", "out"],
+                          capture_output=True, text=True, cwd=str(empty))
+    assert csdm.returncode == 0 and (empty / "out" / "csdm" / "cmdb_rel_ci.csv").is_file(), csdm.stdout + csdm.stderr
+    print("terrane export csdm reads the mapping the wheel carries")
     # The app from the wheel, on that estate: `terrane app` starts the
     # server that ships inside the package, which serves the pages beside
     # it and the estate it was pointed at.

@@ -10,7 +10,7 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_PAY_07{{"Tokenization & Credential<br/>Management"}}
+    CAP_PAY_07{{"Card Token Management"}}
   end
 
   subgraph grp_Process["Process"]

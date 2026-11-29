@@ -1,0 +1,39 @@
+@startuml
+' Technology cost management — Processes and Capabilities
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Technology cost management — Processes and Capabilities
+
+AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
+AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColor="#0f172a", $legendText="process")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Capability, "Capability") {
+  System(CAP_TECH_13, "Service Catalog Management", "Publish the technology services the business can order, and what each one includes.", $tags="capabilities")
+  ' aac CAP_TECH_13: company_domain=""
+  System(CAP_TECH_14, "Technology Financial Management", "Budget, account for and charge back the cost of technology services.", $tags="capabilities")
+  ' aac CAP_TECH_14: company_domain=""
+}
+Boundary(b_Process, "Process") {
+  System(P_TECH_022, "Add, change, or retire a catalog offering", "Define a new self-service offering with the team that will deliver it, or change or retire an existing one; scope, options, price, approvals, fulfillment task flow, and promised delivery time are agreed before the item is published. Each quarter the offerings are reviewed with their owners, and one no team will stand behind is retired rather than left to fail the people who order it; every published item has an owner, a price, and a fulfillment path.", $tags="processes")
+  ' aac P_TECH_022: company_domain=""
+  System(P_TECH_023, "Allocate technology cost to business lines", "Gather technology spend from the general ledger, cloud bills, and vendor contracts, map it to services and applications, and allocate it to the business lines that consume them under the agreed chargeback model. The monthly allocation feeds product profitability and the next year's technology budget; every dollar traces to a service and an owner.", $tags="processes")
+  ' aac P_TECH_023: company_domain=""
+}
+Boundary(b_System, "System") {
+  System(SYS_TECHCOST, "Technology cost management", "Technology cost management: maps spend from the general ledger, cloud bills, and vendor contracts to services and applications, and produces showback and chargeback by business line.", $tags="systems")
+  ' aac SYS_TECHCOST: company_domain="Enterprise Platform"
+}
+
+Rel(P_TECH_022, SYS_TECHCOST, "Supporting")
+' aac rel: source="P_TECH_022"; target="SYS_TECHCOST"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_TECH_023, SYS_TECHCOST, "Primary")
+' aac rel: source="P_TECH_023"; target="SYS_TECHCOST"; label="Primary"; relation="process_uses_system"; role="Primary"
+Rel(P_TECH_022, CAP_TECH_13, "supports")
+' aac rel: source="P_TECH_022"; target="CAP_TECH_13"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_023, CAP_TECH_14, "supports")
+' aac rel: source="P_TECH_023"; target="CAP_TECH_14"; label="supports"; relation="process_supports_capability"
+
+SHOW_LEGEND()
+@enduml

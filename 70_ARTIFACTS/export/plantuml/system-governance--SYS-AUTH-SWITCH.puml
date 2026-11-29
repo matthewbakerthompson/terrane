@@ -12,13 +12,13 @@ AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor=
 
 Boundary(b_Capability, "Capability") {
   System(CAP_PAY_01, "Authorization Processing", "Decision and respond to real-time authorization requests.", $tags="capabilities")
-  ' aac CAP_PAY_01: company_domain="Servicing"
-  System(CAP_PAY, "Payments & Transaction Processing", "Payments & Transaction Processing. Level 0 enterprise capability domain (Core tier).", $tags="capabilities")
-  ' aac CAP_PAY: company_domain="Servicing"
+  ' aac CAP_PAY_01: company_domain=""
   System(CAP_PAY_01_04, "Stand-In Processing", "Decision under network stand-in when the host is unavailable.", $tags="capabilities")
-  ' aac CAP_PAY_01_04: company_domain="Servicing"
+  ' aac CAP_PAY_01_04: company_domain=""
+  System(CAP_PAY, "Transaction Management", "The ability to authorize, clear, post and settle card transactions, and to take and apply the payments cardholders make.", $tags="capabilities")
+  ' aac CAP_PAY: company_domain="Servicing"
   System(CAP_PAY_01_05, "Transaction Switching", "Route authorization traffic between networks and the host.", $tags="capabilities")
-  ' aac CAP_PAY_01_05: company_domain="Servicing"
+  ' aac CAP_PAY_01_05: company_domain=""
 }
 Boundary(b_Control, "Control") {
   System(CTL_AUTH_AVAIL, "Authorization availability and stand-in", "Authorization availability is monitored against the network SLA with tested stand-in arrangements; incidents invoke the resilience playbook.", $tags="controls")

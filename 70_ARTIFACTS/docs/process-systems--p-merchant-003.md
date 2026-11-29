@@ -11,7 +11,7 @@ flowchart LR
   subgraph grp_Capability["Capability"]
     direction LR
     CAP_MERCH_02_01{{"Merchant Credit<br/>Underwriting"}}
-    CAP_MERCH_02{{"Merchant Underwriting &<br/>Risk Vetting"}}
+    CAP_MERCH_02{{"Merchant Underwriting"}}
   end
 
   subgraph grp_Control["Control"]

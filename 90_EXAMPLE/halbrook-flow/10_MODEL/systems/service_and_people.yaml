@@ -1,0 +1,114 @@
+# Halbrook's systems: the installed base, the model that watches it, and people.
+
+- system_id: SYS-FIELD-SERVICE
+  name: Salesforce Field Service
+  description: >
+    Scheduling and dispatch for technicians on the installed base, and the
+    work orders warranty claims start from.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  abstraction_level: Physical
+  company_domain: Service
+  tags: [service]
+  owner_org_id: ORG-SERVICE
+  criticality: Medium
+  service_tier: Tier 2
+  hosting: SaaS
+  environment: Production
+  provider: Salesforce
+  system_category: Service
+  component_type: field-service
+  data_classification_supported: Confidential
+  cmdb_ci_sys_id: 6bcdbd65fbcb15bc324645c14266f580
+  cmdb_ci_class: "cmdb_ci_appl"
+  cloud_provider: SaaS
+  functional_fit: Perfect
+  technical_fit: Fully appropriate
+  time_disposition: Invest
+
+- system_id: SYS-TELEMETRY
+  name: Connected Pump Telemetry
+  description: >
+    Readings from connected pumps in the field -- pressure, flow, vibration,
+    temperature -- landed in Azure.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  abstraction_level: Physical
+  company_domain: Service
+  tags: [iot]
+  owner_org_id: ORG-SERVICE
+  criticality: Medium
+  service_tier: Tier 2
+  hosting: Azure
+  environment: Production
+  provider: In-house on Azure
+  system_category: Service
+  component_type: time-series
+  data_classification_supported: Internal
+  cmdb_ci_sys_id: fea35e77c54acd1b979452f126ede1af
+  cmdb_ci_class: "cmdb_ci_appl"
+  cloud_provider: Azure
+  region: eastus2
+  network_zone: Private-Data
+  functional_fit: Appropriate
+  technical_fit: Fully appropriate
+  time_disposition: Invest
+
+- system_id: SYS-FAILURE-PREDICTION
+  name: Pump Failure Prediction
+  description: >
+    A model that reads the telemetry and proposes a service order for a pump
+    likely to fail. A planner approves every proposal before a technician is
+    sent: the model advises and does not dispatch.
+  status: Planned
+  togaf_layer: Application
+  architecture_domain: Application
+  abstraction_level: Physical
+  company_domain: Service
+  tags: [ai, model]
+  owner_org_id: ORG-SERVICE
+  criticality: Medium
+  service_tier: Tier 3
+  hosting: Azure
+  environment: Production
+  provider: In-house on Azure
+  system_category: Service
+  component_type: inference-service
+  data_classification_supported: Internal
+  cmdb_ci_sys_id: cdefc7b68e0f7f237c53fe2d7b4399e0
+  cmdb_ci_class: "cmdb_ci_appl"
+  cloud_provider: Azure
+  region: eastus2
+  network_zone: Private-App
+  functional_fit: Appropriate
+  technical_fit: Fully appropriate
+  time_disposition: Invest
+  lifecycle_phase_in: 2027-Q1
+  lifecycle_active: 2027-Q2
+
+- system_id: SYS-SUCCESSFACTORS
+  name: SAP SuccessFactors
+  description: Employee records, organization and payroll input.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  abstraction_level: Physical
+  company_domain: Enterprise
+  tags: [hr]
+  owner_org_id: ORG-PEOPLE
+  criticality: High
+  service_tier: Tier 2
+  hosting: SaaS
+  environment: Production
+  provider: SAP
+  system_category: Enterprise
+  component_type: hr-system
+  data_classification_supported: Restricted
+  cmdb_ci_sys_id: e2df4e1d059cf9b22c3ff1873ed148d7
+  cmdb_ci_class: "cmdb_ci_appl"
+  cloud_provider: SaaS
+  functional_fit: Appropriate
+  technical_fit: Fully appropriate
+  time_disposition: Invest

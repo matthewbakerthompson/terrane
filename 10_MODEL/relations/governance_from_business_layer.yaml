@@ -8,6 +8,18 @@
 # the controls inside it. Do not edit; re-run the import.
 
 capability_governed_by_control:
+  - capability_id: CAP-ACCT
+    control_id: CTL-AUTH-POLICY
+    basis: Descendant
+  - capability_id: CAP-ACCT
+    control_id: CTL-BUREAU-ACC
+    basis: Descendant
+  - capability_id: CAP-ACCT
+    control_id: CTL-NOTICE-CONTENT
+    basis: Descendant
+  - capability_id: CAP-ACCT
+    control_id: CTL-SCRA-MLA
+    basis: Descendant
   - capability_id: CAP-ACQ
     control_id: CTL-MKT-REVIEW
     basis: Descendant
@@ -107,9 +119,27 @@ capability_governed_by_control:
   - capability_id: CAP-COLL-08
     control_id: CTL-BUREAU-ACC
     basis: Process
-  - capability_id: CAP-COLL-08
+  - capability_id: CAP-COLL-09
     control_id: CTL-METRO2-RECON
     basis: Process
+  - capability_id: CAP-COMP
+    control_id: CTL-COMPLAINT-REG
+    basis: Descendant
+  - capability_id: CAP-COMP
+    control_id: CTL-FAIR-LEND-TEST
+    basis: Descendant
+  - capability_id: CAP-COMP
+    control_id: CTL-REGCHANGE-TRACK
+    basis: Descendant
+  - capability_id: CAP-COMP
+    control_id: CTL-REGRPT-CERT
+    basis: Descendant
+  - capability_id: CAP-COMP
+    control_id: CTL-SANCTIONS
+    basis: Descendant
+  - capability_id: CAP-COMP
+    control_id: CTL-SAR-FILING
+    basis: Descendant
   - capability_id: CAP-CRED
     control_id: CTL-ADVERSE-ACT
     basis: Descendant
@@ -203,6 +233,15 @@ capability_governed_by_control:
   - capability_id: CAP-DEP-05
     control_id: CTL-RETENTION
     basis: Process
+  - capability_id: CAP-DISPUTE
+    control_id: CTL-REGE-ACK
+    basis: Descendant
+  - capability_id: CAP-DISPUTE
+    control_id: CTL-REGE-DETERM
+    basis: Descendant
+  - capability_id: CAP-DISPUTE
+    control_id: CTL-REGE-PROVCR
+    basis: Descendant
   - capability_id: CAP-FIN
     control_id: CTL-CHARGEOFF-TIME
     basis: Descendant
@@ -250,15 +289,6 @@ capability_governed_by_control:
     basis: Descendant
   - capability_id: CAP-FRAUD
     control_id: CTL-IR-PLAYBOOK
-    basis: Descendant
-  - capability_id: CAP-FRAUD
-    control_id: CTL-REGE-ACK
-    basis: Descendant
-  - capability_id: CAP-FRAUD
-    control_id: CTL-REGE-DETERM
-    basis: Descendant
-  - capability_id: CAP-FRAUD
-    control_id: CTL-REGE-PROVCR
     basis: Descendant
   - capability_id: CAP-FRAUD-01
     control_id: CTL-FRAUD-SLA
@@ -463,9 +493,6 @@ capability_governed_by_control:
     basis: Descendant
   - capability_id: CAP-ORIG
     control_id: CTL-APP-INTAKE
-    basis: Descendant
-  - capability_id: CAP-ORIG
-    control_id: CTL-AUTH-POLICY
     basis: Descendant
   - capability_id: CAP-ORIG
     control_id: CTL-SANCTIONS
@@ -587,6 +614,9 @@ capability_governed_by_control:
   - capability_id: CAP-PAY-06
     control_id: CTL-DAILY-RECON
     basis: Process
+  - capability_id: CAP-PAY-08
+    control_id: CTL-DAILY-RECON
+    basis: Process
   - capability_id: CAP-PROD
     control_id: CTL-MKT-REVIEW
     basis: Descendant
@@ -599,23 +629,8 @@ capability_governed_by_control:
   - capability_id: CAP-PROD-04
     control_id: CTL-MKT-REVIEW
     basis: Process
-  - capability_id: CAP-RGOV
-    control_id: CTL-COMPLAINT-REG
-    basis: Descendant
-  - capability_id: CAP-RGOV
-    control_id: CTL-FAIR-LEND-TEST
-    basis: Descendant
-  - capability_id: CAP-RGOV
-    control_id: CTL-REGCHANGE-TRACK
-    basis: Descendant
-  - capability_id: CAP-RGOV
-    control_id: CTL-REGRPT-CERT
-    basis: Descendant
-  - capability_id: CAP-RGOV
-    control_id: CTL-SANCTIONS
-    basis: Descendant
-  - capability_id: CAP-RGOV
-    control_id: CTL-SAR-FILING
+  - capability_id: CAP-REWARD
+    control_id: CTL-CYCLE-VALID
     basis: Descendant
   - capability_id: CAP-RGOV-02
     control_id: CTL-REGCHANGE-TRACK
@@ -636,6 +651,9 @@ capability_governed_by_control:
     control_id: CTL-SANCTIONS
     basis: Process
   - capability_id: CAP-RGOV-07-02
+    control_id: CTL-SAR-FILING
+    basis: Process
+  - capability_id: CAP-RGOV-07-03
     control_id: CTL-SAR-FILING
     basis: Process
   - capability_id: CAP-RGOV-09
@@ -684,9 +702,6 @@ capability_governed_by_control:
     control_id: CTL-PRIV-REQ
     basis: Process
   - capability_id: CAP-SERV
-    control_id: CTL-BUREAU-ACC
-    basis: Descendant
-  - capability_id: CAP-SERV
     control_id: CTL-COMPLAINT-REG
     basis: Descendant
   - capability_id: CAP-SERV
@@ -694,9 +709,6 @@ capability_governed_by_control:
     basis: Descendant
   - capability_id: CAP-SERV
     control_id: CTL-REGE-DETERM
-    basis: Descendant
-  - capability_id: CAP-SERV
-    control_id: CTL-SCRA-MLA
     basis: Descendant
   - capability_id: CAP-SERV-02
     control_id: CTL-SCRA-MLA
@@ -713,11 +725,11 @@ capability_governed_by_control:
   - capability_id: CAP-SERV-05
     control_id: CTL-COMPLAINT-REG
     basis: Process
-  - capability_id: CAP-SERV-09
-    control_id: CTL-BUREAU-ACC
-    basis: Process
-  - capability_id: CAP-SERV-09
+  - capability_id: CAP-SERV-10
     control_id: CTL-NOTICE-CONTENT
+    basis: Process
+  - capability_id: CAP-SERV-11
+    control_id: CTL-BUREAU-ACC
     basis: Process
   - capability_id: CAP-TECH
     control_id: CTL-AUTH-AVAIL
@@ -784,6 +796,15 @@ capability_governed_by_control:
     basis: Process
 
 capability_subject_to_policy:
+  - capability_id: CAP-ACCT
+    policy_id: POL-ERROR-RES
+    basis: Descendant
+  - capability_id: CAP-ACCT
+    policy_id: POL-FAIR-LEND
+    basis: Descendant
+  - capability_id: CAP-ACCT
+    policy_id: POL-INFOSEC
+    basis: Descendant
   - capability_id: CAP-ACQ
     policy_id: POL-MKT-UDAAP
     basis: Descendant
@@ -856,6 +877,21 @@ capability_subject_to_policy:
   - capability_id: CAP-COLL-08
     policy_id: POL-FAIR-LEND
     basis: Process
+  - capability_id: CAP-COLL-09
+    policy_id: POL-FAIR-LEND
+    basis: Process
+  - capability_id: CAP-COMP
+    policy_id: POL-BSA-AML
+    basis: Descendant
+  - capability_id: CAP-COMP
+    policy_id: POL-FAIR-LEND
+    basis: Descendant
+  - capability_id: CAP-COMP
+    policy_id: POL-MKT-UDAAP
+    basis: Descendant
+  - capability_id: CAP-COMP
+    policy_id: POL-RECORDS
+    basis: Descendant
   - capability_id: CAP-CRED
     policy_id: POL-CHANGE
     basis: Descendant
@@ -925,6 +961,9 @@ capability_subject_to_policy:
   - capability_id: CAP-DEP-05
     policy_id: POL-RECORDS
     basis: Process
+  - capability_id: CAP-DISPUTE
+    policy_id: POL-ERROR-RES
+    basis: Descendant
   - capability_id: CAP-FIN
     policy_id: POL-COLLECT
     basis: Descendant
@@ -1110,9 +1149,6 @@ capability_subject_to_policy:
     basis: Descendant
   - capability_id: CAP-ORIG
     policy_id: POL-FAIR-LEND
-    basis: Descendant
-  - capability_id: CAP-ORIG
-    policy_id: POL-INFOSEC
     basis: Descendant
   - capability_id: CAP-ORIG-01
     policy_id: POL-FAIR-LEND
@@ -1210,6 +1246,9 @@ capability_subject_to_policy:
   - capability_id: CAP-PAY-06
     policy_id: POL-RECORDS
     basis: Process
+  - capability_id: CAP-PAY-08
+    policy_id: POL-RECORDS
+    basis: Process
   - capability_id: CAP-PROD
     policy_id: POL-ERROR-RES
     basis: Descendant
@@ -1222,17 +1261,8 @@ capability_subject_to_policy:
   - capability_id: CAP-PROD-04
     policy_id: POL-MKT-UDAAP
     basis: Process
-  - capability_id: CAP-RGOV
-    policy_id: POL-BSA-AML
-    basis: Descendant
-  - capability_id: CAP-RGOV
-    policy_id: POL-FAIR-LEND
-    basis: Descendant
-  - capability_id: CAP-RGOV
-    policy_id: POL-MKT-UDAAP
-    basis: Descendant
-  - capability_id: CAP-RGOV
-    policy_id: POL-RECORDS
+  - capability_id: CAP-REWARD
+    policy_id: POL-ERROR-RES
     basis: Descendant
   - capability_id: CAP-RGOV-02
     policy_id: POL-BSA-AML
@@ -1250,6 +1280,9 @@ capability_subject_to_policy:
     policy_id: POL-BSA-AML
     basis: Process
   - capability_id: CAP-RGOV-07-02
+    policy_id: POL-BSA-AML
+    basis: Process
+  - capability_id: CAP-RGOV-07-03
     policy_id: POL-BSA-AML
     basis: Process
   - capability_id: CAP-RGOV-09
@@ -1280,9 +1313,6 @@ capability_subject_to_policy:
     policy_id: POL-ERROR-RES
     basis: Descendant
   - capability_id: CAP-SERV
-    policy_id: POL-FAIR-LEND
-    basis: Descendant
-  - capability_id: CAP-SERV
     policy_id: POL-MKT-UDAAP
     basis: Descendant
   - capability_id: CAP-SERV-02
@@ -1297,10 +1327,10 @@ capability_subject_to_policy:
   - capability_id: CAP-SERV-05
     policy_id: POL-MKT-UDAAP
     basis: Process
-  - capability_id: CAP-SERV-09
+  - capability_id: CAP-SERV-10
     policy_id: POL-ERROR-RES
     basis: Process
-  - capability_id: CAP-SERV-09
+  - capability_id: CAP-SERV-11
     policy_id: POL-FAIR-LEND
     basis: Process
   - capability_id: CAP-TECH

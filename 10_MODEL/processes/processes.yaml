@@ -160,6 +160,38 @@
   last_reviewed: 2026-08-23
   source: Business architecture repository
 
+- process_id: P-APPDEV-010
+  name: Upgrade application runtimes and frameworks
+  description: Plan and carry out upgrades of the language runtimes, frameworks, and libraries an application depends on before vendor support ends. An application left on an unsupported runtime stops getting security fixes; the upgrade plan that leaves this process goes into the backlog and the lifecycle view EA keeps.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-APPDEV
+  business_unit: Appdev
+  criticality: Medium
+  trigger: Scheduled
+  frequency: Quarterly
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-APPDEV-011
+  name: Threat-model a design before build
+  description: Walk a new or materially changed design through a threat model with application security, and record the security requirements and abuse cases the build must meet. The requirements become acceptance criteria and test cases; a design that touches cardholder data, authentication, or secrets does not enter build without a reviewed model.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-APPDEV
+  business_unit: Appdev
+  criticality: High
+  trigger: Upstream-process
+  frequency: Weekly
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
 - process_id: P-CARD-PMT-001
   name: Capture and apply cardholder payment
   description: Accept a cardholder payment through any channel and apply it to the account on the correct effective date.
@@ -212,6 +244,23 @@
   trigger: Scheduled
   frequency: Monthly
   last_reviewed: 2026-11-18
+  source: Business architecture repository
+
+- process_id: P-CLIENTMGMT-003
+  name: Draft and negotiate client servicing agreement
+  description: Draft the servicing agreement from the bank's template, negotiate the client's changes to liability, data use, audit rights and regulatory provisions, and approve or escalate each deviation from the standard terms. The executed agreement is what every later stage configures, reports and bills against, so a term Legal concedes here becomes an obligation Operations carries for the life of the program.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  value_stream_id: VS-ONBOARD-CLIENT
+  owner_org_id: ORG-LEGAL
+  business_unit: Legal
+  criticality: High
+  trigger: Upstream-process
+  frequency: Ad hoc
+  last_reviewed: 2026-11-25
   source: Business architecture repository
 
 - process_id: P-COLLECTIONS-001
@@ -532,6 +581,22 @@
   last_reviewed: 2026-11-18
   source: Business architecture repository
 
+- process_id: P-COMPLIANCE-009
+  name: Assign and track required training
+  description: Assign annual and role-based required training (BSA/AML, fair lending, UDAAP, privacy, information security) to each employee and contractor, track completions and role certifications, and escalate what is overdue to managers and then Compliance. Completion records are the evidence examiners and auditors sample, so a course nobody can show was taken counts as not taken.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-HR
+  business_unit: HR
+  criticality: High
+  trigger: Scheduled
+  frequency: Monthly
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
 - process_id: P-CREDIT-001
   name: Set and deploy credit decision strategy
   description: Define, test, approve, and deploy changes to the credit decision strategy and its cutoffs. Strategy changes ship through champion-challenger testing with documented approval; the deployed strategy is the single decisioning authority for originations.
@@ -740,6 +805,38 @@
   last_reviewed: 2026-08-17
   source: Business architecture repository
 
+- process_id: P-DATAENG-003
+  name: Build and certify management reports and dashboards
+  description: Take reporting requests from the business, build reports and dashboards on certified data sets in the enterprise data platform, and reconcile each one to its source before release. Every certified report has an owner and a refresh schedule, so a number quoted in a business review traces back to one governed definition.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-ANALYTICS
+  business_unit: Analytics
+  criticality: Medium
+  trigger: Request
+  frequency: Ad hoc
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-DATAENG-004
+  name: Test database restores against recovery objectives
+  description: Each month, restore a rotating sample of production database backups into an isolated environment, check them against the source for completeness, and record the recovery time achieved. A backup that has never been restored is only an assumption; the restore record from this process is the evidence behind the recovery objectives quoted to auditors and examiners.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-DATAENG
+  business_unit: Data Engineering
+  criticality: High
+  trigger: Scheduled
+  frequency: Monthly
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
 - process_id: P-DATAGOV-001
   name: Onboard and classify data asset
   description: Register a data asset, assign ownership, and classify it for handling. Onboarding assigns owner, steward, classification, and retention up front; the Collibra registration is the system of record this model's stub points at.
@@ -805,6 +902,54 @@
   trigger: Scheduled
   frequency: Quarterly
   last_reviewed: 2026-08-17
+  source: Business architecture repository
+
+- process_id: P-DATAGOV-005
+  name: Review proposed data flows against domain standards and target state
+  description: Check each proposed change that creates, moves or copies enterprise data against the data domain map, the authoritative-source rules and the target-state data architecture, and record the decision. Approved flows go into the architecture repository, so the lineage examiners ask about is drawn before the interface is built, not after.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-DATAGOV
+  business_unit: Data Governance
+  criticality: Medium
+  trigger: Request
+  frequency: Weekly
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-DATAGOV-006
+  name: Extend and approve logical data model changes
+  description: Extend the conceptual and logical models when a new product, source or regulatory requirement brings in data the enterprise does not model yet, and approve the physical design that implements it. The approved model is kept in the architecture repository and its business definitions are published to the catalog, so new tables arrive with names and meanings that already agree with the rest of the estate.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-DATAGOV
+  business_unit: Data Governance
+  criticality: Medium
+  trigger: Request
+  frequency: Ad hoc
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-DATAGOV-007
+  name: Match and steward party master records
+  description: Match incoming customer, merchant and dealer records from the card, deposit, merchant acquiring and dealer lending systems to a single golden party record, and send suspected duplicates and conflicting attributes to data stewards to resolve. The golden record and its cross-reference are what downstream systems, reports and regulatory filings use to count one customer once.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-DATAGOV
+  business_unit: Data Governance
+  criticality: High
+  trigger: Scheduled
+  frequency: Daily
+  last_reviewed: 2026-11-25
   source: Business architecture repository
 
 - process_id: P-DELQ-001
@@ -1280,6 +1425,38 @@
   last_reviewed: 2026-11-18
   source: Business architecture repository
 
+- process_id: P-FINANCE-004
+  name: Run payroll and post it to the ledger
+  description: Calculate gross-to-net pay, tax withholdings and benefit deductions for each pay period, fund the payroll account, and pay employees and taxing authorities. The payroll journal that leaves this process posts to the general ledger, and a late tax deposit carries penalties of its own.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-HR
+  business_unit: HR
+  criticality: High
+  trigger: Scheduled
+  frequency: Weekly
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-FINANCE-005
+  name: Administer site leases and critical dates
+  description: Track each leased site's renewal, termination and rent-escalation dates, decide to renew, renegotiate or exit ahead of each notice deadline, and pay rent on schedule. Lease terms feed the right-of-use assets and lease liabilities Finance books, so a missed notice date commits the bank to years of space it may not need.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-FACILITIES
+  business_unit: Facilities
+  criticality: Medium
+  trigger: Scheduled
+  frequency: Monthly
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
 - process_id: P-FRAUD-001
   name: Detect and action transaction fraud alert
   description: Detect a suspected fraudulent transaction, action the alert, and contact the cardholder. Alert handling runs against loss and customer-friction budgets; actions span block, reissue, and contact, and the clock matters because exposure grows per transaction.
@@ -1520,6 +1697,214 @@
   trigger: Scheduled
   frequency: Quarterly
   last_reviewed: 2026-08-17
+  source: Business architecture repository
+
+- process_id: P-INFOSEC-005
+  name: Process employee hires, transfers and terminations
+  description: Record each hire, transfer and termination in the HR system on its effective date, with background screening cleared before a start date and final pay and equipment return settled on exit. The HR record is what access provisioning and payroll read, so a termination recorded late leaves a former employee with live access and a paycheck.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-HR
+  business_unit: HR
+  criticality: High
+  trigger: Event-driven
+  frequency: Daily
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-INFOSEC-006
+  name: Grant and revoke site badge access
+  description: Issue badges and grant access to each site and restricted zone (data center, card stock vault, mailroom) on manager approval, and revoke it on termination or role change from the HR feed. Restricted-zone access is recertified quarterly, and the entry log that leaves this process is the evidence PCI assessors and examiners ask for.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-FACILITIES
+  business_unit: Facilities
+  criticality: High
+  trigger: Event-driven
+  frequency: Daily
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-INFOSEC-007
+  name: Triage security alerts and declare incidents
+  description: Review the alerts the security monitoring platform raises from network, endpoint, identity and application logs, rule out false positives, and enrich the rest with asset and user context. An alert that holds up leaves as a declared security incident with a severity, which is what starts incident response; notes from the false positives go back into the detection rules.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-INFOSEC
+  business_unit: Infosec
+  criticality: High
+  trigger: Event-driven
+  frequency: Real-time
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-INFOSEC-008
+  name: Contain and eradicate a declared security incident
+  description: Isolate affected hosts, disable compromised accounts and block the attacker's indicators, then remove the cause and preserve the evidence under chain of custody. The incident record that leaves this process carries the timeline and scope Legal, Privacy and Compliance need to decide on card network, sponsor bank, customer and regulator notices, including the 36-hour notice to the primary federal regulator.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-INFOSEC
+  business_unit: Infosec
+  criticality: High
+  trigger: Upstream-process
+  frequency: Ad hoc
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-INFOSEC-009
+  name: Scan the estate and risk-rate vulnerability findings
+  description: Scan servers, endpoints, network devices, containers and internet-facing applications on a schedule, and rate each finding by severity, known exploitation and the asset's exposure. The rated findings that leave this process set each fix's due date under the patch service levels; the quarterly internal scans of the cardholder data environment, and the quarterly external scans an Approved Scanning Vendor runs, are PCI DSS evidence.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-INFOSEC
+  business_unit: Infosec
+  criticality: High
+  trigger: Scheduled
+  frequency: Weekly
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-INFOSEC-010
+  name: Confirm encryption at rest for sensitive data stores
+  description: Match the data stores the governance catalog classifies as holding cardholder or personal data against the keys under management, and get every store that is unencrypted, or encrypted under a key nobody manages, fixed or excepted. PCI DSS requires stored card numbers to be unreadable; the coverage report this process produces is the evidence, and each exception carries an owner and an end date.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-INFOSEC
+  business_unit: Infosec
+  criticality: High
+  trigger: Scheduled
+  frequency: Quarterly
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-INFOSEC-011
+  name: Issue and renew TLS certificates for internal and partner connections
+  description: Issue certificates for internal services and for connections to card networks, bureaus and vendors, track their expiry, and renew or revoke them before they lapse or are compromised. An expired certificate on a network or bureau link stops traffic, and a weak protocol fails the PCI DSS scan; the certificate inventory this process keeps is the evidence for both.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-INFOSEC
+  business_unit: Infosec
+  criticality: High
+  trigger: Scheduled
+  frequency: Weekly
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-INFOSEC-012
+  name: Rotate and retire cardholder data encryption keys
+  description: Generate replacement keys in the hardware security modules under dual control and split knowledge, re-encrypt or re-wrap what they protect (the card ledger's stored card numbers, the authorization switch's PIN and card verification keys, the token vault, and the keys shared with the card personalization bureau), and destroy retired keys on schedule. Each ceremony leaves a signed key log that PCI DSS assessors and the card networks' PIN security reviews ask for; a key past its cryptoperiod is an open finding.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-INFOSEC
+  business_unit: Infosec
+  criticality: High
+  trigger: Scheduled
+  frequency: Quarterly
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-INFOSEC-013
+  name: Assess cyber risk scenarios against the board's appetite
+  description: Rate the top cyber risk scenarios, such as ransomware, a third-party breach or card data theft, for likelihood and impact, compare residual risk with the appetite the board has set, and record a treatment decision with an owner for each one above it. The register that leaves this process feeds the quarterly risk report to the board's risk committee and sets the priorities of the security roadmap.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-INFOSEC
+  business_unit: Infosec
+  criticality: High
+  trigger: Scheduled
+  frequency: Quarterly
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-INFOSEC-014
+  name: Run phishing simulations and assign follow-up training
+  description: Send simulated phishing emails to the workforce each month, credit the people who report them, and enroll those who click or enter credentials in short follow-up training. Click and report rates by team are the evidence the annual training holds, and they go to the cyber risk report and to the managers of repeat clickers.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-INFOSEC
+  business_unit: Infosec
+  criticality: Medium
+  trigger: Scheduled
+  frequency: Monthly
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-INFOSEC-015
+  name: Check configurations against hardening baselines and fix drift
+  description: Compare servers, endpoints, databases and network devices with the approved hardening baselines, and send each deviation to its owner to fix or to document as an exception. PCI DSS requires configuration standards for every system in the cardholder data environment; the drift report this process produces is how the bank shows they are applied.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-INFOSEC
+  business_unit: Infosec
+  criticality: High
+  trigger: Scheduled
+  frequency: Monthly
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-INFOSEC-016
+  name: Recertify firewall and segmentation rules
+  description: Have each firewall and segmentation rule confirmed by its business owner, remove the ones no longer needed, and test that the cardholder data environment is still isolated from the rest of the network. PCI DSS asks for the rule review at least every six months, and segmentation that holds is what keeps the assessment's scope small.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-INFOSEC
+  business_unit: Infosec
+  criticality: High
+  trigger: Scheduled
+  frequency: Quarterly
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-INFOSEC-017
+  name: Commission penetration tests and track findings to closure
+  description: Scope and commission internal and external penetration tests of the cardholder data environment, internet-facing applications and major changes, then log each finding as an issue with an owner and a due date set by severity. PCI DSS asks for these tests at least once a year and after significant change; a finding closes only when a retest confirms the fix.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-INFOSEC
+  business_unit: Infosec
+  criticality: High
+  trigger: Scheduled
+  frequency: Quarterly
+  last_reviewed: 2026-11-25
   source: Business architecture repository
 
 - process_id: P-INTERCHANGE-POST-001
@@ -1931,6 +2316,23 @@
   trigger: Scheduled
   frequency: Monthly
   last_reviewed: 2026-08-19
+  source: Business architecture repository
+
+- process_id: P-MARKETING-006
+  name: Assign each prospect the product and offer tier they qualify for
+  description: Apply each card product's approved prescreen credit criteria and eligibility rules to the permissioned prospect universe and give every prospect the single product and offer tier they qualify for. The assignment decides which firm offer and campaign cell each prospect falls into; the criteria themselves are fixed before the prescreen, as FCRA requires, and a prospect who matches no product is suppressed, not mailed.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  value_stream_id: VS-ACQUIRE-CUSTOMER
+  owner_org_id: ORG-MARKETING
+  business_unit: Marketing
+  criticality: Medium
+  trigger: Upstream-process
+  frequency: Monthly
+  last_reviewed: 2026-11-25
   source: Business architecture repository
 
 - process_id: P-MERCHANT-001
@@ -3049,6 +3451,71 @@
   last_reviewed: 2026-08-17
   source: Business architecture repository
 
+- process_id: P-RISK-004
+  name: Open, staff and reserve litigation matters
+  description: Open a matter for each lawsuit or arbitration demand brought against the bank, issue the legal hold, assign outside counsel, and track filings through to judgment or settlement. Exposure on each matter is reassessed quarterly with Finance, and the reserve that leaves this process is what the bank books and discloses.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-LEGAL
+  business_unit: Legal
+  criticality: High
+  trigger: Event-driven
+  frequency: Ad hoc
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-RISK-005
+  name: Calibrate risk appetite limits and escalate breaches
+  description: Turn the board-approved risk appetite statement into metrics, limits and early-warning triggers for each risk type, and check actuals against them every month. A breach, or a new client program that would push a limit, goes to the risk committee with a remediation or exception decision on record.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  value_stream_id: VS-ONBOARD-CLIENT
+  owner_org_id: ORG-RISK
+  business_unit: Risk
+  criticality: High
+  trigger: Scheduled
+  frequency: Monthly
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-RISK-006
+  name: Plan and execute risk-based audit engagements
+  description: Build the annual risk-based audit plan, test how controls are designed and whether they operate in each engagement, and track management's remediation of findings. Issued audit reports and the status of open issues go to the audit committee each quarter, independent of the first and second lines.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-AUDIT
+  business_unit: Internal Audit
+  criticality: High
+  trigger: Scheduled
+  frequency: Quarterly
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-RISK-007
+  name: Run the annual policy review and attestation cycle
+  description: Route each enterprise policy through owner review, legal and compliance comment, and committee approval when its review date comes up, then publish the approved version and collect employee attestations. The versioned policy and the attestation record are the first things examiners ask for.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-RISK
+  business_unit: Risk
+  criticality: High
+  trigger: Scheduled
+  frequency: Annually
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
 - process_id: P-SERVICING-001
   name: Assess interest, fees, and minimum payment
   description: "Calculate interest, fees, and the minimum payment due for the billing cycle. Cycle assessment applies the cardholder agreement exactly: interest method, fee triggers, and minimum-payment formula, because a systematic error here is a remediation event."
@@ -3438,6 +3905,71 @@
   last_reviewed: 2026-08-19
   source: Business architecture repository
 
+- process_id: P-STRATEGY-002
+  name: Prepare, approve and release corporate announcements
+  description: Draft press statements, executive messages and employee announcements, route each one through legal and compliance review, and release it on the agreed date or when an event calls for it. Where the event requires it, regulators and affected client partners are told first; then one approved message goes to the press and staff together, so the bank never says two different things at once.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-COMMS
+  business_unit: Communications
+  criticality: Medium
+  trigger: Event
+  frequency: Ad hoc
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-STRATEGY-003
+  name: Build the annual headcount and location plan
+  description: Turn each business line's demand forecast into the year's approved headcount by role, skill and site, with the hires, moves and contractor use needed to reach it. The approved plan sets the hiring requisitions for the year and the compensation budget Finance carries into the annual plan.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-HR
+  business_unit: HR
+  criticality: Medium
+  trigger: Scheduled
+  frequency: Annually
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-STRATEGY-004
+  name: Assess competitor and portfolio economics for new client opportunities
+  description: Benchmark competing issuers' pricing, rewards and portfolio economics, and model the expected returns of prospective partner and client programs. The opportunity assessment from this process tells business development which client deals are worth pursuing, and on what terms.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  value_stream_id: VS-ONBOARD-CLIENT
+  owner_org_id: ORG-STRATEGY
+  business_unit: Strategy
+  criticality: Medium
+  trigger: Request
+  frequency: Ad hoc
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-STRATEGY-005
+  name: Cascade scorecard targets and run the monthly performance review
+  description: Cascade enterprise scorecard targets to each business line, compile actuals against plan every month, and lead the variance review with the executive owners. The scorecard and the agreed corrective actions feed the forecast and the board's quarterly performance pack.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-FINANCE
+  business_unit: Finance
+  criticality: Medium
+  trigger: Scheduled
+  frequency: Monthly
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
 - process_id: P-TECH-001
   name: Deliver software change
   description: Design, build, test, and release a software change into production. The umbrella delivery flow from approved demand to production release; the engineering-level decomposition lives in the P-APPDEV and P-QE processes it coordinates.
@@ -3504,6 +4036,310 @@
   trigger: Upstream-process
   frequency: Weekly
   last_reviewed: 2026-08-17
+  source: Business architecture repository
+
+- process_id: P-TECH-005
+  name: Plan and dispatch site maintenance
+  description: Schedule preventive maintenance on each site's critical building systems (power, generators, cooling, fire suppression) and dispatch technicians or contractors to the requests employees raise. Operations and contact centers run around the clock, so a failed generator test or a cooling fault is worked as an incident, not left as a ticket in a queue.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-FACILITIES
+  business_unit: Facilities
+  criticality: Medium
+  trigger: Event-driven
+  frequency: Daily
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-TECH-006
+  name: Deploy security patches within severity service levels
+  description: Package, test and deploy operating system and software patches through change control, with critical fixes due within days and lower severities on the monthly cycle. A patch that misses its service level needs a documented exception with compensating controls, and the rescan that follows is the proof the vulnerability is closed.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-TECH
+  business_unit: Tech
+  criticality: High
+  trigger: Scheduled
+  frequency: Monthly
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-TECH-007
+  name: Restore systems from clean backups after a cyber incident
+  description: Choose a restore point from before the compromise, rebuild the affected systems and data from isolated backups, and check them for integrity and for the attacker's persistence before they return to service. A system goes back into production only on InfoSec's sign-off, so the restore does not reopen the way the attacker came in.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-TECH
+  business_unit: Tech
+  criticality: High
+  trigger: Upstream-process
+  frequency: Ad hoc
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-TECH-008
+  name: Provision a hosting environment from standard patterns
+  description: Build the compute, storage, network, and managed platform services a new workload needs from approved infrastructure-as-code patterns, with tagging, backup, and logging in place before handover. An environment that leaves this process is registered, monitored, and owned; hand-built infrastructure is where configuration drift and orphaned cost begin.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-TECH
+  business_unit: Tech
+  criticality: High
+  trigger: Upstream-process
+  frequency: Weekly
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-TECH-009
+  name: Forecast capacity for peak transaction periods
+  description: Project authorization, posting, and digital traffic for the holiday peak and other known surges from observed trends and business volume forecasts, and size each critical service to meet its performance targets with headroom. The capacity plan that leaves this process drives the scaling, purchasing, and change-freeze decisions made before the peak arrives.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-TECH
+  business_unit: Tech
+  criticality: High
+  trigger: Scheduled
+  frequency: Quarterly
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-TECH-010
+  name: Log and route a user contact
+  description: Take a contact from an employee or contractor by phone, chat, or portal, record it, classify it as an incident or a request, and resolve it at first touch or route it to the right resolver group. Every contact leaves with a ticket and an expected time; the classification made here decides which process and service level apply downstream.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-TECH
+  business_unit: Tech
+  criticality: Medium
+  trigger: Event-driven
+  frequency: Daily
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-TECH-011
+  name: Command a major incident and its communications
+  description: Declare a major incident when a customer-facing or critical service degrades, open the bridge under a named incident commander, and send timed updates to business leaders, servicing, and the card networks where they are affected. The timeline kept here is the record for the post-incident review and for the 36-hour regulator notification clock when it applies.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-TECH
+  business_unit: Tech
+  criticality: High
+  trigger: Event-driven
+  frequency: Ad hoc
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-TECH-012
+  name: Investigate root cause and track the permanent fix
+  description: Open a problem record for each major incident and each recurring incident pattern, find the underlying cause, publish the known error and workaround to the service desk, and track the permanent fix through change. A problem closes on evidence that the incidents stopped, not on the day the fix ships.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-TECH
+  business_unit: Tech
+  criticality: High
+  trigger: Upstream-process
+  frequency: Weekly
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-TECH-013
+  name: Assess and authorize a normal change
+  description: Assess a proposed production change for risk, impact, test evidence, and back-out plan, then approve, reject, or reschedule it through the change advisory board or a delegated approver. Standard changes run on pre-approved models; anything that touches cardholder data, payments processing, or a freeze window needs the board's recorded decision.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-TECH
+  business_unit: Tech
+  criticality: High
+  trigger: Upstream-process
+  frequency: Weekly
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-TECH-014
+  name: Set the release calendar and freeze windows
+  description: Group approved changes into scheduled releases, set the calendar around business events such as the holiday peak, statement cycles, and the card networks' twice-yearly mandate dates, and agree go and no-go criteria with the business. The calendar that leaves this process is published as the change calendar, so a change scheduled into a freeze is stopped at approval, and it tells operations, servicing, and marketing what changes when.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-TECH
+  business_unit: Tech
+  criticality: High
+  trigger: Scheduled
+  frequency: Monthly
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-TECH-015
+  name: Roll out a release to production in stages
+  description: Move an approved release into production during its change window through a canary or staged rollout, watching health signals at each stage and rolling back when an agreed threshold is breached. The deployment record that leaves this process ties what is running in production to the change that authorized it.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-TECH
+  business_unit: Tech
+  criticality: High
+  trigger: Upstream-process
+  frequency: Weekly
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-TECH-016
+  name: Reconcile the asset register against discovery and entitlements
+  description: Compare the hardware and software asset register with what discovery finds on the network and in the cloud and with purchase and license entitlements, then resolve missing, unowned, and over-deployed assets. The reconciled register is what license true-ups, refresh budgets, and the certified disposal of end-of-life equipment are worked from.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-TECH
+  business_unit: Tech
+  criticality: Medium
+  trigger: Scheduled
+  frequency: Quarterly
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-TECH-017
+  name: Fulfill a standard technology request
+  description: Take a catalog request such as a laptop, a software install, or a shared mailbox, collect the approvals it needs, and fulfill it through the item's defined task flow, automated where the item allows. Requests for access go through access provisioning rather than around it; delivery time against the catalog's promise is the part of technology most employees see every day.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-TECH
+  business_unit: Tech
+  criticality: Medium
+  trigger: Event-driven
+  frequency: Daily
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-TECH-018
+  name: Map business services to their configuration items
+  description: Tie each business and technology service in the configuration database to the applications, infrastructure, and interfaces it runs on, using discovery for infrastructure and the application inventory for ownership, and have service owners certify their maps. Incident impact, change risk, and recovery order all read these maps; a service with no map is one nobody can assess.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-TECH
+  business_unit: Tech
+  criticality: High
+  trigger: Scheduled
+  frequency: Monthly
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-TECH-019
+  name: Correlate monitoring events and route actionable alerts
+  description: Filter and correlate the events that monitoring raises across applications and infrastructure, suppress the noise, and turn the ones that threaten a service into incidents routed to the owning team with context attached. Alert rules are tuned against what actually caused past incidents, so on-call engineers are paged for what matters and nothing that matters goes unseen.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-TECH
+  business_unit: Tech
+  criticality: High
+  trigger: Event-driven
+  frequency: Real-time
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-TECH-020
+  name: Review critical services against availability targets
+  description: Measure each critical service's availability against its agreed target, review its single points of failure and failover design, and plan the redundancy work that closes the gaps. The availability report that leaves this process is the evidence business owners and examiners see, and each gap it shows becomes funded remediation with an owner.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-TECH
+  business_unit: Tech
+  criticality: High
+  trigger: Scheduled
+  frequency: Quarterly
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-TECH-021
+  name: Review service level results with business owners
+  description: Compile each technology service's availability, response, and fulfillment results against its agreed targets into a monthly scorecard, review breaches and trends with the business owner, and reset targets where the business need has changed. Breaches that repeat become service improvement actions with an owner and a date.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-TECH
+  business_unit: Tech
+  criticality: Medium
+  trigger: Scheduled
+  frequency: Monthly
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-TECH-022
+  name: Add, change, or retire a catalog offering
+  description: Define a new self-service offering with the team that will deliver it, or change or retire an existing one; scope, options, price, approvals, fulfillment task flow, and promised delivery time are agreed before the item is published. Each quarter the offerings are reviewed with their owners, and one no team will stand behind is retired rather than left to fail the people who order it; every published item has an owner, a price, and a fulfillment path.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-TECH
+  business_unit: Tech
+  criticality: Low
+  trigger: Event-driven
+  frequency: Monthly
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-TECH-023
+  name: Allocate technology cost to business lines
+  description: Gather technology spend from the general ledger, cloud bills, and vendor contracts, map it to services and applications, and allocate it to the business lines that consume them under the agreed chargeback model. The monthly allocation feeds product profitability and the next year's technology budget; every dollar traces to a service and an owner.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-TECH
+  business_unit: Tech
+  criticality: Medium
+  trigger: Scheduled
+  frequency: Monthly
+  last_reviewed: 2026-11-25
   source: Business architecture repository
 
 - process_id: P-TPS-001
@@ -3699,4 +4535,36 @@
   trigger: Manual
   frequency: Ad hoc
   last_reviewed: 2026-08-17
+  source: Business architecture repository
+
+- process_id: P-VENDORMGMT-004
+  name: Triage third-party risk alerts between assessments
+  description: Watch each critical and high-risk supplier for security-rating drops, breach disclosures, financial downgrades, adverse news and sanctions hits, triage each alert with the relationship owner, and order an off-cycle reassessment where the risk has moved. A supplier's breach becomes the bank's incident when the supplier holds cardholder data, so an alert set aside here can come back as a notification duty.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-VENDORMGMT
+  business_unit: Vendormgmt
+  criticality: High
+  trigger: Threshold
+  frequency: Daily
+  last_reviewed: 2026-11-25
+  source: Business architecture repository
+
+- process_id: P-VENDORMGMT-005
+  name: Score supplier service levels and claim service credits
+  description: Each quarter, score every critical supplier against its contracted service levels and obligations from incident and service-level data, review the scorecard with the business owner and the supplier, claim the service credits the contract gives for each miss, and put a supplier with repeated misses on a remediation plan or forward it to the exit decision. Risk posture, financial condition and control assessments stay with ongoing supplier risk monitoring; this review asks only whether the supplier delivered what the contract says.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Logical
+  process_level: L2
+  owner_org_id: ORG-VENDORMGMT
+  business_unit: Vendormgmt
+  criticality: Medium
+  trigger: Scheduled
+  frequency: Quarterly
+  last_reviewed: 2026-11-25
   source: Business architecture repository

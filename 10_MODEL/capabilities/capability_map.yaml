@@ -8,49 +8,57 @@
 # stays Conceptual throughout: a capability map is conceptual at every level of
 # itself, and the two fields answer different questions.
 
-- capability_id: CAP-ACQ
-  name: Customer Acquisition & Marketing
-  description: Customer Acquisition & Marketing. Level 0 enterprise capability domain (Core tier).
+- capability_id: CAP-ACCT
+  name: Card Account Management
+  description: The ability to open, maintain, change and close card accounts, and to adjust their terms when a cardholder needs it.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L0
-  capability_tier: Core
+  owner_org_id: ORG-SERVICING
+  company_domain: Card Operations
+  company_subdomain: Accounts
+  source: Business architecture repository
+
+- capability_id: CAP-ACQ
+  name: Campaign Management
+  description: The ability to find prospects, build the offers made to them, and run and measure the campaigns that bring them in.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L0
   owner_org_id: ORG-MARKETING
   company_domain: MarTech
   company_subdomain: Campaigns
   source: Business architecture repository
 
 - capability_id: CAP-ACQ-01
-  name: Prospect Data & List Management
+  name: Prospect Management
   description: Source, permission, and manage prospect data.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-ACQ
   owner_org_id: ORG-MARKETING
-  company_domain: MarTech
   company_subdomain: Campaigns
   source: Business architecture repository
 
 - capability_id: CAP-ACQ-02
-  name: Offer & Pre-Screen Management
+  name: Offer Management
   description: Construct and govern firm offers of credit and pre-screen criteria.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-ACQ
   owner_org_id: ORG-MARKETING
-  company_domain: MarTech
   company_subdomain: Campaigns
   source: Business architecture repository
 
@@ -62,11 +70,9 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-ACQ-02
   owner_org_id: ORG-MARKETING
-  company_domain: MarTech
   company_subdomain: Campaigns
   source: Business architecture repository
 
@@ -78,153 +84,135 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-ACQ-02
   owner_org_id: ORG-MARKETING
-  company_domain: MarTech
   company_subdomain: Campaigns
   source: Business architecture repository
 
 - capability_id: CAP-ACQ-03
-  name: Campaign Execution & Channel Management
+  name: Campaign Execution
   description: Execute acquisition campaigns across direct mail, digital, partner, and inbound channels.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-ACQ
   owner_org_id: ORG-MARKETING
-  company_domain: MarTech
   company_subdomain: Campaigns
   source: Business architecture repository
 
 - capability_id: CAP-ACQ-04
-  name: Marketing Compliance & Disclosure Review
+  name: Marketing Material Review
   description: Review creative and offers for regulatory adequacy before release.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-ACQ
   owner_org_id: ORG-COMPLIANCE
-  company_domain: MarTech
   company_subdomain: Campaigns
   source: Business architecture repository
 
 - capability_id: CAP-ACQ-05
-  name: Acquisition Performance Analytics
+  name: Campaign Performance Analysis
   description: Measure response, approval, and vintage economics of acquisition activity.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-ACQ
   owner_org_id: ORG-MARKETING
-  company_domain: MarTech
   company_subdomain: Campaigns
   source: Business architecture repository
 
 - capability_id: CAP-BILL
-  name: Billing, Statements & Rewards
-  description: Billing, Statements & Rewards. Level 0 enterprise capability domain (Core tier).
+  name: Statement Management
+  description: The ability to charge interest and fees, cut the billing cycle, produce and deliver the statement, and correct and refund the balances on it.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L0
-  capability_tier: Core
   owner_org_id: ORG-SERVICING
   company_domain: Servicing
   company_subdomain: Statements
   source: Business architecture repository
 
 - capability_id: CAP-BILL-01
-  name: Interest & Fee Assessment
+  name: Finance Charge Assessment
   description: Calculate interest, fees, and minimum payment.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-BILL
   owner_org_id: ORG-SERVICING
-  company_domain: Servicing
   company_subdomain: Statements
   source: Business architecture repository
 
 - capability_id: CAP-BILL-02
-  name: Cycle & Statement Generation
+  name: Statement Generation
   description: Cut billing cycles and generate statements.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-BILL
   owner_org_id: ORG-SERVICING
-  company_domain: Servicing
   company_subdomain: Statements
   source: Business architecture repository
 
 - capability_id: CAP-BILL-03
-  name: Statement Delivery & Archive
+  name: Statement Delivery
   description: Deliver statements by print and electronic channels, and retain and retrieve them.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Commodity
   parent_capability_id: CAP-BILL
   owner_org_id: ORG-OPS
-  company_domain: Servicing
   company_subdomain: Statements
   source: Business architecture repository
 
 - capability_id: CAP-BILL-04
-  name: Rewards Earn, Accrual & Redemption
+  name: Rewards Account Management
   description: Operate the rewards ledger, accrual, and redemption.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
-  parent_capability_id: CAP-BILL
+  parent_capability_id: CAP-REWARD
   owner_org_id: ORG-REWARDS
   company_domain: Servicing
   company_subdomain: Statements
   source: Business architecture repository
 
 - capability_id: CAP-BILL-04-01
-  name: Rewards Earn & Accrual
+  name: Rewards Accrual
   description: Accrue earn against qualifying activity per program terms.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-BILL-04
   owner_org_id: ORG-REWARDS
-  company_domain: Servicing
   company_subdomain: Statements
   source: Business architecture repository
 
@@ -236,11 +224,9 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-BILL-04
   owner_org_id: ORG-REWARDS
-  company_domain: Servicing
   company_subdomain: Statements
   source: Business architecture repository
 
@@ -252,73 +238,77 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-BILL-04
   owner_org_id: ORG-REWARDS
-  company_domain: Servicing
   company_subdomain: Statements
   source: Business architecture repository
 
 - capability_id: CAP-BILL-05
-  name: Billing Adjustment & Credit Processing
+  name: Balance Adjustment
   description: Apply goodwill credits, fee reversals, and billing corrections.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-BILL
   owner_org_id: ORG-SERVICING
-  company_domain: Servicing
   company_subdomain: Statements
   source: Business architecture repository
 
 - capability_id: CAP-BILL-06
-  name: Credit Balance Refund & Unclaimed Property
+  name: Credit Balance Refund
   description: Refund credit balances on request or after the regulatory period, and report and remit unclaimed balances to the states.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Commodity
   parent_capability_id: CAP-BILL
   owner_org_id: ORG-SERVICING
-  company_domain: Servicing
   company_subdomain: Statements
   source: Business architecture repository
 
-- capability_id: CAP-COLL
-  name: Collections & Recovery
-  description: Collections & Recovery. Level 0 enterprise capability domain (Core tier).
+- capability_id: CAP-CARD
+  name: Card Management
+  description: The ability to produce, deliver, tokenize and provision the cards and digital credentials an account is used with, through their lifecycle.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L0
-  capability_tier: Core
+  owner_org_id: ORG-OPS
+  company_domain: Card Operations
+  company_subdomain: Cards
+  source: Business architecture repository
+
+- capability_id: CAP-COLL
+  name: Collection Management
+  description: "The ability to work delinquent and charged-off accounts back to current or to recovery: treatment, contact, arrangements, charge-off, recovery, legal status and bureau reporting."
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L0
   owner_org_id: ORG-COLLECTIONS
   company_domain: Collections
   company_subdomain: Recovery Lifecycle
   source: Business architecture repository
 
 - capability_id: CAP-COLL-01
-  name: Delinquency Segmentation & Treatment Strategy
+  name: Delinquency Treatment Strategy
   description: Decide which accounts are contacted, how, and when.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-COLL
   owner_org_id: ORG-COLLECTIONS
-  company_domain: Collections
   company_subdomain: Recovery Lifecycle
   source: Business architecture repository
 
@@ -330,11 +320,9 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-COLL
   owner_org_id: ORG-COLLECTIONS
-  company_domain: Collections
   company_subdomain: Recovery Lifecycle
   source: Business architecture repository
 
@@ -346,11 +334,9 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-COLL-02
   owner_org_id: ORG-COLLECTIONS
-  company_domain: Collections
   company_subdomain: Recovery Lifecycle
   source: Business architecture repository
 
@@ -362,27 +348,23 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-COLL-02
   owner_org_id: ORG-CLIENT-COLL
-  company_domain: Collections
   company_subdomain: Recovery Lifecycle
   source: Business architecture repository
 
 - capability_id: CAP-COLL-03
-  name: Payment Arrangement & Settlement Offers
+  name: Debt Resolution Management
   description: Negotiate and administer arrangements and settlements.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-COLL
   owner_org_id: ORG-COLLECTIONS
-  company_domain: Collections
   company_subdomain: Recovery Lifecycle
   source: Business architecture repository
 
@@ -394,11 +376,9 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-COLL-03
   owner_org_id: ORG-COLLECTIONS
-  company_domain: Collections
   company_subdomain: Recovery Lifecycle
   source: Business architecture repository
 
@@ -410,11 +390,9 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-COLL-03
   owner_org_id: ORG-COLLECTIONS
-  company_domain: Collections
   company_subdomain: Recovery Lifecycle
   source: Business architecture repository
 
@@ -426,43 +404,37 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-COLL
   owner_org_id: ORG-COLLECTIONS
-  company_domain: Collections
   company_subdomain: Recovery Lifecycle
   source: Business architecture repository
 
 - capability_id: CAP-COLL-05
-  name: Recovery, Agency & Debt Sale Management
+  name: Charged-Off Debt Recovery
   description: Place, manage, and settle with agencies, and execute debt sales.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-COLL
   owner_org_id: ORG-RECOVERY
-  company_domain: Collections
   company_subdomain: Recovery Lifecycle
   source: Business architecture repository
 
 - capability_id: CAP-COLL-06
-  name: Bankruptcy, Deceased & Legal Account Handling
+  name: Account Legal Status Management
   description: Handle accounts under legal protection or in estate.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-COLL
   owner_org_id: ORG-RECOVERY
-  company_domain: Collections
   company_subdomain: Recovery Lifecycle
   source: Business architecture repository
 
@@ -474,11 +446,9 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-COLL-06
   owner_org_id: ORG-RECOVERY
-  company_domain: Collections
   company_subdomain: Recovery Lifecycle
   source: Business architecture repository
 
@@ -490,27 +460,23 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-COLL-06
   owner_org_id: ORG-RECOVERY
-  company_domain: Collections
   company_subdomain: Recovery Lifecycle
   source: Business architecture repository
 
 - capability_id: CAP-COLL-06-03
-  name: Legal Placement & Litigation
+  name: Collection Litigation
   description: Sue on selected accounts through outside counsel, and manage judgments.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-COLL-06
   owner_org_id: ORG-LEGAL
-  company_domain: Collections
   company_subdomain: Recovery Lifecycle
   source: Business architecture repository
 
@@ -522,103 +488,119 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-COLL
   owner_org_id: ORG-COMPLIANCE
-  company_domain: Collections
   company_subdomain: Recovery Lifecycle
   source: Business architecture repository
 
 - capability_id: CAP-COLL-08
-  name: Credit Bureau Reporting & Dispute Handling
-  description: Furnish data to bureaus and handle consumer reporting disputes.
+  name: Credit Bureau Reporting
+  description: Furnish account data to the credit bureaus each cycle, accurately and on time.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-COLL
   owner_org_id: ORG-COLLECTIONS
-  company_domain: Collections
   company_subdomain: Recovery Lifecycle
   source: Business architecture repository
 
-- capability_id: CAP-CORP
-  name: People, Legal & Corporate Services
-  description: People, Legal & Corporate Services. Level 0 enterprise capability domain (Enable tier).
+- capability_id: CAP-COLL-09
+  name: Credit Report Dispute Resolution
+  description: Investigate and answer consumers' disputes of what the issuer furnished, within the bureaus' deadlines.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Essential
+  parent_capability_id: CAP-COLL
+  owner_org_id: ORG-COLLECTIONS
+  company_subdomain: Recovery Lifecycle
+  source: Business architecture repository
+
+- capability_id: CAP-COMP
+  name: Compliance Management
+  description: "The ability to know the obligations law and regulation place on the issuer and show they are met: regulatory change, compliance testing, examinations, complaint oversight, financial crime and fair lending."
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L0
-  capability_tier: Enable
+  owner_org_id: ORG-COMPLIANCE
+  company_domain: Cross-Functional Services
+  company_subdomain: Compliance
+  source: Business architecture repository
+
+- capability_id: CAP-CORP
+  name: Workforce Management
+  description: The ability to hire, pay, develop and certify the people who work for the enterprise.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L0
   owner_org_id: ORG-HR
   company_domain: Cross-Functional Services
   company_subdomain: Corporate
   source: Business architecture repository
 
 - capability_id: CAP-CORP-01
-  name: Workforce Management & HR
+  name: Employee Lifecycle Management
   description: Hire, pay, and manage people.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Commodity
   parent_capability_id: CAP-CORP
   owner_org_id: ORG-HR
-  company_domain: Cross-Functional Services
   company_subdomain: Corporate
   source: Business architecture repository
 
 - capability_id: CAP-CORP-02
-  name: Learning, Licensing & Certification
+  name: Competency Management
   description: Train the workforce and maintain required certifications.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-CORP
   owner_org_id: ORG-HR
-  company_domain: Cross-Functional Services
   company_subdomain: Corporate
   source: Business architecture repository
 
 - capability_id: CAP-CORP-03
-  name: Legal & Contract Counsel
+  name: Legal Counsel
   description: Provide legal advice and contracting support.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Essential
-  parent_capability_id: CAP-CORP
+  parent_capability_id: CAP-LEGAL
   owner_org_id: ORG-LEGAL
   company_domain: Cross-Functional Services
   company_subdomain: Corporate
   source: Business architecture repository
 
 - capability_id: CAP-CORP-04
-  name: Facilities & Workplace Operations
+  name: Facility Operations
   description: Operate sites and workplace services.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Commodity
-  parent_capability_id: CAP-CORP
+  parent_capability_id: CAP-FACILITY
   owner_org_id: ORG-FACILITIES
   company_domain: Cross-Functional Services
   company_subdomain: Corporate
@@ -632,73 +614,92 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Commodity
-  parent_capability_id: CAP-CORP
+  parent_capability_id: CAP-STRAT
   owner_org_id: ORG-COMMS
-  company_domain: Cross-Functional Services
+  company_subdomain: Corporate
+  source: Business architecture repository
+
+- capability_id: CAP-CORP-06
+  name: Workforce Planning
+  description: Plan the headcount, skills and locations the enterprise needs, and the hiring and moves that get it there.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Essential
+  parent_capability_id: CAP-CORP
+  owner_org_id: ORG-HR
+  company_subdomain: Corporate
+  source: Business architecture repository
+
+- capability_id: CAP-CORP-07
+  name: Compensation Management
+  description: Set pay and incentives, run payroll and benefits, and keep incentive plans within conduct rules.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Essential
+  parent_capability_id: CAP-CORP
+  owner_org_id: ORG-HR
   company_subdomain: Corporate
   source: Business architecture repository
 
 - capability_id: CAP-CRED
-  name: Credit Decisioning & Portfolio Management
-  description: Credit Decisioning & Portfolio Management. Level 0 enterprise capability domain (Core tier).
+  name: Credit Management
+  description: "The ability to decide how much credit each account carries and how the portfolio performs: strategy, credit lines, portfolio risk, loss forecasting and authorization strategy."
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L0
-  capability_tier: Core
   owner_org_id: ORG-CREDIT
   company_domain: Originations
   company_subdomain: Decision
   source: Business architecture repository
 
 - capability_id: CAP-CRED-01
-  name: Credit Strategy & Scorecard Management
+  name: Credit Strategy Management
   description: Own the credit decision strategy and its cutoffs.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-CRED
   owner_org_id: ORG-CREDIT
-  company_domain: Originations
   company_subdomain: Decision
   source: Business architecture repository
 
 - capability_id: CAP-CRED-02
-  name: Model Development & Validation
+  name: Credit Model Development
   description: Build, document, and validate credit and fraud models.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-CRED
   owner_org_id: ORG-CREDIT
-  company_domain: Originations
   company_subdomain: Decision
   source: Business architecture repository
 
 - capability_id: CAP-CRED-03
-  name: Credit Line Assignment & Management
+  name: Credit Line Management
   description: Set initial lines and manage increases, decreases, and reallocation.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-CRED
   owner_org_id: ORG-CREDIT
-  company_domain: Originations
   company_subdomain: Decision
   source: Business architecture repository
 
@@ -710,59 +711,51 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-CRED-03
   owner_org_id: ORG-CREDIT
-  company_domain: Originations
   company_subdomain: Decision
   source: Business architecture repository
 
 - capability_id: CAP-CRED-03-02
-  name: Credit Line Decrease & Account Action
+  name: Credit Line Decrease
   description: Decrease lines and restrict accounts on risk, with the adverse action notices that requires.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-CRED-03
   owner_org_id: ORG-CREDIT
-  company_domain: Originations
   company_subdomain: Decision
   source: Business architecture repository
 
 - capability_id: CAP-CRED-04
-  name: Portfolio Risk Monitoring & Segmentation
+  name: Portfolio Risk Monitoring
   description: Monitor vintage, roll rate, and segment performance across the portfolio.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-CRED
   owner_org_id: ORG-CREDIT
-  company_domain: Originations
   company_subdomain: Decision
   source: Business architecture repository
 
 - capability_id: CAP-CRED-05
-  name: Loss Forecasting & Allowance
+  name: Credit Loss Forecasting
   description: Forecast credit losses and set the allowance.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-CRED
   owner_org_id: ORG-FINANCE
-  company_domain: Originations
   company_subdomain: Decision
   source: Business architecture repository
 
@@ -774,73 +767,64 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-CRED
   owner_org_id: ORG-CREDIT
-  company_domain: Originations
   company_subdomain: Decision
   source: Business architecture repository
 
 - capability_id: CAP-CRED-07
-  name: Account Review & Reissue Decisioning
+  name: Periodic Account Review
   description: Perform periodic account-level risk review and reissue decisions.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-CRED
   owner_org_id: ORG-CREDIT
-  company_domain: Originations
   company_subdomain: Decision
   source: Business architecture repository
 
 - capability_id: CAP-DATA
-  name: Data & Analytics Management
-  description: Data & Analytics Management. Level 0 enterprise capability domain (Enable tier).
+  name: Data Management
+  description: The ability to govern, integrate, model, store and serve the enterprise's data, and keep its reference and master data true.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Data
   abstraction_level: Conceptual
   capability_level: L0
-  capability_tier: Enable
   owner_org_id: ORG-DATAGOV
   company_domain: Cross-Functional Services
   company_subdomain: Data Governance
   source: Business architecture repository
 
 - capability_id: CAP-DATA-01
-  name: Data Governance & Stewardship
+  name: Data Governance
   description: Own data policy, ownership, and stewardship across the enterprise.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Data
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-DATA
   owner_org_id: ORG-DATAGOV
-  company_domain: Cross-Functional Services
   company_subdomain: Data Governance
   source: Business architecture repository
 
 - capability_id: CAP-DATA-02
-  name: Data Sourcing & Integration
+  name: Data Integration
   description: Acquire and integrate internal and third-party data.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Data
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-DATA
   owner_org_id: ORG-DATAENG
-  company_domain: Cross-Functional Services
   company_subdomain: Data Governance
   source: Business architecture repository
 
@@ -849,46 +833,40 @@
   description: Define, measure, and remediate data quality.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Data
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-DATA
   owner_org_id: ORG-DATAGOV
-  company_domain: Cross-Functional Services
   company_subdomain: Data Governance
   source: Business architecture repository
 
 - capability_id: CAP-DATA-04
-  name: Analytics, Reporting & BI
+  name: Business Intelligence
   description: Serve reporting and analysis to the business.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Data
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Differentiating
   parent_capability_id: CAP-DATA
   owner_org_id: ORG-ANALYTICS
-  company_domain: Cross-Functional Services
   company_subdomain: Data Governance
   source: Business architecture repository
 
 - capability_id: CAP-DATA-05
-  name: Metadata, Lineage & Catalog
+  name: Metadata Management
   description: Maintain the governed catalog, metadata, and lineage.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Data
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-DATA
   owner_org_id: ORG-DATAGOV
-  company_domain: Cross-Functional Services
   company_subdomain: Data Governance
   source: Business architecture repository
 
@@ -897,42 +875,93 @@
   description: Deploy, monitor, and retire models in production.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Data
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Differentiating
   parent_capability_id: CAP-DATA
   owner_org_id: ORG-ANALYTICS
-  company_domain: Cross-Functional Services
   company_subdomain: Data Governance
   source: Business architecture repository
 
 - capability_id: CAP-DATA-07
-  name: Records Retention & Disposition
+  name: Records Management
   description: Retain and dispose of records to the retention schedule.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Data
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-DATA
   owner_org_id: ORG-DATAGOV
-  company_domain: Cross-Functional Services
+  company_subdomain: Data Governance
+  source: Business architecture repository
+
+- capability_id: CAP-DATA-08
+  name: Data Architecture Management
+  description: Define the enterprise's data domains, flows and standards, and the target state they move toward.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Data
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Commodity
+  parent_capability_id: CAP-DATA
+  owner_org_id: ORG-DATAGOV
+  company_subdomain: Data Governance
+  source: Business architecture repository
+
+- capability_id: CAP-DATA-09
+  name: Data Model Management
+  description: Design and keep the conceptual, logical and physical models of the enterprise's data.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Data
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Commodity
+  parent_capability_id: CAP-DATA
+  owner_org_id: ORG-DATAGOV
+  company_subdomain: Data Governance
+  source: Business architecture repository
+
+- capability_id: CAP-DATA-10
+  name: Master Data Management
+  description: Keep one trusted record of each party, product and code set, and share it with every system that needs it.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Data
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Commodity
+  parent_capability_id: CAP-DATA
+  owner_org_id: ORG-DATAGOV
+  company_subdomain: Data Governance
+  source: Business architecture repository
+
+- capability_id: CAP-DATA-11
+  name: Database Management
+  description: "Run the databases and data platforms: provision, back up, restore, tune and retire them."
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Data
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Commodity
+  parent_capability_id: CAP-DATA
+  owner_org_id: ORG-DATAENG
   company_subdomain: Data Governance
   source: Business architecture repository
 
 - capability_id: CAP-DEP
-  name: Deposit Products & Funding
-  description: Deposit Products & Funding. Level 0 enterprise capability domain (Core tier). Consumer CDs and savings, direct and brokered — the bank's funding engine.
+  name: Deposit Management
+  description: "The ability to offer, open, service and insure consumer CDs and savings, direct and brokered: the bank's funding engine."
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L0
-  capability_tier: Core
   owner_org_id: ORG-DEPOSITS
   company_domain: Deposits
   source: Business architecture repository
@@ -945,11 +974,9 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-DEP
   owner_org_id: ORG-PRODUCT
-  company_domain: Deposits
   company_subdomain: Products
   source: Business architecture repository
 
@@ -961,11 +988,9 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-DEP
   owner_org_id: ORG-DEPOSITS
-  company_domain: Deposits
   company_subdomain: Onboarding
   source: Business architecture repository
 
@@ -977,247 +1002,271 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-DEP
   owner_org_id: ORG-TREASURY
-  company_domain: Deposits
   company_subdomain: Brokered Funding
   source: Business architecture repository
 
 - capability_id: CAP-DEP-03-01
-  name: Broker Network & Issuance
+  name: Brokered CD Issuance
   description: Agree brokered CD issues with Treasury and place them through the broker-dealer network.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-DEP-03
   owner_org_id: ORG-BROKERED
-  company_domain: Deposits
   company_subdomain: Brokered Funding
   source: Business architecture repository
 
 - capability_id: CAP-DEP-03-02
-  name: Brokered CD Settlement & Record Keeping
+  name: Brokered CD Settlement
   description: Settle issues through the depository, keep the position, and keep the pass-through records insurance coverage depends on.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-DEP-03
   owner_org_id: ORG-DEPOSITS
-  company_domain: Deposits
   company_subdomain: Brokered Funding
   source: Business architecture repository
 
 - capability_id: CAP-DEP-04
-  name: Deposit Servicing, Interest & Maturities
+  name: Deposit Account Servicing
   description: Accrue and pay interest, process maturities and renewals, and handle early withdrawal within terms.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-DEP
   owner_org_id: ORG-DEPOSITS
-  company_domain: Deposits
   company_subdomain: Servicing
   source: Business architecture repository
 
 - capability_id: CAP-DEP-04-01
-  name: Interest Accrual & Tax Reporting
+  name: Deposit Interest Accrual
   description: Accrue and pay interest, and produce year-end tax reporting.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-DEP-04
   owner_org_id: ORG-DEPOSITS
-  company_domain: Deposits
   company_subdomain: Servicing
   source: Business architecture repository
 
 - capability_id: CAP-DEP-04-02
-  name: Maturity, Renewal & Early Withdrawal
+  name: Deposit Maturity Management
   description: Notify ahead of maturity, renew or pay out, and apply early withdrawal penalties.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-DEP-04
   owner_org_id: ORG-DEPOSITS
-  company_domain: Deposits
   company_subdomain: Servicing
   source: Business architecture repository
 
 - capability_id: CAP-DEP-05
-  name: Deposit Compliance & Insurance Administration
+  name: Deposit Insurance Administration
   description: FDIC insurance administration, interest reporting, escheatment, and deposit-side regulatory obligations.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-DEP
   owner_org_id: ORG-COMPLIANCE
-  company_domain: Deposits
   company_subdomain: Compliance
   source: Business architecture repository
 
-- capability_id: CAP-FIN
-  name: Finance, Treasury & Settlement Accounting
-  description: Finance, Treasury & Settlement Accounting. Level 0 enterprise capability domain (Enable tier).
+- capability_id: CAP-DISPUTE
+  name: Dispute Management
+  description: The ability to take a cardholder's dispute, credit them while it is worked, and pursue it through the networks' chargeback cycle.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L0
-  capability_tier: Enable
+  owner_org_id: ORG-DISPUTE
+  company_domain: Card Operations
+  company_subdomain: Disputes
+  source: Business architecture repository
+
+- capability_id: CAP-FACILITY
+  name: Facility Management
+  description: The ability to run the sites the enterprise works from and the services in them.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L0
+  owner_org_id: ORG-FACILITIES
+  company_domain: Corporate Services
+  company_subdomain: Facilities
+  source: Business architecture repository
+
+- capability_id: CAP-FACILITY-01
+  name: Physical Security Management
+  description: Control who enters each site, and secure the premises, the people and the equipment in them.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Essential
+  parent_capability_id: CAP-FACILITY
+  owner_org_id: ORG-FACILITIES
+  company_subdomain: Facilities
+  source: Business architecture repository
+
+- capability_id: CAP-FACILITY-02
+  name: Real Estate Management
+  description: Acquire, lease and dispose of the enterprise's sites to the space it needs.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Essential
+  parent_capability_id: CAP-FACILITY
+  owner_org_id: ORG-FACILITIES
+  company_subdomain: Facilities
+  source: Business architecture repository
+
+- capability_id: CAP-FIN
+  name: Financial Management
+  description: "The ability to keep the books and the money: the ledger, revenue accounting, liquidity, regulatory reports, payables and reconciliation."
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L0
   owner_org_id: ORG-FINANCE
   company_domain: Cross-Functional Services
   company_subdomain: Finance
   source: Business architecture repository
 
 - capability_id: CAP-FIN-01
-  name: General Ledger & Financial Close
+  name: General Ledger Management
   description: Operate the general ledger and close the books.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-FIN
   owner_org_id: ORG-FINANCE
-  company_domain: Cross-Functional Services
   company_subdomain: Finance
   source: Business architecture repository
 
 - capability_id: CAP-FIN-02
-  name: Interchange & Revenue Accounting
+  name: Revenue Accounting
   description: Account for interchange, fees, and servicing revenue.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-FIN
   owner_org_id: ORG-FINANCE
-  company_domain: Cross-Functional Services
   company_subdomain: Finance
   source: Business architecture repository
 
 - capability_id: CAP-FIN-03
-  name: Funding & Liquidity Management
+  name: Liquidity Management
   description: Manage funding positions and liquidity.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-FIN
   owner_org_id: ORG-TREASURY
-  company_domain: Cross-Functional Services
   company_subdomain: Finance
   source: Business architecture repository
 
 - capability_id: CAP-FIN-04
-  name: Regulatory & Financial Reporting
+  name: Regulatory Report Management
   description: Produce regulatory and external financial reporting.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-FIN
   owner_org_id: ORG-FINANCE
-  company_domain: Cross-Functional Services
   company_subdomain: Finance
   source: Business architecture repository
 
 - capability_id: CAP-FIN-05
-  name: Accounts Payable & Procurement Finance
+  name: Accounts Payable Management
   description: Pay suppliers and control discretionary spend.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Commodity
   parent_capability_id: CAP-FIN
   owner_org_id: ORG-FINANCE
-  company_domain: Cross-Functional Services
   company_subdomain: Finance
   source: Business architecture repository
 
 - capability_id: CAP-FIN-06
-  name: Cash & Settlement Reconciliation
+  name: Cash Reconciliation
   description: Reconcile cash and settlement positions daily.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-FIN
   owner_org_id: ORG-SETTLEMENT
-  company_domain: Cross-Functional Services
   company_subdomain: Finance
   source: Business architecture repository
 
 - capability_id: CAP-FRAUD
-  name: Fraud, Disputes & Chargeback Management
-  description: Fraud, Disputes & Chargeback Management. Level 0 enterprise capability domain (Core tier).
+  name: Fraud Management
+  description: The ability to detect, investigate and recover from fraud against the issuer and its cardholders.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L0
-  capability_tier: Core
   owner_org_id: ORG-FRAUD
   company_domain: Servicing
   company_subdomain: Disputes
   source: Business architecture repository
 
 - capability_id: CAP-FRAUD-01
-  name: Transaction Fraud Detection & Strategy
+  name: Transaction Fraud Detection
   description: Detect fraudulent transactions in flight and set detection strategy.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-FRAUD
   owner_org_id: ORG-FRAUD
-  company_domain: Servicing
   company_subdomain: Disputes
   source: Business architecture repository
 
@@ -1229,41 +1278,37 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-FRAUD
   owner_org_id: ORG-FRAUD
-  company_domain: Servicing
   company_subdomain: Disputes
   source: Business architecture repository
 
 - capability_id: CAP-FRAUD-03
-  name: Dispute Intake & Provisional Credit
+  name: Dispute Intake
   description: Take dispute claims and apply provisional credit within regulatory timers.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
-  parent_capability_id: CAP-FRAUD
+  parent_capability_id: CAP-DISPUTE
   owner_org_id: ORG-DISPUTE
   company_domain: Servicing
   company_subdomain: Disputes
   source: Business architecture repository
 
 - capability_id: CAP-FRAUD-04
-  name: Chargeback & Representment Processing
+  name: Chargeback Management
   description: Execute network chargeback and representment cycles.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
-  parent_capability_id: CAP-FRAUD
+  parent_capability_id: CAP-DISPUTE
   owner_org_id: ORG-DISPUTE
   company_domain: Servicing
   company_subdomain: Disputes
@@ -1277,136 +1322,146 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-FRAUD-04
   owner_org_id: ORG-DISPUTE
-  company_domain: Servicing
   company_subdomain: Disputes
   source: Business architecture repository
 
 - capability_id: CAP-FRAUD-04-02
-  name: Arbitration & Pre-Arbitration
+  name: Chargeback Arbitration
   description: Pursue contested cases through the network's arbitration cycle.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-FRAUD-04
   owner_org_id: ORG-DISPUTE
-  company_domain: Servicing
   company_subdomain: Disputes
   source: Business architecture repository
 
 - capability_id: CAP-FRAUD-05
-  name: Fraud Loss Recovery & Write-off
+  name: Fraud Loss Recovery
   description: Recover and account for fraud losses.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-FRAUD
   owner_org_id: ORG-FRAUD
-  company_domain: Servicing
   company_subdomain: Disputes
   source: Business architecture repository
 
 - capability_id: CAP-FRAUD-06
-  name: Identity Theft & Account Takeover Response
+  name: Account Takeover Response
   description: Respond to account takeover and identity theft events.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-FRAUD
   owner_org_id: ORG-FRAUD
-  company_domain: Servicing
   company_subdomain: Disputes
   source: Business architecture repository
 
 - capability_id: CAP-FRAUD-07
-  name: Fraud Reporting & Network Compliance
+  name: Network Fraud Reporting
   description: Meet network fraud reporting thresholds and obligations.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-FRAUD
   owner_org_id: ORG-FRAUD
-  company_domain: Servicing
   company_subdomain: Disputes
   source: Business architecture repository
 
 - capability_id: CAP-FRAUD-08
-  name: First-Party Fraud & Bust-Out Management
+  name: First-Party Fraud Management
   description: "Detect and act on credit abuse by account holders themselves: bust-out, synthetic identities and payment fraud."
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-FRAUD
   owner_org_id: ORG-FRAUD
-  company_domain: Servicing
   company_subdomain: Disputes
   source: Business architecture repository
 
-- capability_id: CAP-LEND
-  name: Consumer & Recreation Lending
-  description: Consumer & Recreation Lending. Level 0 enterprise capability domain (Core tier). Dealer-originated RV, marine, and powersports lending plus direct consumer loans.
+- capability_id: CAP-LEGAL
+  name: Legal Matter Management
+  description: The ability to advise the enterprise on the law, keep its agreements, and handle the legal matters it is party to.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L0
-  capability_tier: Core
+  owner_org_id: ORG-LEGAL
+  company_domain: Corporate Services
+  company_subdomain: Legal
+  source: Business architecture repository
+
+- capability_id: CAP-LEGAL-01
+  name: Litigation Management
+  description: Defend and bring the lawsuits and arbitrations the enterprise is party to, through counsel, and hold the legal reserves.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Essential
+  parent_capability_id: CAP-LEGAL
+  owner_org_id: ORG-LEGAL
+  company_subdomain: Legal
+  source: Business architecture repository
+
+- capability_id: CAP-LEND
+  name: Loan Management
+  description: The ability to originate, fund, service and recover dealer-originated RV, marine and powersports loans and direct consumer loans.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L0
   owner_org_id: ORG-LENDING
   company_domain: Lending
   source: Business architecture repository
 
 - capability_id: CAP-LEND-01
-  name: Dealer Network & Program Management
+  name: Dealer Program Management
   description: Recruit, contract, monitor, and manage the dealer network that originates recreation loans, including program terms and dealer performance.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-LEND
   owner_org_id: ORG-LENDING
-  company_domain: Lending
   company_subdomain: Dealer Channel
   source: Business architecture repository
 
 - capability_id: CAP-LEND-02
-  name: Indirect Application & Underwriting
+  name: Indirect Loan Origination
   description: Receive applications through dealers, decision them against credit policy, and return terms while the buyer is at the point of sale.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-LEND
   owner_org_id: ORG-LENDING
-  company_domain: Lending
   company_subdomain: Origination
   source: Business architecture repository
 
@@ -1418,91 +1473,79 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-LEND-02
   owner_org_id: ORG-DEALER-SVC
-  company_domain: Lending
   company_subdomain: Origination
   source: Business architecture repository
 
 - capability_id: CAP-LEND-02-02
-  name: Indirect Credit Decision & Counteroffer
+  name: Indirect Credit Decision
   description: Decide the application against credit policy and the collateral's value, and return terms or a counteroffer to the dealer.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-LEND-02
   owner_org_id: ORG-CREDIT
-  company_domain: Lending
   company_subdomain: Origination
   source: Business architecture repository
 
 - capability_id: CAP-LEND-03
-  name: Loan Boarding & Dealer Funding
+  name: Loan Boarding
   description: Board approved loans, verify stipulations and documentation, and fund the dealer.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-LEND
   owner_org_id: ORG-LENDING
-  company_domain: Lending
   company_subdomain: Origination
   source: Business architecture repository
 
 - capability_id: CAP-LEND-04
-  name: Collateral, Title & Lien Management
+  name: Collateral Management
   description: Perfect and track liens and titles on financed assets across state regimes; release on payoff.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-LEND
   owner_org_id: ORG-LENDING
-  company_domain: Lending
   company_subdomain: Collateral
   source: Business architecture repository
 
 - capability_id: CAP-LEND-04-01
-  name: Lien Perfection & Title Custody
+  name: Lien Perfection
   description: Record the lien with the titling state and hold the title, through an outsourced title servicer.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-LEND-04
   owner_org_id: ORG-TITLE
-  company_domain: Lending
   company_subdomain: Collateral
   source: Business architecture repository
 
 - capability_id: CAP-LEND-04-02
-  name: Payoff & Lien Release
+  name: Lien Release
   description: Quote and apply payoffs, and release the lien within each state's deadline.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-LEND-04
   owner_org_id: ORG-TITLE
-  company_domain: Lending
   company_subdomain: Collateral
   source: Business architecture repository
 
@@ -1514,120 +1557,105 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-LEND
   owner_org_id: ORG-LENDING
-  company_domain: Lending
   company_subdomain: Servicing
   source: Business architecture repository
 
 - capability_id: CAP-LEND-06
-  name: Repossession & Asset Remarketing
+  name: Repossession Management
   description: Recover, recondition, and remarket collateral on defaulted loans; manage deficiency balances.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-LEND
   owner_org_id: ORG-LENDING
-  company_domain: Lending
   company_subdomain: Recovery
   source: Business architecture repository
 
 - capability_id: CAP-LEND-06-01
-  name: Repossession & Redemption Notices
+  name: Collateral Repossession
   description: Recover collateral through licensed agents and give the notices state law requires before sale.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-LEND-06
   owner_org_id: ORG-ASSET-RECOVERY
-  company_domain: Lending
   company_subdomain: Recovery
   source: Business architecture repository
 
 - capability_id: CAP-LEND-06-02
-  name: Collateral Remarketing & Deficiency Recovery
+  name: Collateral Remarketing
   description: Sell recovered collateral, and collect, place or sell the deficiency balance.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-LEND-06
   owner_org_id: ORG-RECOVERY
-  company_domain: Lending
   company_subdomain: Recovery
   source: Business architecture repository
 
 - capability_id: CAP-LEND-07
-  name: Ancillary Product & Dealer Reserve Administration
+  name: Dealer Reserve Administration
   description: Administer the dealer's reserve on each loan and the protection products sold with it, including refunds when a loan ends early.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-LEND
   owner_org_id: ORG-LENDING
-  company_domain: Lending
   company_subdomain: Servicing
   source: Business architecture repository
 
 - capability_id: CAP-MERCH
-  name: Merchant Acquiring & Sponsorship
-  description: Merchant Acquiring & Sponsorship. Level 0 enterprise capability domain (Core tier). ISO programs and network sponsorship, including specialty and higher-risk verticals.
+  name: Merchant Management
+  description: The ability to underwrite, board, settle and monitor merchants brought by ISO programs, and sponsor them into the card networks.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L0
-  capability_tier: Core
   owner_org_id: ORG-MERCHANT
   company_domain: Merchant Services
   source: Business architecture repository
 
 - capability_id: CAP-MERCH-01
-  name: ISO & Agent Program Management
+  name: ISO Program Management
   description: Recruit, contract, and oversee ISOs and agents who bring merchant volume; manage program economics and liability.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-MERCH
   owner_org_id: ORG-MERCHANT
-  company_domain: Merchant Services
   company_subdomain: Channel
   source: Business architecture repository
 
 - capability_id: CAP-MERCH-02
-  name: Merchant Underwriting & Risk Vetting
+  name: Merchant Underwriting
   description: Underwrite merchants against credit and brand risk appetite — the specialty-vertical appetite is the differentiator.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-MERCH
   owner_org_id: ORG-MERCHANT
-  company_domain: Merchant Services
   company_subdomain: Underwriting
   source: Business architecture repository
 
@@ -1639,59 +1667,51 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-MERCH-02
   owner_org_id: ORG-MERCH-RISK
-  company_domain: Merchant Services
   company_subdomain: Underwriting
   source: Business architecture repository
 
 - capability_id: CAP-MERCH-02-02
-  name: Merchant Screening & Brand Risk
+  name: Merchant Screening
   description: Screen merchants and their owners against sanctions and the networks' terminated-merchant file, and review prohibited business types.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-MERCH-02
   owner_org_id: ORG-FIN-CRIMES
-  company_domain: Merchant Services
   company_subdomain: Underwriting
   source: Business architecture repository
 
 - capability_id: CAP-MERCH-03
-  name: Merchant Boarding & Network Sponsorship
+  name: Merchant Boarding
   description: Board approved merchants and sponsor them into the card networks under the bank's licenses.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-MERCH
   owner_org_id: ORG-MERCHANT
-  company_domain: Merchant Services
   company_subdomain: Boarding
   source: Business architecture repository
 
 - capability_id: CAP-MERCH-04
-  name: Merchant Settlement & Funding
+  name: Merchant Settlement
   description: Clear and settle merchant card volume and fund merchant accounts daily, with reserves where risk requires them.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-MERCH
   owner_org_id: ORG-MERCHANT
-  company_domain: Merchant Services
   company_subdomain: Settlement
   source: Business architecture repository
 
@@ -1703,11 +1723,9 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-MERCH-04
   owner_org_id: ORG-SETTLEMENT
-  company_domain: Merchant Services
   company_subdomain: Settlement
   source: Business architecture repository
 
@@ -1719,71 +1737,62 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-MERCH-04
   owner_org_id: ORG-MERCH-RISK
-  company_domain: Merchant Services
   company_subdomain: Settlement
   source: Business architecture repository
 
 - capability_id: CAP-MERCH-05
-  name: Acquiring Chargeback Processing
+  name: Merchant Chargeback Processing
   description: "Work chargebacks from the acquiring side: represent on behalf of merchants and pass losses to the right party."
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-MERCH
   owner_org_id: ORG-MERCHANT
-  company_domain: Merchant Services
   company_subdomain: Disputes
   source: Business architecture repository
 
 - capability_id: CAP-MERCH-06
-  name: Merchant Monitoring & Exposure Management
+  name: Merchant Exposure Monitoring
   description: Monitor merchant transaction behavior, credit exposure, and collusion or bust-out patterns across the portfolio.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-MERCH
   owner_org_id: ORG-MERCHANT
-  company_domain: Merchant Services
   company_subdomain: Risk
   source: Business architecture repository
 
 - capability_id: CAP-MERCH-07
-  name: Merchant Servicing & Billing
+  name: Merchant Servicing
   description: Bill merchant fees, deliver statements, pay ISO residuals and answer merchant and ISO questions.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-MERCH
   owner_org_id: ORG-MERCHANT
-  company_domain: Merchant Services
   company_subdomain: Servicing
   source: Business architecture repository
 
 - capability_id: CAP-ORIG
-  name: Originations & Account Opening
-  description: Originations & Account Opening. Level 0 enterprise capability domain (Core tier).
+  name: Credit Application Management
+  description: "The ability to take a credit application from capture to a decision: identity, fraud screening, underwriting and the notices the decision requires."
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L0
-  capability_tier: Core
   owner_org_id: ORG-ORIG
   company_domain: Originations
   company_subdomain: Apply
@@ -1797,27 +1806,23 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-ORIG
   owner_org_id: ORG-ORIG
-  company_domain: Originations
   company_subdomain: Apply
   source: Business architecture repository
 
 - capability_id: CAP-ORIG-02
-  name: Identity Verification & KYC/CIP
+  name: Applicant Identity Verification
   description: Verify applicant identity and satisfy customer identification obligations.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-ORIG
   owner_org_id: ORG-ORIG
-  company_domain: Originations
   company_subdomain: Apply
   source: Business architecture repository
 
@@ -1829,73 +1834,65 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-ORIG
   owner_org_id: ORG-FRAUD
-  company_domain: Originations
   company_subdomain: Apply
   source: Business architecture repository
 
 - capability_id: CAP-ORIG-04
-  name: Underwriting & Credit Decisioning Execution
+  name: Application Underwriting
   description: Execute the credit decision against the approved strategy.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-ORIG
   owner_org_id: ORG-CREDIT
-  company_domain: Originations
   company_subdomain: Apply
   source: Business architecture repository
 
 - capability_id: CAP-ORIG-05
-  name: Adverse Action & Notice Generation
+  name: Adverse Action Notification
   description: Produce compliant decline and counter-offer notices.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-ORIG
   owner_org_id: ORG-COMPLIANCE
-  company_domain: Originations
   company_subdomain: Apply
   source: Business architecture repository
 
 - capability_id: CAP-ORIG-06
-  name: Account Establishment & Card Issuance
+  name: Account Establishment
   description: Open the account and issue credentials.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
-  parent_capability_id: CAP-ORIG
+  parent_capability_id: CAP-ACCT
   owner_org_id: ORG-ORIG
   company_domain: Originations
   company_subdomain: Apply
   source: Business architecture repository
 
 - capability_id: CAP-ORIG-07
-  name: Card Production & Fulfillment
+  name: Card Production
   description: Produce, personalize, and deliver physical and digital cards.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Commodity
-  parent_capability_id: CAP-ORIG
+  parent_capability_id: CAP-CARD
   owner_org_id: ORG-OPS
   company_domain: Originations
   company_subdomain: Apply
@@ -1909,121 +1906,107 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
-  parent_capability_id: CAP-ORIG
+  parent_capability_id: CAP-CARD
   owner_org_id: ORG-ORIG
   company_domain: Originations
   company_subdomain: Apply
   source: Business architecture repository
 
 - capability_id: CAP-PART
-  name: Partner & Client Relationship Management
-  description: Partner & Client Relationship Management. Level 0 enterprise capability domain (Direct tier).
+  name: Partner Management
+  description: The ability to hold the issuer's relationships with its sponsor bank, the card networks, co-brand partners and servicing clients, and the obligations each carries.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L0
-  capability_tier: Direct
   owner_org_id: ORG-PARTNERSHIPS
   company_domain: Cross-Functional Services
   company_subdomain: Partnerships
   source: Business architecture repository
 
 - capability_id: CAP-PART-01
-  name: Issuing Bank & Sponsor Relationship
-  description: Manage the issuing bank relationship and its obligations.
+  name: Sponsor Bank Relationship
+  description: Manage the sponsor bank relationship that issues the cards, and its obligations.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Essential
   parent_capability_id: CAP-PART
   owner_org_id: ORG-PARTNERSHIPS
-  company_domain: Cross-Functional Services
   company_subdomain: Partnerships
   source: Business architecture repository
 
 - capability_id: CAP-PART-02
-  name: Network & Scheme Relationship
+  name: Card Network Relationship
   description: Manage network membership, rules, and mandate adoption.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Essential
   parent_capability_id: CAP-PART
   owner_org_id: ORG-PAYMENTS
-  company_domain: Cross-Functional Services
   company_subdomain: Partnerships
   source: Business architecture repository
 
 - capability_id: CAP-PART-03
-  name: Servicing Client Origination & Contracting
+  name: Servicing Client Contracting
   description: Win and contract third-party servicing engagements.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Differentiating
   parent_capability_id: CAP-PART
   owner_org_id: ORG-CLIENTMGMT
-  company_domain: Cross-Functional Services
   company_subdomain: Partnerships
   source: Business architecture repository
 
 - capability_id: CAP-PART-04
-  name: Client Service Level & Performance Management
+  name: Client Service Level Management
   description: Manage delivery against contracted service levels and report performance.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Differentiating
   parent_capability_id: CAP-PART
   owner_org_id: ORG-CLIENTMGMT
-  company_domain: Cross-Functional Services
   company_subdomain: Partnerships
   source: Business architecture repository
 
 - capability_id: CAP-PART-05
-  name: Co-Brand & Program Partner Management
+  name: Co-Brand Partner Management
   description: Manage co-brand and program partner economics and obligations.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Essential
   parent_capability_id: CAP-PART
   owner_org_id: ORG-PARTNERSHIPS
-  company_domain: Cross-Functional Services
   company_subdomain: Partnerships
   source: Business architecture repository
 
 - capability_id: CAP-PART-05-01
-  name: Partner Agreement & Program Governance
+  name: Partner Agreement Management
   description: Negotiate co-brand and affinity agreements, and govern the partner's obligations.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Direct
   strategic_importance: Essential
   parent_capability_id: CAP-PART-05
   owner_org_id: ORG-COBRAND
-  company_domain: Cross-Functional Services
   company_subdomain: Partnerships
   source: Business architecture repository
 
@@ -2035,23 +2018,20 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Direct
   strategic_importance: Essential
   parent_capability_id: CAP-PART-05
   owner_org_id: ORG-FINANCE
-  company_domain: Cross-Functional Services
   company_subdomain: Partnerships
   source: Business architecture repository
 
 - capability_id: CAP-PAY
-  name: Payments & Transaction Processing
-  description: Payments & Transaction Processing. Level 0 enterprise capability domain (Core tier).
+  name: Transaction Management
+  description: The ability to authorize, clear, post and settle card transactions, and to take and apply the payments cardholders make.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L0
-  capability_tier: Core
   owner_org_id: ORG-PAYMENTS
   company_domain: Servicing
   company_subdomain: Payments
@@ -2065,11 +2045,9 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-PAY
   owner_org_id: ORG-PAYMENTS
-  company_domain: Servicing
   company_subdomain: Payments
   source: Business architecture repository
 
@@ -2081,11 +2059,9 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-PAY-01
   owner_org_id: ORG-PAYMENTS
-  company_domain: Servicing
   company_subdomain: Payments
   source: Business architecture repository
 
@@ -2097,27 +2073,23 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-PAY-01
   owner_org_id: ORG-PAYMENTS
-  company_domain: Servicing
   company_subdomain: Payments
   source: Business architecture repository
 
 - capability_id: CAP-PAY-01-03
-  name: Credit & Limit Check
+  name: Credit Limit Check
   description: Open-to-buy and account-status verification at authorization.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-PAY-01
   owner_org_id: ORG-PAYMENTS
-  company_domain: Servicing
   company_subdomain: Payments
   source: Business architecture repository
 
@@ -2129,11 +2101,9 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-PAY-01
   owner_org_id: ORG-PAYMENTS
-  company_domain: Servicing
   company_subdomain: Payments
   source: Business architecture repository
 
@@ -2145,43 +2115,37 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-PAY-01
   owner_org_id: ORG-PAYMENTS
-  company_domain: Servicing
   company_subdomain: Payments
   source: Business architecture repository
 
 - capability_id: CAP-PAY-02
-  name: Clearing & Transaction Posting
-  description: Receive clearing files and post transactions to accounts.
+  name: Card Clearing
+  description: Receive and validate the card networks' clearing files.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-PAY
   owner_org_id: ORG-PAYMENTS
-  company_domain: Servicing
   company_subdomain: Payments
   source: Business architecture repository
 
 - capability_id: CAP-PAY-03
-  name: Payment Capture & Application
+  name: Cardholder Payment Management
   description: Accept and apply cardholder payments across all channels.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-PAY
   owner_org_id: ORG-PAYMENTS
-  company_domain: Servicing
   company_subdomain: Payments
   source: Business architecture repository
 
@@ -2193,153 +2157,149 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-PAY-03
   owner_org_id: ORG-PAYMENTS
-  company_domain: Servicing
   company_subdomain: Payments
   source: Business architecture repository
 
 - capability_id: CAP-PAY-03-02
-  name: Payment Allocation & Posting
+  name: Payment Allocation
   description: Allocate payments across balances as the card rules require, and post them on the day received.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-PAY-03
   owner_org_id: ORG-PAYMENTS
-  company_domain: Servicing
   company_subdomain: Payments
   source: Business architecture repository
 
 - capability_id: CAP-PAY-04
-  name: Returned Payment & NSF Handling
+  name: Returned Payment Management
   description: Process returns, reversals, and associated fees.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-PAY
   owner_org_id: ORG-PAYMENTS
-  company_domain: Servicing
   company_subdomain: Payments
   source: Business architecture repository
 
 - capability_id: CAP-PAY-05
-  name: Network Settlement & Interchange
+  name: Network Settlement
   description: Settle positions with networks and account for interchange.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-PAY
   owner_org_id: ORG-SETTLEMENT
-  company_domain: Servicing
   company_subdomain: Payments
   source: Business architecture repository
 
 - capability_id: CAP-PAY-06
-  name: Network & Merchant Reconciliation
+  name: Network Reconciliation
   description: Reconcile network, processor, and internal ledgers.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-PAY
   owner_org_id: ORG-SETTLEMENT
-  company_domain: Servicing
   company_subdomain: Payments
   source: Business architecture repository
 
 - capability_id: CAP-PAY-07
-  name: Tokenization & Credential Management
+  name: Card Token Management
   description: Manage tokens, primary account numbers, and credential lifecycle.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
-  parent_capability_id: CAP-PAY
+  parent_capability_id: CAP-CARD
   owner_org_id: ORG-PAYMENTS
   company_domain: Servicing
   company_subdomain: Payments
   source: Business architecture repository
 
+- capability_id: CAP-PAY-08
+  name: Card Transaction Posting
+  description: Post cleared transactions to accounts, on the day they clear.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Essential
+  parent_capability_id: CAP-PAY
+  owner_org_id: ORG-PAYMENTS
+  company_subdomain: Payments
+  source: Business architecture repository
+
 - capability_id: CAP-PROD
-  name: Product Management & Pricing
-  description: Product Management & Pricing. Level 0 enterprise capability domain (Direct tier).
+  name: Product Management
+  description: The ability to design, price, launch and retire the card, loan and deposit products the issuer offers, and the terms that come with them.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L0
-  capability_tier: Direct
   owner_org_id: ORG-PRODUCT
   company_domain: Products
   company_subdomain: Credit Cards
   source: Business architecture repository
 
 - capability_id: CAP-PROD-01
-  name: Product Design & Configuration
+  name: Product Design
   description: Define product features, eligibility, and operating parameters.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Differentiating
   parent_capability_id: CAP-PROD
   owner_org_id: ORG-PRODUCT
-  company_domain: Products
   company_subdomain: Credit Cards
   source: Business architecture repository
 
 - capability_id: CAP-PROD-02
-  name: Pricing, Fee & APR Management
+  name: Product Pricing
   description: Set and maintain rate, fee, and pricing structures across products.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Differentiating
   parent_capability_id: CAP-PROD
   owner_org_id: ORG-PRODUCT
-  company_domain: Products
   company_subdomain: Credit Cards
   source: Business architecture repository
 
 - capability_id: CAP-PROD-03
-  name: Terms & Disclosure Management
+  name: Product Terms Management
   description: Author, version, and control cardholder agreements and disclosures.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Essential
   parent_capability_id: CAP-PROD
   owner_org_id: ORG-LEGAL
-  company_domain: Products
   company_subdomain: Credit Cards
   source: Business architecture repository
 
@@ -2351,57 +2311,63 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Differentiating
   parent_capability_id: CAP-PROD
   owner_org_id: ORG-PRODUCT
-  company_domain: Products
   company_subdomain: Credit Cards
   source: Business architecture repository
 
 - capability_id: CAP-PROD-05
-  name: Product Lifecycle & Retirement
+  name: Product Lifecycle Management
   description: Launch, amend, sunset, and migrate products through their lifecycle.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Essential
   parent_capability_id: CAP-PROD
   owner_org_id: ORG-PRODUCT
-  company_domain: Products
   company_subdomain: Credit Cards
   source: Business architecture repository
 
-- capability_id: CAP-RGOV
-  name: Risk Governance & Compliance Management
-  description: Risk Governance & Compliance Management. Level 0 enterprise capability domain (Direct tier).
+- capability_id: CAP-REWARD
+  name: Reward Management
+  description: "The ability to keep each account's rewards balance: earn, accrue, redeem and deliver what was redeemed."
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L0
-  capability_tier: Direct
+  owner_org_id: ORG-REWARDS
+  company_domain: Card Operations
+  company_subdomain: Rewards
+  source: Business architecture repository
+
+- capability_id: CAP-RGOV
+  name: Risk Management
+  description: The ability to set how much risk the enterprise will take, write the policy that holds it there, and track the issues, audits and model risk that test it.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L0
   owner_org_id: ORG-RISK
   company_domain: Cross-Functional Services
   company_subdomain: Risk & Compliance
   source: Business architecture repository
 
 - capability_id: CAP-RGOV-01
-  name: Risk Appetite & Policy Management
-  description: Define risk appetite and author and version enterprise policy.
+  name: Risk Appetite Management
+  description: Define the risk appetite and the limits that hold the enterprise to it.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Essential
   parent_capability_id: CAP-RGOV
   owner_org_id: ORG-RISK
-  company_domain: Cross-Functional Services
   company_subdomain: Risk & Compliance
   source: Business architecture repository
 
@@ -2413,91 +2379,79 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Essential
-  parent_capability_id: CAP-RGOV
+  parent_capability_id: CAP-COMP
   owner_org_id: ORG-COMPLIANCE
-  company_domain: Cross-Functional Services
   company_subdomain: Risk & Compliance
   source: Business architecture repository
 
 - capability_id: CAP-RGOV-03
-  name: Compliance Monitoring & Testing
+  name: Compliance Testing
   description: Test whether controls operate as designed and report the result.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Essential
-  parent_capability_id: CAP-RGOV
+  parent_capability_id: CAP-COMP
   owner_org_id: ORG-COMPLIANCE
-  company_domain: Cross-Functional Services
   company_subdomain: Risk & Compliance
   source: Business architecture repository
 
 - capability_id: CAP-RGOV-04
-  name: Issue & Remediation Management
+  name: Issue Management
   description: Track findings and issues to evidenced closure.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Essential
   parent_capability_id: CAP-RGOV
   owner_org_id: ORG-RISK
-  company_domain: Cross-Functional Services
   company_subdomain: Risk & Compliance
   source: Business architecture repository
 
 - capability_id: CAP-RGOV-05
-  name: Internal Audit & Examination Management
-  description: Coordinate internal audits and regulatory examinations.
+  name: Regulatory Examination Management
+  description: Coordinate regulatory examinations and the responses to what they find.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Essential
-  parent_capability_id: CAP-RGOV
+  parent_capability_id: CAP-COMP
   owner_org_id: ORG-AUDIT
-  company_domain: Cross-Functional Services
   company_subdomain: Risk & Compliance
   source: Business architecture repository
 
 - capability_id: CAP-RGOV-06
-  name: Complaint Oversight & UDAAP Management
+  name: Complaint Oversight
   description: Aggregate, analyze, and act on complaint signal for unfair practice risk.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Essential
-  parent_capability_id: CAP-RGOV
+  parent_capability_id: CAP-COMP
   owner_org_id: ORG-COMPLIANCE
-  company_domain: Cross-Functional Services
   company_subdomain: Risk & Compliance
   source: Business architecture repository
 
 - capability_id: CAP-RGOV-07
-  name: Financial Crimes & BSA/AML Compliance
+  name: Financial Crime Compliance
   description: Operate the KYC/CIP program, transaction monitoring, sanctions screening, and regulatory filing.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Essential
-  parent_capability_id: CAP-RGOV
+  parent_capability_id: CAP-COMP
   owner_org_id: ORG-COMPLIANCE
-  company_domain: Cross-Functional Services
   company_subdomain: Risk & Compliance
   source: Business architecture repository
 
@@ -2509,27 +2463,37 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Direct
   strategic_importance: Essential
   parent_capability_id: CAP-RGOV-07
   owner_org_id: ORG-FIN-CRIMES
-  company_domain: Cross-Functional Services
   company_subdomain: Risk & Compliance
   source: Business architecture repository
 
 - capability_id: CAP-RGOV-07-02
-  name: Transaction Monitoring & Suspicious Activity Reporting
-  description: Monitor activity for suspicious patterns, investigate alerts, and file reports.
+  name: Transaction Monitoring
+  description: Monitor account and transaction activity for suspicious patterns, and work the alerts.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Direct
   strategic_importance: Essential
   parent_capability_id: CAP-RGOV-07
   owner_org_id: ORG-FIN-CRIMES
-  company_domain: Cross-Functional Services
+  company_subdomain: Risk & Compliance
+  source: Business architecture repository
+
+- capability_id: CAP-RGOV-07-03
+  name: Suspicious Activity Reporting
+  description: Investigate escalated alerts, and decide and file suspicious activity reports on time.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L2
+  strategic_importance: Essential
+  parent_capability_id: CAP-RGOV-07
+  owner_org_id: ORG-FIN-CRIMES
   company_subdomain: Risk & Compliance
   source: Business architecture repository
 
@@ -2541,11 +2505,9 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Essential
   parent_capability_id: CAP-RGOV
   owner_org_id: ORG-RISK
-  company_domain: Cross-Functional Services
   company_subdomain: Risk & Compliance
   source: Business architecture repository
 
@@ -2557,57 +2519,78 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Essential
-  parent_capability_id: CAP-RGOV
+  parent_capability_id: CAP-COMP
   owner_org_id: ORG-COMPLIANCE
-  company_domain: Cross-Functional Services
   company_subdomain: Risk & Compliance
   source: Business architecture repository
 
-- capability_id: CAP-SEC
-  name: Information Security & Privacy
-  description: Information Security & Privacy. Level 0 enterprise capability domain (Enable tier).
+- capability_id: CAP-RGOV-10
+  name: Internal Audit
+  description: Independently test the enterprise's controls and governance, and report to the audit committee.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Essential
+  parent_capability_id: CAP-RGOV
+  owner_org_id: ORG-AUDIT
+  company_subdomain: Risk & Compliance
+  source: Business architecture repository
+
+- capability_id: CAP-RGOV-11
+  name: Policy Management
+  description: Author, approve, version and attest the enterprise's policies.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Essential
+  parent_capability_id: CAP-RGOV
+  owner_org_id: ORG-RISK
+  company_subdomain: Risk & Compliance
+  source: Business architecture repository
+
+- capability_id: CAP-SEC
+  name: Information Security Management
+  description: The ability to protect the enterprise's information and systems, detect and respond to threats, and keep customers' privacy.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Technology
+  abstraction_level: Conceptual
   capability_level: L0
-  capability_tier: Enable
   owner_org_id: ORG-INFOSEC
   company_domain: Cross-Functional Services
   company_subdomain: InfoSec
   source: Business architecture repository
 
 - capability_id: CAP-SEC-01
-  name: Identity & Access Management
+  name: Access Management
   description: Govern who can access what, and evidence it.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-SEC
   owner_org_id: ORG-INFOSEC
-  company_domain: Cross-Functional Services
   company_subdomain: InfoSec
   source: Business architecture repository
 
 - capability_id: CAP-SEC-02
-  name: Threat Detection & Response
+  name: Threat Management
   description: Detect and respond to security events.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-SEC
   owner_org_id: ORG-INFOSEC
-  company_domain: Cross-Functional Services
   company_subdomain: InfoSec
   source: Business architecture repository
 
@@ -2616,14 +2599,12 @@
   description: Continuous monitoring of networks and systems for adverse events.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-SEC-02
   owner_org_id: ORG-INFOSEC
-  company_domain: Cross-Functional Services
   company_subdomain: InfoSec
   source: Business architecture repository
 
@@ -2632,30 +2613,26 @@
   description: Manage detected security events through containment and recovery.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-SEC-02
   owner_org_id: ORG-INFOSEC
-  company_domain: Cross-Functional Services
   company_subdomain: InfoSec
   source: Business architecture repository
 
 - capability_id: CAP-SEC-03
-  name: Vulnerability & Patch Management
+  name: Vulnerability Management
   description: Find and remediate technical exposure.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-SEC
   owner_org_id: ORG-INFOSEC
-  company_domain: Cross-Functional Services
   company_subdomain: InfoSec
   source: Business architecture repository
 
@@ -2664,46 +2641,40 @@
   description: Find and risk-rate vulnerabilities across the estate.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-SEC-03
   owner_org_id: ORG-INFOSEC
-  company_domain: Cross-Functional Services
   company_subdomain: InfoSec
   source: Business architecture repository
 
 - capability_id: CAP-SEC-03-02
-  name: Patch & Software Maintenance
+  name: Patch Management
   description: Remediate through managed patching within severity service levels.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-SEC-03
   owner_org_id: ORG-INFOSEC
-  company_domain: Cross-Functional Services
   company_subdomain: InfoSec
   source: Business architecture repository
 
 - capability_id: CAP-SEC-04
-  name: Data Protection & Cryptography
-  description: Protect data at rest and in transit, and manage keys and cardholder data scope.
+  name: Data Protection
+  description: Protect data at rest and in transit, and keep cardholder data in scope.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-SEC
   owner_org_id: ORG-INFOSEC
-  company_domain: Cross-Functional Services
   company_subdomain: InfoSec
   source: Business architecture repository
 
@@ -2712,14 +2683,12 @@
   description: Protect stored data with encryption and key management to policy.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-SEC-04
   owner_org_id: ORG-INFOSEC
-  company_domain: Cross-Functional Services
   company_subdomain: InfoSec
   source: Business architecture repository
 
@@ -2728,14 +2697,26 @@
   description: Protect data moving between systems and parties.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-SEC-04
   owner_org_id: ORG-INFOSEC
-  company_domain: Cross-Functional Services
+  company_subdomain: InfoSec
+  source: Business architecture repository
+
+- capability_id: CAP-SEC-04-03
+  name: Cryptographic Key Management
+  description: Generate, store, rotate and retire the cryptographic keys that protect cardholder data.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Technology
+  abstraction_level: Conceptual
+  capability_level: L2
+  strategic_importance: Essential
+  parent_capability_id: CAP-SEC-04
+  owner_org_id: ORG-INFOSEC
   company_subdomain: InfoSec
   source: Business architecture repository
 
@@ -2744,44 +2725,123 @@
   description: Operate privacy obligations including consumer rights requests.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-SEC
   owner_org_id: ORG-PRIVACY
-  company_domain: Cross-Functional Services
+  company_subdomain: InfoSec
+  source: Business architecture repository
+
+- capability_id: CAP-SEC-06
+  name: Cyber Risk Management
+  description: Identify, assess and treat cybersecurity risk to the appetite the board has set.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Technology
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Essential
+  parent_capability_id: CAP-SEC
+  owner_org_id: ORG-INFOSEC
+  company_subdomain: InfoSec
+  source: Business architecture repository
+
+- capability_id: CAP-SEC-07
+  name: Security Awareness
+  description: Train the workforce to recognize and report threats, and test that the training holds.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Technology
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Essential
+  parent_capability_id: CAP-SEC
+  owner_org_id: ORG-INFOSEC
+  company_subdomain: InfoSec
+  source: Business architecture repository
+
+- capability_id: CAP-SEC-08
+  name: Platform Security
+  description: Harden and maintain the configuration of hardware, software and services to the security baseline.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Technology
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Essential
+  parent_capability_id: CAP-SEC
+  owner_org_id: ORG-INFOSEC
+  company_subdomain: InfoSec
+  source: Business architecture repository
+
+- capability_id: CAP-SEC-09
+  name: Network Security
+  description: Protect networks and environments from unauthorized access and use, and keep them resilient.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Technology
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Essential
+  parent_capability_id: CAP-SEC
+  owner_org_id: ORG-INFOSEC
+  company_subdomain: InfoSec
+  source: Business architecture repository
+
+- capability_id: CAP-SEC-10
+  name: Cyber Incident Recovery
+  description: Restore systems and data affected by a cybersecurity incident, and confirm their integrity.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Technology
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Essential
+  parent_capability_id: CAP-SEC
+  owner_org_id: ORG-INFOSEC
+  company_subdomain: InfoSec
+  source: Business architecture repository
+
+- capability_id: CAP-SEC-11
+  name: Security Assessment
+  description: Test controls through assessments, penetration tests and exercises, and act on what they find.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Technology
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Essential
+  parent_capability_id: CAP-SEC
+  owner_org_id: ORG-INFOSEC
   company_subdomain: InfoSec
   source: Business architecture repository
 
 - capability_id: CAP-SERV
-  name: Customer Servicing & Care
-  description: Customer Servicing & Care. Level 0 enterprise capability domain (Core tier).
+  name: Customer Management
+  description: "The ability to know the customer and serve them in every channel: contact, self-service, correspondence, complaints and retention."
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L0
-  capability_tier: Core
   owner_org_id: ORG-SERVICING
   company_domain: Servicing
   company_subdomain: Live Agent Customer Service
   source: Business architecture repository
 
 - capability_id: CAP-SERV-01
-  name: Contact Handling & Routing
+  name: Customer Contact Management
   description: Receive and route contacts across voice, chat, and messaging.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-SERV
   owner_org_id: ORG-SERVICING
-  company_domain: Servicing
   company_subdomain: Live Agent Customer Service
   source: Business architecture repository
 
@@ -2793,11 +2853,9 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-SERV-01
   owner_org_id: ORG-SERVICING
-  company_domain: Servicing
   company_subdomain: Live Agent Customer Service
   source: Business architecture repository
 
@@ -2809,25 +2867,22 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-SERV-01
   owner_org_id: ORG-SERVICING
-  company_domain: Servicing
   company_subdomain: Live Agent Customer Service
   source: Business architecture repository
 
 - capability_id: CAP-SERV-02
-  name: Account Maintenance & Servicing Requests
+  name: Account Maintenance
   description: Execute cardholder-requested account changes.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
-  parent_capability_id: CAP-SERV
+  parent_capability_id: CAP-ACCT
   owner_org_id: ORG-SERVICING
   company_domain: Servicing
   company_subdomain: Live Agent Customer Service
@@ -2841,11 +2896,9 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Commodity
   parent_capability_id: CAP-SERV-02
   owner_org_id: ORG-SERVICING
-  company_domain: Servicing
   company_subdomain: Live Agent Customer Service
   source: Business architecture repository
 
@@ -2857,11 +2910,9 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-SERV-02
   owner_org_id: ORG-SERVICING
-  company_domain: Servicing
   company_subdomain: Live Agent Customer Service
   source: Business architecture repository
 
@@ -2873,11 +2924,9 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-SERV-02
   owner_org_id: ORG-SERVICING
-  company_domain: Servicing
   company_subdomain: Live Agent Customer Service
   source: Business architecture repository
 
@@ -2889,73 +2938,64 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-SERV
   owner_org_id: ORG-DIGITAL
-  company_domain: Servicing
   company_subdomain: Live Agent Customer Service
   source: Business architecture repository
 
 - capability_id: CAP-SERV-04
-  name: Correspondence & Notification Management
+  name: Correspondence Management
   description: Generate and deliver required and elective communications.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-SERV
   owner_org_id: ORG-OPS
-  company_domain: Servicing
   company_subdomain: Live Agent Customer Service
   source: Business architecture repository
 
 - capability_id: CAP-SERV-05
-  name: Complaint Capture & Resolution
+  name: Complaint Management
   description: Capture, classify, resolve, and evidence complaints.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-SERV
   owner_org_id: ORG-SERVICING
-  company_domain: Servicing
   company_subdomain: Live Agent Customer Service
   source: Business architecture repository
 
 - capability_id: CAP-SERV-06
-  name: Servicing Knowledge & Agent Enablement
+  name: Servicing Knowledge Management
   description: Equip agents with current, compliant guidance.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-SERV
   owner_org_id: ORG-SERVICING
-  company_domain: Servicing
   company_subdomain: Live Agent Customer Service
   source: Business architecture repository
 
 - capability_id: CAP-SERV-07
-  name: Hardship & Payment Assistance
+  name: Hardship Program Management
   description: Operate hardship, forbearance, and payment assistance programs.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
-  parent_capability_id: CAP-SERV
+  parent_capability_id: CAP-ACCT
   owner_org_id: ORG-SERVICING
   company_domain: Servicing
   company_subdomain: Live Agent Customer Service
@@ -2969,73 +3009,94 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-SERV
   owner_org_id: ORG-SERVICING
-  company_domain: Servicing
   company_subdomain: Live Agent Customer Service
   source: Business architecture repository
 
 - capability_id: CAP-SERV-09
-  name: Retention, Product Change & Account Closure
-  description: Keep customers who ask to leave, move accounts between products, and close accounts with balances, rewards and notices settled.
+  name: Customer Retention
+  description: Keep customers who ask to close their accounts, with the offers policy allows.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-SERV
+  owner_org_id: ORG-SERVICING
+  company_subdomain: Live Agent Customer Service
+  source: Business architecture repository
+
+- capability_id: CAP-SERV-10
+  name: Account Product Change
+  description: Move an account to another product, up or down, with its balances, rewards and notices carried over.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Essential
+  parent_capability_id: CAP-ACCT
+  owner_org_id: ORG-SERVICING
+  company_domain: Servicing
+  company_subdomain: Live Agent Customer Service
+  source: Business architecture repository
+
+- capability_id: CAP-SERV-11
+  name: Account Closure
+  description: Close an account and settle its final balance, rewards and notices.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Essential
+  parent_capability_id: CAP-ACCT
   owner_org_id: ORG-SERVICING
   company_domain: Servicing
   company_subdomain: Live Agent Customer Service
   source: Business architecture repository
 
 - capability_id: CAP-STRAT
-  name: Enterprise Strategy & Planning
-  description: Enterprise Strategy & Planning. Level 0 enterprise capability domain (Direct tier).
+  name: Strategy Management
+  description: "The ability to set the enterprise's direction: where it competes, where capital and change capacity go, and how performance is judged."
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L0
-  capability_tier: Direct
   owner_org_id: ORG-STRATEGY
   company_domain: Cross-Functional Services
   company_subdomain: Strategy
   source: Business architecture repository
 
 - capability_id: CAP-STRAT-01
-  name: Market & Competitive Analysis
+  name: Market Analysis
   description: Understand market, competitor, and portfolio economics to inform strategy.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Differentiating
   parent_capability_id: CAP-STRAT
   owner_org_id: ORG-STRATEGY
-  company_domain: Cross-Functional Services
   company_subdomain: Strategy
   source: Business architecture repository
 
 - capability_id: CAP-STRAT-02
-  name: Portfolio Strategy & Investment Planning
+  name: Investment Planning
   description: Decide which portfolios and programs receive capital and change capacity.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Differentiating
   parent_capability_id: CAP-STRAT
   owner_org_id: ORG-STRATEGY
-  company_domain: Cross-Functional Services
   company_subdomain: Strategy
   source: Business architecture repository
 
@@ -3047,89 +3108,78 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Essential
   parent_capability_id: CAP-STRAT
   owner_org_id: ORG-FINANCE
-  company_domain: Cross-Functional Services
   company_subdomain: Strategy
   source: Business architecture repository
 
 - capability_id: CAP-STRAT-04
-  name: Enterprise Architecture & Change Portfolio
+  name: Enterprise Architecture Management
   description: Govern the shape of the estate and the pipeline of change.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Essential
   parent_capability_id: CAP-STRAT
   owner_org_id: ORG-EA
-  company_domain: Cross-Functional Services
   company_subdomain: Strategy
   source: Business architecture repository
 
 - capability_id: CAP-STRAT-05
-  name: Merger, Acquisition & Portfolio Transaction
-  description: Evaluate and integrate acquired portfolios and servicing books.
+  name: Portfolio Transaction Management
+  description: Evaluate, buy, sell and integrate card portfolios, servicing books and whole businesses.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Direct
   strategic_importance: Differentiating
   parent_capability_id: CAP-STRAT
   owner_org_id: ORG-STRATEGY
-  company_domain: Cross-Functional Services
   company_subdomain: Strategy
   source: Business architecture repository
 
 - capability_id: CAP-TECH
-  name: Technology & Platform Operations
-  description: Technology & Platform Operations. Level 0 enterprise capability domain (Enable tier).
+  name: Technology Management
+  description: The ability to build, run, change and support the technology estate to the service levels the business needs.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L0
-  capability_tier: Enable
   owner_org_id: ORG-TECH
   company_domain: Technology
   company_subdomain: Core Platform
   source: Business architecture repository
 
 - capability_id: CAP-TECH-01
-  name: Solution Delivery & Engineering
+  name: Solution Delivery
   description: Build and change software.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-TECH
   owner_org_id: ORG-TECH
-  company_domain: Technology
   company_subdomain: Core Platform
   source: Business architecture repository
 
 - capability_id: CAP-TECH-01-01
-  name: Software Development & Management
+  name: Software Development
   description: Design, build, and maintain application software through its lifecycle.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-TECH-01
   owner_org_id: ORG-TECH
-  company_domain: Technology
   company_subdomain: Core Platform
   source: Business architecture repository
 
@@ -3138,78 +3188,68 @@
   description: "Integrate security practice into the development lifecycle: scanning, secrets, dependency hygiene."
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-TECH-01
   owner_org_id: ORG-TECH
-  company_domain: Technology
   company_subdomain: Core Platform
   source: Business architecture repository
 
 - capability_id: CAP-TECH-02
-  name: Platform & Infrastructure Operations
+  name: Infrastructure Management
   description: Run the technology estate.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-TECH
   owner_org_id: ORG-TECH
-  company_domain: Technology
   company_subdomain: Core Platform
   source: Business architecture repository
 
 - capability_id: CAP-TECH-02-01
-  name: Infrastructure & Platform Management
+  name: Platform Management
   description: Provision and operate compute, storage, network, and platform services.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-TECH-02
   owner_org_id: ORG-TECH
-  company_domain: Technology
   company_subdomain: Core Platform
   source: Business architecture repository
 
 - capability_id: CAP-TECH-02-02
-  name: Capacity & Performance Management
+  name: Capacity Management
   description: Ensure services meet demand and performance targets at acceptable cost.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-TECH-02
   owner_org_id: ORG-TECH
-  company_domain: Technology
   company_subdomain: Core Platform
   source: Business architecture repository
 
 - capability_id: CAP-TECH-03
-  name: Service Management & Incident Response
+  name: Technology Service Support
   description: Detect, triage, and resolve service incidents.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-TECH
   owner_org_id: ORG-TECH
-  company_domain: Technology
   company_subdomain: Core Platform
   source: Business architecture repository
 
@@ -3218,14 +3258,12 @@
   description: "Single point of contact for users: intake, triage, and communication."
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-TECH-03
   owner_org_id: ORG-TECH
-  company_domain: Technology
   company_subdomain: Core Platform
   source: Business architecture repository
 
@@ -3234,14 +3272,12 @@
   description: Restore normal service after an unplanned interruption, fast and visibly.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-TECH-03
   owner_org_id: ORG-TECH
-  company_domain: Technology
   company_subdomain: Core Platform
   source: Business architecture repository
 
@@ -3250,30 +3286,26 @@
   description: Find and remove the causes of recurring incidents.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-TECH-03
   owner_org_id: ORG-TECH
-  company_domain: Technology
   company_subdomain: Core Platform
   source: Business architecture repository
 
 - capability_id: CAP-TECH-04
-  name: Release & Change Management
+  name: Technology Change Management
   description: Move change into production safely.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-TECH
   owner_org_id: ORG-TECH
-  company_domain: Technology
   company_subdomain: Core Platform
   source: Business architecture repository
 
@@ -3282,14 +3314,12 @@
   description: Authorize change with risk assessed and rollback ready.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-TECH-04
   owner_org_id: ORG-TECH
-  company_domain: Technology
   company_subdomain: Core Platform
   source: Business architecture repository
 
@@ -3298,14 +3328,12 @@
   description: Package changes into releases the business can absorb.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-TECH-04
   owner_org_id: ORG-TECH
-  company_domain: Technology
   company_subdomain: Core Platform
   source: Business architecture repository
 
@@ -3314,62 +3342,54 @@
   description: Move release components into production environments.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-TECH-04
   owner_org_id: ORG-TECH
-  company_domain: Technology
   company_subdomain: Core Platform
   source: Business architecture repository
 
 - capability_id: CAP-TECH-05
-  name: Business Continuity & Disaster Recovery
+  name: Service Continuity Management
   description: Recover the business to committed objectives.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-TECH
   owner_org_id: ORG-TECH
-  company_domain: Technology
   company_subdomain: Core Platform
   source: Business architecture repository
 
 - capability_id: CAP-TECH-06
-  name: Enterprise Integration & API Management
+  name: Enterprise Integration Management
   description: Operate the integration and API estate.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-TECH
   owner_org_id: ORG-TECH
-  company_domain: Technology
   company_subdomain: Core Platform
   source: Business architecture repository
 
 - capability_id: CAP-TECH-07
-  name: End-User Computing & Workplace Technology
+  name: Workplace Technology Management
   description: Equip and support the workforce with workplace technology.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Commodity
   parent_capability_id: CAP-TECH
   owner_org_id: ORG-TECH
-  company_domain: Technology
   company_subdomain: Core Platform
   source: Business architecture repository
 
@@ -3378,14 +3398,12 @@
   description: Track hardware and software assets through their lifecycle and cost.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Enable
   strategic_importance: Commodity
   parent_capability_id: CAP-TECH-07
   owner_org_id: ORG-TECH
-  company_domain: Technology
   company_subdomain: Core Platform
   source: Business architecture repository
 
@@ -3394,76 +3412,151 @@
   description: Fulfill standard requests through defined, often automated, paths.
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Enable
   strategic_importance: Commodity
   parent_capability_id: CAP-TECH-07
   owner_org_id: ORG-TECH
-  company_domain: Technology
   company_subdomain: Core Platform
   source: Business architecture repository
 
 - capability_id: CAP-TECH-08
-  name: Quality Engineering & Testing
+  name: Quality Engineering
   description: "Prove that a change does what it claims before and after it reaches production: test strategy, automation, performance, acceptance, defects, and release certification."
   status: Proposed
   togaf_layer: Business
-  architecture_domain: Business
+  architecture_domain: Technology
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-TECH
   owner_org_id: ORG-QE
-  company_domain: Technology
+  company_subdomain: Core Platform
+  source: Business architecture repository
+
+- capability_id: CAP-TECH-09
+  name: Service Configuration Management
+  description: Keep an accurate record of the services, the configuration items they run on, and how they depend on each other.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Technology
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Commodity
+  parent_capability_id: CAP-TECH
+  owner_org_id: ORG-TECH
+  company_subdomain: Core Platform
+  source: Business architecture repository
+
+- capability_id: CAP-TECH-10
+  name: Technology Event Management
+  description: Watch services and infrastructure, and act on the events that matter before users notice.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Technology
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Commodity
+  parent_capability_id: CAP-TECH
+  owner_org_id: ORG-TECH
+  company_subdomain: Core Platform
+  source: Business architecture repository
+
+- capability_id: CAP-TECH-11
+  name: Availability Management
+  description: Design and run services to the availability the business has agreed, and show that they meet it.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Technology
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Commodity
+  parent_capability_id: CAP-TECH
+  owner_org_id: ORG-TECH
+  company_subdomain: Core Platform
+  source: Business architecture repository
+
+- capability_id: CAP-TECH-12
+  name: Technology Service Level Management
+  description: Agree service levels with the business for each technology service, and report against them.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Technology
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Commodity
+  parent_capability_id: CAP-TECH
+  owner_org_id: ORG-TECH
+  company_subdomain: Core Platform
+  source: Business architecture repository
+
+- capability_id: CAP-TECH-13
+  name: Service Catalog Management
+  description: Publish the technology services the business can order, and what each one includes.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Technology
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Commodity
+  parent_capability_id: CAP-TECH
+  owner_org_id: ORG-TECH
+  company_subdomain: Core Platform
+  source: Business architecture repository
+
+- capability_id: CAP-TECH-14
+  name: Technology Financial Management
+  description: Budget, account for and charge back the cost of technology services.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Technology
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Commodity
+  parent_capability_id: CAP-TECH
+  owner_org_id: ORG-TECH
   company_subdomain: Core Platform
   source: Business architecture repository
 
 - capability_id: CAP-TPRM
-  name: Third-Party & Vendor Management
-  description: Third-Party & Vendor Management. Level 0 enterprise capability domain (Enable tier).
+  name: Vendor Management
+  description: The ability to choose, contract, monitor and exit the suppliers the enterprise depends on.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L0
-  capability_tier: Enable
   owner_org_id: ORG-VENDORMGMT
   company_domain: Cross-Functional Services
   company_subdomain: Vendor Management
   source: Business architecture repository
 
 - capability_id: CAP-TPRM-01
-  name: Vendor Sourcing & Due Diligence
+  name: Vendor Due Diligence
   description: Select and diligence suppliers.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-TPRM
   owner_org_id: ORG-VENDORMGMT
-  company_domain: Cross-Functional Services
   company_subdomain: Vendor Management
   source: Business architecture repository
 
 - capability_id: CAP-TPRM-02
-  name: Contract & SLA Management
+  name: Vendor Contract Management
   description: Contract suppliers and hold them to commitments.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-TPRM
   owner_org_id: ORG-VENDORMGMT
-  company_domain: Cross-Functional Services
   company_subdomain: Vendor Management
   source: Business architecture repository
 
@@ -3475,11 +3568,9 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-TPRM
   owner_org_id: ORG-VENDORMGMT
-  company_domain: Cross-Functional Services
   company_subdomain: Vendor Management
   source: Business architecture repository
 
@@ -3491,11 +3582,9 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-TPRM-03
   owner_org_id: ORG-VENDORMGMT
-  company_domain: Cross-Functional Services
   company_subdomain: Vendor Management
   source: Business architecture repository
 
@@ -3507,121 +3596,106 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L2
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-TPRM-03
   owner_org_id: ORG-VENDORMGMT
-  company_domain: Cross-Functional Services
   company_subdomain: Vendor Management
   source: Business architecture repository
 
 - capability_id: CAP-TPRM-04
-  name: Vendor Exit & Continuity Planning
+  name: Vendor Exit Planning
   description: Maintain exit and continuity plans for critical suppliers.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Enable
   strategic_importance: Essential
   parent_capability_id: CAP-TPRM
   owner_org_id: ORG-VENDORMGMT
-  company_domain: Cross-Functional Services
   company_subdomain: Vendor Management
   source: Business architecture repository
 
 - capability_id: CAP-TPS
-  name: Third-Party Servicing Delivery
-  description: Third-Party Servicing Delivery. Level 0 enterprise capability domain (Core tier).
+  name: Client Program Management
+  description: "The ability to run card programs for servicing clients: set them up, convert portfolios on and off, report to and bill the client, support its oversight and deliver the change it asks for."
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L0
-  capability_tier: Core
   owner_org_id: ORG-TPS
   company_domain: Cross-Functional Services
   company_subdomain: Client Services
   source: Business architecture repository
 
 - capability_id: CAP-TPS-01
-  name: Client Program Configuration & Setup
+  name: Client Program Setup
   description: Configure platform, product, and treatment for a client program.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-TPS
   owner_org_id: ORG-TPS
-  company_domain: Cross-Functional Services
   company_subdomain: Client Services
   source: Business architecture repository
 
 - capability_id: CAP-TPS-02
-  name: Portfolio Conversion & Deconversion
+  name: Portfolio Conversion
   description: Convert client portfolios onto and off the servicing platform.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-TPS
   owner_org_id: ORG-TPS
-  company_domain: Cross-Functional Services
   company_subdomain: Client Services
   source: Business architecture repository
 
 - capability_id: CAP-TPS-03
-  name: Client Reporting & Data Exchange
+  name: Client Reporting
   description: Deliver contracted reporting and data feeds to clients.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-TPS
   owner_org_id: ORG-TPS
-  company_domain: Cross-Functional Services
   company_subdomain: Client Services
   source: Business architecture repository
 
 - capability_id: CAP-TPS-04
-  name: Client Billing & Revenue Management
+  name: Client Billing
   description: Bill servicing fees and manage revenue recognition.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-TPS
   owner_org_id: ORG-FINANCE
-  company_domain: Cross-Functional Services
   company_subdomain: Client Services
   source: Business architecture repository
 
 - capability_id: CAP-TPS-05
-  name: Client Audit & Oversight Support
+  name: Client Oversight Support
   description: Support client and client-regulator oversight activity.
   status: Proposed
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Essential
   parent_capability_id: CAP-TPS
   owner_org_id: ORG-TPS
-  company_domain: Cross-Functional Services
   company_subdomain: Client Services
   source: Business architecture repository
 
@@ -3633,10 +3707,8 @@
   architecture_domain: Business
   abstraction_level: Conceptual
   capability_level: L1
-  capability_tier: Core
   strategic_importance: Differentiating
   parent_capability_id: CAP-TPS
   owner_org_id: ORG-TPS
-  company_domain: Cross-Functional Services
   company_subdomain: Client Services
   source: Business architecture repository

@@ -1,0 +1,127 @@
+# Halbrook's data assets, each with the system that masters it in the target.
+#
+# Each is the store; the business object it holds takes the plain name
+# (`10_MODEL/business_objects/`), so Material is the thing and Material master
+# data is where it is kept.
+
+- data_asset_id: DA-MATERIAL
+  name: Material master data
+  description: >
+    Parts, assemblies and finished pumps, valves and actuators, with their
+    plant data.
+  status: Active
+  togaf_layer: Data
+  architecture_domain: Data
+  abstraction_level: Logical
+  company_domain: Analytics
+  data_owner_org_id: ORG-DATA
+  source_of_truth: SYS-MDG
+  classification: Confidential
+  pii_flag: "No"
+
+- data_asset_id: DA-CUSTOMER
+  name: Customer master data
+  description: >
+    Distributors, OEMs and end customers, with their sold-to and ship-to
+    parties.
+  status: Active
+  togaf_layer: Data
+  architecture_domain: Data
+  abstraction_level: Logical
+  company_domain: Sales
+  data_owner_org_id: ORG-SALES
+  source_of_truth: SYS-MDG
+  classification: Confidential
+  pii_flag: "Yes"
+
+- data_asset_id: DA-SALES-ORDER
+  name: Sales order data
+  description: >
+    An order from a distributor or a customer, through delivery and billing.
+  status: Active
+  togaf_layer: Data
+  architecture_domain: Data
+  abstraction_level: Logical
+  company_domain: Sales
+  data_owner_org_id: ORG-SALES
+  source_of_truth: SYS-S4HANA
+  classification: Confidential
+  pii_flag: "No"
+
+- data_asset_id: DA-BOM
+  name: Bill of materials data
+  description: What a product is made of, engineering and manufacturing.
+  status: Active
+  togaf_layer: Data
+  architecture_domain: Data
+  abstraction_level: Logical
+  company_domain: Engineering
+  data_owner_org_id: ORG-ENGINEERING
+  source_of_truth: SYS-PLM
+  classification: Confidential
+  pii_flag: "No"
+
+- data_asset_id: DA-PRODUCTION-ORDER
+  name: Production order data
+  description: What a plant makes, when, on which line.
+  status: Active
+  togaf_layer: Data
+  architecture_domain: Data
+  abstraction_level: Logical
+  company_domain: Manufacturing
+  data_owner_org_id: ORG-OPERATIONS
+  source_of_truth: SYS-S4HANA
+  classification: Internal
+  pii_flag: "No"
+
+- data_asset_id: DA-INVOICE
+  name: Invoice data
+  description: What a customer is billed, with its tax.
+  status: Active
+  togaf_layer: Data
+  architecture_domain: Data
+  abstraction_level: Logical
+  company_domain: Finance
+  data_owner_org_id: ORG-FINANCE
+  source_of_truth: SYS-S4HANA
+  classification: Confidential
+  pii_flag: "No"
+
+- data_asset_id: DA-WARRANTY-CLAIM
+  name: Warranty claim data
+  description: A claim against a failed unit, with its inspection and settlement.
+  status: Active
+  togaf_layer: Data
+  architecture_domain: Data
+  abstraction_level: Logical
+  company_domain: Service
+  data_owner_org_id: ORG-SERVICE
+  source_of_truth: SYS-BTP-WARRANTY
+  classification: Confidential
+  pii_flag: "No"
+
+- data_asset_id: DA-TELEMETRY
+  name: Pump telemetry
+  description: A connected pump's readings over time.
+  status: Active
+  togaf_layer: Data
+  architecture_domain: Data
+  abstraction_level: Logical
+  company_domain: Service
+  data_owner_org_id: ORG-SERVICE
+  source_of_truth: SYS-TELEMETRY
+  classification: Internal
+  pii_flag: "No"
+
+- data_asset_id: DA-EMPLOYEE
+  name: Employee master data
+  description: A person employed, with organization and pay data.
+  status: Active
+  togaf_layer: Data
+  architecture_domain: Data
+  abstraction_level: Logical
+  company_domain: Enterprise
+  data_owner_org_id: ORG-PEOPLE
+  source_of_truth: SYS-SUCCESSFACTORS
+  classification: Restricted
+  pii_flag: "Yes"

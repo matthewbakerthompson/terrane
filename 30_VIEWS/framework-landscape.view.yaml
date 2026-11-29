@@ -7,10 +7,9 @@ up: frameworks
 description: >
   The capabilities placed in one framework, laid out in the framework's own
   terms: BIAN's business areas and domains, ITIL's groups of practices, the
-  CRI Profile's functions. It is drawn for every framework something is
-  placed in, including one an organization adds. A capability placed twice
-  in one framework is drawn at its first placement, and its details list
-  every one.
+  CRI Profile's functions, with what nothing is placed in shown as a gap.
+  It is drawn for every framework something is placed in, an organization's
+  own included; a capability placed twice is drawn at its first placement.
 layout: LR
 node_label: name
 renderers: [mermaid]
@@ -37,7 +36,11 @@ scope:
 edges: []
 
 style:
-  color_by: capability_tier
+  color_by: strategic_importance
+  # Drawn from the framework's outline when it has one: every box of it in
+  # the framework's order, the empty ones as gaps. One without an outline
+  # is drawn from the paths placed in it.
+  outline: "{framework}"
 
 limits:
   max_nodes: 200

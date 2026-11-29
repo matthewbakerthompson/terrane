@@ -11,6 +11,8 @@ AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor=
 Boundary(b_Data_Asset, "Data Asset") {
   SystemDb(DA_AUTH_LOG, "Authorization log", "Every authorization request and response, with the decision, the reason and whether stand-in answered.", $tags="data_assets")
   ' aac DA_AUTH_LOG: company_domain=""
+  SystemDb(DA_CAMPAIGN, "Campaign plan and response history", "Each campaign's offer, audience selection criteria, channels, drop dates and creative versions, with the contacts made and the responses, applications and bookings it produced. Marketing runs campaigns from it; Analytics measures them and Fair Lending reviews the selection criteria.", $tags="data_assets")
+  ' aac DA_CAMPAIGN: company_domain="Marketing"
   SystemDb(DA_CARD_ACCOUNT, "Card account master", "Account, balance, limit and status records for every card account.", $tags="data_assets")
   ' aac DA_CARD_ACCOUNT: company_domain="Card Issuing"
   SystemDb(DA_CARDSVC_OPERATIONAL, "Card Servicing operational data", "Operational records held by Card Servicing.", $tags="data_assets")
@@ -23,12 +25,26 @@ Boundary(b_Data_Asset, "Data Asset") {
   ' aac DA_COLLECT_ACT: company_domain=""
   SystemDb(DA_COLLECT_OPERATIONAL, "Collections Workspace operational data", "Operational records held by Collections Workspace.", $tags="data_assets")
   ' aac DA_COLLECT_OPERATIONAL: company_domain="Collections"
+  SystemDb(DA_COMPLAINT_REGISTER, "Complaint register", "Every complaint from any channel, from calls and letters to the CFPB portal and regulator referrals, with its category, product, root cause, response and timeliness. Compliance relies on it to spot unfair, deceptive or abusive practice trends and to answer regulators.", $tags="data_assets")
+  ' aac DA_COMPLAINT_REGISTER: company_domain="Servicing"
+  SystemDb(DA_CMDB, "Configuration management database", "Hardware, software and cloud resources and the services they make up, each with its owner, the person an endpoint is assigned to, its environment, relationships and lifecycle dates. Incident, change, vulnerability and technology cost management all key off it.", $tags="data_assets")
+  ' aac DA_CMDB: company_domain="Enterprise Platform"
+  SystemDb(DA_CONTRACT_REPOSITORY, "Contract and agreement repository", "Every version of the issuer's consumer agreements, from the cardholder agreement to the loan contract forms, and the executed vendor, partner and servicing-client contracts, with signatories, effective dates and amendments. Legal relies on it to show which terms were in force when.", $tags="data_assets")
+  ' aac DA_CONTRACT_REPOSITORY: company_domain="Enterprise Platform"
+  SystemDb(DA_STRATEGY_PLAN, "Corporate strategy and plan register", "The enterprise's approved goals, chosen markets, strategic initiatives and the courses of action committed to them, with the targets each is measured against. Corporate Strategy keeps it; Enterprise Architecture and Finance trace roadmap and investment decisions back to it.", $tags="data_assets")
+  ' aac DA_STRATEGY_PLAN: company_domain="Enterprise Platform"
   SystemDb(DA_APPLICATION, "Credit application record", "Application content, identity evidence, and decision inputs, including bureau pulls.", $tags="data_assets")
   ' aac DA_APPLICATION: company_domain=""
   SystemDb(DA_BUREAU_FILE, "Credit bureau furnishing file", "Monthly tradeline furnishing extract and consumer-dispute responses.", $tags="data_assets")
   ' aac DA_BUREAU_FILE: company_domain=""
   SystemDb(DA_CUST360_CURATED, "Customer 360 curated dataset", "Curated, governed dataset produced by Customer 360.", $tags="data_assets")
   ' aac DA_CUST360_CURATED: company_domain="Data and Analytics"
+  SystemDb(DA_CORRESPONDENCE_ARCHIVE, "Customer correspondence archive", "Every letter, notice, email and secure message sent to a customer, as rendered and delivered, from adverse action and change-in-terms notices to payment reminders, with the template version, channel and delivery or return status. Servicing and Compliance rely on it to prove that a required notice went out on time.", $tags="data_assets")
+  ' aac DA_CORRESPONDENCE_ARCHIVE: company_domain="Enterprise Platform"
+  SystemDb(DA_CREDIT_PROFILE, "Customer credit profile", "For each customer, the bureau attributes and scores from the periodic account-review refreshes, and the risk grade each line increase, line decrease or account-review decision used, with their history over time. The internal behavior scores themselves are kept in the model feature store and read from there. Credit Risk relies on it for line management, account review and portfolio monitoring.", $tags="data_assets")
+  ' aac DA_CREDIT_PROFILE: company_domain="Data and Analytics"
+  SystemDb(DA_CUSTOMER_CONSENT, "Customer privacy choice record", "Each customer's privacy notice deliveries, the consents given and the opt-outs from affiliate and third-party sharing and from marketing calls, texts and email, with the date, channel and notice version behind each. The Privacy Office owns it; Marketing, servicing and outbound contact must check it before every contact or share.", $tags="data_assets")
+  ' aac DA_CUSTOMER_CONSENT: company_domain="Servicing"
   SystemDb(DA_CUSTOMER_PROFILE, "Customer profile", "Contact details, preferences and servicing history.", $tags="data_assets")
   ' aac DA_CUSTOMER_PROFILE: company_domain="Servicing"
   SystemDb(DA_DEALER, "Dealer master and agreement", "Dealer identity, licensing, ownership, program terms, reserve rules and performance history.", $tags="data_assets")
@@ -39,12 +55,24 @@ Boundary(b_Data_Asset, "Data Asset") {
   ' aac DA_DISPUTE_CASE: company_domain=""
   SystemDb(DA_DISPUTES_VENDOR_FEED, "Dispute Management Platform vendor feed", "Landed vendor extract from Pegasystems.", $tags="data_assets")
   ' aac DA_DISPUTES_VENDOR_FEED: company_domain="Servicing"
+  SystemDb(DA_EMPLOYEE_MASTER, "Employee master record", "Each employee's identity, position, reporting line, employment history, compensation, and the licenses and registrations the role requires. Payroll, access provisioning and workforce planning rely on it.", $tags="data_assets")
+  ' aac DA_EMPLOYEE_MASTER: company_domain="Enterprise Platform"
+  SystemDb(DA_RISK_REGISTER, "Enterprise risk and control register", "Each identified risk with its owner, inherent and residual ratings against appetite, the controls that mitigate it, key risk indicators and open issues. Enterprise Risk Management keeps it; the risk committees, Internal Audit and the business lines rely on it.", $tags="data_assets")
+  ' aac DA_RISK_REGISTER: company_domain="Risk and Compliance"
+  SystemDb(DA_FIRM_OFFER, "Firm offer register", "Each firm offer of credit made to a prospect or customer: the prescreen criteria and bureau attributes used, the terms offered, the channel, and whether it was accepted and honored. Kept to show firm-offer compliance under the FCRA and for fair lending review.", $tags="data_assets")
+  ' aac DA_FIRM_OFFER: company_domain="Data and Analytics"
+  SystemDb(DA_FRAUD_CASE, "Fraud case file", "Each suspected fraud case from the alert or claim that opened it: the accounts, cards and transactions involved, investigation notes, the confirmed fraud type, the loss written off, what was recovered, and the network fraud reports filed. Fraud Operations relies on it for loss reporting and for tuning detection.", $tags="data_assets")
+  ' aac DA_FRAUD_CASE: company_domain="Servicing"
   SystemDb(DA_GL, "General ledger entries", "Posted financial entries, settlement and reconciliation balances.", $tags="data_assets")
   ' aac DA_GL: company_domain=""
+  SystemDb(DA_INCIDENT_REGISTER, "Incident and problem register", "Every service incident from detection to closure, with its priority, affected services, timeline, resolution and post-incident review, and the problems raised from them. Technology operations runs on it; Enterprise Risk Management and Internal Audit read it for operational loss and resilience reporting.", $tags="data_assets")
+  ' aac DA_INCIDENT_REGISTER: company_domain="Enterprise Platform"
   SystemDb(DA_LENDING_OPERATIONAL, "Installment Lending operational data", "Operational records held by Installment Lending.", $tags="data_assets")
   ' aac DA_LENDING_OPERATIONAL: company_domain="Lending"
   SystemDb(DA_LOAN_ACCOUNT, "Installment loan account", "Loan terms, payment schedule, balances, payment history and status for each installment loan.", $tags="data_assets")
   ' aac DA_LOAN_ACCOUNT: company_domain=""
+  SystemDb(DA_LEGAL_MATTER, "Legal matter file", "Each lawsuit, claim, regulatory inquiry and legal placement the issuer is party to, with outside counsel, filings, deadlines, reserves, legal holds and outcome. Legal works from it; Finance books litigation reserves from it, and Collections reads the legal status of placed accounts.", $tags="data_assets")
+  ' aac DA_LEGAL_MATTER: company_domain="Collections"
   SystemDb(DA_LENDPERF_CURATED, "Lending Portfolio Performance curated dataset", "Curated, governed dataset produced by Lending Portfolio Performance, held in BigQuery.", $tags="data_assets")
   ' aac DA_LENDPERF_CURATED: company_domain="Lending"
   SystemDb(DA_MERCHANT, "Merchant master and underwriting file", "Merchant identity, beneficial owners, underwriting decision, limits, pricing and screening results.", $tags="data_assets")
@@ -59,22 +87,50 @@ Boundary(b_Data_Asset, "Data Asset") {
   ' aac DA_SCREENING_OUTCOMES: company_domain="Risk and Compliance"
   SystemDb(DA_PARTNER_PROGRAM, "Partner program terms and economics", "Co-brand and affinity agreements, revenue share terms, bounties, rewards funding and settlement history.", $tags="data_assets")
   ' aac DA_PARTNER_PROGRAM: company_domain=""
+  SystemDb(DA_PARTY_MASTER, "Party master record", "Golden records for every person and organization the issuer deals with, matched and merged from the source systems, with the roles each plays and cross-references back to each source. Data stewards work the match conflicts, and subscribing systems rely on it for one identifier per party.", $tags="data_assets")
+  ' aac DA_PARTY_MASTER: company_domain="Data and Analytics"
   SystemDb(DA_PAYMENT_INSTR, "Payment instructions", "Cardholder payment methods and instructions: ACH details, scheduled payments.", $tags="data_assets")
   ' aac DA_PAYMENT_INSTR: company_domain=""
   SystemDb(DA_POSFIN_OPERATIONAL, "Point-of-Sale Finance operational data", "Operational records held by Point-of-Sale Finance.", $tags="data_assets")
   ' aac DA_POSFIN_OPERATIONAL: company_domain="Lending"
+  SystemDb(DA_PRODUCT_CATALOG, "Product catalog", "The golden record of every card, loan and deposit product: its features, pricing, fees, rate index, eligible channels and lifecycle status, matched from the ledger and the lending and deposit platforms. Disclosures, marketing and servicing rely on it for one definition of each product.", $tags="data_assets")
+  ' aac DA_PRODUCT_CATALOG: company_domain="Data and Analytics"
   SystemDb(DA_PROSPECT, "Prospect marketing list", "Permissioned prospect records with bureau pre-screen attributes.", $tags="data_assets")
   ' aac DA_PROSPECT: company_domain=""
+  SystemDb(DA_RECORDS_ARCHIVE, "Records retention schedule and document archive", "The retention schedule's record series, each with its retention period, disposal rule and the systems that keep it; the legal holds that suspend disposal; and the documents archived in document management, each filed under a record series with its disposal date. Records kept in their own systems, such as statements in the statement archive and signed loan agreements in the lending object store, stay there under the schedule. Data Governance owns the schedule; Legal places and lifts holds from the legal matter file.", $tags="data_assets")
+  ' aac DA_RECORDS_ARCHIVE: company_domain="Enterprise Platform"
+  SystemDb(DA_REFERENCE_DATA, "Reference data code sets", "The shared code sets and hierarchies every system agrees on: product codes and the product hierarchy, merchant category codes, and country, state and currency codes, each version with its effective dates. Product pricing and terms stay with the product on the card ledger. Data Governance stewards the code sets in the master data hub, which publishes them to every subscribing system.", $tags="data_assets")
+  ' aac DA_REFERENCE_DATA: company_domain="Data and Analytics"
+  SystemDb(DA_REGULATORY_FILINGS, "Regulatory filing register", "Each regulatory filing Finance submits, as submitted, from the quarterly call report to the FR 2900 deposit reports, with its workpapers, sign-offs, submission confirmations and resubmissions. Today these are the spreadsheet process's controlled files, so the register has no system of record yet; the planned Regulatory Reporting Engine is meant to become it.", $tags="data_assets")
+  ' aac DA_REGULATORY_FILINGS: company_domain=""
+  SystemDb(DA_OBLIGATION_REGISTER, "Regulatory obligation inventory", "Each law, regulation and examiner expectation that applies to the issuer, mapped to the policies that meet it and to the controls kept in the enterprise risk and control register, with compliance testing results and the regulatory changes in flight. Compliance keeps it; Legal, Internal Audit and the business lines rely on it for exams and new-product reviews.", $tags="data_assets")
+  ' aac DA_OBLIGATION_REGISTER: company_domain="Risk and Compliance"
   SystemDb(DA_REWARDS_OPERATIONAL, "Rewards Redemption operational data", "Operational records held by Rewards Redemption.", $tags="data_assets")
   ' aac DA_REWARDS_OPERATIONAL: company_domain="Card Issuing"
+  SystemDb(DA_SECURITY_EVENT_LOG, "Security event and incident log", "Audit logs collected from the estate and from bought services, the alerts correlated from them, and each security incident's triage, containment and closure record. The security operations center works from it; incident response, forensics and breach notification decisions rely on it.", $tags="data_assets")
+  ' aac DA_SECURITY_EVENT_LOG: company_domain="Enterprise Platform"
   SystemDb(DA_CLIENT_SERV, "Servicing client program data", "Client program configuration, SLAs, and reporting extracts for serviced portfolios.", $tags="data_assets")
   ' aac DA_CLIENT_SERV: company_domain=""
+  SystemDb(DA_SITE_LEASE, "Site and lease portfolio", "Every office, operations center and data center the issuer occupies, with its lease and critical dates, space and occupancy, and the maintenance work orders raised against it. Facilities runs it; Finance reads the lease obligations, and Technology and business continuity plan against the sites.", $tags="data_assets")
+  ' aac DA_SITE_LEASE: company_domain="Enterprise Platform"
   SystemDb(DA_STATEMENTS, "Statement archive", "Rendered periodic statements and disclosures as delivered.", $tags="data_assets")
   ' aac DA_STATEMENTS: company_domain=""
+  SystemDb(DA_SAR_FILINGS, "Suspicious activity report filings", "Each suspicious activity report filed with FinCEN, the decisions not to file, the narratives, and the supporting documentation, kept for five years. Access is limited to Financial Crimes because a SAR's existence may not be disclosed.", $tags="data_assets")
+  ' aac DA_SAR_FILINGS: company_domain="Risk and Compliance"
+  SystemDb(DA_VENDOR_INVENTORY, "Third-party vendor inventory", "Every supplier of software, services or data, with its criticality tier, due diligence results, risk ratings, the contracts in force with their renewal and notice dates, performance reviews and exit plans. Vendor Management and the second line rely on it for third-party risk oversight and examinations.", $tags="data_assets")
+  ' aac DA_VENDOR_INVENTORY: company_domain="Risk and Compliance"
+  SystemDb(DA_TRAINING_RECORD, "Training and certification record", "The courses assigned to each employee by role, with completions, scores, certifications, and due and overdue dates. Kept as the evidence of required training, such as BSA/AML and fair lending, for audit and examination.", $tags="data_assets")
+  ' aac DA_TRAINING_RECORD: company_domain="Enterprise Platform"
+  SystemDb(DA_ACCESS_ENTITLEMENT, "Workforce identity and entitlement record", "Every workforce identity and service account, the roles and entitlements it holds in each application, who requested and approved each grant, and the result of the last access certification. Information Security governs it; managers certify against it, and Internal Audit and examiners test from it.", $tags="data_assets")
+  ' aac DA_ACCESS_ENTITLEMENT: company_domain="Enterprise Platform"
 }
 Boundary(b_System, "System") {
+  System_Ext(SYS_ARCHREPO, "Architecture repository", "Architecture models, standards, decisions, and the application inventory. Built with SaaS.", $tags="systems")
+  ' aac SYS_ARCHREPO: company_domain="Enterprise Platform"; hosting="SaaS"; technology="SaaS"
   System(SYS_AUTH_SWITCH, "Authorization Switch", "Real-time card authorization switch connected to the scheme networks.", $tags="systems")
   ' aac SYS_AUTH_SWITCH: company_domain="Payments"; hosting="On-prem"
+  System(SYS_MARKETING, "Campaign management", "Campaign management and execution.", $tags="systems")
+  ' aac SYS_MARKETING: company_domain="Marketing"
   System(SYS_CARDSVC_STORE, "Card Servicing Datastore", "Operational datastore owned by Card Servicing. Built with Azure SQL.", $tags="systems")
   ' aac SYS_CARDSVC_STORE: company_domain="Servicing"; hosting="Azure"; technology="Azure SQL"
   System(SYS_COLLECT_STORE, "Collections Workspace Datastore", "Operational datastore owned by Collections Workspace. Built with Azure SQL.", $tags="systems")
@@ -84,57 +140,131 @@ Boundary(b_System, "System") {
   System(SYS_CORE_LEDGER, "Core Card Ledger", "The mainframe card ledger holding balances, limits, postings and interest. Everything else in the estate is downstream of this.", $tags="systems")
   ' aac SYS_CORE_LEDGER: company_domain="Card Issuing"; hosting="On-prem"
   System(SYS_BUREAU_GW, "Credit bureau gateway", "Credit bureau furnishing and consumer dispute exchange.", $tags="systems")
-  ' aac SYS_BUREAU_GW: company_domain=""
+  ' aac SYS_BUREAU_GW: company_domain="Collections"
+  System(SYS_CREDIT_DATA, "Credit data and decisioning environment", "Credit data, analytics, and decisioning environment. Built with Snowflake Data Cloud.", $tags="systems")
+  ' aac SYS_CREDIT_DATA: company_domain="Data and Analytics"; technology="Snowflake Data Cloud"
   System(SYS_CUST360_PIPELINE, "Customer 360 Pipeline", "Ingestion and curation jobs building Customer 360. Built with Snowflake Data Cloud +1.", $tags="systems")
   ' aac SYS_CUST360_PIPELINE: company_domain="Data and Analytics"; hosting="Azure"; technology="Snowflake Data Cloud +1"
   System_Ext(SYS_DEALER_PORTAL, "Dealer portal", "Where dealers submit applications, see decisions and stipulations, upload contracts, and track funding and reserve. Built with SaaS.", $tags="systems")
-  ' aac SYS_DEALER_PORTAL: company_domain=""; hosting="SaaS"; technology="SaaS"
+  ' aac SYS_DEALER_PORTAL: company_domain="Lending"; hosting="SaaS"; technology="SaaS"
   System(SYS_DEPOSIT, "Deposit platform", "System of record for CDs and savings: opening, interest accrual, maturities, early withdrawal and tax reporting.", $tags="systems")
-  ' aac SYS_DEPOSIT: company_domain=""
+  ' aac SYS_DEPOSIT: company_domain="Deposits"
+  System(SYS_DOC, "Document management and archive", "Document generation, management, and archive.", $tags="systems")
+  ' aac SYS_DOC: company_domain="Enterprise Platform"
   System_Ext(SYS_CRM, "Dynamics 365 Customer Service", "Contact center desktop and case management for servicing agents. Built with Microsoft.", $tags="systems")
   ' aac SYS_CRM: company_domain="Servicing"; hosting="SaaS"; technology="Microsoft"
+  System(SYS_AML, "Financial crimes platform", "Sanctions screening, transaction monitoring, and case management.", $tags="systems")
+  ' aac SYS_AML: company_domain="Risk and Compliance"
   System(SYS_GL, "General ledger", "General ledger and financial accounting.", $tags="systems")
-  ' aac SYS_GL: company_domain=""
+  ' aac SYS_GL: company_domain="Finance"
+  System(SYS_GRC, "Governance, risk and compliance platform", "Policy, control, issue, and risk register management.", $tags="systems")
+  ' aac SYS_GRC: company_domain="Risk and Compliance"
+  System(SYS_HRIS, "Human resources information system", "Human resources information management.", $tags="systems")
+  ' aac SYS_HRIS: company_domain="Enterprise Platform"
+  System(SYS_IAM, "Identity and access management", "Workforce identity, authentication, and access governance.", $tags="systems")
+  ' aac SYS_IAM: company_domain="Enterprise Platform"
   System(SYS_LENDING_DB, "Installment Lending Database", "Relational database for Installment Lending, encrypted with a customer managed key. Built with RDS.", $tags="systems")
   ' aac SYS_LENDING_DB: company_domain="Lending"; hosting="AWS"; technology="RDS"
   System(SYS_LOAN_SVC, "Installment loan servicing platform", "System of record for installment loans: boarding, billing, payment posting, payoff quotes, deferrals and ancillary product refunds.", $tags="systems")
-  ' aac SYS_LOAN_SVC: company_domain=""
+  ' aac SYS_LOAN_SVC: company_domain="Lending"
+  System(SYS_IWMS, "Integrated workplace management system", "Integrated workplace management system: holds the site and lease portfolio with each lease's critical dates, space and occupancy, and the planned and reactive maintenance work orders for every site.", $tags="systems")
+  ' aac SYS_IWMS: company_domain="Enterprise Platform"
+  System_Ext(SYS_ITSM, "IT service management", "Incident, change, and service management. Built with SaaS.", $tags="systems")
+  ' aac SYS_ITSM: company_domain="Enterprise Platform"; hosting="SaaS"; technology="SaaS"
+  System(SYS_LMS, "Learning management system", "Learning management system: assigns required and role-based courses by role, delivers and tracks them, and holds completion and certification records for audit and examination.", $tags="systems")
+  ' aac SYS_LMS: company_domain="Enterprise Platform"
+  System_Ext(SYS_LEGAL_MATTER, "Legal matter management", "Tracks litigation, outside counsel, filings, judgments and legal placements. Built with SaaS.", $tags="systems")
+  ' aac SYS_LEGAL_MATTER: company_domain="Collections"; hosting="SaaS"; technology="SaaS"
   System(SYS_LENDPERF_PIPELINE, "Lending Portfolio Performance Pipeline", "Dataflow jobs on a Composer schedule, ingesting the source events of Lending Portfolio Performance from Pub/Sub and curating them into BigQuery. Built with BigQuery · Dataflow +3.", $tags="systems")
   ' aac SYS_LENDPERF_PIPELINE: company_domain="Lending"; hosting="GCP"; technology="BigQuery · Dataflow +3"
+  System(SYS_MDM, "Master data management hub", "Master data management: matches and merges party, product and reference code records from the source systems into golden records, queues conflicts for data stewards, and publishes the result to subscribing systems.", $tags="systems")
+  ' aac SYS_MDM: company_domain="Data and Analytics"
   System_Ext(SYS_MERCH_ACQ, "Merchant acquiring platform", "Processor platform for merchant boarding, clearing, settlement, reserves, fees and statements. Built with external.", $tags="systems")
-  ' aac SYS_MERCH_ACQ: company_domain=""; hosting="External"; technology="external"
+  ' aac SYS_MERCH_ACQ: company_domain="Payments"; hosting="External"; technology="external"
   System(SYS_MERCHANT_STORE, "Merchant Portal Database", "Relational database for Merchant Portal, encrypted with a customer managed key. Built with Azure SQL.", $tags="systems")
   ' aac SYS_MERCHANT_STORE: company_domain="Payments"; hosting="Azure"; technology="Azure SQL"
   System(SYS_MODEL, "Model platform", "Model development, deployment, and monitoring.", $tags="systems")
-  ' aac SYS_MODEL: company_domain=""
+  ' aac SYS_MODEL: company_domain="Data and Analytics"
   System_Ext(SYS_SCREENING_VENDOR, "NICE Actimize Screening", "Financial Crime Screening, operated by NICE Actimize in their own tenancy. Contractually pinned to EU processing; the DPA restricts sub-processors and sets a 90-day retention ceiling. Built with NICE Actimize.", $tags="systems")
   ' aac SYS_SCREENING_VENDOR: company_domain="Risk and Compliance"; hosting="SaaS"; technology="NICE Actimize"
   System(SYS_ORIG_DECISION, "Originations decision engine", "Application processing and credit decision execution.", $tags="systems")
-  ' aac SYS_ORIG_DECISION: company_domain=""
+  ' aac SYS_ORIG_DECISION: company_domain="Card Issuing"
   System(SYS_PAYMENT_GW, "Payment capture gateway", "Payment capture across ACH, debit, lockbox, and wallet channels.", $tags="systems")
-  ' aac SYS_PAYMENT_GW: company_domain=""
+  ' aac SYS_PAYMENT_GW: company_domain="Payments"
   System_Ext(SYS_DISPUTES_SAAS, "Pega Smart Dispute", "Dispute Management Platform, provided by Pegasystems and running in the vendor tenancy. Built with Pegasystems.", $tags="systems")
   ' aac SYS_DISPUTES_SAAS: company_domain="Servicing"; hosting="SaaS"; technology="Pegasystems"
   System(SYS_POSFIN_DB, "Point-of-Sale Finance Database", "Relational database for Point-of-Sale Finance, encrypted with a customer managed key. Built with Cloud SQL.", $tags="systems")
   ' aac SYS_POSFIN_DB: company_domain="Lending"; hosting="GCP"; technology="Cloud SQL"
   System(SYS_PROSPECT_DATA, "Prospect and marketing data services", "Prospect and marketing data services.", $tags="systems")
-  ' aac SYS_PROSPECT_DATA: company_domain=""
+  ' aac SYS_PROSPECT_DATA: company_domain="Marketing"
   System(SYS_REWARDS_STORE, "Rewards Redemption Database", "Relational database for Rewards Redemption, encrypted with a customer managed key. Built with Azure SQL.", $tags="systems")
   ' aac SYS_REWARDS_STORE: company_domain="Card Issuing"; hosting="Azure"; technology="Azure SQL"
+  System_Ext(SYS_SIEM, "Security Monitoring", "Security information and event management: the audit trails of the estate and of every bought service, correlated in one place, and the console the incident response playbook runs from. Built with Microsoft Sentinel.", $tags="systems")
+  ' aac SYS_SIEM: company_domain="Enterprise Platform"; hosting="SaaS"; technology="Microsoft Sentinel"
   System(SYS_CLIENT_PORTAL, "Servicing client portal", "Client reporting, data exchange, and interaction.", $tags="systems")
-  ' aac SYS_CLIENT_PORTAL: company_domain=""
+  ' aac SYS_CLIENT_PORTAL: company_domain="Servicing"
   System(SYS_STATEMENTS, "Statement Generation", "Composes, renders and dispatches customer statements.", $tags="systems")
   ' aac SYS_STATEMENTS: company_domain="Servicing"; hosting="On-prem"
   System_Ext(SYS_TITLE, "Title and lien management", "Electronic lien and title tracking across the titling states, title custody, and release on payoff. Built with external.", $tags="systems")
-  ' aac SYS_TITLE: company_domain=""; hosting="External"; technology="external"
+  ' aac SYS_TITLE: company_domain="Lending"; hosting="External"; technology="external"
 }
 
+Rel(SYS_IAM, DA_ACCESS_ENTITLEMENT, "masters")
+' aac rel: source="SYS_IAM"; target="DA_ACCESS_ENTITLEMENT"; label="masters"; field="source_of_truth"
+Rel(SYS_MARKETING, DA_CAMPAIGN, "masters")
+' aac rel: source="SYS_MARKETING"; target="DA_CAMPAIGN"; label="masters"; field="source_of_truth"
 Rel(SYS_CORE_LEDGER, DA_CARD_ACCOUNT, "masters")
 ' aac rel: source="SYS_CORE_LEDGER"; target="DA_CARD_ACCOUNT"; label="masters"; field="source_of_truth"
+Rel(SYS_ITSM, DA_CMDB, "masters")
+' aac rel: source="SYS_ITSM"; target="DA_CMDB"; label="masters"; field="source_of_truth"
+Rel(SYS_CRM, DA_COMPLAINT_REGISTER, "masters")
+' aac rel: source="SYS_CRM"; target="DA_COMPLAINT_REGISTER"; label="masters"; field="source_of_truth"
+Rel(SYS_DOC, DA_CONTRACT_REPOSITORY, "masters")
+' aac rel: source="SYS_DOC"; target="DA_CONTRACT_REPOSITORY"; label="masters"; field="source_of_truth"
+Rel(SYS_DOC, DA_CORRESPONDENCE_ARCHIVE, "masters")
+' aac rel: source="SYS_DOC"; target="DA_CORRESPONDENCE_ARCHIVE"; label="masters"; field="source_of_truth"
+Rel(SYS_CREDIT_DATA, DA_CREDIT_PROFILE, "masters")
+' aac rel: source="SYS_CREDIT_DATA"; target="DA_CREDIT_PROFILE"; label="masters"; field="source_of_truth"
+Rel(SYS_CRM, DA_CUSTOMER_CONSENT, "masters")
+' aac rel: source="SYS_CRM"; target="DA_CUSTOMER_CONSENT"; label="masters"; field="source_of_truth"
 Rel(SYS_CRM, DA_CUSTOMER_PROFILE, "masters")
 ' aac rel: source="SYS_CRM"; target="DA_CUSTOMER_PROFILE"; label="masters"; field="source_of_truth"
+Rel(SYS_HRIS, DA_EMPLOYEE_MASTER, "masters")
+' aac rel: source="SYS_HRIS"; target="DA_EMPLOYEE_MASTER"; label="masters"; field="source_of_truth"
+Rel(SYS_CREDIT_DATA, DA_FIRM_OFFER, "masters")
+' aac rel: source="SYS_CREDIT_DATA"; target="DA_FIRM_OFFER"; label="masters"; field="source_of_truth"
+Rel(SYS_DISPUTES_SAAS, DA_FRAUD_CASE, "masters")
+' aac rel: source="SYS_DISPUTES_SAAS"; target="DA_FRAUD_CASE"; label="masters"; field="source_of_truth"
+Rel(SYS_ITSM, DA_INCIDENT_REGISTER, "masters")
+' aac rel: source="SYS_ITSM"; target="DA_INCIDENT_REGISTER"; label="masters"; field="source_of_truth"
+Rel(SYS_LEGAL_MATTER, DA_LEGAL_MATTER, "masters")
+' aac rel: source="SYS_LEGAL_MATTER"; target="DA_LEGAL_MATTER"; label="masters"; field="source_of_truth"
+Rel(SYS_GRC, DA_OBLIGATION_REGISTER, "masters")
+' aac rel: source="SYS_GRC"; target="DA_OBLIGATION_REGISTER"; label="masters"; field="source_of_truth"
+Rel(SYS_MDM, DA_PARTY_MASTER, "masters")
+' aac rel: source="SYS_MDM"; target="DA_PARTY_MASTER"; label="masters"; field="source_of_truth"
+Rel(SYS_MDM, DA_PRODUCT_CATALOG, "masters")
+' aac rel: source="SYS_MDM"; target="DA_PRODUCT_CATALOG"; label="masters"; field="source_of_truth"
+Rel(SYS_DOC, DA_RECORDS_ARCHIVE, "masters")
+' aac rel: source="SYS_DOC"; target="DA_RECORDS_ARCHIVE"; label="masters"; field="source_of_truth"
+Rel(SYS_MDM, DA_REFERENCE_DATA, "masters")
+' aac rel: source="SYS_MDM"; target="DA_REFERENCE_DATA"; label="masters"; field="source_of_truth"
+Rel(SYS_GRC, DA_RISK_REGISTER, "masters")
+' aac rel: source="SYS_GRC"; target="DA_RISK_REGISTER"; label="masters"; field="source_of_truth"
+Rel(SYS_AML, DA_SAR_FILINGS, "masters")
+' aac rel: source="SYS_AML"; target="DA_SAR_FILINGS"; label="masters"; field="source_of_truth"
+Rel(SYS_SIEM, DA_SECURITY_EVENT_LOG, "masters")
+' aac rel: source="SYS_SIEM"; target="DA_SECURITY_EVENT_LOG"; label="masters"; field="source_of_truth"
+Rel(SYS_IWMS, DA_SITE_LEASE, "masters")
+' aac rel: source="SYS_IWMS"; target="DA_SITE_LEASE"; label="masters"; field="source_of_truth"
+Rel(SYS_ARCHREPO, DA_STRATEGY_PLAN, "masters")
+' aac rel: source="SYS_ARCHREPO"; target="DA_STRATEGY_PLAN"; label="masters"; field="source_of_truth"
+Rel(SYS_LMS, DA_TRAINING_RECORD, "masters")
+' aac rel: source="SYS_LMS"; target="DA_TRAINING_RECORD"; label="masters"; field="source_of_truth"
 Rel(SYS_AUTH_SWITCH, DA_TRANSACTION, "masters")
 ' aac rel: source="SYS_AUTH_SWITCH"; target="DA_TRANSACTION"; label="masters"; field="source_of_truth"
+Rel(SYS_GRC, DA_VENDOR_INVENTORY, "masters")
+' aac rel: source="SYS_GRC"; target="DA_VENDOR_INVENTORY"; label="masters"; field="source_of_truth"
 Rel(SYS_ORIG_DECISION, DA_APPLICATION, "masters")
 ' aac rel: source="SYS_ORIG_DECISION"; target="DA_APPLICATION"; label="masters"; field="source_of_truth"
 Rel(SYS_AUTH_SWITCH, DA_AUTH_LOG, "masters")

@@ -1,0 +1,39 @@
+@startuml
+' Calibrate risk appetite limits and escalate breaches — Systems, Data and Controls
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Calibrate risk appetite limits and escalate breaches — Systems, Data and Controls
+
+AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
+AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColor="#0f172a", $legendText="process")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Capability, "Capability") {
+  System(CAP_RGOV_01, "Risk Appetite Management", "Define the risk appetite and the limits that hold the enterprise to it.", $tags="capabilities")
+  ' aac CAP_RGOV_01: company_domain=""
+}
+Boundary(b_Process, "Process") {
+  System(P_RISK_005, "Calibrate risk appetite limits and escalate breaches", "Turn the board-approved risk appetite statement into metrics, limits and early-warning triggers for each risk type, and check actuals against them every month. A breach, or a new client program that would push a limit, goes to the risk committee with a remediation or exception decision on record.", $tags="processes")
+  ' aac P_RISK_005: company_domain=""
+}
+Boundary(b_System, "System") {
+  System(SYS_CREDIT_DATA, "Credit data and decisioning environment", "Credit data, analytics, and decisioning environment. Built with Snowflake Data Cloud.", $tags="systems")
+  ' aac SYS_CREDIT_DATA: company_domain="Data and Analytics"; technology="Snowflake Data Cloud"
+  System(SYS_DATA_INGEST, "Enterprise Data Ingestion Hub", "Landing zone and ingestion orchestration for inbound file and event feeds before they reach the warehouse. Built with Service Bus · Snowflake Data Cloud.", $tags="systems")
+  ' aac SYS_DATA_INGEST: company_domain="Data and Analytics"; hosting="Azure"; technology="Service Bus · Snowflake Data Cloud"
+  System(SYS_GRC, "Governance, risk and compliance platform", "Policy, control, issue, and risk register management.", $tags="systems")
+  ' aac SYS_GRC: company_domain="Risk and Compliance"
+}
+
+Rel(P_RISK_005, SYS_GRC, "Primary")
+' aac rel: source="P_RISK_005"; target="SYS_GRC"; label="Primary"; relation="process_uses_system"; role="Primary"
+Rel(P_RISK_005, SYS_DATA_INGEST, "Supporting")
+' aac rel: source="P_RISK_005"; target="SYS_DATA_INGEST"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_RISK_005, SYS_CREDIT_DATA, "Supporting")
+' aac rel: source="P_RISK_005"; target="SYS_CREDIT_DATA"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_RISK_005, CAP_RGOV_01, "supports")
+' aac rel: source="P_RISK_005"; target="CAP_RGOV_01"; label="supports"; relation="process_supports_capability"
+
+SHOW_LEGEND()
+@enduml

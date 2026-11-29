@@ -14,10 +14,9 @@ layout: LR
 node_label: name
 renderers: [mermaid]
 
-# No boundary: the harvested systems carry an owner and no domain, and
-# grouping by owner drew twenty-five boxes around forty nodes, which is a
-# directory, not a drawing. The dotted border already says which are
-# Proposed.
+# No boundary: grouping by owner drew twenty-five boxes around forty nodes,
+# which is a directory, not a drawing. The dotted border already says which
+# are Proposed. (Since 2026-11-25 each carries a company domain too.)
 
 scope:
   include:
@@ -31,6 +30,13 @@ scope:
       where:
         id_in: [SYS-SCM, SYS-TESTMGMT, SYS-WORKTRACK, SYS-ARCHREPO, SYS-ITSM,
                 SYS-OBSERV, SYS-SIEM, SYS-HRIS, SYS-IAM, SYS-GRC]
+    # The technology and enterprise role slots the processes drafted on
+    # 2026-11-25 named; none serves a customer or the books, and none has a
+    # connection drafted yet.
+    - type: systems
+      where:
+        id_in: [SYS-CLOUD, SYS-TECHCOST, SYS-VULN, SYS-CONFIG, SYS-KMS, SYS-AWARENESS,
+                SYS-NETSEC, SYS-BACKUP, SYS-MDM, SYS-COMMS, SYS-LMS, SYS-IWMS, SYS-PACS]
   expand:
     - relation: interfaces
       depth: 1

@@ -10,7 +10,7 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_SEC_01{{"Identity & Access<br/>Management"}}
+    CAP_SEC_01{{"Access Management"}}
   end
 
   subgraph grp_Process["Process"]

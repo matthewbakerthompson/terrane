@@ -1,0 +1,32 @@
+view_id: capability-duplication
+title: Capability Duplication
+category: Business
+section: Capability assessment
+kind: map
+up: capability-map
+description: >
+  The capability map colored by how many systems realize each capability.
+  Two or more is a candidate for duplication, to be read with care: two
+  systems that serve different clients under contract are a boundary, not a
+  duplicate, and the model does not say which.
+layout: TB
+node_label: name
+renderers: [mermaid]
+
+# The capability map's own domains, colored by one dimension:
+# BA-03 section 6 has a heat map say one thing at a time.
+group_by: [parent_capability_id]
+
+scope:
+  include:
+    - type: capabilities
+      where:
+        capability_level: [L1]
+
+edges: []
+
+style:
+  color_by: duplication
+
+limits:
+  max_nodes: 200

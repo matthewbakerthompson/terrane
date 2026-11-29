@@ -10,70 +10,82 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_SERV_02, "Account Maintenance & Servicing Requests", "Execute cardholder-requested account changes.", $tags="capabilities")
+  System(CAP_SERV_02, "Account Maintenance", "Execute cardholder-requested account changes.", $tags="capabilities")
   ' aac CAP_SERV_02: company_domain="Servicing"
-  System(CAP_FIN_05, "Accounts Payable & Procurement Finance", "Pay suppliers and control discretionary spend.", $tags="capabilities")
-  ' aac CAP_FIN_05: company_domain="Cross-Functional Services"
-  System(CAP_LEND_07, "Ancillary Product & Dealer Reserve Administration", "Administer the dealer's reserve on each loan and the protection products sold with it, including refunds when a loan ends early.", $tags="capabilities")
-  ' aac CAP_LEND_07: company_domain="Lending"
+  System(CAP_FIN_05, "Accounts Payable Management", "Pay suppliers and control discretionary spend.", $tags="capabilities")
+  ' aac CAP_FIN_05: company_domain=""
   System(CAP_DEP_03, "Brokered CD Program Management", "Issue and administer CDs through broker-dealer networks: allocations, settlement, and broker relationships. A primary funding channel.", $tags="capabilities")
-  ' aac CAP_DEP_03: company_domain="Deposits"
-  System(CAP_DEP_03_02, "Brokered CD Settlement & Record Keeping", "Settle issues through the depository, keep the position, and keep the pass-through records insurance coverage depends on.", $tags="capabilities")
-  ' aac CAP_DEP_03_02: company_domain="Deposits"
-  System(CAP_FIN_06, "Cash & Settlement Reconciliation", "Reconcile cash and settlement positions daily.", $tags="capabilities")
-  ' aac CAP_FIN_06: company_domain="Cross-Functional Services"
+  ' aac CAP_DEP_03: company_domain=""
+  System(CAP_DEP_03_02, "Brokered CD Settlement", "Settle issues through the depository, keep the position, and keep the pass-through records insurance coverage depends on.", $tags="capabilities")
+  ' aac CAP_DEP_03_02: company_domain=""
+  System(CAP_STRAT_03, "Business Performance Management", "Set, track, and act on enterprise performance indicators.", $tags="capabilities")
+  ' aac CAP_STRAT_03: company_domain=""
+  System(CAP_FIN_06, "Cash Reconciliation", "Reconcile cash and settlement positions daily.", $tags="capabilities")
+  ' aac CAP_FIN_06: company_domain=""
   System(CAP_COLL_04, "Charge-off Processing", "Execute charge-off on policy timing with the correct accounting effect.", $tags="capabilities")
-  ' aac CAP_COLL_04: company_domain="Collections"
-  System(CAP_TPS_04, "Client Billing & Revenue Management", "Bill servicing fees and manage revenue recognition.", $tags="capabilities")
-  ' aac CAP_TPS_04: company_domain="Cross-Functional Services"
-  System(CAP_PART_05, "Co-Brand & Program Partner Management", "Manage co-brand and program partner economics and obligations.", $tags="capabilities")
-  ' aac CAP_PART_05: company_domain="Cross-Functional Services"
-  System(CAP_LEND_06_02, "Collateral Remarketing & Deficiency Recovery", "Sell recovered collateral, and collect, place or sell the deficiency balance.", $tags="capabilities")
-  ' aac CAP_LEND_06_02: company_domain="Lending"
-  System(CAP_BILL_06, "Credit Balance Refund & Unclaimed Property", "Refund credit balances on request or after the regulatory period, and report and remit unclaimed balances to the states.", $tags="capabilities")
-  ' aac CAP_BILL_06: company_domain="Servicing"
+  ' aac CAP_COLL_04: company_domain=""
+  System(CAP_COLL_05, "Charged-Off Debt Recovery", "Place, manage, and settle with agencies, and execute debt sales.", $tags="capabilities")
+  ' aac CAP_COLL_05: company_domain=""
+  System(CAP_TPS_04, "Client Billing", "Bill servicing fees and manage revenue recognition.", $tags="capabilities")
+  ' aac CAP_TPS_04: company_domain=""
+  System(CAP_PART_05, "Co-Brand Partner Management", "Manage co-brand and program partner economics and obligations.", $tags="capabilities")
+  ' aac CAP_PART_05: company_domain=""
+  System(CAP_LEND_06_02, "Collateral Remarketing", "Sell recovered collateral, and collect, place or sell the deficiency balance.", $tags="capabilities")
+  ' aac CAP_LEND_06_02: company_domain=""
+  System(CAP_CORP_07, "Compensation Management", "Set pay and incentives, run payroll and benefits, and keep incentive plans within conduct rules.", $tags="capabilities")
+  ' aac CAP_CORP_07: company_domain=""
+  System(CAP_BILL_06, "Credit Balance Refund", "Refund credit balances on request or after the regulatory period, and report and remit unclaimed balances to the states.", $tags="capabilities")
+  ' aac CAP_BILL_06: company_domain=""
+  System(CAP_CRED_05, "Credit Loss Forecasting", "Forecast credit losses and set the allowance.", $tags="capabilities")
+  ' aac CAP_CRED_05: company_domain=""
   System(CAP_DATA_03, "Data Quality Management", "Define, measure, and remediate data quality.", $tags="capabilities")
-  ' aac CAP_DATA_03: company_domain="Cross-Functional Services"
-  System(CAP_DEP_05, "Deposit Compliance & Insurance Administration", "FDIC insurance administration, interest reporting, escheatment, and deposit-side regulatory obligations.", $tags="capabilities")
-  ' aac CAP_DEP_05: company_domain="Deposits"
-  System(CAP_DEP_04, "Deposit Servicing, Interest & Maturities", "Accrue and pay interest, process maturities and renewals, and handle early withdrawal within terms.", $tags="capabilities")
-  ' aac CAP_DEP_04: company_domain="Deposits"
-  System(CAP_FRAUD_05, "Fraud Loss Recovery & Write-off", "Recover and account for fraud losses.", $tags="capabilities")
-  ' aac CAP_FRAUD_05: company_domain="Servicing"
-  System(CAP_FIN_03, "Funding & Liquidity Management", "Manage funding positions and liquidity.", $tags="capabilities")
-  ' aac CAP_FIN_03: company_domain="Cross-Functional Services"
-  System(CAP_FIN_01, "General Ledger & Financial Close", "Operate the general ledger and close the books.", $tags="capabilities")
-  ' aac CAP_FIN_01: company_domain="Cross-Functional Services"
-  System(CAP_FIN_02, "Interchange & Revenue Accounting", "Account for interchange, fees, and servicing revenue.", $tags="capabilities")
-  ' aac CAP_FIN_02: company_domain="Cross-Functional Services"
-  System(CAP_DEP_04_01, "Interest Accrual & Tax Reporting", "Accrue and pay interest, and produce year-end tax reporting.", $tags="capabilities")
-  ' aac CAP_DEP_04_01: company_domain="Deposits"
-  System(CAP_LEND_03, "Loan Boarding & Dealer Funding", "Board approved loans, verify stipulations and documentation, and fund the dealer.", $tags="capabilities")
-  ' aac CAP_LEND_03: company_domain="Lending"
-  System(CAP_CRED_05, "Loss Forecasting & Allowance", "Forecast credit losses and set the allowance.", $tags="capabilities")
-  ' aac CAP_CRED_05: company_domain="Originations"
+  ' aac CAP_DATA_03: company_domain=""
+  System(CAP_LEND_07, "Dealer Reserve Administration", "Administer the dealer's reserve on each loan and the protection products sold with it, including refunds when a loan ends early.", $tags="capabilities")
+  ' aac CAP_LEND_07: company_domain=""
+  System(CAP_DEP_04, "Deposit Account Servicing", "Accrue and pay interest, process maturities and renewals, and handle early withdrawal within terms.", $tags="capabilities")
+  ' aac CAP_DEP_04: company_domain=""
+  System(CAP_DEP_05, "Deposit Insurance Administration", "FDIC insurance administration, interest reporting, escheatment, and deposit-side regulatory obligations.", $tags="capabilities")
+  ' aac CAP_DEP_05: company_domain=""
+  System(CAP_DEP_04_01, "Deposit Interest Accrual", "Accrue and pay interest, and produce year-end tax reporting.", $tags="capabilities")
+  ' aac CAP_DEP_04_01: company_domain=""
+  System(CAP_FRAUD_05, "Fraud Loss Recovery", "Recover and account for fraud losses.", $tags="capabilities")
+  ' aac CAP_FRAUD_05: company_domain=""
+  System(CAP_FIN_01, "General Ledger Management", "Operate the general ledger and close the books.", $tags="capabilities")
+  ' aac CAP_FIN_01: company_domain=""
+  System(CAP_TECH_07_01, "IT Asset Management", "Track hardware and software assets through their lifecycle and cost.", $tags="capabilities")
+  ' aac CAP_TECH_07_01: company_domain=""
+  System(CAP_FIN_03, "Liquidity Management", "Manage funding positions and liquidity.", $tags="capabilities")
+  ' aac CAP_FIN_03: company_domain=""
+  System(CAP_LEGAL_01, "Litigation Management", "Defend and bring the lawsuits and arbitrations the enterprise is party to, through counsel, and hold the legal reserves.", $tags="capabilities")
+  ' aac CAP_LEGAL_01: company_domain=""
+  System(CAP_LEND_03, "Loan Boarding", "Board approved loans, verify stipulations and documentation, and fund the dealer.", $tags="capabilities")
+  ' aac CAP_LEND_03: company_domain=""
   System(CAP_MERCH_04_01, "Merchant Funding", "Net fees, chargebacks and holds from the day's volume, and fund each merchant.", $tags="capabilities")
-  ' aac CAP_MERCH_04_01: company_domain="Merchant Services"
-  System(CAP_MERCH_07, "Merchant Servicing & Billing", "Bill merchant fees, deliver statements, pay ISO residuals and answer merchant and ISO questions.", $tags="capabilities")
-  ' aac CAP_MERCH_07: company_domain="Merchant Services"
-  System(CAP_MERCH_04, "Merchant Settlement & Funding", "Clear and settle merchant card volume and fund merchant accounts daily, with reserves where risk requires them.", $tags="capabilities")
-  ' aac CAP_MERCH_04: company_domain="Merchant Services"
-  System(CAP_PAY_06, "Network & Merchant Reconciliation", "Reconcile network, processor, and internal ledgers.", $tags="capabilities")
-  ' aac CAP_PAY_06: company_domain="Servicing"
-  System(CAP_PAY_05, "Network Settlement & Interchange", "Settle positions with networks and account for interchange.", $tags="capabilities")
-  ' aac CAP_PAY_05: company_domain="Servicing"
+  ' aac CAP_MERCH_04_01: company_domain=""
+  System(CAP_MERCH_07, "Merchant Servicing", "Bill merchant fees, deliver statements, pay ISO residuals and answer merchant and ISO questions.", $tags="capabilities")
+  ' aac CAP_MERCH_07: company_domain=""
+  System(CAP_MERCH_04, "Merchant Settlement", "Clear and settle merchant card volume and fund merchant accounts daily, with reserves where risk requires them.", $tags="capabilities")
+  ' aac CAP_MERCH_04: company_domain=""
+  System(CAP_PAY_06, "Network Reconciliation", "Reconcile network, processor, and internal ledgers.", $tags="capabilities")
+  ' aac CAP_PAY_06: company_domain=""
+  System(CAP_PAY_05, "Network Settlement", "Settle positions with networks and account for interchange.", $tags="capabilities")
+  ' aac CAP_PAY_05: company_domain=""
   System(CAP_PART_05_02, "Partner Revenue Share Settlement", "Calculate and settle the partner's share of program revenue and its rewards funding.", $tags="capabilities")
-  ' aac CAP_PART_05_02: company_domain="Cross-Functional Services"
-  System(CAP_COLL_05, "Recovery, Agency & Debt Sale Management", "Place, manage, and settle with agencies, and execute debt sales.", $tags="capabilities")
-  ' aac CAP_COLL_05: company_domain="Collections"
-  System(CAP_FIN_04, "Regulatory & Financial Reporting", "Produce regulatory and external financial reporting.", $tags="capabilities")
-  ' aac CAP_FIN_04: company_domain="Cross-Functional Services"
-  System(CAP_LEND_06, "Repossession & Asset Remarketing", "Recover, recondition, and remarket collateral on defaulted loans; manage deficiency balances.", $tags="capabilities")
-  ' aac CAP_LEND_06: company_domain="Lending"
-  System(CAP_BILL_04, "Rewards Earn, Accrual & Redemption", "Operate the rewards ledger, accrual, and redemption.", $tags="capabilities")
+  ' aac CAP_PART_05_02: company_domain=""
+  System(CAP_FACILITY_02, "Real Estate Management", "Acquire, lease and dispose of the enterprise's sites to the space it needs.", $tags="capabilities")
+  ' aac CAP_FACILITY_02: company_domain=""
+  System(CAP_FIN_04, "Regulatory Report Management", "Produce regulatory and external financial reporting.", $tags="capabilities")
+  ' aac CAP_FIN_04: company_domain=""
+  System(CAP_LEND_06, "Repossession Management", "Recover, recondition, and remarket collateral on defaulted loans; manage deficiency balances.", $tags="capabilities")
+  ' aac CAP_LEND_06: company_domain=""
+  System(CAP_FIN_02, "Revenue Accounting", "Account for interchange, fees, and servicing revenue.", $tags="capabilities")
+  ' aac CAP_FIN_02: company_domain=""
+  System(CAP_BILL_04, "Rewards Account Management", "Operate the rewards ledger, accrual, and redemption.", $tags="capabilities")
   ' aac CAP_BILL_04: company_domain="Servicing"
   System(CAP_SERV_02_03, "Secured Card Collateral Administration", "Hold, adjust and return the deposits that secure secured cards.", $tags="capabilities")
-  ' aac CAP_SERV_02_03: company_domain="Servicing"
+  ' aac CAP_SERV_02_03: company_domain=""
+  System(CAP_TECH_14, "Technology Financial Management", "Budget, account for and charge back the cost of technology services.", $tags="capabilities")
+  ' aac CAP_TECH_14: company_domain=""
 }
 Boundary(b_Process, "Process") {
   System(P_DEPOSITS_005, "Accrue and pay deposit interest", "Accrue interest daily on every CD and savings account at its contract rate, credit or pay it on schedule, and post the expense to the ledger. An accrual error repeats across every account on the same rate, so the daily accrual is reconciled to the ledger before close.", $tags="processes")
@@ -82,6 +94,10 @@ Boundary(b_Process, "Process") {
   ' aac P_DEPOSITS_008: company_domain=""
   System(P_SERVICING_011, "Administer secured card deposit lifecycle", "Collect, hold, apply, and refund security deposits for secured card accounts, including graduation and charge-off application, with correct accounting and disclosure treatment.", $tags="processes")
   ' aac P_SERVICING_011: company_domain=""
+  System(P_FINANCE_005, "Administer site leases and critical dates", "Track each leased site's renewal, termination and rent-escalation dates, decide to renew, renegotiate or exit ahead of each notice deadline, and pay rent on schedule. Lease terms feed the right-of-use assets and lease liabilities Finance books, so a missed notice date commits the bank to years of space it may not need.", $tags="processes")
+  ' aac P_FINANCE_005: company_domain=""
+  System(P_TECH_023, "Allocate technology cost to business lines", "Gather technology spend from the general ledger, cloud bills, and vendor contracts, map it to services and applications, and allocate it to the business lines that consume them under the agreed chargeback model. The monthly allocation feeds product profitability and the next year's technology budget; every dollar traces to a service and an owner.", $tags="processes")
+  ' aac P_TECH_023: company_domain=""
   System(P_TPS_006, "Bill client servicing fees", "Calculate and invoice servicing fees per the contract and recognize the revenue. Fee billing calculates from contracted schedules against actual volumes; invoices carry the detail clients audit, and revenue recognition follows the contract.", $tags="processes")
   ' aac P_TPS_006: company_domain=""
   System(P_MERCHANT_011, "Bill merchant fees and serve statements", "Calculate the month's processing, network and service fees, deliver the merchant statement, pay ISO residuals, and answer merchant and ISO questions about funding and fees. Statements are what a merchant checks its funding against, so a pricing error found here is a refund to many merchants at once.", $tags="processes")
@@ -94,6 +110,8 @@ Boundary(b_Process, "Process") {
   ' aac P_PARTNERSHIPS_003: company_domain=""
   System(P_LENDING_014, "Cancel ancillary products and refund unearned premium", "When a loan pays off early, is charged off, or its collateral is repossessed or destroyed, cancel the gap coverage, service contract and credit insurance sold with it and refund the unearned part. Missed refunds are a recurring supervisory finding in indirect lending, and they are owed whether or not the borrower asks.", $tags="processes")
   ' aac P_LENDING_014: company_domain=""
+  System(P_STRATEGY_005, "Cascade scorecard targets and run the monthly performance review", "Cascade enterprise scorecard targets to each business line, compile actuals against plan every month, and lead the variance review with the executive owners. The scorecard and the agreed corrective actions feed the forecast and the board's quarterly performance pack.", $tags="processes")
+  ' aac P_STRATEGY_005: company_domain=""
   System(P_FINANCE_003, "Compile, certify, and file regulatory reports", "Compile the quarterly condition and income report and the other regulatory filings from the prepared data, review the variances, get the certifying officer's sign-off, and file by the deadline. Late or restated filings are reported to the board and draw the examiners' attention.", $tags="processes")
   ' aac P_FINANCE_003: company_domain=""
   System(P_COLLECTIONS_004, "Execute charge-off", "Execute charge-off on policy timing and record the accounting effect. Timing follows the charge-off policy aligned to regulatory guidance; the entry moves the balance to charged-off status and hands the account to recovery placement.", $tags="processes")
@@ -106,6 +124,8 @@ Boundary(b_Process, "Process") {
   ' aac P_SETTLEMENT_001: company_domain=""
   System(P_FUNDING_001, "Manage daily funding position", "Determine, fund, and report the daily liquidity and funding position. The daily position covers settlement obligations, deposit flows, and contingency lines; a funding miss is a same-day escalation, not a report.", $tags="processes")
   ' aac P_FUNDING_001: company_domain=""
+  System(P_RISK_004, "Open, staff and reserve litigation matters", "Open a matter for each lawsuit or arbitration demand brought against the bank, issue the legal hold, assign outside counsel, and track filings through to judgment or settlement. Exposure on each matter is reassessed quarterly with Finance, and the reserve that leaves this process is what the bank books and discloses.", $tags="processes")
+  ' aac P_RISK_004: company_domain=""
   System(P_RECOVERY_001, "Place account with collection agency", "Select, place, and monitor charged-off accounts with an external collection agency. Agency placement follows the approved network with performance and conduct oversight; the agency acts in the bank's name, so its conduct is the bank's risk.", $tags="processes")
   ' aac P_RECOVERY_001: company_domain=""
   System(P_INTERCHANGE_POST_001, "Post interchange and settlement entries", "Calculate and post interchange and settlement accounting entries to the ledger. Interchange entries reconcile to network reports before posting; unexplained variances stop the post rather than flowing into revenue.", $tags="processes")
@@ -126,12 +146,16 @@ Boundary(b_Process, "Process") {
   ' aac P_NETWORK_RECON_001: company_domain=""
   System(P_REWARDS_003, "Reconcile rewards liability", "Reconcile the rewards ledger to the recorded liability and resolve differences. The rewards liability reconciliation catches earn, redemption, and expiry drift between the ledger and finance; differences are investigated, not plugged.", $tags="processes")
   ' aac P_REWARDS_003: company_domain=""
+  System(P_TECH_016, "Reconcile the asset register against discovery and entitlements", "Compare the hardware and software asset register with what discovery finds on the network and in the cloud and with purchase and license entitlements, then resolve missing, unowned, and over-deployed assets. The reconciled register is what license true-ups, refresh budgets, and the certified disposal of end-of-life equipment are worked from.", $tags="processes")
+  ' aac P_TECH_016: company_domain=""
   System(P_FRAUD_004, "Recover and write off fraud loss", "Pursue recovery of fraud losses and write off the residual with correct accounting. Recovery pursues merchants, networks, and other issuers where rights exist; the residual writes off to the fraud loss line with the accounting evidenced.", $tags="processes")
   ' aac P_FRAUD_004: company_domain=""
   System(P_SERVICING_016, "Refund credit balance and report unclaimed property", "Refund a credit balance when the cardholder asks or once it reaches the regulatory age, by check or deposit, and report and remit balances that cannot be returned to the states as unclaimed property. Both clocks are regulatory, and a refund check that is never cashed starts the unclaimed property clock again.", $tags="processes")
   ' aac P_SERVICING_016: company_domain=""
   System(P_LENDING_013, "Remarket recovered collateral and pursue deficiency", "Recondition and sell the recovered vehicle or boat at auction or retail, apply the proceeds, cancel the ancillary products for refund, and collect, place or sell the deficiency balance. The sale must be commercially reasonable and properly noticed, or the deficiency cannot be collected at all.", $tags="processes")
   ' aac P_LENDING_013: company_domain=""
+  System(P_FINANCE_004, "Run payroll and post it to the ledger", "Calculate gross-to-net pay, tax withholdings and benefit deductions for each pay period, fund the payroll account, and pay employees and taxing authorities. The payroll journal that leaves this process posts to the general ledger, and a late tax deposit carries penalties of its own.", $tags="processes")
+  ' aac P_FINANCE_004: company_domain=""
   System(P_MERCHANT_006, "Settle and fund merchants", "Clear the day's card volume, net out fees, chargebacks and reserve holds, and fund each merchant's bank account by ACH, reconciling network settlement to merchant funding. Funding a merchant that should have been held is exactly the loss the reserve was meant to cover.", $tags="processes")
   ' aac P_MERCHANT_006: company_domain=""
   System(P_DEPOSITS_004, "Settle brokered CDs and keep the position", "Settle each brokered issue through the depository against the brokers' allocations, record the CD position, and pay interest and maturities through the same channel, reconciling to the brokers' records. The underlying depositors are the brokers' customers, so their insurance coverage depends on the pass-through records kept here.", $tags="processes")
@@ -139,7 +163,7 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System(SYS_GL, "General ledger", "General ledger and financial accounting.", $tags="systems")
-  ' aac SYS_GL: company_domain=""
+  ' aac SYS_GL: company_domain="Finance"
 }
 
 Rel(P_CREDIT_006, SYS_GL, "Supporting")
@@ -202,6 +226,18 @@ Rel(P_PARTNERSHIPS_003, SYS_GL, "Primary")
 ' aac rel: source="P_PARTNERSHIPS_003"; target="SYS_GL"; label="Primary"; relation="process_uses_system"; role="Primary"
 Rel(P_FINANCE_003, SYS_GL, "Supporting")
 ' aac rel: source="P_FINANCE_003"; target="SYS_GL"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_FINANCE_004, SYS_GL, "Supporting")
+' aac rel: source="P_FINANCE_004"; target="SYS_GL"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_FINANCE_005, SYS_GL, "Supporting")
+' aac rel: source="P_FINANCE_005"; target="SYS_GL"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_RISK_004, SYS_GL, "Supporting")
+' aac rel: source="P_RISK_004"; target="SYS_GL"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_STRATEGY_005, SYS_GL, "Supporting")
+' aac rel: source="P_STRATEGY_005"; target="SYS_GL"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_TECH_016, SYS_GL, "Supporting")
+' aac rel: source="P_TECH_016"; target="SYS_GL"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_TECH_023, SYS_GL, "Supporting")
+' aac rel: source="P_TECH_023"; target="SYS_GL"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_CREDIT_006, CAP_CRED_05, "supports")
 ' aac rel: source="P_CREDIT_006"; target="CAP_CRED_05"; label="supports"; relation="process_supports_capability"
 Rel(P_NETWORK_RECON_001, CAP_PAY_06, "supports")
@@ -286,6 +322,18 @@ Rel(P_DEPOSITS_004, CAP_DEP_03, "supports")
 ' aac rel: source="P_DEPOSITS_004"; target="CAP_DEP_03"; label="supports"; relation="process_supports_capability"
 Rel(P_DEPOSITS_005, CAP_DEP_04, "supports")
 ' aac rel: source="P_DEPOSITS_005"; target="CAP_DEP_04"; label="supports"; relation="process_supports_capability"
+Rel(P_FINANCE_004, CAP_CORP_07, "supports")
+' aac rel: source="P_FINANCE_004"; target="CAP_CORP_07"; label="supports"; relation="process_supports_capability"
+Rel(P_FINANCE_005, CAP_FACILITY_02, "supports")
+' aac rel: source="P_FINANCE_005"; target="CAP_FACILITY_02"; label="supports"; relation="process_supports_capability"
+Rel(P_RISK_004, CAP_LEGAL_01, "supports")
+' aac rel: source="P_RISK_004"; target="CAP_LEGAL_01"; label="supports"; relation="process_supports_capability"
+Rel(P_STRATEGY_005, CAP_STRAT_03, "supports")
+' aac rel: source="P_STRATEGY_005"; target="CAP_STRAT_03"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_016, CAP_TECH_07_01, "supports")
+' aac rel: source="P_TECH_016"; target="CAP_TECH_07_01"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_023, CAP_TECH_14, "supports")
+' aac rel: source="P_TECH_023"; target="CAP_TECH_14"; label="supports"; relation="process_supports_capability"
 
 SHOW_LEGEND()
 @enduml

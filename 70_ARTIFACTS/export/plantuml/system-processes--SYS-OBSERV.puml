@@ -11,33 +11,77 @@ AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor=
 
 Boundary(b_Capability, "Capability") {
   System(CAP_PAY_01, "Authorization Processing", "Decision and respond to real-time authorization requests.", $tags="capabilities")
-  ' aac CAP_PAY_01: company_domain="Servicing"
-  System(CAP_TECH_02, "Platform & Infrastructure Operations", "Run the technology estate.", $tags="capabilities")
-  ' aac CAP_TECH_02: company_domain="Technology"
-  System(CAP_TECH_08, "Quality Engineering & Testing", "Prove that a change does what it claims before and after it reaches production: test strategy, automation, performance, acceptance, defects, and release certification.", $tags="capabilities")
-  ' aac CAP_TECH_08: company_domain="Technology"
-  System(CAP_TECH_04, "Release & Change Management", "Move change into production safely.", $tags="capabilities")
-  ' aac CAP_TECH_04: company_domain="Technology"
-  System(CAP_TECH_03, "Service Management & Incident Response", "Detect, triage, and resolve service incidents.", $tags="capabilities")
-  ' aac CAP_TECH_03: company_domain="Technology"
-  System(CAP_TECH_01, "Solution Delivery & Engineering", "Build and change software.", $tags="capabilities")
-  ' aac CAP_TECH_01: company_domain="Technology"
+  ' aac CAP_PAY_01: company_domain=""
+  System(CAP_TECH_11, "Availability Management", "Design and run services to the availability the business has agreed, and show that they meet it.", $tags="capabilities")
+  ' aac CAP_TECH_11: company_domain=""
+  System(CAP_TECH_02_02, "Capacity Management", "Ensure services meet demand and performance targets at acceptable cost.", $tags="capabilities")
+  ' aac CAP_TECH_02_02: company_domain=""
+  System(CAP_SEC_10, "Cyber Incident Recovery", "Restore systems and data affected by a cybersecurity incident, and confirm their integrity.", $tags="capabilities")
+  ' aac CAP_SEC_10: company_domain=""
+  System(CAP_TECH_04_03, "Deployment Management", "Move release components into production environments.", $tags="capabilities")
+  ' aac CAP_TECH_04_03: company_domain=""
+  System(CAP_TECH_03_02, "Incident Management", "Restore normal service after an unplanned interruption, fast and visibly.", $tags="capabilities")
+  ' aac CAP_TECH_03_02: company_domain=""
+  System(CAP_TECH_02, "Infrastructure Management", "Run the technology estate.", $tags="capabilities")
+  ' aac CAP_TECH_02: company_domain=""
+  System(CAP_TECH_02_01, "Platform Management", "Provision and operate compute, storage, network, and platform services.", $tags="capabilities")
+  ' aac CAP_TECH_02_01: company_domain=""
+  System(CAP_TECH_03_03, "Problem Management", "Find and remove the causes of recurring incidents.", $tags="capabilities")
+  ' aac CAP_TECH_03_03: company_domain=""
+  System(CAP_TECH_08, "Quality Engineering", "Prove that a change does what it claims before and after it reaches production: test strategy, automation, performance, acceptance, defects, and release certification.", $tags="capabilities")
+  ' aac CAP_TECH_08: company_domain=""
+  System(CAP_SEC_02_01, "Security Monitoring", "Continuous monitoring of networks and systems for adverse events.", $tags="capabilities")
+  ' aac CAP_SEC_02_01: company_domain=""
+  System(CAP_TECH_09, "Service Configuration Management", "Keep an accurate record of the services, the configuration items they run on, and how they depend on each other.", $tags="capabilities")
+  ' aac CAP_TECH_09: company_domain=""
+  System(CAP_TECH_01, "Solution Delivery", "Build and change software.", $tags="capabilities")
+  ' aac CAP_TECH_01: company_domain=""
   System(CAP_PAY_01_04, "Stand-In Processing", "Decision under network stand-in when the host is unavailable.", $tags="capabilities")
-  ' aac CAP_PAY_01_04: company_domain="Servicing"
+  ' aac CAP_PAY_01_04: company_domain=""
+  System(CAP_TECH_04, "Technology Change Management", "Move change into production safely.", $tags="capabilities")
+  ' aac CAP_TECH_04: company_domain=""
+  System(CAP_TECH_10, "Technology Event Management", "Watch services and infrastructure, and act on the events that matter before users notice.", $tags="capabilities")
+  ' aac CAP_TECH_10: company_domain=""
+  System(CAP_TECH_12, "Technology Service Level Management", "Agree service levels with the business for each technology service, and report against them.", $tags="capabilities")
+  ' aac CAP_TECH_12: company_domain=""
+  System(CAP_TECH_03, "Technology Service Support", "Detect, triage, and resolve service incidents.", $tags="capabilities")
+  ' aac CAP_TECH_03: company_domain=""
 }
 Boundary(b_Process, "Process") {
+  System(P_TECH_011, "Command a major incident and its communications", "Declare a major incident when a customer-facing or critical service degrades, open the bridge under a named incident commander, and send timed updates to business leaders, servicing, and the card networks where they are affected. The timeline kept here is the record for the post-incident review and for the 36-hour regulator notification clock when it applies.", $tags="processes")
+  ' aac P_TECH_011: company_domain=""
+  System(P_TECH_019, "Correlate monitoring events and route actionable alerts", "Filter and correlate the events that monitoring raises across applications and infrastructure, suppress the noise, and turn the ones that threaten a service into incidents routed to the owning team with context attached. Alert rules are tuned against what actually caused past incidents, so on-call engineers are paged for what matters and nothing that matters goes unseen.", $tags="processes")
+  ' aac P_TECH_019: company_domain=""
   System(P_QE_004, "Execute performance and resilience testing", "Load, soak, and failover-test a candidate against stated capacity and recovery objectives before a material release.", $tags="processes")
   ' aac P_QE_004: company_domain=""
+  System(P_TECH_009, "Forecast capacity for peak transaction periods", "Project authorization, posting, and digital traffic for the holiday peak and other known surges from observed trends and business volume forecasts, and size each critical service to meet its performance targets with headroom. The capacity plan that leaves this process drives the scaling, purchasing, and change-freeze decisions made before the peak arrives.", $tags="processes")
+  ' aac P_TECH_009: company_domain=""
+  System(P_TECH_012, "Investigate root cause and track the permanent fix", "Open a problem record for each major incident and each recurring incident pattern, find the underlying cause, publish the known error and workaround to the service desk, and track the permanent fix through change. A problem closes on evidence that the incidents stopped, not on the day the fix ships.", $tags="processes")
+  ' aac P_TECH_012: company_domain=""
+  System(P_TECH_018, "Map business services to their configuration items", "Tie each business and technology service in the configuration database to the applications, infrastructure, and interfaces it runs on, using discovery for infrastructure and the application inventory for ownership, and have service owners certify their maps. Incident impact, change risk, and recovery order all read these maps; a service with no map is one nobody can assess.", $tags="processes")
+  ' aac P_TECH_018: company_domain=""
   System(P_PAYMENTS_006, "Operate stand-in authorization during a host outage", "When the authorization host is slow or down, switch to stand-in so the switch or the network approves within set limits, then replay the stand-in decisions to the ledger when the host returns. Stand-in limits trade lost sales against unsecured exposure, and every stand-in approval must post or it is a balance nobody owes.", $tags="processes")
   ' aac P_PAYMENTS_006: company_domain=""
+  System(P_TECH_008, "Provision a hosting environment from standard patterns", "Build the compute, storage, network, and managed platform services a new workload needs from approved infrastructure-as-code patterns, with tagging, backup, and logging in place before handover. An environment that leaves this process is registered, monitored, and owned; hand-built infrastructure is where configuration drift and orphaned cost begin.", $tags="processes")
+  ' aac P_TECH_008: company_domain=""
+  System(P_TECH_007, "Restore systems from clean backups after a cyber incident", "Choose a restore point from before the compromise, rebuild the affected systems and data from isolated backups, and check them for integrity and for the attacker's persistence before they return to service. A system goes back into production only on InfoSec's sign-off, so the restore does not reopen the way the attacker came in.", $tags="processes")
+  ' aac P_TECH_007: company_domain=""
+  System(P_TECH_020, "Review critical services against availability targets", "Measure each critical service's availability against its agreed target, review its single points of failure and failover design, and plan the redundancy work that closes the gaps. The availability report that leaves this process is the evidence business owners and examiners see, and each gap it shows becomes funded remediation with an owner.", $tags="processes")
+  ' aac P_TECH_020: company_domain=""
+  System(P_TECH_021, "Review service level results with business owners", "Compile each technology service's availability, response, and fulfillment results against its agreed targets into a monthly scorecard, review breaches and trends with the business owner, and reset targets where the business need has changed. Breaches that repeat become service improvement actions with an owner and a date.", $tags="processes")
+  ' aac P_TECH_021: company_domain=""
+  System(P_TECH_015, "Roll out a release to production in stages", "Move an approved release into production during its change window through a canary or staged rollout, watching health signals at each stage and rolling back when an agreed threshold is breached. The deployment record that leaves this process ties what is running in production to the change that authorized it.", $tags="processes")
+  ' aac P_TECH_015: company_domain=""
   System(P_APPDEV_008, "Support a production application", "Diagnose and fix application defects escalated from service management, and feed root causes back into the backlog.", $tags="processes")
   ' aac P_APPDEV_008: company_domain=""
+  System(P_INFOSEC_007, "Triage security alerts and declare incidents", "Review the alerts the security monitoring platform raises from network, endpoint, identity and application logs, rule out false positives, and enrich the rest with asset and user context. An alert that holds up leaves as a declared security incident with a severity, which is what starts incident response; notes from the false positives go back into the detection rules.", $tags="processes")
+  ' aac P_INFOSEC_007: company_domain=""
   System(P_QE_009, "Verify a release in production", "Run post-deployment checks and smoke tests in production, confirm monitoring is green, and trigger rollback if criteria fail.", $tags="processes")
   ' aac P_QE_009: company_domain=""
 }
 Boundary(b_System, "System") {
   System_Ext(SYS_OBSERV, "Observability platform", "Logs, metrics, traces, and production monitoring. Built with SaaS.", $tags="systems")
-  ' aac SYS_OBSERV: company_domain=""; hosting="SaaS"; technology="SaaS"
+  ' aac SYS_OBSERV: company_domain="Enterprise Platform"; hosting="SaaS"; technology="SaaS"
 }
 
 Rel(P_QE_004, SYS_OBSERV, "Supporting")
@@ -48,6 +92,28 @@ Rel(P_APPDEV_008, SYS_OBSERV, "Supporting")
 ' aac rel: source="P_APPDEV_008"; target="SYS_OBSERV"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_PAYMENTS_006, SYS_OBSERV, "Supporting")
 ' aac rel: source="P_PAYMENTS_006"; target="SYS_OBSERV"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_INFOSEC_007, SYS_OBSERV, "Supporting")
+' aac rel: source="P_INFOSEC_007"; target="SYS_OBSERV"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_TECH_007, SYS_OBSERV, "Supporting")
+' aac rel: source="P_TECH_007"; target="SYS_OBSERV"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_TECH_008, SYS_OBSERV, "Supporting")
+' aac rel: source="P_TECH_008"; target="SYS_OBSERV"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_TECH_009, SYS_OBSERV, "Primary")
+' aac rel: source="P_TECH_009"; target="SYS_OBSERV"; label="Primary"; relation="process_uses_system"; role="Primary"
+Rel(P_TECH_011, SYS_OBSERV, "Supporting")
+' aac rel: source="P_TECH_011"; target="SYS_OBSERV"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_TECH_012, SYS_OBSERV, "Supporting")
+' aac rel: source="P_TECH_012"; target="SYS_OBSERV"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_TECH_015, SYS_OBSERV, "Supporting")
+' aac rel: source="P_TECH_015"; target="SYS_OBSERV"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_TECH_018, SYS_OBSERV, "Supporting")
+' aac rel: source="P_TECH_018"; target="SYS_OBSERV"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_TECH_019, SYS_OBSERV, "Primary")
+' aac rel: source="P_TECH_019"; target="SYS_OBSERV"; label="Primary"; relation="process_uses_system"; role="Primary"
+Rel(P_TECH_020, SYS_OBSERV, "Primary")
+' aac rel: source="P_TECH_020"; target="SYS_OBSERV"; label="Primary"; relation="process_uses_system"; role="Primary"
+Rel(P_TECH_021, SYS_OBSERV, "Supporting")
+' aac rel: source="P_TECH_021"; target="SYS_OBSERV"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_QE_004, CAP_TECH_08, "supports")
 ' aac rel: source="P_QE_004"; target="CAP_TECH_08"; label="supports"; relation="process_supports_capability"
 Rel(P_QE_004, CAP_TECH_02, "supports")
@@ -64,6 +130,28 @@ Rel(P_PAYMENTS_006, CAP_PAY_01_04, "supports")
 ' aac rel: source="P_PAYMENTS_006"; target="CAP_PAY_01_04"; label="supports"; relation="process_supports_capability"
 Rel(P_PAYMENTS_006, CAP_PAY_01, "supports")
 ' aac rel: source="P_PAYMENTS_006"; target="CAP_PAY_01"; label="supports"; relation="process_supports_capability"
+Rel(P_INFOSEC_007, CAP_SEC_02_01, "supports")
+' aac rel: source="P_INFOSEC_007"; target="CAP_SEC_02_01"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_007, CAP_SEC_10, "supports")
+' aac rel: source="P_TECH_007"; target="CAP_SEC_10"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_008, CAP_TECH_02_01, "supports")
+' aac rel: source="P_TECH_008"; target="CAP_TECH_02_01"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_009, CAP_TECH_02_02, "supports")
+' aac rel: source="P_TECH_009"; target="CAP_TECH_02_02"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_011, CAP_TECH_03_02, "supports")
+' aac rel: source="P_TECH_011"; target="CAP_TECH_03_02"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_012, CAP_TECH_03_03, "supports")
+' aac rel: source="P_TECH_012"; target="CAP_TECH_03_03"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_015, CAP_TECH_04_03, "supports")
+' aac rel: source="P_TECH_015"; target="CAP_TECH_04_03"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_018, CAP_TECH_09, "supports")
+' aac rel: source="P_TECH_018"; target="CAP_TECH_09"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_019, CAP_TECH_10, "supports")
+' aac rel: source="P_TECH_019"; target="CAP_TECH_10"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_020, CAP_TECH_11, "supports")
+' aac rel: source="P_TECH_020"; target="CAP_TECH_11"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_021, CAP_TECH_12, "supports")
+' aac rel: source="P_TECH_021"; target="CAP_TECH_12"; label="supports"; relation="process_supports_capability"
 
 SHOW_LEGEND()
 @enduml

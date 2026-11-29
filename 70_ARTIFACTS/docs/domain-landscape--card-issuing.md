@@ -10,8 +10,10 @@ flowchart LR
 
   subgraph grp_Card_Issuing["Card Issuing"]
     direction LR
+    SYS_CARD_FULFILL["Card production and<br/>fulfillment<br/>[external]"]
     SYS_CORE_LEDGER["Core Card Ledger"]
     OI_LEDGER_QUEUE("Core Ledger request queue<br/>[MQ]")
+    SYS_ORIG_DECISION["Originations decision<br/>engine"]
     OI_REWARDS_API("Rewards Redemption API<br/>[HTTPS]")
     SYS_REWARDS_WORKER["Rewards Redemption Async<br/>Worker<br/>[AKS · Event Hubs]"]
     SYS_REWARDS_STORE["Rewards Redemption<br/>Database<br/>[Azure SQL]"]
@@ -23,11 +25,23 @@ flowchart LR
   subgraph grp_Collections["Collections"]
     direction LR
     SYS_COLLECT_API["Collections Workspace<br/>Service<br/>[AKS · Collections Workspace Cache]"]
+    SYS_BUREAU_GW["Credit bureau gateway"]
   end
 
   subgraph grp_Data_and_Analytics["Data and Analytics"]
     direction LR
     SYS_DATA_INGEST["Enterprise Data Ingestion<br/>Hub<br/>[Service Bus · Snowflake Data Cloud]"]
+  end
+
+  subgraph grp_Enterprise_Platform["Enterprise Platform"]
+    direction LR
+    SYS_DOC["Document management and<br/>archive"]
+  end
+
+  subgraph grp_Finance["Finance"]
+    direction LR
+    SYS_GL["General ledger"]
+    SYS_RECON["Reconciliation platform"]
   end
 
   subgraph grp_Lending["Lending"]
@@ -39,6 +53,12 @@ flowchart LR
   subgraph grp_Payments["Payments"]
     direction LR
     SYS_AUTH_SWITCH["Authorization Switch"]
+    SYS_PAYMENT_GW["Payment capture gateway"]
+  end
+
+  subgraph grp_Risk_and_Compliance["Risk and Compliance"]
+    direction LR
+    SYS_AML["Financial crimes platform"]
   end
 
   subgraph grp_Servicing["Servicing"]
@@ -46,18 +66,9 @@ flowchart LR
     SYS_CARDSVC_API["Card Servicing Service<br/>[AKS · Card Servicing Cache]"]
     SYS_DISPUTES_GATEWAY["Dispute Management<br/>Platform Integration<br/>Gateway<br/>[AKS]"]
     SYS_CRM["Dynamics 365 Customer<br/>Service<br/>[Microsoft]"]
+    SYS_CLIENT_PORTAL["Servicing client portal"]
     SYS_STATEMENTS["Statement Generation"]
   end
-
-  SYS_CARD_FULFILL["Card production and<br/>fulfillment<br/>[external]"]
-  SYS_BUREAU_GW["Credit bureau gateway"]
-  SYS_DOC["Document management and<br/>archive"]
-  SYS_AML["Financial crimes platform"]
-  SYS_GL["General ledger"]
-  SYS_ORIG_DECISION["Originations decision<br/>engine"]
-  SYS_PAYMENT_GW["Payment capture gateway"]
-  SYS_RECON["Reconciliation platform"]
-  SYS_CLIENT_PORTAL["Servicing client portal"]
 
   SYS_ORIG_DECISION -->|"FileTransfer"| SYS_CORE_LEDGER
   SYS_ORIG_DECISION -->|"AMQP"| SYS_DOC
@@ -103,7 +114,7 @@ flowchart LR
   class SYS_AUTH_SWITCH,SYS_CARDSVC_API,SYS_CORE_LEDGER,SYS_LENDING_API,SYS_LENDING_HUB s_systems__high;
   class SYS_AML,SYS_BUREAU_GW,SYS_CARD_FULFILL,SYS_CLIENT_PORTAL,SYS_COLLECT_API,SYS_CRM,SYS_DATA_INGEST,SYS_DISPUTES_GATEWAY,SYS_DOC,SYS_GL,SYS_ORIG_DECISION,SYS_PAYMENT_GW,SYS_RECON,SYS_REWARDS_API,SYS_REWARDS_EVENTS,SYS_REWARDS_STORE,SYS_REWARDS_WEB,SYS_REWARDS_WORKER,SYS_STATEMENTS s_systems__medium;
   classDef boundary1 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
-  class grp_Card_Issuing,grp_Collections,grp_Data_and_Analytics,grp_Lending,grp_Payments,grp_Servicing boundary1;
+  class grp_Card_Issuing,grp_Collections,grp_Data_and_Analytics,grp_Enterprise_Platform,grp_Finance,grp_Lending,grp_Payments,grp_Risk_and_Compliance,grp_Servicing boundary1;
 ```
 
 The same view as the app draws it, written beside the Mermaid by `terrane render`:

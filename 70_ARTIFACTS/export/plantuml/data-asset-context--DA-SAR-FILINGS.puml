@@ -1,0 +1,26 @@
+@startuml
+' Suspicious activity report filings — Where It Lives and Who Uses It
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Suspicious activity report filings — Where It Lives and Who Uses It
+
+AddElementTag("data_assets", $bgColor="#a7f3d0", $borderColor="#047857", $fontColor="#0f172a", $legendText="data asset")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Data_Asset, "Data Asset") {
+  SystemDb(DA_SAR_FILINGS, "Suspicious activity report filings", "Each suspicious activity report filed with FinCEN, the decisions not to file, the narratives, and the supporting documentation, kept for five years. Access is limited to Financial Crimes because a SAR's existence may not be disclosed.", $tags="data_assets")
+  ' aac DA_SAR_FILINGS: company_domain="Risk and Compliance"
+}
+Boundary(b_System, "System") {
+  System(SYS_AML, "Financial crimes platform", "Sanctions screening, transaction monitoring, and case management.", $tags="systems")
+  ' aac SYS_AML: company_domain="Risk and Compliance"
+}
+
+Rel(SYS_AML, DA_SAR_FILINGS, "masters")
+' aac rel: source="SYS_AML"; target="DA_SAR_FILINGS"; label="masters"; field="source_of_truth"
+Rel(SYS_AML, DA_SAR_FILINGS, "ReadWrite")
+' aac rel: source="SYS_AML"; target="DA_SAR_FILINGS"; label="ReadWrite"; relation="system_reads_writes"; operation="ReadWrite"
+
+SHOW_LEGEND()
+@enduml

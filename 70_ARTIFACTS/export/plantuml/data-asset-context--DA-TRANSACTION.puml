@@ -55,23 +55,27 @@ Boundary(b_System, "System") {
   System(SYS_CARDSVC_API, "Card Servicing Service", "The service behind the Card Servicing API, backing the channel. Built with AKS · Card Servicing Cache.", $tags="systems")
   ' aac SYS_CARDSVC_API: company_domain="Servicing"; hosting="Azure"; technology="AKS · Card Servicing Cache"
   System(SYS_MOBILE, "Cardholder mobile application", "Cardholder mobile self-service.", $tags="systems")
-  ' aac SYS_MOBILE: company_domain=""
+  ' aac SYS_MOBILE: company_domain="Servicing"
   System(SYS_CREDIT_DATA, "Credit data and decisioning environment", "Credit data, analytics, and decisioning environment. Built with Snowflake Data Cloud.", $tags="systems")
-  ' aac SYS_CREDIT_DATA: company_domain=""; technology="Snowflake Data Cloud"
+  ' aac SYS_CREDIT_DATA: company_domain="Data and Analytics"; technology="Snowflake Data Cloud"
   System(SYS_CUST360_PIPELINE, "Customer 360 Pipeline", "Ingestion and curation jobs building Customer 360. Built with Snowflake Data Cloud +1.", $tags="systems")
   ' aac SYS_CUST360_PIPELINE: company_domain="Data and Analytics"; hosting="Azure"; technology="Snowflake Data Cloud +1"
   System(SYS_AML, "Financial crimes platform", "Sanctions screening, transaction monitoring, and case management.", $tags="systems")
-  ' aac SYS_AML: company_domain=""
+  ' aac SYS_AML: company_domain="Risk and Compliance"
   System(SYS_RECON, "Reconciliation platform", "Automated reconciliation and exception management.", $tags="systems")
-  ' aac SYS_RECON: company_domain=""
+  ' aac SYS_RECON: company_domain="Finance"
+  System(SYS_REWARDS, "Rewards ledger", "Rewards accrual ledger and redemption.", $tags="systems")
+  ' aac SYS_REWARDS: company_domain="Card Issuing"
   System(SYS_STATEMENTS, "Statement Generation", "Composes, renders and dispatches customer statements.", $tags="systems")
   ' aac SYS_STATEMENTS: company_domain="Servicing"; hosting="On-prem"
   System(SYS_FRAUD_DETECT, "Transaction fraud detection", "Real-time transaction fraud scoring and alerting.", $tags="systems")
-  ' aac SYS_FRAUD_DETECT: company_domain=""
+  ' aac SYS_FRAUD_DETECT: company_domain="Risk and Compliance"
 }
 
 Rel(SYS_AUTH_SWITCH, DA_TRANSACTION, "masters")
 ' aac rel: source="SYS_AUTH_SWITCH"; target="DA_TRANSACTION"; label="masters"; field="source_of_truth"
+Rel(SYS_REWARDS, DA_TRANSACTION, "Read")
+' aac rel: source="SYS_REWARDS"; target="DA_TRANSACTION"; label="Read"; relation="system_reads_writes"; operation="Read"
 Rel(SYS_CREDIT_DATA, DA_TRANSACTION, "Read")
 ' aac rel: source="SYS_CREDIT_DATA"; target="DA_TRANSACTION"; label="Read"; relation="system_reads_writes"; operation="Read"
 Rel(SYS_FRAUD_DETECT, DA_TRANSACTION, "Read")

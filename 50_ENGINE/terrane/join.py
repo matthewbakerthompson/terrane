@@ -103,7 +103,7 @@ READ_VIEW = "imported"
 #: offered Application as its layer.
 LAYER_OF = {"systems": "Application", "interfaces": "Application", "offered_interfaces": "Application",
             "actors": "Application", "products": "Application", "flows": "Application",
-            "data_assets": "Data", "tech_services": "Technology",
+            "data_assets": "Data", "business_objects": "Data", "tech_services": "Technology",
             "capabilities": "Business", "frameworks": "Business", "value_streams": "Business",
             "value_stream_stages": "Business", "org_units": "Business", "processes": "Business",
             "policies": "Governance", "controls": "Governance",
@@ -215,7 +215,12 @@ def likely_same(doc: dict, probable: Dict[str, List[Candidate]]) -> Dict[str, st
     person's to say, as is the choice between two as likely. Nothing is
     taken by this: the adopt page shows them ticked, and `terrane adopt`
     takes only what `--same` names."""
-    levels = {name for name, t in ENTITY_TYPES.items() if any(getattr(f, "ref", None) == name for f in t.fields)}
+    # A type has levels when a record names a parent of its own type. Not
+    # any reference to its own type: a system's successor is another
+    # system and no level of it, and reading every self-reference as a
+    # parent left the switch and the ledger unticked once systems had one.
+    levels = {name for name, t in ENTITY_TYPES.items()
+              if any(getattr(f, "ref", None) == name and f.name.startswith("parent_") for f in t.fields)}
     type_of = {str(r.get(ENTITY_TYPES[t].pk)): t for t in ENTITY_TYPES for r in (doc.get(t) or []) if isinstance(r, dict)}
     out: Dict[str, str] = {}
     for new, near in probable.items():
@@ -530,6 +535,10 @@ REACH = (
     # file drew nowhere in the picture.
     ("data_subject_to_policy", ["data_assets", "policies"]),
     ("data_governed_by_control", ["data_assets", "controls"]),
+    # A drawing's business object with the store that holds it and the
+    # systems that use it, rather than a box on its own.
+    ("data_asset_holds_business_object", ["data_assets", "business_objects"]),
+    ("system_uses_business_object", ["systems", "business_objects"]),
 )
 
 

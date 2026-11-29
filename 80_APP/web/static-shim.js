@@ -47,6 +47,11 @@
     if (p === "api/project") return "api/project.json";
     if (p === "api/search/index") return "api/search/index.json";
     if (p === "api/icons") return "api/icons.json";
+    // Baked by export_site.py from the start, and never served: the Drift
+    // tab and Changes ended on the read-only message. One export, or a
+    // source's folder, is a local-app affordance.
+    if (p === "api/cmdb/drift") return params.get("export") ? null : "api/cmdb/drift.json";
+    if (p === "api/diff") return params.get("since") ? null : "api/diff.json";
     if (p === "api/list") {
       var type = params.get("type");
       return type ? "api/list/" + type + ".json" : "api/list.json";

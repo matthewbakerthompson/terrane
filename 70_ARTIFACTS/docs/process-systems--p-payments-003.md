@@ -10,7 +10,7 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_PAY_04{{"Returned Payment & NSF<br/>Handling"}}
+    CAP_PAY_04{{"Returned Payment<br/>Management"}}
   end
 
   subgraph grp_Process["Process"]

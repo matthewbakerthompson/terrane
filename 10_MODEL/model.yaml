@@ -92,6 +92,8 @@ patterns:
     owner_org_id: ORG-APPDEV
     decision_ref: ADR-0008
     satisfies: []
+  clean-core-extension:
+    owner_org_id: ORG-EA
   partner-file-exchange:
     owner_org_id: ORG-TPS
     decision_ref: ADR-0009
@@ -148,3 +150,21 @@ patterns:
     owner_org_id: ORG-APPDEV
     decision_ref: ADR-0023
     satisfies: [CTL-CHG-APPROVAL, CTL-CONV-VERIFY]
+
+# The company's own roll-up of its capabilities, in the order it reads them
+# (00_METHOD/AAC-10_BUSINESS_LAYER.md). A capability's company_domain names
+# one of these, or it takes its parent's; Capability Map by Business Domain
+# draws the map in them. Each may be a name, or {name, description}.
+company_domains:
+  - MarTech
+  - Originations
+  - Card Operations
+  - Servicing
+  - Collections
+  - Lending
+  - Deposits
+  - Merchant Services
+  - Products
+  - Technology
+  - Corporate Services
+  - Cross-Functional Services

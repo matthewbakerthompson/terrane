@@ -1,21 +1,21 @@
-# Customer Acquisition & Marketing — Frameworks, Controls, Systems
+# Campaign Management — Frameworks, Controls, Systems
 
 One capability domain and everything connected to it: its level-1 capabilities, the frameworks it aligns to, the controls that govern it, and the systems that realize it. Click any capability to continue from there.
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}} }%%
 flowchart LR
-  %% Customer Acquisition & Marketing — Frameworks, Controls, Systems
+  %% Campaign Management — Frameworks, Controls, Systems
   %% Generated from the model by `terrane render`. Do not edit by hand.
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_ACQ_05{{"Acquisition Performance<br/>Analytics"}}
-    CAP_ACQ_03{{"Campaign Execution &<br/>Channel Management"}}
-    CAP_ACQ{{"Customer Acquisition &<br/>Marketing"}}
-    CAP_ACQ_04{{"Marketing Compliance &<br/>Disclosure Review"}}
-    CAP_ACQ_02{{"Offer & Pre-Screen<br/>Management"}}
-    CAP_ACQ_01{{"Prospect Data & List<br/>Management"}}
+    CAP_ACQ_03{{"Campaign Execution"}}
+    CAP_ACQ{{"Campaign Management"}}
+    CAP_ACQ_05{{"Campaign Performance<br/>Analysis"}}
+    CAP_ACQ_04{{"Marketing Material Review"}}
+    CAP_ACQ_02{{"Offer Management"}}
+    CAP_ACQ_01{{"Prospect Management"}}
   end
 
   subgraph grp_Control["Control"]
@@ -88,7 +88,7 @@ flowchart LR
 
 The same view as the app draws it, written beside the Mermaid by `terrane render`:
 
-![Customer Acquisition & Marketing — Frameworks, Controls, Systems](../svg/capability-alignment--cap-acq.svg)
+![Campaign Management — Frameworks, Controls, Systems](../svg/capability-alignment--cap-acq.svg)
 
 **Hue is the entity type.**
 

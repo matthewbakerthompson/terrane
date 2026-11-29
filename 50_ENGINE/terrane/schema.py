@@ -8,7 +8,7 @@ without a translation layer. Anything this repository adds on top is marked
 
 from __future__ import annotations
 
-from typing import Dict, List, NamedTuple, Optional, Sequence
+from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
 
 
 class Field(NamedTuple):
@@ -17,6 +17,11 @@ class Field(NamedTuple):
     enum: Optional[Sequence[str]] = None
     ref: Optional[str] = None  # entity type this field points at
     extension: bool = False
+    #: The words for a whole-number rating, the index being the number: the
+    #: value is stored as the number and shown as "3 Defined". Not an enum,
+    #: because an enum is a list of strings and the canonical type is an
+    #: integer; an enum of "0" to "5" put the integer 3 outside it.
+    scale: Tuple[str, ...] = ()
 
 
 class EntityType(NamedTuple):
@@ -36,6 +41,9 @@ class RelationType(NamedTuple):
     right_column: str
     qualifier: Optional[str] = None  # third PK column, e.g. `operation`
     extension: bool = False
+    #: The values the qualifier may hold, when it is a closed list. Empty
+    #: for a free one: a placement's path, an interface's note.
+    qualifier_enum: Tuple[str, ...] = ()
 
 
 #: `Proposed` is an extension, and a distinction the business layer relies on:
@@ -74,6 +82,15 @@ INTEGRATION_STYLES = ("Request-response", "Event", "Batch")
 #: drawn from it before.
 ACTOR_KINDS = ("Person", "Role", "Organization", "External system", "Regulator", "Device")
 
+#: Application rationalization, in LeanIX's words because that is where most
+#: portfolios that record it are kept: the two four-point fit scales its
+#: fact sheets carry (`functionalSuitability`, `technicalSuitability`), and
+#: Gartner's TIME model for the decision, which LeanIX derives as a tag from
+#: the two. Best first, so an ordered channel reads them in order.
+FUNCTIONAL_FIT = ("Perfect", "Appropriate", "Insufficient", "Unreasonable")
+TECHNICAL_FIT = ("Fully appropriate", "Adequate", "Unreasonable", "Inappropriate")
+TIME_DISPOSITIONS = ("Invest", "Tolerate", "Migrate", "Eliminate")
+
 #: Placement vocabulary. Deliberately provider-neutral at the top level so a
 #: multi-cloud estate does not need two sets of views.
 CLOUD_PROVIDERS = ("AWS", "Azure", "GCP", "On-prem", "SaaS")
@@ -86,18 +103,69 @@ RESILIENCE = ("Multi-region", "Multi-AZ", "Single-AZ", "Single-node")
 #: which is the TOGAF one and already means something else here: a capability
 #: map is conceptual at every level of itself.
 CAPABILITY_LEVELS = ("L0", "L1", "L2", "L3")
-#: Banding taken verbatim from the business architecture repository, whose own
-#: method document is explicit that it is "a communication device ... it
-#: carries no structural meaning in the metamodel beyond ordering". It is a
-#: practitioner convention rather than a standard: TOGAF, BIZBOK and BIAN do
-#: not define it, and the nearest formal antecedent is Porter's two-way split
-#: of primary and support activities. Treat it as a way to lay out an
-#: executive view, not as a fact about a capability.
-CAPABILITY_TIERS = ("Direct", "Core", "Enable")
 #: Also from the business repository, and also a judgment rather than a
 #: measurement: every value in this model is a straw man drafted for a
 #: workshop, not something assessed.
 STRATEGIC_IMPORTANCE = ("Differentiating", "Essential", "Advantage", "Parity", "Commodity")
+#: How well a capability is performed, 0 to 5, the index being the level: the
+#: canonical field dictionary's Integer (0-5) with the business repository's
+#: words (BA-02, and BA-03 section 4.1 for the evidence each level needs). A
+#: judgment its owner makes on evidence, recorded with `maturity_basis`; the
+#: map is unrated until they do, and nothing here drafts a rating.
+MATURITY_LEVELS = ("None", "Initial", "Repeatable", "Defined", "Managed", "Optimized")
+#: The evidence each level asks for, BA-03 section 4.1 in a line each: the
+#: form offers it beside each level, so a rating is chosen against it.
+MATURITY_EVIDENCE = (
+    "not performed",
+    "performed ad hoc; the outcome depends on who does it",
+    "a documented procedure, followed",
+    "the same everywhere, with a named owner, and measured",
+    "held to targets; a variance is investigated",
+    "improved continuously with data; automated by default",
+)
+
+
+def maturity_of(value) -> Optional[int]:
+    """A rating as the number it is, or None when there is none or it is off the scale.
+
+    A rating reaches the model as the integer 3 from hand-written YAML and as
+    the string "3" from a CSV, a workbook cell or an older writer that quoted
+    it, so both are read the same. A bool is refused: YAML reads `yes` as
+    True, and True == 1 in Python, so it would have passed as Initial.
+    """
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, int):
+        number = value
+    # ASCII only: "3".isdigit() is true of a superscript three too, which
+    # int() refuses, and validate, a drawing and a save all crashed on it.
+    elif isinstance(value, str) and len(value.strip()) == 1 and value.strip() in "0123456789":
+        number = int(value.strip())
+    else:
+        return None
+    return number if 0 <= number < len(MATURITY_LEVELS) else None
+
+
+def rating_of(value) -> Optional[int]:
+    """A rating as a person writes it: the number, the number with its word
+    ("3 Defined", "3 - Defined"), or the word alone ("Defined"). A number
+    whose word is another level's ("4 Defined") is no rating, nor is "3.7"
+    or "5 years": None, so the writer keeps the text as it is and validate
+    names it, rather than one half of it being taken silently."""
+    level = maturity_of(value)
+    if level is not None or not isinstance(value, str):
+        return level
+    text = value.strip()
+    for number, word in enumerate(MATURITY_LEVELS):
+        if text.lower() == word.lower():
+            return number
+    head, rest = text[:1], text[1:].strip().lstrip("-:\u2013").strip()
+    number = maturity_of(head)
+    if number is not None and rest.lower() == MATURITY_LEVELS[number].lower():
+        return number
+    return None
+
+
 #: A value stream either delivers the value or governs how it is delivered.
 VALUE_STREAM_TYPES = ("Core", "Management", "Supporting")
 
@@ -145,6 +213,13 @@ _COMMON = (
     # a second `source` column in every export and a duplicate key in every
     # record the importer wrote.
     Field("source", extension=True),
+    # The record's id in the tool it was imported from, written `tool:id`
+    # (`leanix:6c1a...`). A ServiceNow sys_id goes in `cmdb_ci_sys_id` on
+    # the types that have it, and here, `servicenow:<sys_id>`, on the rest.
+    # Every importer once put any tool's id in `cmdb_ci_sys_id`, so a
+    # LeanIX fact sheet's id counted as a link to a CI, the reconcile never
+    # offered that system a candidate and `cmdb.unlinked` went quiet.
+    Field("source_key", extension=True),
 )
 
 ENTITY_TYPES: Dict[str, EntityType] = {}
@@ -197,6 +272,34 @@ _register(
             Field("availability_zone", extension=True),
             Field("deployment_unit", extension=True),
             Field("resilience", enum=RESILIENCE, extension=True),
+            # The lifecycle, as quarters: when it was planned, began to phase
+            # in, went live, began to phase out and reaches its end. The five
+            # are LeanIX's phases under the model's names, so a portfolio kept
+            # there maps across a column each; `status` still says where the
+            # system is today, and these say when it moves (`lifecycle.py`).
+            Field("lifecycle_plan", extension=True),
+            Field("lifecycle_phase_in", extension=True),
+            Field("lifecycle_active", extension=True),
+            Field("lifecycle_phase_out", extension=True),
+            Field("lifecycle_end_of_life", extension=True),
+            # Rationalization: how well it serves the business and how sound
+            # it is technically, on LeanIX's four-point scales, and what was
+            # decided about it. The decision is recorded, not computed from
+            # the two fits: an Eliminate on a system that fits well is a
+            # decision somebody made, and the report shows both side by side.
+            Field("functional_fit", enum=FUNCTIONAL_FIT, extension=True),
+            Field("technical_fit", enum=TECHNICAL_FIT, extension=True),
+            Field("time_disposition", enum=TIME_DISPOSITIONS, extension=True),
+            # What takes over from it. A Migrate or an Eliminate with neither a
+            # successor nor a work package is a decision with no exit, which
+            # is the rationalization warning.
+            Field("successor_system_id", ref="systems", extension=True),
+            # The system this one extends: a custom enhancement of a bought
+            # core, built in it or beside it. LeanIX's Extension subtype,
+            # linked to its host. Whether it was built beside the core or in
+            # it is read off whether it reaches the host through an
+            # interface (`clean_core.in_core`), not recorded twice.
+            Field("extends_system_id", ref="systems", extension=True),
         ),
     )
 )
@@ -293,6 +396,38 @@ _register(
     )
 )
 
+#: What the business keeps records about, in the business's words: a customer,
+#: an agreement, a payment, a claim. Not where it is kept: a data asset is a
+#: store, and holds one or more of these. Three frameworks meet here, which is
+#: why the type exists. BIZBOK anchors a capability on one, a BIAN service
+#: domain keeps its control record on one, and CSDM's Information Object is
+#: what a business application uses; ArchiMate's Business Object is the same
+#: thing. Before it, a drawing's business objects and a portfolio tool's data
+#: objects came in as data assets, and a store and its subject were one record.
+_register(
+    EntityType(
+        name="business_objects",
+        pk="business_object_id",
+        folder="business_objects",
+        label="business object",
+        extension=True,
+        fields=_COMMON
+        + (
+            Field("owner_org_id", ref="org_units"),
+            # BIZBOK's information map: a concept under a broader one, a card
+            # account under an account.
+            Field("parent_business_object_id", ref="business_objects"),
+            # The most sensitive data recorded about it, wherever it is kept.
+            Field("classification", enum=CLASSIFICATION),
+            # The BIAN v14 control record it answers to, when one does, in
+            # BIAN's words ("Card Account Arrangement").
+            Field("bian_control_record"),
+            # Its CSDM Information Object's sys_id, once ServiceNow has one.
+            Field("cmdb_ci_sys_id", extension=True),
+        ),
+    )
+)
+
 _register(
     EntityType(
         name="tech_services",
@@ -315,6 +450,10 @@ _register(
             # the second, and only the landing zone reads it.
             Field("answers_for", extension=True),
             Field("product", extension=True),
+            # The ServiceNow link, as on a system: the CSDM technology
+            # management service or offering this is, and its class.
+            Field("cmdb_ci_sys_id", extension=True),
+            Field("cmdb_ci_class", extension=True),
             Field("cloud_provider", enum=CLOUD_PROVIDERS, extension=True),
             Field("cloud_account", extension=True),
             Field("region", extension=True),
@@ -334,13 +473,18 @@ _register(
         fields=_COMMON
         + (
             Field("owner_org_id", ref="org_units"),
-            Field("maturity_level"),
+            Field("maturity_level", scale=MATURITY_LEVELS),
+            # The evidence a rating rests on, under the business repository's
+            # own name for it (its schema refuses a rating without one). A
+            # rating with nothing here is `capability.maturity_no_basis`.
+            Field("maturity_basis", extension=True),
             # A capability map is a tree. Without the parent it is a list, and
             # a list of two hundred capabilities is not a map of anything.
             Field("parent_capability_id", ref="capabilities", extension=True),
             Field("capability_level", enum=CAPABILITY_LEVELS, extension=True),
-            Field("capability_tier", enum=CAPABILITY_TIERS, extension=True),
             Field("strategic_importance", enum=STRATEGIC_IMPORTANCE, extension=True),
+            # Its CSDM Business Capability's sys_id, once ServiceNow has one.
+            Field("cmdb_ci_sys_id", extension=True),
         ),
     )
 )
@@ -360,6 +504,10 @@ _register(
             Field("scope"),
             Field("version"),
             Field("url"),
+            # The framework's own structure, from `22_FRAMEWORKS/`: what a
+            # placement's path is read against and coverage counted by. A
+            # framework with none (PCI DSS, BIZBOK) is followed, not placed in.
+            Field("outline"),
         ),
         extension=True,
     )
@@ -770,6 +918,7 @@ for _rel in (
         "framework_id",
         qualifier="alignment",
         extension=True,
+        qualifier_enum=FRAMEWORK_ALIGNMENT,
     ),
     # What a stage of a value stream needs in order to happen. This is the
     # join that lets "which systems are on the critical path of originations"
@@ -789,6 +938,45 @@ for _rel in (
         "system_id",
         "data_asset_id",
         qualifier="operation",
+        extension=True,
+    ),
+    # The business object's four joins. What a capability manages is BIZBOK's
+    # anchor: a capability at the top of the map is about one business object,
+    # named for it ("Agreement Management"). What a system uses is CSDM's
+    # Uses / Used By between a business application and an information
+    # object. What a data asset holds says which store keeps it, and what an
+    # interface carries is the business's word for its payload, as a
+    # portfolio tool records an interface's data objects.
+    RelationType(
+        "capability_manages_business_object",
+        "capabilities",
+        "business_objects",
+        "capability_id",
+        "business_object_id",
+        extension=True,
+    ),
+    RelationType(
+        "system_uses_business_object",
+        "systems",
+        "business_objects",
+        "system_id",
+        "business_object_id",
+        extension=True,
+    ),
+    RelationType(
+        "data_asset_holds_business_object",
+        "data_assets",
+        "business_objects",
+        "data_asset_id",
+        "business_object_id",
+        extension=True,
+    ),
+    RelationType(
+        "interface_carries_business_object",
+        "interfaces",
+        "business_objects",
+        "interface_id",
+        "business_object_id",
         extension=True,
     ),
     RelationType(
@@ -874,6 +1062,18 @@ FIELD_ALIASES: Dict[str, Dict[str, str]] = {
         "to_system": "target_system_id",
     }
 }
+
+
+#: Every field that is a rating on a scale, by name, with its words. A writer
+#: that is handed only a key and a value (`records.field_lines`) looks here to
+#: know the value is a number to write unquoted.
+SCALED_FIELDS: Dict[str, Tuple[str, ...]] = {
+    f.name: f.scale for entity in ENTITY_TYPES.values() for f in entity.fields if f.scale
+}
+#: For a rating: what each level needs, and the field its evidence goes in,
+#: which a form puts beside it.
+SCALE_EVIDENCE: Dict[str, Tuple[str, ...]] = {"maturity_level": MATURITY_EVIDENCE}
+SCALE_BASIS: Dict[str, str] = {"maturity_level": "maturity_basis"}
 
 
 def entity_type_for_folder(folder: str) -> Optional[EntityType]:

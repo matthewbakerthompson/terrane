@@ -12,18 +12,22 @@ AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor=
 AddElementTag("work_packages", $bgColor="#ccfbf1", $borderColor="#0d9488", $fontColor="#0f172a", $legendText="work package")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_DATA_04, "Analytics, Reporting & BI", "Serve reporting and analysis to the business.", $tags="capabilities")
-  ' aac CAP_DATA_04: company_domain="Cross-Functional Services"
-  System(CAP_FIN_04, "Regulatory & Financial Reporting", "Produce regulatory and external financial reporting.", $tags="capabilities")
-  ' aac CAP_FIN_04: company_domain="Cross-Functional Services"
+  System(CAP_DATA_04, "Business Intelligence", "Serve reporting and analysis to the business.", $tags="capabilities")
+  ' aac CAP_DATA_04: company_domain=""
+  System(CAP_FIN_04, "Regulatory Report Management", "Produce regulatory and external financial reporting.", $tags="capabilities")
+  ' aac CAP_FIN_04: company_domain=""
 }
 Boundary(b_Data_Asset, "Data Asset") {
   SystemDb(DA_CUST360_CURATED, "Customer 360 curated dataset", "Curated, governed dataset produced by Customer 360.", $tags="data_assets")
   ' aac DA_CUST360_CURATED: company_domain="Data and Analytics"
   SystemDb(DA_LENDPERF_CURATED, "Lending Portfolio Performance curated dataset", "Curated, governed dataset produced by Lending Portfolio Performance, held in BigQuery.", $tags="data_assets")
   ' aac DA_LENDPERF_CURATED: company_domain="Lending"
+  SystemDb(DA_REGULATORY_FILINGS, "Regulatory filing register", "Each regulatory filing Finance submits, as submitted, from the quarterly call report to the FR 2900 deposit reports, with its workpapers, sign-offs, submission confirmations and resubmissions. Today these are the spreadsheet process's controlled files, so the register has no system of record yet; the planned Regulatory Reporting Engine is meant to become it.", $tags="data_assets")
+  ' aac DA_REGULATORY_FILINGS: company_domain=""
 }
 Boundary(b_Process, "Process") {
+  System(P_DATAENG_003, "Build and certify management reports and dashboards", "Take reporting requests from the business, build reports and dashboards on certified data sets in the enterprise data platform, and reconcile each one to its source before release. Every certified report has an owner and a refresh schedule, so a number quoted in a business review traces back to one governed definition.", $tags="processes")
+  ' aac P_DATAENG_003: company_domain=""
   System(P_FINANCE_003, "Compile, certify, and file regulatory reports", "Compile the quarterly condition and income report and the other regulatory filings from the prepared data, review the variances, get the certifying officer's sign-off, and file by the deadline. Late or restated filings are reported to the board and draw the examiners' attention.", $tags="processes")
   ' aac P_FINANCE_003: company_domain=""
   System(P_REG_DATA_PREP_001, "Prepare regulatory reporting data", "Assemble, validate, and certify the data supporting regulatory reporting submissions. Report data is assembled from governed sources with reconciliation to the ledger and prior submissions; certification is a named officer's sign-off, not a batch job.", $tags="processes")
@@ -48,6 +52,8 @@ Rel(SYS_CUST360_SEMANTIC, DA_CUST360_CURATED, "Read")
 ' aac rel: source="SYS_CUST360_SEMANTIC"; target="DA_CUST360_CURATED"; label="Read"; relation="system_reads_writes"; operation="Read"
 Rel(SYS_REG_REPORTING, DA_LENDPERF_CURATED, "Read")
 ' aac rel: source="SYS_REG_REPORTING"; target="DA_LENDPERF_CURATED"; label="Read"; relation="system_reads_writes"; operation="Read"
+Rel(SYS_REG_REPORTING, DA_REGULATORY_FILINGS, "ReadWrite")
+' aac rel: source="SYS_REG_REPORTING"; target="DA_REGULATORY_FILINGS"; label="ReadWrite"; relation="system_reads_writes"; operation="ReadWrite"
 Rel(SYS_REG_REPORTING, DA_CUST360_CURATED, "Read")
 ' aac rel: source="SYS_REG_REPORTING"; target="DA_CUST360_CURATED"; label="Read"; relation="system_reads_writes"; operation="Read"
 Rel(SYS_CUST360_SEMANTIC, CAP_DATA_04, "realizes")
@@ -58,6 +64,8 @@ Rel(P_REG_DATA_PREP_001, CAP_FIN_04, "supports")
 ' aac rel: source="P_REG_DATA_PREP_001"; target="CAP_FIN_04"; label="supports"; relation="process_supports_capability"
 Rel(P_FINANCE_003, CAP_FIN_04, "supports")
 ' aac rel: source="P_FINANCE_003"; target="CAP_FIN_04"; label="supports"; relation="process_supports_capability"
+Rel(P_DATAENG_003, CAP_DATA_04, "supports")
+' aac rel: source="P_DATAENG_003"; target="CAP_DATA_04"; label="supports"; relation="process_supports_capability"
 
 SHOW_LEGEND()
 @enduml

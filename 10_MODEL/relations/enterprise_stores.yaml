@@ -1,0 +1,187 @@
+# Which systems read and write the stores drafted on 2026-11-25.
+#
+# Twenty-six of the card issuer's fifty-one business objects were kept in no
+# store the model held, so the systems that work with them (the HR system with
+# employees, IT service management with incidents and technology assets, the
+# GRC platform with risks and vendors) reached none of their objects through
+# the join a system's use of an object is read from. The stores are in
+# data_assets/, what each holds in business_objects.yaml, and these rows say
+# who keeps each and who reads it: its system of record ReadWrite, and the
+# systems that rely on it. Drafted and reviewed as straw-men, for each
+# store's data owner to confirm or strike.
+
+system_reads_writes:
+  - system_id: SYS-IAM
+    data_asset_id: DA-ACCESS-ENTITLEMENT
+    operation: ReadWrite
+  - system_id: SYS-SIEM
+    data_asset_id: DA-ACCESS-ENTITLEMENT
+    operation: Read
+  - system_id: SYS-MARKETING
+    data_asset_id: DA-CAMPAIGN
+    operation: ReadWrite
+  - system_id: SYS-ARCHREPO
+    data_asset_id: DA-CMDB
+    operation: Read
+  - system_id: SYS-CONFIG
+    data_asset_id: DA-CMDB
+    operation: Read
+  - system_id: SYS-ITSM
+    data_asset_id: DA-CMDB
+    operation: ReadWrite
+  - system_id: SYS-NETSEC
+    data_asset_id: DA-CMDB
+    operation: Read
+  - system_id: SYS-OBSERV
+    data_asset_id: DA-CMDB
+    operation: Read
+  - system_id: SYS-SCM
+    data_asset_id: DA-CMDB
+    operation: Write
+  - system_id: SYS-SIEM
+    data_asset_id: DA-CMDB
+    operation: Read
+  - system_id: SYS-TECHCOST
+    data_asset_id: DA-CMDB
+    operation: Read
+  - system_id: SYS-VULN
+    data_asset_id: DA-CMDB
+    operation: Read
+  - system_id: SYS-WORKTRACK
+    data_asset_id: DA-CMDB
+    operation: Read
+  - system_id: SYS-CRM
+    data_asset_id: DA-COMPLAINT-REGISTER
+    operation: ReadWrite
+  - system_id: SYS-DOC
+    data_asset_id: DA-CONTRACT-REPOSITORY
+    operation: ReadWrite
+  - system_id: SYS-CRM
+    data_asset_id: DA-CORRESPONDENCE-ARCHIVE
+    operation: Read
+  - system_id: SYS-DOC
+    data_asset_id: DA-CORRESPONDENCE-ARCHIVE
+    operation: ReadWrite
+  - system_id: SYS-CREDIT-DATA
+    data_asset_id: DA-CREDIT-PROFILE
+    operation: ReadWrite
+  - system_id: SYS-ORIG-DECISION
+    data_asset_id: DA-CREDIT-PROFILE
+    operation: Read
+  - system_id: SYS-CRM
+    data_asset_id: DA-CUSTOMER-CONSENT
+    operation: ReadWrite
+  - system_id: SYS-MARKETING
+    data_asset_id: DA-CUSTOMER-CONSENT
+    operation: Read
+  - system_id: SYS-MDM
+    data_asset_id: DA-CUSTOMER-PROFILE
+    operation: Read
+  - system_id: SYS-AWARENESS
+    data_asset_id: DA-EMPLOYEE-MASTER
+    operation: Read
+  - system_id: SYS-COMMS
+    data_asset_id: DA-EMPLOYEE-MASTER
+    operation: Read
+  - system_id: SYS-HRIS
+    data_asset_id: DA-EMPLOYEE-MASTER
+    operation: ReadWrite
+  - system_id: SYS-IAM
+    data_asset_id: DA-EMPLOYEE-MASTER
+    operation: Read
+  - system_id: SYS-IWMS
+    data_asset_id: DA-EMPLOYEE-MASTER
+    operation: Read
+  - system_id: SYS-LMS
+    data_asset_id: DA-EMPLOYEE-MASTER
+    operation: Read
+  - system_id: SYS-PACS
+    data_asset_id: DA-EMPLOYEE-MASTER
+    operation: Read
+  - system_id: SYS-CREDIT-DATA
+    data_asset_id: DA-FIRM-OFFER
+    operation: ReadWrite
+  - system_id: SYS-MARKETING
+    data_asset_id: DA-FIRM-OFFER
+    operation: Read
+  - system_id: SYS-DISPUTES-SAAS
+    data_asset_id: DA-FRAUD-CASE
+    operation: ReadWrite
+  - system_id: SYS-FRAUD-DETECT
+    data_asset_id: DA-FRAUD-CASE
+    operation: Write
+  - system_id: SYS-TECHCOST
+    data_asset_id: DA-GL
+    operation: Read
+  - system_id: SYS-GRC
+    data_asset_id: DA-INCIDENT-REGISTER
+    operation: Read
+  - system_id: SYS-ITSM
+    data_asset_id: DA-INCIDENT-REGISTER
+    operation: ReadWrite
+  - system_id: SYS-OBSERV
+    data_asset_id: DA-INCIDENT-REGISTER
+    operation: Write
+  - system_id: SYS-LEGAL-MATTER
+    data_asset_id: DA-LEGAL-MATTER
+    operation: ReadWrite
+  - system_id: SYS-MDM
+    data_asset_id: DA-MERCHANT
+    operation: Read
+  - system_id: SYS-GRC
+    data_asset_id: DA-OBLIGATION-REGISTER
+    operation: ReadWrite
+  - system_id: SYS-MDM
+    data_asset_id: DA-PARTY-MASTER
+    operation: ReadWrite
+  - system_id: SYS-MDM
+    data_asset_id: DA-PRODUCT-CATALOG
+    operation: ReadWrite
+  - system_id: SYS-CATALOG
+    data_asset_id: DA-RECORDS-ARCHIVE
+    operation: Read
+  - system_id: SYS-DOC
+    data_asset_id: DA-RECORDS-ARCHIVE
+    operation: ReadWrite
+  - system_id: SYS-CATALOG
+    data_asset_id: DA-REFERENCE-DATA
+    operation: Read
+  - system_id: SYS-MDM
+    data_asset_id: DA-REFERENCE-DATA
+    operation: ReadWrite
+  - system_id: SYS-REG-REPORTING
+    data_asset_id: DA-REGULATORY-FILINGS
+    operation: ReadWrite
+  - system_id: SYS-GRC
+    data_asset_id: DA-RISK-REGISTER
+    operation: ReadWrite
+  - system_id: SYS-AML
+    data_asset_id: DA-SAR-FILINGS
+    operation: ReadWrite
+  - system_id: SYS-SIEM
+    data_asset_id: DA-SECURITY-EVENT-LOG
+    operation: ReadWrite
+  - system_id: SYS-IWMS
+    data_asset_id: DA-SITE-LEASE
+    operation: ReadWrite
+  - system_id: SYS-ARCHREPO
+    data_asset_id: DA-STRATEGY-PLAN
+    operation: ReadWrite
+  - system_id: SYS-WORKTRACK
+    data_asset_id: DA-STRATEGY-PLAN
+    operation: Read
+  - system_id: SYS-AWARENESS
+    data_asset_id: DA-TRAINING-RECORD
+    operation: Write
+  - system_id: SYS-LMS
+    data_asset_id: DA-TRAINING-RECORD
+    operation: ReadWrite
+  - system_id: SYS-ARCHREPO
+    data_asset_id: DA-VENDOR-INVENTORY
+    operation: Read
+  - system_id: SYS-GRC
+    data_asset_id: DA-VENDOR-INVENTORY
+    operation: ReadWrite
+  - system_id: SYS-TECHCOST
+    data_asset_id: DA-VENDOR-INVENTORY
+    operation: Read

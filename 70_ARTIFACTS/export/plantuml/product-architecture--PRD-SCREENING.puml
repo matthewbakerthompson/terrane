@@ -88,9 +88,9 @@ Boundary(b_SaaS, "SaaS") {
   }
 }
 System(SYS_DEPOSIT, "Deposit platform", "System of record for CDs and savings: opening, interest accrual, maturities, early withdrawal and tax reporting.", $tags="systems")
-' aac SYS_DEPOSIT: company_domain=""
+' aac SYS_DEPOSIT: company_domain="Deposits"
 System(SYS_MERCH_RISK, "Merchant risk monitoring", "Monitors merchant volume, chargeback ratios and exposure, and checks merchants against the networks' terminated-merchant file.", $tags="systems")
-' aac SYS_MERCH_RISK: company_domain=""
+' aac SYS_MERCH_RISK: company_domain="Risk and Compliance"
 Deployment_Node(TS_ENTRA_ID, "Microsoft Entra ID", "Identity provider", "Workforce and customer identity provider.", $tags="tech_services") {
   ' aac TS_ENTRA_ID: company_domain="Enterprise Platform"; technology="Identity provider"
 }

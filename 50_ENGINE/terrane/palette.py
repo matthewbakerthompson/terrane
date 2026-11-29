@@ -114,7 +114,7 @@ _ENUMS = (
     (("AWS", "Azure", "GCP", "On-prem", "SaaS", "External"), 6),
     (("Business", "Application", "Data", "Technology", "Governance"), 2),
     (("Contextual", "Conceptual", "Logical", "Physical"), 4),
-    (("Direct", "Core", "Enable"), 2),
+    (("Strategic", "Core", "Supporting"), 2),
     (("Differentiating", "Essential", "Advantage", "Parity", "Commodity"), 5),
     (("L0", "L1", "L2", "L3"), 0),
     (("Public", "Internal", "Confidential", "Restricted"), 1),
@@ -148,6 +148,10 @@ TYPE_SWATCHES: Dict[str, Swatch] = {
     "products": Swatch("#fbcfe8", "#be185d"),
     "interfaces": Swatch("#a5f3fc", "#0e7490"),
     "data_assets": Swatch("#a7f3d0", "#047857"),
+    # What a store holds shares the store's hue, lighter, as an offered
+    # interface shares its system's: the two are read together, and the
+    # shape and the mark say which is the record and which the place.
+    "business_objects": Swatch("#d1fae5", "#059669"),
     "tech_services": Swatch("#fed7aa", "#c2410c"),
     "capabilities": Swatch("#ddd6fe", "#6d28d9"),
     "value_streams": Swatch("#e9d5ff", "#9333ea"),
@@ -183,9 +187,44 @@ ORDINAL: Dict[str, tuple] = {
     "service_tier": ("Tier 1", "Tier 2", "Tier 3"),
     "resilience": ("Multi-region", "Multi-AZ", "Single-AZ", "Single-node"),
     "capability_level": ("L0", "L1", "L2", "L3"),
-    "capability_tier": ("Direct", "Core", "Enable"),
     "strategic_importance": ("Differentiating", "Essential", "Advantage", "Parity", "Commodity"),
+    # A rating, keyed by its number as text: the style key is `str(value)`.
+    "maturity_level": ("5", "4", "3", "2", "1", "0"),
+    # The dimensions `assessment.py` works out, in its words and order; a
+    # test holds the two equal. Each ends with its word for nothing to read.
+    "system_coverage": ("Full", "Partial", "Manual", "None", "Unmodeled"),
+    "process_risk": ("High", "Medium", "Low", "Not rated", "Unmodeled"),
+    "duplication": ("Three or more", "Two", "One", "None"),
+    "investment": ("Two or more", "One", "None"),
 }
+
+#: The dimensions a heat map colors by (BA-03 section 6), drawn as a ramp of
+#: the type's own hue with a fill for every step. The ordinal channel spreads
+#: its five tints over however many values a dimension has, so on a six-step
+#: rating 2 and 3 came out one fill, and on a tile, which draws its border at
+#: one pixel, the fill is the whole channel. Every other dimension keeps the
+#: ordinal channel as it was, so no committed picture moves.
+HEAT = ("maturity_level", "system_coverage", "process_risk", "duplication", "investment")
+#: The words for "nothing to read here", drawn in the neutral gray rather than
+#: as the lightest step: unrated is not the bottom of the scale.
+HEAT_EMPTY = ("Unmodeled", "Not rated", "default")
+#: How a heat map's values are said where the stored value is a number.
+VALUE_WORDS: Dict[str, Dict[str, str]] = {
+    "maturity_level": {"0": "0 None", "1": "1 Initial", "2": "2 Repeatable", "3": "3 Defined",
+                       "4": "4 Managed", "5": "5 Optimized"},
+}
+
+
+def value_label(dimension, value) -> str:
+    """How a legend says one value of a dimension: a rating with its word,
+    a heat map's missing value as unrated, anything else as it is written."""
+    text = "" if value is None else str(value)
+    words = VALUE_WORDS.get(str(dimension or ""), {})
+    if text in words:
+        return words[text]
+    if text == "default":
+        return "not rated" if dimension in HEAT else "not recorded"
+    return text.replace("_", " ")
 
 #: Status is a lifecycle, and a lifecycle is a border style: solid for what
 #: runs, dashed for what is agreed and not built, dotted for what is only
@@ -302,6 +341,8 @@ class Palette:
         base = self.type_swatch(entity_type)
         value = "" if value is None else str(value)
         role = role_of(dimension)
+        if dimension in HEAT:
+            return self._heat_style(base, dimension, value)
         if role == "ordinal":
             levels = ORDINAL[dimension]
             if value in levels:
@@ -329,6 +370,26 @@ class Palette:
                 base.fill, base.stroke, base.ink, 1.4, style["dash"], bool(style.get("faded"))
             )
         return NodeStyle(base.fill, base.stroke, base.ink, 1.4, "solid", False)
+    def _heat_style(self, base: Swatch, dimension: str, value: str) -> NodeStyle:
+        """A step of a heat map: every value its own fill, from the deepest
+        tint the names stay readable on (the 0.34 the tone tests hold) to the
+        type's plain fill, and the gray for a value with nothing to read."""
+        steps = [v for v in ORDINAL[dimension] if v not in HEAT_EMPTY]
+        if value not in steps:
+            gray = self.types["default"]
+            return NodeStyle(gray.fill, base.stroke, gray.ink, 1.1, "solid", False)
+        index = steps.index(value)
+        last = max(len(steps) - 1, 1)
+        slot = round(index * (len(_WEIGHTS) - 1) / last)
+        return NodeStyle(
+            fill=_mix(base.fill, base.stroke, round(_TINTS[0] * (last - index) / last, 4)),
+            stroke=base.stroke,
+            ink=base.ink,
+            width=_WEIGHTS[slot],
+            dash="solid",
+            faded=False,
+        )
+
     def assign(self, keys) -> None:
         """Settle the colors for one diagram's key set, avoiding collisions.
 
@@ -566,6 +627,7 @@ _STONE_TYPES = {
     "products": ("#efd3df", "#9c3d66"),
     "interfaces": ("#d8dbef", "#4b53a0"),
     "data_assets": ("#dfe8c9", "#56781e"),
+    "business_objects": ("#eef3e1", "#6f8c35"),
     "tech_services": ("#f2d9c6", "#b4532a"),
     "capabilities": ("#e6d7ea", "#7a4a87"),
     "value_streams": ("#eadff0", "#8e5aa3"),
@@ -593,6 +655,7 @@ _GRAPHITE_TYPES = {
     # read as one warm color at diagram size.
     "interfaces": ("#f6ecb4", "#8f7300"),
     "data_assets": ("#cdeadb", "#187a4c"),
+    "business_objects": ("#e4f3ea", "#3b8f64"),
     "tech_services": ("#cce6e8", "#16707a"),
     "capabilities": ("#e4daf6", "#6b45b8"),
     "value_streams": ("#ecdcf4", "#8a45b0"),

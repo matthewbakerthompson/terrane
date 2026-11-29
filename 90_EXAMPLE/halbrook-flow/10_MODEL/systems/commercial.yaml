@@ -1,0 +1,107 @@
+# Halbrook's systems: selling: the CRM, quoting, the distributor portal and tax.
+
+- system_id: SYS-SALES-CLOUD
+  name: Salesforce Sales Cloud
+  description: Accounts, opportunities and the distributor and end-customer pipeline.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  abstraction_level: Physical
+  company_domain: Sales
+  tags: [crm]
+  owner_org_id: ORG-SALES
+  criticality: Medium
+  service_tier: Tier 2
+  hosting: SaaS
+  environment: Production
+  provider: Salesforce
+  system_category: Commercial
+  component_type: crm
+  data_classification_supported: Confidential
+  cmdb_ci_sys_id: caa461dae0ec9e6761b26b901d57f6d8
+  cmdb_ci_class: "cmdb_ci_appl"
+  cloud_provider: SaaS
+  functional_fit: Perfect
+  technical_fit: Fully appropriate
+  time_disposition: Invest
+
+- system_id: SYS-CPQ
+  name: Salesforce CPQ
+  description: >
+    Configures and prices engineered pumps and skids; a won quote becomes a
+    sales order.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  abstraction_level: Physical
+  company_domain: Sales
+  tags: [quoting]
+  owner_org_id: ORG-SALES
+  criticality: High
+  service_tier: Tier 1
+  hosting: SaaS
+  environment: Production
+  provider: Salesforce
+  system_category: Commercial
+  component_type: cpq
+  data_classification_supported: Confidential
+  cmdb_ci_sys_id: 2ec3c7962be2d8a8d46f7b7d21a06244
+  cmdb_ci_class: "cmdb_ci_appl"
+  cloud_provider: SaaS
+  functional_fit: Appropriate
+  technical_fit: Adequate
+  time_disposition: Invest
+
+- system_id: SYS-DISTRIBUTOR-PORTAL
+  name: Distributor Portal
+  description: >
+    Where distributors check price and stock, order and track orders. Built
+    in-house on Azure.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  abstraction_level: Physical
+  company_domain: Sales
+  tags: [portal, custom]
+  owner_org_id: ORG-SALES
+  criticality: High
+  service_tier: Tier 1
+  hosting: Azure
+  environment: Production
+  provider: In-house
+  system_category: Commercial
+  component_type: web-app
+  data_classification_supported: Confidential
+  cmdb_ci_sys_id: 186a8d1667b1f1896960d6061c5c946e
+  cmdb_ci_class: "cmdb_ci_appl"
+  cloud_provider: Azure
+  region: eastus2
+  network_zone: Public
+  functional_fit: Appropriate
+  technical_fit: Unreasonable
+  time_disposition: Tolerate
+
+- system_id: SYS-TAX
+  name: Vertex Tax
+  description: Sales and use tax determined for every order and invoice.
+  status: Active
+  togaf_layer: Application
+  architecture_domain: Application
+  abstraction_level: Physical
+  company_domain: Finance
+  tags: [tax]
+  owner_org_id: ORG-FINANCE
+  criticality: Medium
+  service_tier: Tier 2
+  hosting: SaaS
+  environment: Production
+  provider: Vertex
+  system_category: Enterprise
+  component_type: tax-engine
+  data_classification_supported: Confidential
+  cmdb_ci_sys_id: e64be0c77fa4be9d04bfcb331b259164
+  cmdb_ci_class: "cmdb_ci_appl"
+  cloud_provider: SaaS
+  functional_fit: Perfect
+  technical_fit: Fully appropriate
+  time_disposition: Invest

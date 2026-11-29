@@ -67,6 +67,25 @@
     service_category: Compute
     network_zone: Private-App
 
+- component_type_id: extension-platform
+  name: Extension platform
+  aliases:
+    - side-by-side extension
+    - extension runtime
+    - core extension platform
+    - extensibility platform
+  category: Compute
+  applies_to: tech_services
+  shape: rectangle
+  description: >
+    Where the extensions of a bought core run beside it rather than inside it, released on their own schedule and calling only what the core offers for the purpose, so it can be upgraded without asking them.
+  providers:
+    SaaS: SAP Business Technology Platform, Salesforce Platform or Oracle Cloud Infrastructure
+    Azure: Azure App Service
+  defaults:
+    service_category: Compute
+    network_zone: Private-App
+
 - component_type_id: function
   name: Function
   aliases:

@@ -1,0 +1,375 @@
+# Halbrook's capability map: eight domains and what each is made of.
+#
+# Two levels, thirty-one capabilities, written with the estate. It follows
+# BIZBOK's rules as the sample does: each domain is named for the business
+# object it manages, where the first draft named what was done (Sell and
+# Configure, Make, Run the Enterprise). The tiers are the sample's; making and
+# supplying are both what the business delivers, so both are Core, and there
+# is no strategy domain to call Strategic. Every capability is Proposed: a
+# straw man for a workshop.
+
+- capability_id: CAP-SELL
+  name: Customer Management
+  description: Winning, configuring and taking orders from customers and distributors.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L0
+  owner_org_id: ORG-SALES
+  company_domain: Sales
+
+- capability_id: CAP-QUOTE
+  name: Quote Management
+  description: Configuring an engineered pump or skid and pricing it.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Differentiating
+  parent_capability_id: CAP-SELL
+  owner_org_id: ORG-SALES
+
+- capability_id: CAP-ORDER-MGMT
+  name: Order Management
+  description: Taking an order through delivery and billing.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Essential
+  parent_capability_id: CAP-SELL
+  owner_org_id: ORG-SALES
+
+- capability_id: CAP-DISTRIBUTOR-MGMT
+  name: Distributor Management
+  description: >
+    Distributor agreements, rebates, stock checks and self-service ordering.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Advantage
+  parent_capability_id: CAP-SELL
+  owner_org_id: ORG-SALES
+
+- capability_id: CAP-MAKE
+  name: Production Management
+  description: Planning and running production in the four plants.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L0
+  owner_org_id: ORG-OPERATIONS
+  company_domain: Manufacturing
+
+- capability_id: CAP-PRODUCTION-PLANNING
+  name: Production Planning
+  description: What each plant makes, when and on which line.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Essential
+  parent_capability_id: CAP-MAKE
+  owner_org_id: ORG-OPERATIONS
+
+- capability_id: CAP-SHOP-FLOOR
+  name: Shop Floor Execution
+  description: Work instructions, confirmations and machine data on the line.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Essential
+  parent_capability_id: CAP-MAKE
+  owner_org_id: ORG-OPERATIONS
+
+- capability_id: CAP-QUALITY
+  name: Quality Management
+  description: Inspection, nonconformance and certificates of conformity.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Essential
+  parent_capability_id: CAP-MAKE
+  owner_org_id: ORG-OPERATIONS
+
+- capability_id: CAP-SERVICE
+  name: Installed Base Management
+  description: Keeping the pumps and valves in the field running.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L0
+  owner_org_id: ORG-SERVICE
+  company_domain: Service
+
+- capability_id: CAP-WARRANTY
+  name: Warranty
+  description: Registering, inspecting and settling claims against failed units.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Parity
+  parent_capability_id: CAP-SERVICE
+  owner_org_id: ORG-SERVICE
+
+- capability_id: CAP-FIELD-SERVICE
+  name: Field Service
+  description: Scheduling and dispatching technicians to the installed base.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Advantage
+  parent_capability_id: CAP-SERVICE
+  owner_org_id: ORG-SERVICE
+
+- capability_id: CAP-CONDITION-MONITORING
+  name: Condition Monitoring
+  description: Reading connected pumps and acting before they fail.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Differentiating
+  parent_capability_id: CAP-SERVICE
+  owner_org_id: ORG-SERVICE
+
+- capability_id: CAP-PLAN-DELIVER
+  name: Material Management
+  description: Planning supply against demand and moving goods.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L0
+  owner_org_id: ORG-SUPPLY-CHAIN
+  company_domain: Supply Chain
+
+- capability_id: CAP-DEMAND-PLANNING
+  name: Supply Planning
+  description: The forecast, the supply plan and the consensus between them.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Advantage
+  parent_capability_id: CAP-PLAN-DELIVER
+  owner_org_id: ORG-SUPPLY-CHAIN
+
+- capability_id: CAP-INVENTORY
+  name: Inventory Management
+  description: Stock by plant and location, and what moves it.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Essential
+  parent_capability_id: CAP-PLAN-DELIVER
+  owner_org_id: ORG-SUPPLY-CHAIN
+
+- capability_id: CAP-WAREHOUSING
+  name: Warehouse Management
+  description: Receiving, picking, packing and shipping.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Parity
+  parent_capability_id: CAP-PLAN-DELIVER
+  owner_org_id: ORG-SUPPLY-CHAIN
+
+- capability_id: CAP-TRANSPORTATION
+  name: Transportation
+  description: Carrier selection, tendering and freight settlement.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Commodity
+  parent_capability_id: CAP-PLAN-DELIVER
+  owner_org_id: ORG-SUPPLY-CHAIN
+
+- capability_id: CAP-PURCHASING
+  name: Procurement
+  description: Sourcing, suppliers and purchase orders.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Parity
+  parent_capability_id: CAP-PLAN-DELIVER
+  owner_org_id: ORG-SUPPLY-CHAIN
+
+- capability_id: CAP-ENGINEER
+  name: Product Engineering
+  description: Designing products and keeping their data right.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L0
+  owner_org_id: ORG-ENGINEERING
+  company_domain: Engineering
+
+- capability_id: CAP-PRODUCT-DATA
+  name: Product Data Management
+  description: Engineering bills of materials, drawings and change orders.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Essential
+  parent_capability_id: CAP-ENGINEER
+  owner_org_id: ORG-ENGINEERING
+
+- capability_id: CAP-FINANCE
+  name: Finance
+  description: Recording, reporting and controlling the money.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L0
+  owner_org_id: ORG-FINANCE
+  company_domain: Finance
+
+- capability_id: CAP-GENERAL-LEDGER
+  name: General Ledger
+  description: The books, the close and financial reporting.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Parity
+  parent_capability_id: CAP-FINANCE
+  owner_org_id: ORG-FINANCE
+
+- capability_id: CAP-RECEIVABLES
+  name: Receivables
+  description: Billing, collections and cash application.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Parity
+  parent_capability_id: CAP-FINANCE
+  owner_org_id: ORG-FINANCE
+
+- capability_id: CAP-TAX
+  name: Tax
+  description: Sales and use tax on every order and invoice.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Commodity
+  parent_capability_id: CAP-FINANCE
+  owner_org_id: ORG-FINANCE
+
+- capability_id: CAP-ENABLE
+  name: Workforce Management
+  description: Employee records, organization and payroll.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L0
+  owner_org_id: ORG-IT
+  company_domain: Enterprise
+
+- capability_id: CAP-WORKFORCE
+  name: Workforce Administration
+  description: Employee records, organization and payroll input.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Commodity
+  parent_capability_id: CAP-ENABLE
+  owner_org_id: ORG-PEOPLE
+
+- capability_id: CAP-DATA
+  name: Information Management
+  description: The reports, master data, integrations and process insight every other domain leans on.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Data
+  abstraction_level: Conceptual
+  capability_level: L0
+  owner_org_id: ORG-IT
+  company_domain: Enterprise
+
+- capability_id: CAP-MASTER-DATA
+  name: Master Data Governance
+  description: >
+    One material, one customer, one supplier, governed where they are created.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Data
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Essential
+  parent_capability_id: CAP-DATA
+  owner_org_id: ORG-DATA
+
+- capability_id: CAP-REPORTING
+  name: Enterprise Reporting
+  description: Margin, backlog and plant performance, reported once.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Essential
+  parent_capability_id: CAP-DATA
+  owner_org_id: ORG-DATA
+
+- capability_id: CAP-INTEGRATION
+  name: Integration
+  description: How the applications exchange what they know.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Technology
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Essential
+  parent_capability_id: CAP-DATA
+  owner_org_id: ORG-INTEGRATION
+
+- capability_id: CAP-PROCESS-EXCELLENCE
+  name: Process Excellence
+  description: Knowing how the work actually runs, and changing it on evidence.
+  status: Proposed
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  capability_level: L1
+  strategic_importance: Advantage
+  parent_capability_id: CAP-DATA
+  owner_org_id: ORG-EA

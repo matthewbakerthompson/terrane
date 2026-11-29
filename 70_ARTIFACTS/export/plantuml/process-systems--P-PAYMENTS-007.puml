@@ -13,9 +13,9 @@ AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor=
 
 Boundary(b_Capability, "Capability") {
   System(CAP_PAY_01, "Authorization Processing", "Decision and respond to real-time authorization requests.", $tags="capabilities")
-  ' aac CAP_PAY_01: company_domain="Servicing"
+  ' aac CAP_PAY_01: company_domain=""
   System(CAP_PAY_01_05, "Transaction Switching", "Route authorization traffic between networks and the host.", $tags="capabilities")
-  ' aac CAP_PAY_01_05: company_domain="Servicing"
+  ' aac CAP_PAY_01_05: company_domain=""
 }
 Boundary(b_Control, "Control") {
   System(CTL_CHG_APPROVAL, "Production change approval", "No change reaches production without an approved change record, test evidence, and a rollback plan; emergency changes are reviewed after the fact.", $tags="controls")
@@ -33,7 +33,7 @@ Boundary(b_System, "System") {
   System(SYS_AUTH_SWITCH, "Authorization Switch", "Real-time card authorization switch connected to the scheme networks.", $tags="systems")
   ' aac SYS_AUTH_SWITCH: company_domain="Payments"; hosting="On-prem"
   System_Ext(SYS_ITSM, "IT service management", "Incident, change, and service management. Built with SaaS.", $tags="systems")
-  ' aac SYS_ITSM: company_domain=""; hosting="SaaS"; technology="SaaS"
+  ' aac SYS_ITSM: company_domain="Enterprise Platform"; hosting="SaaS"; technology="SaaS"
 }
 
 Rel(P_PAYMENTS_007, SYS_AUTH_SWITCH, "Primary")

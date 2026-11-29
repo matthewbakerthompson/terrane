@@ -10,42 +10,62 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
+  System(CAP_SEC_01, "Access Management", "Govern who can access what, and evidence it.", $tags="capabilities")
+  ' aac CAP_SEC_01: company_domain=""
+  System(CAP_FRAUD_06, "Account Takeover Response", "Respond to account takeover and identity theft events.", $tags="capabilities")
+  ' aac CAP_FRAUD_06: company_domain=""
   System(CAP_SERV_03, "Digital Self-Service", "Enable cardholders to self-serve in web and mobile channels.", $tags="capabilities")
-  ' aac CAP_SERV_03: company_domain="Servicing"
-  System(CAP_FRAUD_03, "Dispute Intake & Provisional Credit", "Take dispute claims and apply provisional credit within regulatory timers.", $tags="capabilities")
+  ' aac CAP_SERV_03: company_domain=""
+  System(CAP_FRAUD_03, "Dispute Intake", "Take dispute claims and apply provisional credit within regulatory timers.", $tags="capabilities")
   ' aac CAP_FRAUD_03: company_domain="Servicing"
-  System(CAP_STRAT_04, "Enterprise Architecture & Change Portfolio", "Govern the shape of the estate and the pipeline of change.", $tags="capabilities")
-  ' aac CAP_STRAT_04: company_domain="Cross-Functional Services"
-  System(CAP_SEC_01, "Identity & Access Management", "Govern who can access what, and evidence it.", $tags="capabilities")
-  ' aac CAP_SEC_01: company_domain="Cross-Functional Services"
-  System(CAP_FRAUD_06, "Identity Theft & Account Takeover Response", "Respond to account takeover and identity theft events.", $tags="capabilities")
-  ' aac CAP_FRAUD_06: company_domain="Servicing"
-  System(CAP_DATA_07, "Records Retention & Disposition", "Retain and dispose of records to the retention schedule.", $tags="capabilities")
-  ' aac CAP_DATA_07: company_domain="Cross-Functional Services"
-  System(CAP_TECH_01, "Solution Delivery & Engineering", "Build and change software.", $tags="capabilities")
-  ' aac CAP_TECH_01: company_domain="Technology"
-  System(CAP_SEC_02, "Threat Detection & Response", "Detect and respond to security events.", $tags="capabilities")
-  ' aac CAP_SEC_02: company_domain="Cross-Functional Services"
+  System(CAP_CORP_01, "Employee Lifecycle Management", "Hire, pay, and manage people.", $tags="capabilities")
+  ' aac CAP_CORP_01: company_domain=""
+  System(CAP_STRAT_04, "Enterprise Architecture Management", "Govern the shape of the estate and the pipeline of change.", $tags="capabilities")
+  ' aac CAP_STRAT_04: company_domain=""
+  System(CAP_DATA_07, "Records Management", "Retain and dispose of records to the retention schedule.", $tags="capabilities")
+  ' aac CAP_DATA_07: company_domain=""
+  System(CAP_SEC_02_02, "Security Incident Response", "Manage detected security events through containment and recovery.", $tags="capabilities")
+  ' aac CAP_SEC_02_02: company_domain=""
+  System(CAP_SEC_02_01, "Security Monitoring", "Continuous monitoring of networks and systems for adverse events.", $tags="capabilities")
+  ' aac CAP_SEC_02_01: company_domain=""
+  System(CAP_TECH_03_01, "Service Desk", "Single point of contact for users: intake, triage, and communication.", $tags="capabilities")
+  ' aac CAP_TECH_03_01: company_domain=""
+  System(CAP_TECH_07_02, "Service Request Management", "Fulfill standard requests through defined, often automated, paths.", $tags="capabilities")
+  ' aac CAP_TECH_07_02: company_domain=""
+  System(CAP_TECH_01, "Solution Delivery", "Build and change software.", $tags="capabilities")
+  ' aac CAP_TECH_01: company_domain=""
+  System(CAP_SEC_02, "Threat Management", "Detect and respond to security events.", $tags="capabilities")
+  ' aac CAP_SEC_02: company_domain=""
 }
 Boundary(b_Process, "Process") {
   System(P_SERVICING_005, "Authenticate cardholder", "Authenticate a cardholder to policy before disclosing information or executing a change. Authentication strength scales with request risk; failures route to step-up rather than disclosure, and the policy is tuned with the fraud team.", $tags="processes")
   ' aac P_SERVICING_005: company_domain=""
+  System(P_INFOSEC_008, "Contain and eradicate a declared security incident", "Isolate affected hosts, disable compromised accounts and block the attacker's indicators, then remove the cause and preserve the evidence under chain of custody. The incident record that leaves this process carries the timeline and scope Legal, Privacy and Compliance need to decide on card network, sponsor bank, customer and regulator notices, including the 36-hour notice to the primary federal regulator.", $tags="processes")
+  ' aac P_INFOSEC_008: company_domain=""
   System(P_APPDEV_009, "Decommission an application", "Retire an application: migrate or archive its data to the retention schedule, remove interfaces and access, and update the inventory.", $tags="processes")
   ' aac P_APPDEV_009: company_domain=""
   System(P_INFOSEC_002, "Detect and respond to security event", "Detect, investigate, contain, and remediate a security event. Detection through containment runs the incident playbook with severity-driven escalation; the timeline is evidence for both the CRI assessment and any notification duty.", $tags="processes")
   ' aac P_INFOSEC_002: company_domain=""
   System(P_DIGITAL_001, "Enroll cardholder in digital servicing", "Register and authenticate a cardholder for web and mobile self-service. Enrollment binds the cardholder to a verified identity with step-up options; weak enrollment is the account-takeover front door, so identity proofing follows the fraud strategy.", $tags="processes")
   ' aac P_DIGITAL_001: company_domain=""
+  System(P_TECH_017, "Fulfill a standard technology request", "Take a catalog request such as a laptop, a software install, or a shared mailbox, collect the approvals it needs, and fulfill it through the item's defined task flow, automated where the item allows. Requests for access go through access provisioning rather than around it; delivery time against the catalog's promise is the part of technology most employees see every day.", $tags="processes")
+  ' aac P_TECH_017: company_domain=""
+  System(P_TECH_010, "Log and route a user contact", "Take a contact from an employee or contractor by phone, chat, or portal, record it, classify it as an incident or a request, and resolve it at first touch or route it to the right resolver group. Every contact leaves with a ticket and an expected time; the classification made here decides which process and service level apply downstream.", $tags="processes")
+  ' aac P_TECH_010: company_domain=""
   System(P_DISPUTE_001, "Process cardholder dispute claim", "Take a cardholder dispute claim, apply provisional credit, investigate, determine, and notify within regulatory timers.", $tags="processes")
   ' aac P_DISPUTE_001: company_domain=""
+  System(P_INFOSEC_005, "Process employee hires, transfers and terminations", "Record each hire, transfer and termination in the HR system on its effective date, with background screening cleared before a start date and final pay and equipment return settled on exit. The HR record is what access provisioning and payroll read, so a termination recorded late leaves a former employee with live access and a paycheck.", $tags="processes")
+  ' aac P_INFOSEC_005: company_domain=""
   System(P_INFOSEC_001, "Provision and certify access", "Grant, review, and certify access to systems and data. Access follows least privilege with owner approval; the quarterly certification and automatic revocation of uncertified access are the controls CRI assesses.", $tags="processes")
   ' aac P_INFOSEC_001: company_domain=""
   System(P_FRAUD_003, "Respond to account takeover event", "Contain, remediate, and communicate an account takeover or identity compromise event. Account takeover response contains first, then remediates credentials, reverses fraudulent activity, and communicates with the cardholder; speed limits the loss.", $tags="processes")
   ' aac P_FRAUD_003: company_domain=""
+  System(P_INFOSEC_007, "Triage security alerts and declare incidents", "Review the alerts the security monitoring platform raises from network, endpoint, identity and application logs, rule out false positives, and enrich the rest with asset and user context. An alert that holds up leaves as a declared security incident with a severity, which is what starts incident response; notes from the false positives go back into the detection rules.", $tags="processes")
+  ' aac P_INFOSEC_007: company_domain=""
 }
 Boundary(b_System, "System") {
   System(SYS_IAM, "Identity and access management", "Workforce identity, authentication, and access governance.", $tags="systems")
-  ' aac SYS_IAM: company_domain=""
+  ' aac SYS_IAM: company_domain="Enterprise Platform"
 }
 
 Rel(P_SERVICING_005, SYS_IAM, "Primary")
@@ -62,6 +82,16 @@ Rel(P_INFOSEC_002, SYS_IAM, "Supporting")
 ' aac rel: source="P_INFOSEC_002"; target="SYS_IAM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_APPDEV_009, SYS_IAM, "Supporting")
 ' aac rel: source="P_APPDEV_009"; target="SYS_IAM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_INFOSEC_005, SYS_IAM, "Supporting")
+' aac rel: source="P_INFOSEC_005"; target="SYS_IAM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_INFOSEC_007, SYS_IAM, "Supporting")
+' aac rel: source="P_INFOSEC_007"; target="SYS_IAM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_INFOSEC_008, SYS_IAM, "Supporting")
+' aac rel: source="P_INFOSEC_008"; target="SYS_IAM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_TECH_010, SYS_IAM, "Supporting")
+' aac rel: source="P_TECH_010"; target="SYS_IAM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_TECH_017, SYS_IAM, "Supporting")
+' aac rel: source="P_TECH_017"; target="SYS_IAM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_SERVICING_005, CAP_SEC_01, "supports")
 ' aac rel: source="P_SERVICING_005"; target="CAP_SEC_01"; label="supports"; relation="process_supports_capability"
 Rel(P_SERVICING_005, CAP_FRAUD_06, "supports")
@@ -82,6 +112,16 @@ Rel(P_APPDEV_009, CAP_STRAT_04, "supports")
 ' aac rel: source="P_APPDEV_009"; target="CAP_STRAT_04"; label="supports"; relation="process_supports_capability"
 Rel(P_APPDEV_009, CAP_DATA_07, "supports")
 ' aac rel: source="P_APPDEV_009"; target="CAP_DATA_07"; label="supports"; relation="process_supports_capability"
+Rel(P_INFOSEC_005, CAP_CORP_01, "supports")
+' aac rel: source="P_INFOSEC_005"; target="CAP_CORP_01"; label="supports"; relation="process_supports_capability"
+Rel(P_INFOSEC_007, CAP_SEC_02_01, "supports")
+' aac rel: source="P_INFOSEC_007"; target="CAP_SEC_02_01"; label="supports"; relation="process_supports_capability"
+Rel(P_INFOSEC_008, CAP_SEC_02_02, "supports")
+' aac rel: source="P_INFOSEC_008"; target="CAP_SEC_02_02"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_010, CAP_TECH_03_01, "supports")
+' aac rel: source="P_TECH_010"; target="CAP_TECH_03_01"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_017, CAP_TECH_07_02, "supports")
+' aac rel: source="P_TECH_017"; target="CAP_TECH_07_02"; label="supports"; relation="process_supports_capability"
 
 SHOW_LEGEND()
 @enduml

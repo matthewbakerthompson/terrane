@@ -415,7 +415,16 @@ Five formats take the estate to the tools other teams use, each rebuilt by
   `kind` column, each connection's kind read off its style and protocol
   against the estate's own kinds after the shipped ones; read back, a kind
   word fills an interface that has neither as the kind proposes, and
-  changes the style and protocol of one that said another kind.
+  changes the style and protocol of one that said another kind. The
+  capabilities sheet carries a `frameworks` column beside the name, each
+  capability's placements written out for the person the workbook goes
+  to (`ITIL 4: Incident Management`, `Aligned to BIAN`); read back, it is
+  passed by, since the placements are the relations sheet's rows.
+- The app's Model page saves the same workbook from **Export**, or the
+  CSVs `terrane export csv` writes, zipped under a folder named for the
+  estate (`architecture-model-csv/`), from `/api/export/estate?format=xlsx`
+  or `?format=csv`; the hosted copy links the two files its build baked
+  beside its other answers.
 
 From Python, `terrane.export_archimate(root, out)`, `terrane.export_drawio(root,
 out, views=[...])`, `terrane.export_plantuml(root, out, views=[...])`,

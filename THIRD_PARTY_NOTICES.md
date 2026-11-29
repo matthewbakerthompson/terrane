@@ -24,3 +24,26 @@ In the installed package the same files sit under `terrane/shipped/web/`.
 A provider's or vendor's mark names its product on a diagram and nothing
 more; each mark is its owner's trademark. `80_APP/web/icons/CREDITS.md`
 says which marks are shipped and which are left out, and why.
+
+## Framework outlines
+
+`22_FRAMEWORKS/` holds the structure of the frameworks a capability is
+placed in (in the package, `terrane/shipped/22_FRAMEWORKS/`). Each file
+says where it came from and what it reproduces; none reproduces a
+framework's content beyond its terms.
+
+- **BIAN Service Landscape 14.0.0**, by BIAN e.V., published openly at
+  bian.org and github.com/bian-official/public: business areas, business
+  domains and service domains, with their one-line descriptions, control
+  records, behavior qualifiers and service operation names. No API schema
+  content.
+- **CRI Profile 2.0**, by the Cyber Risk Institute: identifiers only, as
+  NIST's Cybersecurity Framework 2.0 Reference Tool publishes the Profile's
+  mapping, with NIST CSF 2.0's function and category names, which as a US
+  Government work are in the public domain. No CRI statement text; the
+  Profile is a free download from cyberriskinstitute.org.
+- **ITIL 4** (PeopleCert), **DAMA-DMBOK 2** (DAMA International), **APQC
+  Process Classification Framework 7.4** (APQC) and **COBIT 2019** (ISACA):
+  practice, knowledge-area, category and objective names only, as each
+  publisher's own table of contents prints them. Each name is its
+  publisher's; nothing else of these works is reproduced.

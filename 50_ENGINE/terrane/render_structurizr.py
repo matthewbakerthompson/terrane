@@ -89,7 +89,11 @@ def _element_lines(model: Model, entity_ids: Iterable[Tuple[str, str]]) -> Dict[
         record = model.get(type_name, entity_id)
         if record is None:
             continue
-        group = " / ".join(placement_of(record)) or "Unassigned"
+        # A capability's business domain is its parent's when it names
+        # none, as the drawings group it (rollup.py).
+        from .rollup import value_of
+        had = value_of(model, dict(record, _type=type_name), "company_domain")
+        group = " / ".join(placement_of(dict(record, company_domain=had) if had else record)) or "Unassigned"
         tags = [TAGS.get(type_name, "Element")]
         for extra in ("criticality", "status", "hosting"):
             value = record.get(extra)

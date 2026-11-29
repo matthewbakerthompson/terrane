@@ -1,0 +1,18 @@
+# Drafted on 2026-11-25 as the store a business object of the card issuer's
+# is kept in, where the model held none: a straw-man for its data owner to
+# confirm or correct. Who reads and writes it is in
+# relations/enterprise_stores.yaml.
+data_asset_id: DA-PARTY-MASTER
+name: Party master record
+description: Golden records for every person and organization the issuer deals with, matched and merged from the source systems, with the roles each plays and cross-references back to each source. Data stewards work the match conflicts, and subscribing systems rely on it for one identifier per party.
+status: Proposed
+togaf_layer: Data
+architecture_domain: Data
+company_domain: Data and Analytics
+data_owner_org_id: ORG-DATAGOV
+data_steward_org_id: ORG-DATAGOV
+source_of_truth: SYS-MDM
+classification: Restricted
+risk_level: High
+pii_flag: "Yes"
+pii_types: Name;Address;Date of birth;Tax identification number;Email;Phone

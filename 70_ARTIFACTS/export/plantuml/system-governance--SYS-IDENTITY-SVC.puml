@@ -11,8 +11,8 @@ AddElementTag("policies", $bgColor="#fecaca", $borderColor="#dc2626", $fontColor
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_SEC_01, "Identity & Access Management", "Govern who can access what, and evidence it.", $tags="capabilities")
-  ' aac CAP_SEC_01: company_domain="Cross-Functional Services"
+  System(CAP_SEC_01, "Access Management", "Govern who can access what, and evidence it.", $tags="capabilities")
+  ' aac CAP_SEC_01: company_domain=""
 }
 Boundary(b_Control, "Control") {
   System(CTL_AUTH_POLICY, "Cardholder authentication to policy", "Cardholder authentication meets the risk-tiered policy before disclosure or account change, across every servicing channel.", $tags="controls")

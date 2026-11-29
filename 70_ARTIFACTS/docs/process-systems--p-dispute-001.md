@@ -10,7 +10,7 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_FRAUD_03{{"Dispute Intake &<br/>Provisional Credit"}}
+    CAP_FRAUD_03{{"Dispute Intake"}}
   end
 
   subgraph grp_Control["Control"]

@@ -73,7 +73,12 @@ class TestTheSampleInventory(unittest.TestCase):
     def test_ids_are_the_models_and_codes_are_kept(self) -> None:
         system = self.model.get("systems", "SYS-POLICY-ADMINISTRATION")
         self.assertIsNotNone(system)
-        self.assertEqual(system["cmdb_ci_sys_id"], "APP001")
+        # The portfolio's id, behind its name: it is not a ServiceNow sys_id,
+        # so cmdb_ci_sys_id stays empty and the system is still unlinked.
+        self.assertEqual(system["source_key"], "portfolio:APP001")
+        self.assertFalse(system.get("cmdb_ci_sys_id"))
+        self.assertIn(("cmdb.unlinked", "SYS-POLICY-ADMINISTRATION"),
+                      {(f.code, f.message.split()[1]) for f in self.report.findings})
         self.assertIsNotNone(self.model.get("systems", "SYS-LEGACY-CLAIMS-MAINFRAME"),
                              "punctuation in a name is a separator, not an error")
 
@@ -105,8 +110,11 @@ class TestTheSampleInventory(unittest.TestCase):
         AAC-15 lists for retargeting, as after a v2 import."""
         self.assertEqual({f.code for f in self.report.errors}, {"view.unresolvable"})
         written = {str(p) for p in self.outcome.written}
-        about_records = [f.format() for f in self.report.findings if f.where in written]
-        self.assertEqual(about_records, [])
+        about_records = [f for f in self.report.findings if f.where in written]
+        # The portfolio's ids are not ServiceNow's, so each of its ten
+        # systems is, truly, linked to no CI yet; nothing else is said.
+        self.assertEqual({f.code for f in about_records}, {"cmdb.unlinked"})
+        self.assertEqual(len(about_records), 10)
 
     def test_a_second_run_writes_nothing(self) -> None:
         again = importer.import_csv(
@@ -165,6 +173,7 @@ Documents from policy,Policy Administration,Document Composition
 """
 
 MAPPING = """description: A made-up inventory with something wrong in most rows.
+source: Portfolio
 org_units:
   file: depts.csv
   code: Dept
@@ -318,7 +327,7 @@ class TestAMappingThatCannotBeApplied(unittest.TestCase):
 
     def test_yes_unquoted(self) -> None:
         said = self._refused(MAPPING.replace("      Live: Active\n", "      Yes: Active\n"))
-        self.assertIn("line 25: Yes is a boolean to one YAML reader and text to another; quote it", said)
+        self.assertIn("line 26: Yes is a boolean to one YAML reader and text to another; quote it", said)
 
     def test_a_boolean_in_any_case_and_a_number_that_comes_back_as_other_digits(self) -> None:
         said = self._refused(MAPPING.replace("      Live: Active\n", "      Live: Active\n      01: Active\n")
@@ -390,7 +399,7 @@ class TestTheSchema(unittest.TestCase):
         cls.defs = cls.schema["$defs"]
 
     def test_fields_and_values_are_the_metamodels(self) -> None:
-        self.assertEqual(set(self.schema["properties"]) - {"description"}, set(ENTITY_TYPES))
+        self.assertEqual(set(self.schema["properties"]) - {"description", "source"}, set(ENTITY_TYPES))
         fields = self.defs["systems-fields"]["enum"]
         self.assertIn("criticality", fields)
         self.assertNotIn("archetype", fields, "made by a shape, never imported")
@@ -403,7 +412,7 @@ class TestTheSchema(unittest.TestCase):
         sample = read_data_file(SAMPLE / "mapping.yaml")
         for kind, spec in sample.items():
             self.assertIn(kind, self.schema["properties"])
-            if kind == "description":
+            if kind in ("description", "source"):
                 continue
             self.assertTrue(set(spec) <= set(self.defs["entry"]["propertyNames"]["enum"]), kind)
             fields = self.defs["%s-fields" % kind]["enum"] + [ENTITY_TYPES[kind].pk]

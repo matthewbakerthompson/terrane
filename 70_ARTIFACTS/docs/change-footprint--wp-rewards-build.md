@@ -10,8 +10,8 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
+    CAP_BILL_04{{"Rewards Account Management"}}
     CAP_BILL_04_03{{"Rewards Delivery"}}
-    CAP_BILL_04{{"Rewards Earn, Accrual &<br/>Redemption"}}
     CAP_BILL_04_02{{"Rewards Redemption"}}
   end
 

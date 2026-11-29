@@ -1,0 +1,47 @@
+@startuml
+' Customer Consent — What Manages, Keeps and Uses It
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Customer Consent — What Manages, Keeps and Uses It
+
+AddElementTag("business_objects", $bgColor="#d1fae5", $borderColor="#059669", $fontColor="#0f172a", $legendText="business object")
+AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
+AddElementTag("data_assets", $bgColor="#a7f3d0", $borderColor="#047857", $fontColor="#0f172a", $legendText="data asset")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Business_Object, "Business Object") {
+  System(BO_CUSTOMER, "Customer", "A party that holds or has applied for a card, a loan or a deposit account.", $tags="business_objects")
+  ' aac BO_CUSTOMER: company_domain=""
+  System(BO_CONSENT, "Customer Consent", "A customer's privacy choices: the consents they gave and the sharing and marketing they opted out of.", $tags="business_objects")
+  ' aac BO_CONSENT: company_domain=""
+}
+Boundary(b_Capability, "Capability") {
+  System(CAP_SEC_05, "Privacy Management", "Operate privacy obligations including consumer rights requests.", $tags="capabilities")
+  ' aac CAP_SEC_05: company_domain=""
+}
+Boundary(b_Data_Asset, "Data Asset") {
+  SystemDb(DA_CUSTOMER_CONSENT, "Customer privacy choice record", "Each customer's privacy notice deliveries, the consents given and the opt-outs from affiliate and third-party sharing and from marketing calls, texts and email, with the date, channel and notice version behind each. The Privacy Office owns it; Marketing, servicing and outbound contact must check it before every contact or share.", $tags="data_assets")
+  ' aac DA_CUSTOMER_CONSENT: company_domain="Servicing"
+}
+Boundary(b_System, "System") {
+  System(SYS_MARKETING, "Campaign management", "Campaign management and execution.", $tags="systems")
+  ' aac SYS_MARKETING: company_domain="Marketing"
+  System_Ext(SYS_CRM, "Dynamics 365 Customer Service", "Contact center desktop and case management for servicing agents. Built with Microsoft.", $tags="systems")
+  ' aac SYS_CRM: company_domain="Servicing"; hosting="SaaS"; technology="Microsoft"
+}
+
+Rel(BO_CONSENT, BO_CUSTOMER, "a kind of")
+Rel(CAP_SEC_05, BO_CONSENT, "manages")
+' aac rel: source="CAP_SEC_05"; target="BO_CONSENT"; label="manages"; relation="capability_manages_business_object"
+Rel(DA_CUSTOMER_CONSENT, BO_CONSENT, "holds")
+' aac rel: source="DA_CUSTOMER_CONSENT"; target="BO_CONSENT"; label="holds"; relation="data_asset_holds_business_object"
+Rel(SYS_CRM, DA_CUSTOMER_CONSENT, "masters")
+' aac rel: source="SYS_CRM"; target="DA_CUSTOMER_CONSENT"; label="masters"; field="source_of_truth"
+Rel(SYS_CRM, DA_CUSTOMER_CONSENT, "ReadWrite")
+' aac rel: source="SYS_CRM"; target="DA_CUSTOMER_CONSENT"; label="ReadWrite"; relation="system_reads_writes"; operation="ReadWrite"
+Rel(SYS_MARKETING, DA_CUSTOMER_CONSENT, "Read")
+' aac rel: source="SYS_MARKETING"; target="DA_CUSTOMER_CONSENT"; label="Read"; relation="system_reads_writes"; operation="Read"
+
+SHOW_LEGEND()
+@enduml

@@ -1,0 +1,2927 @@
+
+# BIAN Service Landscape 14.0.0: business areas, business domains, service
+# domains, and for the 258 with a published API what their API files give:
+# a one-line description for 257, a control record for 239, and behavior
+# qualifiers and service operations for 242. The rest are missing from the
+# files, and are missing here rather than made up.
+#
+# The hierarchy is the Matrix View at bian.org/servicelandscape-14-0-0; the
+# control records, qualifiers, operations and one-line descriptions are from
+# github.com/bian-official/public, release 14.0.0. BIAN publishes both
+# openly. Names, structure and one-line descriptions are reproduced here and
+# no API schema content is. Taken from the business architecture repository's
+# bundle (fetched 2026-08-23), where its method document BA-07 sets out the
+# same terms. A qualifier name the bundle had glued to "and" (Productand
+# Service Planning) is written with its space; a placement may spell it
+# either way, since a path is compared without spaces or punctuation.
+
+outline_id: "bian-14"
+name: "BIAN Service Landscape"
+version: "14.0.0"
+publisher: "BIAN e.V."
+url: "https://bian.org/servicelandscape-14-0-0/"
+terms: "Published openly by BIAN. Names, structure and one-line descriptions; no API schema content."
+checked: true
+levels: ["Business area", "Business domain", "Service domain", "Behavior qualifier", "Service operation"]
+counted: "Service domain"
+nodes:
+  - name: "Sales and Service"
+    nodes:
+      - name: "Channel Specific"
+        nodes:
+          - name: "Branch Location Management"
+            description: "Manage and oversee branch activity, assign resources to optimize branch performance"
+            control_record: "Branch Location Management Plan"
+            operations: ["Capture", "Control", "Exchange", "Grant", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Customer Liaison"
+                operations: ["Capture", "Initiate", "Request", "Retrieve", "Update"]
+              - name: "Product and Service Planning"
+                operations: ["Capture", "Control", "Request", "Retrieve", "Update"]
+              - name: "Staff and Location Planning"
+                operations: ["Capture", "Request", "Retrieve", "Update"]
+              - name: "Troubleshooting"
+                operations: ["Capture", "Initiate", "Request", "Retrieve", "Update"]
+          - name: "Contact Center Management"
+            description: "Oversee the assignment and operation of the customer contact center"
+            control_record: "Contact Center Management Plan"
+            operations: ["Create", "Exchange", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Performance"
+                operations: ["Request", "Retrieve", "Update"]
+              - name: "Troubleshooting"
+                operations: ["Create", "Request", "Retrieve", "Update"]
+          - name: "Branch Network Management"
+          - name: "eBranch Management"
+            description: "Oversee the configuration and operation of the e-branch channel facilities"
+            control_record: "e Branch Channel Management Plan"
+            operations: ["Create", "Exchange", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Capacity Planning"
+                operations: ["Request", "Retrieve", "Update"]
+              - name: "Maintenance And Upgrades"
+                operations: ["Create", "Request", "Retrieve", "Update"]
+              - name: "Troubleshooting"
+                operations: ["Request", "Retrieve", "Update"]
+          - name: "Advanced Voice Services Management"
+            description: "Oversee the configuration and operation of the voice channel facilities"
+            control_record: "Voice Channel Management Plan"
+            operations: ["Create", "Exchange", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Capacity Planning"
+                operations: ["Request", "Retrieve", "Update"]
+              - name: "Maintenance And Upgrades"
+                operations: ["Create", "Request", "Retrieve", "Update"]
+              - name: "Troubleshooting"
+                operations: ["Request", "Retrieve", "Update"]
+          - name: "ATM Network Management"
+          - name: "Contact Center Operations"
+            description: "Administer the day to day activity in the contact center - allocate positions and track staff availability and performance"
+            control_record: "Contact Center Administrative Plan"
+            operations: ["Control", "Create", "Execute", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Assignment"
+                operations: ["Control", "Create", "Request", "Retrieve", "Update"]
+              - name: "Peak Load"
+                operations: ["Request", "Retrieve", "Update"]
+              - name: "Troubleshooting"
+                operations: ["Create", "Request", "Retrieve", "Update"]
+          - name: "Branch Location Operations"
+            description: "The day to day administration of branch activity, including teller assignment and cash handling oversight"
+            control_record: "Branch Location Administrative Plan"
+            operations: ["Control", "Create", "Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Cash Inventory Handling"
+                operations: ["Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+          - name: "eBranch Operations"
+            description: "This service domain operates the bank's on-line web based electronic branch capabilities - controlling access and load balancing across available communications and processing resources to optimize performance/availability"
+            control_record: "e Branch Channel Operating Session"
+            operations: ["Control", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Inbound"
+                operations: ["Initiate", "Retrieve"]
+              - name: "Outbound"
+                operations: ["Initiate", "Retrieve"]
+          - name: "Advanced Voice Services Operations"
+            description: "This service domain operates the telephone channel infrastructure, including the IVR and any other automated devices as appropriate. This includes handling default routing rules and intra-day/session adjustments to deal with peak load or other operational variations"
+            control_record: "Voice Channel Operating Session"
+            operations: ["Control", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Inbound"
+                operations: ["Initiate", "Retrieve"]
+              - name: "Outbound"
+                operations: ["Initiate", "Retrieve"]
+          - name: "ATM Network Operations"
+            description: "Handling the automated operation of the ATM network and linked devices, including tracing physical cash and document movements"
+            control_record: "ATM Network Operating Session"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Cash Distribution"
+                operations: ["Exchange", "Request", "Retrieve"]
+              - name: "Device Tracking"
+                operations: ["Exchange", "Execute", "Retrieve", "Update"]
+              - name: "Financial Document Handling"
+                operations: ["Exchange", "Execute", "Initiate", "Retrieve", "Update"]
+              - name: "Financial Transaction Capture"
+                operations: ["Exchange", "Execute", "Initiate", "Retrieve", "Update"]
+              - name: "Network Operation"
+                operations: ["Control", "Initiate", "Retrieve", "Update"]
+          - name: "Branch Currency Management"
+            description: "Track cash inventory, project demand and ensure all cash is accounted for within the branch"
+            control_record: "Branch Cash Allocation"
+            operations: ["Capture", "Control", "Exchange", "Initiate", "Retrieve", "Update"]
+            nodes:
+              - name: "Inventory Allocation"
+                operations: ["Capture", "Control", "Exchange", "Initiate", "Retrieve", "Update"]
+          - name: "Branch Currency Distribution"
+            description: "Schedule and coordinate the secure distribution of cash inventory across the branch and ATM networks."
+            control_record: "Cash Distribution Procedure"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Distribution Planning"
+                operations: ["Exchange", "Request", "Retrieve", "Update"]
+              - name: "Distribution Vehicle Administration"
+                operations: ["Request", "Retrieve", "Update"]
+              - name: "Inventory Distribution Oversight"
+                operations: ["Request", "Retrieve", "Update"]
+              - name: "Inventory Provisioning"
+                operations: ["Exchange", "Request", "Retrieve", "Update"]
+          - name: "Product Inventory Item Management"
+            description: "Maintain and distribute product inventory"
+            control_record: "Product Inventory Allocation"
+            operations: ["Exchange", "Provide", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Assignment"
+                operations: ["Exchange", "Provide", "Request", "Retrieve", "Update"]
+          - name: "Product Inventory Distribution"
+            description: "Administer the provisioning and distribution of product inventory across the branch network and/or distribute direct to customers (e.g. mail) where appropriate"
+            control_record: "Product Inventory Distribution Administrative Plan"
+            operations: ["Capture", "Control", "Exchange", "Grant", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Distribution"
+                operations: ["Capture", "Initiate", "Retrieve", "Update"]
+              - name: "Mailing"
+                operations: ["Capture", "Initiate", "Retrieve", "Update"]
+              - name: "Oversight"
+                operations: ["Capture", "Initiate", "Retrieve", "Update"]
+              - name: "Provisioning"
+                operations: ["Capture", "Initiate", "Retrieve", "Update"]
+          - name: "Card Terminal Administration"
+            description: "This service domain administers the POS Network including the inventory, terminal characteristics, deployment and status of the POS devices."
+            control_record: "Card POS Device Allocation"
+            operations: ["Capture", "Control", "Exchange", "Grant", "Provide", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Allocation"
+                operations: ["Capture", "Control", "Exchange", "Grant", "Provide", "Retrieve", "Update"]
+          - name: "Card Terminal Operation"
+            description: "This service domain handle POS operations including processing, capture and tracking of the transactions originating at the Point of Sale devices."
+            control_record: "Card POS Network Operating Session"
+            operations: ["Control", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Authorization"
+                operations: ["Initiate", "Request", "Retrieve"]
+              - name: "Batch"
+                operations: ["Initiate", "Request", "Retrieve", "Update"]
+              - name: "Capture"
+                operations: ["Initiate", "Request", "Retrieve", "Update"]
+      - name: "Cross Channel"
+        nodes:
+          - name: "Party Authentication"
+            description: "This service domain provides a customer identify authentication service covering all channels and devices to support access to the banks products and services"
+            control_record: "Party Authentication Assessment"
+            operations: ["Evaluate", "Exchange", "Execute", "Grant", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Behavior"
+                operations: ["Evaluate", "Retrieve"]
+              - name: "Biometric"
+                operations: ["Evaluate", "Retrieve"]
+              - name: "Device"
+                operations: ["Evaluate", "Retrieve"]
+              - name: "Document"
+                operations: ["Evaluate", "Retrieve"]
+              - name: "Password"
+                operations: ["Evaluate", "Retrieve"]
+              - name: "Question"
+                operations: ["Evaluate", "Retrieve"]
+          - name: "Transaction Authorization"
+            description: "This service domain handles risk based authorization for interactive customer transactions. This combines the context (channel) transaction, customer details and recent activity analysis as appropriate. The authorization may require a specific level of party/customer authentication to get approval."
+            control_record: "Interactive Transaction Assessment"
+            operations: ["Evaluate", "Exchange", "Execute", "Grant", "Request", "Retrieve", "Update"]
+          - name: "Point of Service"
+            description: "This service domain operates servicing positions within the bank. It administers all media connections, inventory holdings (e.g. cash), provides access to support utilities and tracks servicing activity -e.g. time spent, activity logs, capturing servicing events including commission and training related actions. In cases servicing positions can be automated"
+            control_record: "Point of Service Operating Session"
+            operations: ["Control", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Assisted"
+                operations: ["Control", "Initiate", "Retrieve", "Update"]
+              - name: "Automated"
+                operations: ["Control", "Initiate", "Retrieve", "Update"]
+              - name: "Cash Position"
+                operations: ["Execute", "Retrieve", "Update"]
+              - name: "Interaction"
+                operations: ["Control", "Retrieve", "Update"]
+              - name: "Inventory"
+                operations: ["Execute", "Retrieve", "Update"]
+          - name: "Servicing Event History"
+            description: "This service domain captures, classifies and stores servicing activity and events to support root cause analysis"
+            control_record: "Servicing Event Log"
+            operations: ["Capture", "Control", "Initiate", "Retrieve", "Update"]
+            nodes:
+              - name: "Assignment"
+                operations: ["Capture", "Retrieve", "Update"]
+              - name: "Issue"
+                operations: ["Capture", "Retrieve", "Update"]
+              - name: "Servicing Facility"
+                operations: ["Capture", "Retrieve", "Update"]
+              - name: "Session"
+                operations: ["Capture", "Retrieve", "Update"]
+          - name: "Contact Routing"
+            description: "The Contact Routing service domain tracks servicing resource availability and uses any known details about the customer contact (e.g. identity, indicated purpose of call, status of the relationship) to make an optimal routing decision. The routing selection may include matching the required product knowledge/skills to the available servicing resources."
+            control_record: "Customer Servicing Resource Allocation"
+            operations: ["Capture", "Control", "Exchange", "Provide", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Allocation"
+                operations: ["Capture", "Control", "Exchange", "Request", "Retrieve", "Update"]
+          - name: "Session Dialog"
+            description: "This service domain handles/structures the customer narrative during an interactive session. It consolidates and presents pertinent customer information and provides servicing guidelines with standard dialog/scripting as appropriate. It can include the capability to provoke questions to capture key relationship and sales triggers. It also ensures the correct sequencing, dialog content and actions are performed/initiated during the customer interaction. It may further leverage the session by passing on customer notifications, status updates and triggering sales/marketing efforts."
+            control_record: "Customer Contact Session Procedure"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Authentication"
+                operations: ["Retrieve", "Update"]
+              - name: "Case"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "History"
+                operations: ["Retrieve", "Update"]
+              - name: "Intelligence"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Offer"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Order"
+                operations: ["Exchange", "Initiate", "Retrieve", "Update"]
+              - name: "Productor Service"
+                operations: ["Exchange", "Execute", "Initiate", "Retrieve", "Update"]
+              - name: "Query"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Sales"
+                operations: ["Initiate", "Retrieve", "Update"]
+          - name: "Interactive Help"
+            description: "Operate the automated facility that provides interactive context sensitive servicing guidance to employees and self-serve customers"
+            operations: ["Capture", "Execute", "Initiate", "Retrieve"]
+            nodes:
+              - name: "Help Service Selection"
+                operations: ["Capture", "Execute", "Initiate", "Retrieve"]
+          - name: "Contact Handler"
+            description: "This service domain handles a customer's interactive contact with the bank. This will typically involve launching of one or more channel/device specific dialog sessions as necessary within the customer contact"
+            control_record: "Customer Contact Operating Session"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Authentication"
+                operations: ["Retrieve"]
+              - name: "History"
+                operations: ["Retrieve", "Update"]
+              - name: "Routing"
+                operations: ["Retrieve"]
+              - name: "Session"
+                operations: ["Control", "Execute", "Initiate", "Retrieve", "Update"]
+          - name: "Customer Workbench"
+            description: "This service domain represents customer side devices. Most commonly providing a customer access portal to the banks products and services through any suitable channel and device"
+            control_record: "Customer Workbench Operating Session"
+            operations: ["Control", "Evaluate", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Broadcast"
+                operations: ["Initiate", "Request"]
+              - name: "Browsing"
+                operations: ["Execute", "Initiate", "Retrieve"]
+              - name: "Contact"
+                operations: ["Evaluate", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+              - name: "Product and Service Access"
+                operations: ["Execute", "Initiate", "Request", "Retrieve", "Update"]
+              - name: "SW Update"
+                operations: ["Exchange", "Initiate", "Retrieve"]
+          - name: "Servicing Activity Analysis"
+            description: "This service domain analyzes servicing activity to support continual service improvement"
+            control_record: "Servicing Root Cause Analysis"
+            operations: ["Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Root Cause Algorithm"
+                operations: ["Initiate", "Request", "Retrieve"]
+          - name: "Service Directory"
+            description: "This Service Domain presents a structured set of services that the customer can select from "
+            control_record: "Service Directory Entry"
+            operations: ["Control", "Execute", "Notify", "Register", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Access Control Servicing"
+                operations: ["Execute", "Notify", "Register", "Request", "Retrieve", "Update"]
+              - name: "Arrangement Servicing"
+                operations: ["Execute", "Notify", "Register", "Request", "Retrieve", "Update"]
+              - name: "Product Access Servicing"
+                operations: ["Execute", "Notify", "Register", "Request", "Retrieve", "Update"]
+              - name: "Relationship Servicing"
+                operations: ["Execute", "Notify", "Register", "Request", "Retrieve", "Update"]
+              - name: "Sales Servicing"
+                operations: ["Execute", "Notify", "Register", "Request", "Retrieve", "Update"]
+              - name: "Service Delivery Servicing"
+                operations: ["Execute", "Notify", "Register", "Request", "Retrieve", "Update"]
+      - name: "Marketing"
+        nodes:
+          - name: "Business Development"
+            description: "Define, implement, track and assess the new business development plans"
+            control_record: "Business Development Strategy"
+            operations: ["Capture", "Create", "Exchange", "Grant", "Request", "Retrieve", "Update"]
+          - name: "Brand Management"
+            description: "Respond to events that potentially damage the brand or provide an opportunity to strengthen/leverage brand awareness"
+            control_record: "Brand Management Plan"
+            operations: ["Create", "Exchange", "Grant", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Brand Advice"
+                operations: ["Create", "Exchange", "Request", "Retrieve", "Update"]
+              - name: "Troubleshooting"
+                operations: ["Create", "Request", "Retrieve", "Update"]
+          - name: "Advertising"
+            description: "Develop the plan for and oversee advertising campaign activity, including budget and resource management"
+            control_record: "Advertising Campaign Management Plan"
+            operations: ["Create", "Execute", "Grant", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Campaign Direction"
+                operations: ["Create", "Request", "Retrieve", "Update"]
+              - name: "Market Tracking"
+                operations: ["Execute", "Request", "Retrieve", "Update"]
+              - name: "Performance Assessment"
+                operations: ["Create", "Execute", "Request", "Retrieve", "Update"]
+          - name: "Promotional Events"
+            description: "Develop the plan for and oversee promotional event activity, including budget and resource management"
+            control_record: "Promotional Event Management Plan"
+            operations: ["Create", "Execute", "Grant", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Impact Assessment"
+                operations: ["Create", "Execute", "Request", "Retrieve", "Update"]
+              - name: "Market Tracking"
+                operations: ["Execute", "Request", "Retrieve", "Update"]
+              - name: "Participation"
+                operations: ["Create", "Request", "Retrieve", "Update"]
+          - name: "Prospect Campaign Design"
+            description: "Design and refine prospect campaign specifications based on their impact"
+            control_record: "Prospect Campaign Specification"
+            operations: ["Capture", "Control", "Create", "Exchange", "Execute", "Request", "Retrieve", "Update"]
+          - name: "Customer Campaign Management"
+            description: "Assess the coverage and impact of internal/customer campaigns and redirect campaign development and execution activity accordingly"
+            control_record: "Customer Campaign Portfolio Management Plan"
+            operations: ["Create", "Execute", "Grant", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Campaign Direction"
+                operations: ["Create", "Request", "Retrieve", "Update"]
+              - name: "Market Tracking"
+                operations: ["Execute", "Request", "Retrieve", "Update"]
+              - name: "Performance Assessment"
+                operations: ["Create", "Execute", "Request", "Retrieve", "Update"]
+          - name: "Customer Campaign Design"
+            description: "Design and refine customer campaign specifications based on their impact"
+            control_record: "Customer Campaign Specification"
+            operations: ["Capture", "Control", "Create", "Exchange", "Execute", "Request", "Retrieve", "Update"]
+          - name: "Customer Surveys"
+            description: "Define and execute and analyze customer surveys"
+          - name: "Prospect Campaign Management"
+            description: "Assess the coverage and impact of external/prospect campaigns and redirect campaign development and execution activity accordingly"
+            control_record: "Prospect Campaign Portfolio Management Plan"
+            operations: ["Create", "Execute", "Grant", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Campaign Direction"
+                operations: ["Create", "Request", "Retrieve", "Update"]
+              - name: "Market Tracking"
+                operations: ["Execute", "Request", "Retrieve", "Update"]
+              - name: "Performance Assessment"
+                operations: ["Create", "Execute", "Request", "Retrieve", "Update"]
+      - name: "Sales"
+        nodes:
+          - name: "Prospect Campaign Execution"
+            description: "Execute a prospect campaign (version) and track and respond to impact"
+            control_record: "Prospect Campaign Procedure"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Analysis Feedback"
+                operations: ["Initiate", "Request", "Retrieve", "Update"]
+              - name: "Candidate Selection"
+                operations: ["Exchange", "Retrieve", "Update"]
+              - name: "Execution"
+                operations: ["Initiate", "Request", "Retrieve", "Update"]
+          - name: "Party Lifecycle Management"
+            description: "This service domain tracks the state of a party relationship with the bank from the initial checks made during the establishment of a new party connection and subsequently maintained as necessary over the duration of the relationship. The checks and the maintenance requirements will vary by party type and jurisdiction. The checks cover bank specific and legal and regulatory considerations and may be updated based on a standard schedule or by request in specific circumstances."
+            control_record: "Party Relationship Administrative Plan"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Documentation"
+                operations: ["Execute", "Request", "Retrieve", "Update"]
+              - name: "Identity Proofing"
+                operations: ["Retrieve"]
+              - name: "Precedents"
+                operations: ["Retrieve", "Update"]
+              - name: "Qualification"
+                operations: ["Retrieve"]
+          - name: "Lead and Opportunity Management"
+            description: "This service domain captures, classifies and track sales lead/opportunities with established clients for additional products or services. It handles the processing of the opportunity through to the point of formal offer processing."
+            control_record: "Lead and Opportunity Procedure"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Development"
+                operations: ["Execute", "Initiate", "Request", "Retrieve", "Update"]
+          - name: "Customer Campaign Execution"
+            description: "Execute a customer campaign (version) and track and respond to impact"
+            control_record: "Customer Campaign Procedure"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Analysis Feedback"
+                operations: ["Initiate", "Request", "Retrieve", "Update"]
+              - name: "Candidate Selection"
+                operations: ["Exchange", "Retrieve", "Update"]
+              - name: "Execution"
+                operations: ["Initiate", "Request", "Retrieve", "Update"]
+          - name: "Customer Offer"
+            description: "This service domain orchestrates the processing of a product offer for a new or established customer. The offer process is defined specifically for the product or service being considered and can include actions such as document checks, collateral allocation, credit assessments, underwriting decisions, regulatory and procedural checks, eligibility checks, the use of internal and external specialist services (such as evaluations and legal advice)."
+            control_record: "Customer Offer Procedure"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Agreement"
+                operations: ["Exchange", "Retrieve", "Update"]
+              - name: "Audit"
+                operations: ["Retrieve", "Update"]
+              - name: "Booking"
+                operations: ["Retrieve", "Update"]
+              - name: "Collateral Allocation"
+                operations: ["Exchange", "Retrieve", "Update"]
+              - name: "Compliance"
+                operations: ["Retrieve", "Update"]
+              - name: "Correspondence and Documents"
+                operations: ["Exchange", "Retrieve", "Update"]
+              - name: "Credit"
+                operations: ["Retrieve", "Update"]
+              - name: "Disclosures"
+                operations: ["Exchange", "Retrieve", "Update"]
+              - name: "Facility Application"
+                operations: ["Exchange", "Retrieve", "Update"]
+              - name: "Product Initialization"
+                operations: ["Retrieve", "Update"]
+              - name: "Underwriting"
+                operations: ["Retrieve", "Update"]
+          - name: "Sales Planning"
+          - name: "Underwriting"
+            description: "This service domain manages the underwriting decision process for products as appropriate (including many loan types and some insurance products)"
+            control_record: "Underwriting Assessment"
+            operations: ["Evaluate", "Exchange", "Execute", "Grant", "Request", "Retrieve", "Update"]
+          - name: "Commission Agreement"
+            description: "Maintain and administer the terms and transactions for employee and broker commissions"
+            control_record: "Employee Commission Agreement"
+            operations: ["Control", "Exchange", "Grant", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Commission Term"
+                operations: ["Control", "Exchange", "Grant", "Initiate", "Request", "Retrieve", "Update"]
+          - name: "Commissions"
+            description: "The service domain processes commissions for transactions for eligible employees"
+            control_record: "Commission Transaction"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Calculation"
+                operations: ["Exchange", "Retrieve", "Update"]
+              - name: "Confirmation"
+                operations: ["Exchange", "Initiate", "Retrieve", "Update"]
+              - name: "Payment"
+                operations: ["Exchange", "Retrieve", "Update"]
+          - name: "Product Matching"
+            description: "Capability used to match eligible product and product combinations to a customer based on prevailing conditions such as customer type, product interest, solicitation/retention, campaign alignment"
+            control_record: "Product to Customer Combination Assessment"
+            operations: ["Evaluate", "Exchange", "Execute", "Grant", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Bank and Campaign Alignment"
+                operations: ["Evaluate", "Retrieve", "Update"]
+              - name: "Context Criteria"
+                operations: ["Evaluate", "Retrieve", "Update"]
+              - name: "Product Eligibility"
+                operations: ["Evaluate", "Retrieve", "Update"]
+              - name: "Product Type Selection"
+                operations: ["Evaluate", "Retrieve", "Update"]
+          - name: "Product Expert Sales Support"
+            description: "Administer the availability and allocation of product specialists to support sales activity"
+            control_record: "Sales Specialist Support Administrative Plan"
+            operations: ["Capture", "Create", "Exchange", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Assignment"
+                operations: ["Capture", "Create", "Exchange", "Request", "Retrieve", "Update"]
+          - name: "Product Sales Support"
+            description: "This Service Domain administers customer access to product specialists"
+            control_record: "Product Sales Support Administrative Plan"
+            operations: ["Control", "Create", "Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Staff Assignment"
+                operations: ["Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Staff Availability Tracking"
+                operations: ["Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Sales Product"
+            description: "A representation of a product as sold to a customer, covering the operational fulfillment requirements"
+            control_record: "Product and Service Agreement"
+            operations: ["Control", "Evaluate", "Exchange", "Grant", "Retrieve", "Update"]
+            nodes:
+              - name: "Operational Term"
+                operations: ["Evaluate", "Exchange", "Grant", "Retrieve", "Update"]
+      - name: "Customer Management"
+        nodes:
+          - name: "Customer Relationship Management"
+            description: "This service domain develops and executes a customer plan to maintain and build a customer relationship. Activities include ongoing customer contact, tracking internal and external events and activity of interest and relevance, product and service matching and sales, processing ad-hoc queries, trouble shooting and issue resolution including the initial phases of troubled account recovery"
+            control_record: "Customer Relationship Management Plan"
+            operations: ["Capture", "Control", "Create", "Exchange", "Grant", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Contact"
+                operations: ["Create", "Request", "Retrieve", "Update"]
+              - name: "Development"
+                operations: ["Create", "Exchange", "Request", "Retrieve", "Update"]
+              - name: "Incident"
+                operations: ["Capture", "Control", "Create", "Exchange", "Retrieve", "Update"]
+          - name: "Customer Product And Service Eligibility"
+            description: "This Service Domain maintains a list of products and services for which a customer is eligible."
+            control_record: "Customer Eligibility Assessment"
+            operations: ["Evaluate", "Exchange", "Execute", "Grant", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Eligibility Check"
+                operations: ["Evaluate", "Retrieve"]
+              - name: "Next Best"
+                operations: ["Retrieve", "Update"]
+          - name: "Customer Agreement"
+            description: "This service domain maintains the master customer agreement/legal contract. Note that a customer can be a complex corporate entity with many subsidiaries operating in different geopolitical areas. The customer agreement is linked to as many Sales Product Agreements as needed for all in-force products"
+            control_record: "Customer Agreement"
+            operations: ["Control", "Evaluate", "Exchange", "Grant", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Legal Term"
+                operations: ["Evaluate", "Retrieve", "Update"]
+              - name: "Policy Term"
+                operations: ["Evaluate", "Retrieve", "Update"]
+              - name: "Regulatory Term"
+                operations: ["Evaluate", "Retrieve", "Update"]
+          - name: "Sales Product Agreement"
+            description: "This service domain maintains a structured legal agreement defining the contractual terms and conditions for an in-force product for a customer. It is subordinate to the customer's master agreement that is maintained by the Customer Agreement service domain"
+            control_record: "Sales Product Agreement"
+            operations: ["Control", "Evaluate", "Exchange", "Grant", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Legal Term"
+                operations: ["Evaluate", "Retrieve", "Update"]
+              - name: "Policy Term"
+                operations: ["Evaluate", "Retrieve", "Update"]
+              - name: "Regulatory Term"
+                operations: ["Evaluate", "Retrieve", "Update"]
+          - name: "Customer Access Entitlement"
+            description: "This service domain maintains the details of the allowed channel/device based access to products and services that the customer has in place. This profile is referenced in servicing and fulfillment activity and may include customer preferences and access limits/constraints that span multiple products."
+            control_record: "Customer Access Profile Agreement"
+            operations: ["Control", "Evaluate", "Exchange", "Grant", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Preferences"
+                operations: ["Evaluate", "Retrieve", "Update"]
+              - name: "Restrictions"
+                operations: ["Evaluate", "Retrieve", "Update"]
+          - name: "Customer Behavior Insights"
+            description: "This service domain applies behavioral analysis to customer event history to maintain a range of customer ratings/scores (such as 'propensity to buy') and to detect life events or trends"
+            control_record: "Customer Behavior Analysis"
+            operations: ["Evaluate", "Exchange", "Execute", "Request", "Retrieve"]
+            nodes:
+              - name: "Insight"
+                operations: ["Exchange", "Execute", "Request", "Retrieve"]
+          - name: "Customer Credit Rating"
+            description: "This service domain maintains and administers the bank's credit assessment for customers based on consolidated internal data and optionally by referencing external credit agency reports"
+            control_record: "Customer Credit Rating State"
+            operations: ["Capture", "Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve"]
+            nodes:
+              - name: "Alerts"
+                operations: ["Capture", "Retrieve"]
+              - name: "External Reporting"
+                operations: ["Capture", "Retrieve"]
+              - name: "Internal Reporting"
+                operations: ["Capture", "Retrieve"]
+          - name: "Account Recovery"
+            description: "This service domain handles the restructuring of a distressed account (loan) after standard recovery procedures have been exhausted"
+            control_record: "Account Recovery Procedure"
+            operations: ["Exchange", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Assessment"
+                operations: ["Retrieve", "Update"]
+              - name: "Modification"
+                operations: ["Exchange", "Retrieve", "Update"]
+              - name: "Negotiation"
+                operations: ["Exchange", "Request", "Retrieve", "Update"]
+              - name: "Planning"
+                operations: ["Retrieve", "Update"]
+              - name: "Writedown"
+                operations: ["Exchange", "Update"]
+          - name: "Customer Event History"
+            description: "This service domain captures, classifies and stores relationship, servicing and product fulfillment related customer events. In addition to servicing and product transaction details, the log can capture life/relationship events that are revealed during customer exchanges"
+            control_record: "Customer Event Log"
+            operations: ["Capture", "Control", "Initiate", "Retrieve", "Update"]
+            nodes:
+              - name: "Fraud"
+                operations: ["Capture", "Retrieve", "Update"]
+              - name: "Life"
+                operations: ["Capture", "Retrieve", "Update"]
+              - name: "Product Processing"
+                operations: ["Capture", "Retrieve", "Update"]
+              - name: "Relationship"
+                operations: ["Capture", "Retrieve", "Update"]
+              - name: "Sales"
+                operations: ["Capture", "Retrieve", "Update"]
+              - name: "Servicing"
+                operations: ["Capture", "Retrieve", "Update"]
+          - name: "Customer Proposition"
+            description: "This Service Domain maintains bank and customer defined requirements spanning all products and services"
+            control_record: "Customer Proposition Agreement"
+            operations: ["Control", "Evaluate", "Exchange", "Execute", "Grant", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Bank Defined Product and Service Term"
+                operations: ["Evaluate", "Exchange", "Execute", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Customer Defined Product and Service Term"
+                operations: ["Evaluate", "Exchange", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Customer Product and Service Directory"
+            description: "This Service Domain maintains the most important details of all the products and services that a customer has acquired from the bank."
+            control_record: "Customer Product And Service Directory Entry"
+            operations: ["Control", "Execute", "Notify", "Register", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Product"
+                operations: ["Execute", "Notify", "Register", "Request", "Retrieve", "Update"]
+              - name: "Service"
+                operations: ["Execute", "Notify", "Register", "Request", "Retrieve", "Update"]
+          - name: "Customer Financial Insights"
+            description: "This service domain applies behavioral analysis to the customer financial history to develop financial insights that can highlight business development opportunities or detect possible concerns with a customer's financial wellfare"
+            control_record: "Customer Financial Position Analysis"
+            operations: ["Retrieve"]
+          - name: "Customer Consent"
+          - name: "Payee Management"
+      - name: "Servicing"
+        nodes:
+          - name: "Servicing Issue"
+            description: "This Service Domain handles production customer servicing issues detected in the customer servicing environment"
+            control_record: "Servicing Issue Procedure"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Production Issue Analysis"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Production Issue Determination"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Production Issue Resolution"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Customer Case Management"
+            description: "Track and assess case load and resolution activity - allocate resources as necessary to optimize case resolution performance"
+            control_record: "Customer Case Management Plan"
+            operations: ["Create", "Exchange", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Performance"
+                operations: ["Request", "Retrieve", "Update"]
+              - name: "Rules"
+                operations: ["Request", "Retrieve", "Update"]
+          - name: "Case Root Cause Analysis"
+            description: "Root cause analysis business function reviews case reports to identify possible improvements to eliminate/mitigate servicing issues"
+            control_record: "Customer Case Root Cause Analysis"
+            operations: ["Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Credit and Fraud Related Issue Analysis"
+                operations: ["Execute", "Initiate", "Request", "Retrieve", "Update"]
+              - name: "Operations and Servicing Issue Analysis"
+                operations: ["Execute", "Initiate", "Request", "Retrieve", "Update"]
+              - name: "Product and Service Issue Analysis"
+                operations: ["Execute", "Initiate", "Request", "Retrieve", "Update"]
+          - name: "Customer Case"
+            description: "This service domain handles the initiation, tracking, resolution and reporting on customer cases (issues that typically require corrective response to some financial transaction)"
+            control_record: "Customer Case Procedure"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Analysis"
+                operations: ["Retrieve", "Update"]
+              - name: "Determination"
+                operations: ["Retrieve", "Update"]
+              - name: "Resolution"
+                operations: ["Exchange", "Retrieve", "Update"]
+          - name: "Card Case"
+            description: "This service domain handles the processing of a customer card case, typically a disputed charge"
+            control_record: "Card Case Procedure"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Arbitration"
+                operations: ["Exchange", "Retrieve", "Update"]
+              - name: "Chargeback"
+                operations: ["Retrieve", "Update"]
+              - name: "Consolidation"
+                operations: ["Retrieve", "Update"]
+              - name: "Resolution"
+                operations: ["Exchange", "Retrieve", "Update"]
+          - name: "Servicing Order"
+            description: "This service domain handles the processing of a customer servicing request as a predefined procedure. A range of standard servicing requests can be supported. The process can include a check of permissions when the request is made by a third party/service provider"
+            control_record: "Servicing Order Procedure"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+          - name: "Servicing Mandate"
+            description: "This service domain maintains the allowed customer servicing arrangements for a service provider covering general access to the bank's products and services and optionally customer specific arrangements"
+            control_record: "Servicing Mandate Agreement"
+            operations: ["Control", "Evaluate", "Exchange", "Grant", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Customer Mandate"
+                operations: ["Control", "Evaluate", "Exchange", "Grant", "Retrieve", "Update"]
+          - name: "Payment Order Initiation"
+            description: "This service domain provides a customer payment service. It captures the payer and payee details and other key properties of the payment and initiates the orchestration of the transaction. It provides support for repeating/scheduled payments."
+            control_record: "Payment Order Initiation Transaction"
+            operations: ["Exchange", "Initiate", "Retrieve", "Update"]
+            nodes:
+              - name: "Compliance"
+                operations: ["Retrieve"]
+              - name: "Confirmation"
+                operations: ["Retrieve"]
+              - name: "Order Initiation"
+                operations: ["Exchange", "Retrieve"]
+          - name: "Loan Syndication"
+            description: "\"Loan Syndication is a Service Domain that supports orgination, set-up and servicing of syndicated loans. It provides services that are used in lead banks, agents and banks providing administrative support.\\nIt handles the orchestration of origination and servicing processes for syndicated loans.\""
+            control_record: "Syndicated Loan Application Procedure"
+            operations: ["Control", "Initiate", "Retrieve", "Update"]
+  - name: "Reference Data"
+    nodes:
+      - name: "Party"
+        nodes:
+          - name: "Party Routing Profile"
+            description: "This service domain maintains a small profile of key indicators for a customer that is referenced during customer interactions to facilitate routing, servicing and product/service fulfillment decisions. This can include status (such as account in arrears), ratings (such as high value customer) and alerts (such possible fraud activity detected)"
+            control_record: "Party State"
+            operations: ["Capture", "Control", "Evaluate", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Alert"
+                operations: ["Capture", "Exchange", "Retrieve", "Update"]
+              - name: "Rating"
+                operations: ["Capture", "Retrieve", "Update"]
+              - name: "Status"
+                operations: ["Capture", "Evaluate", "Notify", "Retrieve", "Update"]
+          - name: "Legal Entity Directory"
+            description: "This service domain maintains details of the legal entity structure of the party including dependents and associations for individuals and ownership/subsidiary structures for corporations. Some financial indicators and product coverage/activity details can be included where this defines the nature of the legal entity relationship in particular for corporate entities"
+            control_record: "Legal Entity Directory Entry"
+            operations: ["Control", "Exchange", "Execute", "Register", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Associations"
+                operations: ["Retrieve", "Update"]
+              - name: "Profile"
+                operations: ["Retrieve", "Update"]
+              - name: "Reference"
+                operations: ["Retrieve", "Update"]
+          - name: "Party Reference Data Directory"
+            description: "This service domain maintains a range of party reference information covering aspects including general reference details, contacts and associations and demographic information"
+            control_record: "Party Reference Data Directory Entry"
+            operations: ["Control", "Exchange", "Execute", "Register", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Associations"
+                operations: ["Register", "Retrieve", "Update"]
+              - name: "Bank Relations"
+                operations: ["Retrieve", "Update"]
+              - name: "Demographics"
+                operations: ["Exchange", "Retrieve", "Update"]
+              - name: "Reference"
+                operations: ["Retrieve", "Update"]
+      - name: "External Agency"
+        nodes:
+          - name: "Information Provider Administration"
+          - name: "Syndicate Management"
+            description: "This Service Domain manages syndicate membership and compliance"
+            control_record: "Syndicate Membership"
+            operations: ["Control", "Grant", "Notify", "Register", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Syndicate Compliance Clauses"
+                operations: ["Notify", "Retrieve", "Update"]
+              - name: "Syndicate Eligibility Clauses"
+                operations: ["Notify", "Retrieve", "Update"]
+          - name: "Interbank Relationship Management"
+            description: "Manage the bank''s relationship with other banks, covering any specific agreements that may be in place and overseeing operational issues."
+            control_record: "Bank Relationship Management Plan"
+            operations: ["Control", "Create", "Exchange", "Grant", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Contact"
+                operations: ["Create", "Request", "Retrieve", "Update"]
+          - name: "Correspondent Bank Relationship"
+            description: "This Service Domain manages correspondent bank relations, ensuring reciprocity and developing business where possible"
+            control_record: "Correpondent Bank Relationship Management Plan"
+            operations: ["Control", "Create", "Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Incident Troubleshooting Oversight"
+                operations: ["Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Relationship Development"
+                operations: ["Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Relationship Reciprocity Assessment"
+                operations: ["Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Correspondent Bank Directory"
+            description: "This service domain maintains correspondent bank reference details. This includes correspondent bank payment parameters in particular bank limits and capturing transaction activity to track reciprocity"
+            control_record: "Correspondent Bank Directory Entry"
+            operations: ["Register", "Request", "Retrieve", "Update"]
+          - name: "Sub Custodian Agreement"
+            description: "This Service Domain establishes and maintains the terms governing sub custodian relationship"
+            control_record: "Sub Custodian Agreement"
+            operations: ["Control", "Evaluate", "Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Legal Term"
+                operations: ["Evaluate", "Exchange", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Policy Term"
+                operations: ["Evaluate", "Exchange", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Regulatory Term"
+                operations: ["Evaluate", "Exchange", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Product Service Agency"
+            description: "This Service Domain establishes and maintains contractual arrangements with product and service agencies"
+            control_record: "Service Provider Agreement"
+            operations: ["Control", "Evaluate", "Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Legal Term"
+                operations: ["Evaluate", "Exchange", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Policy Term"
+                operations: ["Evaluate", "Exchange", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Regulatory Term"
+                operations: ["Evaluate", "Exchange", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Partner Agreement"
+            description: "This service domain captures and maintains comprehensive terms and conditions govering Partner relationships. "
+            control_record: "Partner Agreement"
+            operations: ["Control", "Evaluate", "Exchange", "Grant", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Legal Term"
+                operations: ["Evaluate", "Retrieve", "Update"]
+              - name: "Policy Term"
+                operations: ["Evaluate", "Retrieve", "Update"]
+              - name: "Regulatory Term"
+                operations: ["Evaluate", "Retrieve", "Update"]
+          - name: "Contractor and Supplier Agreement"
+            description: "This Service Domain maintains appropriate supplier agreements/contracts"
+            control_record: "Supplier Agreement"
+            operations: ["Control", "Evaluate", "Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Legal Term"
+                operations: ["Evaluate", "Exchange", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Policy Term"
+                operations: ["Evaluate", "Exchange", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Regulatory Term"
+                operations: ["Evaluate", "Exchange", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Service Provider Operations"
+            description: "This Service Domain handles the range of operational actions used in production interactions with an external service provider."
+            control_record: "Service Provider Registration Operating Session"
+            operations: ["Retrieve"]
+          - name: "Partner Management"
+            description: "This service domain handles strategic management of collaborative partners including partner development, performance and relationship tracking."
+          - name: "Operations Log"
+            description: "This service domain handle the day-to-day operations of a collaborative partner related services."
+          - name: "Partner Administration"
+            description: "This service domain handle the day-to-day operations of a collaborative partner related services."
+      - name: "Market Data"
+        nodes:
+          - name: "Information Provider Operation"
+            control_record: "Information Feed Operating Session"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Market Information Management"
+            description: "Market information management consolidates and improves market information from multiple sources in order to build up a bank knowledge base in targeted areas"
+            control_record: "Financial Market Information Administrative Plan"
+            operations: ["Capture", "Control", "Create", "Exchange", "Execute", "Grant", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Consolidation"
+                operations: ["Retrieve"]
+              - name: "Improvement"
+                operations: ["Retrieve"]
+              - name: "Reporting"
+                operations: ["Capture", "Create", "Execute", "Request", "Retrieve", "Update"]
+          - name: "Financial Market Analysis"
+            description: "Provide different types of financial market analysis using available financial market information and research"
+            control_record: "Financial Market Analysis"
+            operations: ["Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Financial Market Insight"
+                operations: ["Execute", "Initiate", "Request", "Retrieve", "Update"]
+          - name: "Financial Market Research"
+            description: "The service domain consolidates external financial market research"
+            control_record: "Financial Market Research Directory Entry"
+            operations: ["Execute", "Register", "Request", "Retrieve", "Update"]
+          - name: "Quant Model"
+          - name: "Market Data Switch Administration"
+          - name: "Market Data Switch Operation"
+            description: "This service domain operates the internal information distribution facility/switch in compliance with administered external subscription information feed service access rights. Note the content is retrieved by the Market Feed Operation service domain from the various external feed services. Internal information can also be published over the switch from various bank sources (such as bank rates provided by treasury)."
+            control_record: "Information Feed Switch Operating Session"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Distribution"
+                operations: ["Execute", "Initiate", "Request", "Retrieve", "Update"]
+              - name: "Feed Upload"
+                operations: ["Exchange", "Retrieve", "Update"]
+              - name: "Internal Publication"
+                operations: ["Exchange", "Initiate", "Retrieve", "Update"]
+          - name: "Financial Instrument Reference Data"
+            description: "This Service Domain maintains a directory of financial instrument reference data"
+            control_record: "Financial Instrument Directory Entry"
+            operations: ["Control", "Execute", "Notify", "Register", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Currency"
+                operations: ["Register", "Retrieve", "Update"]
+              - name: "Debt Instrument"
+                operations: ["Execute", "Notify", "Register", "Request", "Retrieve", "Update"]
+              - name: "Equity"
+                operations: ["Execute", "Notify", "Register", "Request", "Retrieve", "Update"]
+              - name: "Futures"
+                operations: ["Execute", "Notify", "Register", "Request", "Retrieve", "Update"]
+              - name: "Option"
+                operations: ["Execute", "Notify", "Register", "Request", "Retrieve", "Update"]
+              - name: "Warrant"
+                operations: ["Execute", "Notify", "Register", "Request", "Retrieve", "Update"]
+          - name: "Counterparty Administration"
+            description: "This Service Domain maintains key counterparty reference information used in the clearing and settlement of wholesale trading"
+            control_record: "Counterparty Directory Entry"
+            operations: ["Control", "Execute", "Notify", "Register", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Counterparty Entity Reference"
+                operations: ["Execute", "Notify", "Register", "Request", "Retrieve", "Update"]
+              - name: "Counterparty Permitted Transaction"
+                operations: ["Execute", "Notify", "Register", "Request", "Retrieve", "Update"]
+          - name: "Public Reference Data Management"
+            description: "Provide structured access to standard ''global'' reference data and definitions associated with market activity such as currency, country and segment identifiers."
+            control_record: "Global Standard Specification"
+            operations: ["Capture", "Control", "Exchange", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Global Reference Data"
+                operations: ["Initiate", "Retrieve"]
+          - name: "Location Data Management"
+            description: "This service domain maintain details of the use and state of locations of interest to the bank. This can include both physical and virtual addresses. It is used to check for valid use and for sales/marketing activities"
+            control_record: "Location Directory Entry"
+            operations: ["Control", "Exchange", "Execute", "Register", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Location"
+                operations: ["Exchange", "Retrieve", "Update"]
+              - name: "Occupancy"
+                operations: ["Retrieve", "Update"]
+              - name: "Use"
+                operations: ["Retrieve", "Update"]
+      - name: "Product Management"
+        nodes:
+          - name: "Product Design"
+            description: "Develop/refine product designs and supporting specification details"
+            control_record: "Productor Service Specification"
+            operations: ["Capture", "Create", "Exchange", "Execute", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Functional Requirements"
+                operations: ["Capture", "Exchange", "Request", "Retrieve", "Update"]
+              - name: "Production"
+                operations: ["Execute", "Request", "Retrieve"]
+              - name: "Testing"
+                operations: ["Exchange", "Retrieve", "Update"]
+          - name: "Product Deployment"
+            description: "Plan and administer the production deployment new and updated products and services"
+            control_record: "Product and Service Deployment Development"
+            operations: ["Capture", "Control", "Create", "Exchange", "Grant", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "HR Operations"
+                operations: ["Exchange", "Request", "Retrieve", "Update"]
+              - name: "IT Operations"
+                operations: ["Exchange", "Request", "Retrieve", "Update"]
+              - name: "Production"
+                operations: ["Exchange", "Request", "Retrieve", "Update"]
+              - name: "Production Support"
+                operations: ["Exchange", "Request", "Retrieve", "Update"]
+              - name: "Sales and Marketing"
+                operations: ["Exchange", "Request", "Retrieve", "Update"]
+              - name: "Servicing"
+                operations: ["Exchange", "Request", "Retrieve", "Update"]
+              - name: "Systems"
+                operations: ["Exchange", "Request", "Retrieve", "Update"]
+          - name: "Product Training"
+            description: "Develop and provide product specific training across the workforce. This includes all media and training mechanisms (on-line, self taught, classroom etc.)"
+            control_record: "Product Training Procedure"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Content Development"
+                operations: ["Exchange", "Initiate", "Request", "Retrieve", "Update"]
+              - name: "Service Delivery"
+                operations: ["Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+              - name: "Service Evaluation"
+                operations: ["Exchange", "Request", "Retrieve", "Update"]
+              - name: "Service Scheduling"
+                operations: ["Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+          - name: "Product Quality Assurance"
+            description: "Maintain and execute a portfolio of product quality assurance tests and certifications that can be applied to evaluate any aspect of production activity for quality assurance"
+            control_record: "Product and Service Assessment"
+            operations: ["Exchange", "Execute", "Grant", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Functional Consistency Checks"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Processing Error and Integrity Checks"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Resiliency and Performance Checks"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Usability Checks"
+                operations: ["Initiate", "Retrieve", "Update"]
+          - name: "Discount Pricing"
+          - name: "Product Directory"
+            description: "This service domain maintains a comprehensive directory of the bank''s products and services. It can be referenced to obtain product details used to support activities including product selection, sales and marketing, on-boarding, servicing and product fulfillment."
+            control_record: "Product Directory Entry"
+            operations: ["Register", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Operations"
+                operations: ["Register", "Retrieve", "Update"]
+              - name: "Production"
+                operations: ["Register", "Retrieve", "Update"]
+              - name: "Sales and Marketing"
+                operations: ["Register", "Retrieve", "Update"]
+              - name: "Servicing"
+                operations: ["Register", "Retrieve", "Update"]
+          - name: "Special Pricing Conditions"
+            description: "Maintain a pricing list or conditions (with ranges and optional terms) categorized by various dimensions to impose exceptional product pricing conditions that override standard pricing terms (for special events/situations)"
+            control_record: "Special Pricing Conditions Directory Entry"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Pricing Terms"
+                operations: ["Initiate", "Retrieve", "Update"]
+  - name: "Operations and Execution"
+    nodes:
+      - name: "Product Specific Fulfillment"
+      - name: "Loans and Deposits"
+        nodes:
+          - name: "Loan"
+            description: "This service domain handles the fulfillment of a general loan product. This includes the initial set-up of the loan facility and the completion of scheduled and ad-hoc product processing tasks"
+            control_record: "Loan Facility"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Charge"
+                operations: ["Execute", "Retrieve"]
+              - name: "Debit and Credit"
+                operations: ["Execute", "Request", "Retrieve", "Update"]
+              - name: "Disbursement"
+                operations: ["Retrieve"]
+              - name: "Interest"
+                operations: ["Execute", "Retrieve"]
+              - name: "Maintenance"
+                operations: ["Request", "Retrieve"]
+              - name: "Modification"
+                operations: ["Exchange", "Initiate", "Request", "Retrieve", "Update"]
+              - name: "Repayment"
+                operations: ["Execute", "Request", "Retrieve", "Update"]
+          - name: "Leasing"
+            description: "The leasing products enables customers to finance equipment purchases using the leased item as collateral when necessary"
+            control_record: "Leasing Facility"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Amount Block"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Charge"
+                operations: ["Exchange", "Initiate", "Request", "Retrieve", "Update"]
+              - name: "Collateral Allocation"
+                operations: ["Initiate", "Request", "Retrieve", "Update"]
+              - name: "Corporate Action"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Debit and Credit"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Deposit"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Financial Status Tracking"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Interest"
+                operations: ["Retrieve", "Update"]
+              - name: "Issued Device"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Payment"
+                operations: ["Exchange", "Initiate", "Retrieve", "Update"]
+              - name: "Sweep"
+                operations: ["Exchange", "Initiate", "Retrieve", "Update"]
+          - name: "Current Account"
+            description: "This service domain orchestrates a consumer checking/demand deposit account. The typical range of services and fees covers payments and deposits, standing orders, sweeps, liens, check and debit card access."
+            control_record: "Current Account Facility"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Retrieve", "Update"]
+            nodes:
+              - name: "Amount Block"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Booking"
+                operations: ["Execute"]
+              - name: "Charge"
+                operations: ["Execute", "Initiate", "Retrieve", "Update"]
+              - name: "Debit and Credit"
+                operations: ["Execute", "Initiate", "Retrieve", "Update"]
+              - name: "Deposit"
+                operations: ["Execute", "Initiate", "Retrieve", "Update"]
+              - name: "Interest"
+                operations: ["Execute", "Retrieve"]
+              - name: "Issued Device"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Payment"
+                operations: ["Exchange", "Execute", "Initiate", "Retrieve", "Update"]
+              - name: "Sweep"
+                operations: ["Execute", "Initiate", "Retrieve", "Update"]
+          - name: "Corporate Current Account"
+            description: "This service domain orchestrates a corporate checking/demand deposit account. The typical range of services and fees covers payments and deposits, standing orders, sweeps, liens, check and debit card access."
+            control_record: "Corporate Current Account Facility"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Retrieve", "Update"]
+            nodes:
+              - name: "Amount Block"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Booking"
+                operations: ["Execute"]
+              - name: "Charge"
+                operations: ["Execute", "Initiate", "Retrieve", "Update"]
+              - name: "Debit and Credit"
+                operations: ["Execute", "Initiate", "Retrieve", "Update"]
+              - name: "Deposit"
+                operations: ["Execute", "Initiate", "Retrieve", "Update"]
+              - name: "Interest"
+                operations: ["Execute", "Retrieve"]
+              - name: "Issued Device"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Payment"
+                operations: ["Exchange", "Execute", "Initiate", "Retrieve", "Update"]
+              - name: "Sweep"
+                operations: ["Execute", "Initiate", "Retrieve", "Update"]
+          - name: "Consumer Loan"
+            description: "This service domain handles the fulfillment of a consumer loan product. This includes the initial set-up of the loan facility and the completion of scheduled and ad-hoc product processing tasks"
+            control_record: "Consumer Loan Facility"
+            operations: ["Control", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Amount Block"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Booking"
+                operations: ["Execute"]
+              - name: "Charge"
+                operations: ["Execute", "Retrieve", "Update"]
+              - name: "Debit and Credit"
+                operations: ["Execute", "Request", "Retrieve", "Update"]
+              - name: "Disbursement"
+                operations: ["Retrieve"]
+              - name: "Interest"
+                operations: ["Execute", "Retrieve"]
+              - name: "Issued Device"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Maintenance"
+                operations: ["Request", "Retrieve"]
+              - name: "Modification"
+                operations: ["Retrieve", "Update"]
+              - name: "Repayment"
+                operations: ["Execute", "Request", "Retrieve", "Update"]
+          - name: "Corporate Loan"
+            description: "This service domain handles the fulfillment of a corporate loan product. This includes the initial set-up of the loan facility and the completion of scheduled and ad-hoc product processing tasks"
+            control_record: "Corporate Loan Facility"
+            operations: ["Control", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Amount Block"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Booking"
+                operations: ["Execute"]
+              - name: "Charge"
+                operations: ["Execute", "Retrieve", "Update"]
+              - name: "Debit and Credit"
+                operations: ["Execute", "Request", "Retrieve", "Update"]
+              - name: "Disbursement"
+                operations: ["Retrieve"]
+              - name: "Interest"
+                operations: ["Execute", "Retrieve"]
+              - name: "Issued Device"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Maintenance"
+                operations: ["Request", "Retrieve"]
+              - name: "Modification"
+                operations: ["Retrieve", "Update"]
+              - name: "Repayment"
+                operations: ["Execute", "Request", "Retrieve", "Update"]
+          - name: "Term Deposit"
+            description: "A Term Deposit is an interest bearing account into which a customer can place a fixed amount of funds for a fixed amount of time. The Service Domain handles the opening, servicing and maturity processing of a Term Deposit. "
+            control_record: "Term Deposit Facility"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Retrieve", "Update"]
+            nodes:
+              - name: "Amount Block"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Booking"
+                operations: ["Execute"]
+              - name: "Charge"
+                operations: ["Execute", "Initiate", "Retrieve", "Update"]
+              - name: "Debit and Credit"
+                operations: ["Execute", "Initiate", "Retrieve", "Update"]
+              - name: "Deposit"
+                operations: ["Execute", "Initiate", "Retrieve", "Update"]
+              - name: "Interest"
+                operations: ["Execute", "Retrieve"]
+              - name: "Issued Device"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Payments"
+                operations: ["Exchange", "Execute", "Initiate", "Retrieve", "Update"]
+              - name: "Rollover"
+                operations: ["Update"]
+              - name: "Sweep"
+                operations: ["Execute", "Initiate", "Retrieve", "Update"]
+          - name: "Corporate Lease"
+            description: "The Corporate Lease product provides corporate customers with loans to support leasing activity for property and equipment under an umbrella leasing arrangement"
+            control_record: "Corporate Lease Facility"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Administration"
+                operations: ["Control", "Exchange", "Request", "Retrieve", "Update"]
+              - name: "Fulfill"
+                operations: ["Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+          - name: "Merchandising Loan"
+            description: "Fulfillment of loan product used in the purchase of a larger merchandise item such as a car or boat. The purchased item is typically treated as collateral for the loan"
+            control_record: "Merchandising Loan Facility"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Amount Block"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Billing"
+                operations: ["Exchange", "Initiate", "Retrieve", "Update"]
+              - name: "Booking"
+                operations: ["Retrieve", "Update"]
+              - name: "Charge"
+                operations: ["Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+              - name: "Collateral Allocation"
+                operations: ["Initiate", "Request", "Retrieve", "Update"]
+              - name: "Debit and Credit"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Deposit"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Financial Status Tracking"
+                operations: ["Execute"]
+              - name: "Interest"
+                operations: ["Execute", "Retrieve", "Update"]
+              - name: "Issued Device"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Payment"
+                operations: ["Exchange", "Initiate", "Retrieve", "Update"]
+              - name: "Sweep"
+                operations: ["Exchange", "Initiate", "Retrieve", "Update"]
+          - name: "Mortgage Loan"
+            description: "Fulfillment of a loan product for the purpose of property purchase. Note different servicing patterns can be applied to interest calculations and principle and interest repayments"
+            control_record: "Mortgage Loan Facility"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Amount Block"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Billing"
+                operations: ["Exchange", "Initiate", "Retrieve", "Update"]
+              - name: "Booking"
+                operations: ["Retrieve", "Update"]
+              - name: "Charge"
+                operations: ["Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+              - name: "Collateral Allocation"
+                operations: ["Initiate", "Request", "Retrieve", "Update"]
+              - name: "Debit and Credit"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Deposit"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Financial Status Tracking"
+                operations: ["Execute"]
+              - name: "Interest"
+                operations: ["Execute", "Retrieve", "Update"]
+              - name: "Issued Device"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Payment"
+                operations: ["Exchange", "Initiate", "Retrieve", "Update"]
+              - name: "Sweep"
+                operations: ["Exchange", "Initiate", "Retrieve", "Update"]
+          - name: "Fiduciary Agreement"
+            description: "An agreement where the bank agrees to act on behalf of the customer in a financial matter and in accordance with the agreement terms"
+            operations: ["Exchange", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Charge"
+                operations: ["Exchange", "Request", "Retrieve"]
+              - name: "Fiduciary"
+                operations: ["Exchange", "Initiate", "Request", "Retrieve", "Update"]
+          - name: "Savings Account"
+            description: "This service domain orchestrates a consumer savings account. The typical range of services and fees covers payments from and scheduled and ad-hoc deposits to the account, standing orders, sweeps, and liens."
+            control_record: "Savings Account Facility"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Retrieve", "Update"]
+            nodes:
+              - name: "Amount Block"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Booking"
+                operations: ["Execute"]
+              - name: "Charge"
+                operations: ["Execute", "Initiate", "Retrieve", "Update"]
+              - name: "Debit and Credit"
+                operations: ["Execute", "Initiate", "Retrieve", "Update"]
+              - name: "Deposit"
+                operations: ["Execute", "Initiate", "Retrieve", "Update"]
+              - name: "Interest"
+                operations: ["Execute", "Retrieve"]
+              - name: "Issued Device"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Payment"
+                operations: ["Exchange", "Execute", "Initiate", "Retrieve", "Update"]
+              - name: "Sweep"
+                operations: ["Execute", "Initiate", "Retrieve", "Update"]
+          - name: "Virtual Account"
+            description: "A Virtual Account is a bank account that is defined on an underlying real account. It can receive and send payments for the underlying account while behaving towards the outside as a separate account. "
+            control_record: "Virtual Account Facility"
+            operations: ["Capture", "Control", "Exchange", "Execute", "Grant", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Amount Block"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Booking"
+                operations: ["Execute"]
+              - name: "Charge"
+                operations: ["Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+              - name: "Direct Debit"
+                operations: ["Capture", "Control", "Grant", "Initiate", "Request", "Retrieve", "Update"]
+              - name: "Financial Status Tracking"
+                operations: ["Execute"]
+              - name: "Interest"
+                operations: ["Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+              - name: "Issued Device"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Payment"
+                operations: ["Capture", "Grant", "Initiate", "Request", "Retrieve", "Update"]
+          - name: "Standing Order"
+            description: "Customers can issue standing orders to the bank. In most cases this is for the execution of a periodical payment, but there are other standing instructions like, sweeping balances at end of month, topping off excess funds for a current account, etc. "
+            control_record: "Standing Order Facility"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Standing Order Payment"
+                operations: ["Exchange", "Initiate", "Retrieve", "Update"]
+          - name: "Term Deposit Framework Agreement"
+            description: "A Term Deposit Framework Agreement is an agreement between a customer and the bank under which individual term deposits can be opened. It specifies standard conditions that will apply to each underlying term deposit."
+            control_record: "Term Deposit Framework Agreement Facility"
+            operations: ["Initiate", "Retrieve", "Update"]
+      - name: "Investment Management"
+        nodes:
+          - name: "Investment Portfolio Planning"
+            description: "Agree the policies and required make-up of an investment portfolio and ensure all required bank and regulatory terms and conditions are addressed"
+            control_record: "Managed Investment Portfolio Agreement"
+            operations: ["Control", "Evaluate", "Exchange", "Grant", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Investment Terms"
+                operations: ["Evaluate", "Request", "Retrieve", "Update"]
+          - name: "Investment Portfolio Analysis"
+            description: "Assess and report on investment portfolio make-up, valuation and performance"
+            control_record: "Managed Investment Portfolio Analysis"
+            operations: ["Evaluate", "Exchange", "Execute", "Request", "Retrieve"]
+            nodes:
+              - name: "Performance Analysis"
+                operations: ["Exchange", "Execute", "Request", "Retrieve"]
+          - name: "Investment Portfolio Management"
+            description: "Manage an investment portfolio, initiating trading to leverage market opportunities, remaining within portfolio trading policies"
+            control_record: "Managed Investment Portfolio Facility"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Financial Status Tracking"
+                operations: ["Retrieve"]
+              - name: "Opportunity"
+                operations: ["Retrieve"]
+              - name: "Trade"
+                operations: ["Exchange", "Initiate", "Request", "Retrieve", "Update"]
+          - name: "eTrading Workbench"
+            description: "This Service Domain supports consumer securities trading of their investment portfolio through the bank"
+            control_record: "e Trading Workbench Operating Session"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Investment Portfolio Valuation"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Market Order Initiation"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Market Order Quotation"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Market Price Analysis"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Investment Account"
+            description: "This service domain handles the non-cash holdings positions for a customer, covering multiple instruments as necessary"
+            control_record: "Investment Account Facility"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Charge"
+                operations: ["Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+              - name: "Corporate Action"
+                operations: ["Exchange", "Execute", "Initiate", "Retrieve", "Update"]
+              - name: "Debit and Credit"
+                operations: ["Exchange", "Execute", "Initiate", "Retrieve", "Update"]
+              - name: "Deposit"
+                operations: ["Exchange", "Execute", "Initiate", "Retrieve", "Update"]
+      - name: "Trade Banking"
+        nodes:
+          - name: "Letter of Credit"
+            description: "This Service Domain handles the pricing and issuance of letters of credit to its corporate customers in support of their international trading requirements"
+            control_record: "Letter Of Credit Transaction"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Customer Collateral Allocation"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Customer Payment"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Letter of Credit Definition and Pricing"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Letter of Credit Demand Payment"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Letter of Credit Issuance"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Seller Obligation Confirmation"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Bank Guarantee"
+            description: "This Service Domain handles the pricing and issuance of a broad range of bank guarantee instruments"
+            control_record: "Bank Guarantee Transaction"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Bank Guarantee Definition and Pricing"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Bank Guarantee Issuance and Booking"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Bank Guarantee Payout"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Collection"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Customer Collateral Allocation"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Customer Payment"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Credit Management"
+            description: "This service domain provides a bank-wide/oversight function to qualify credit pricing for offered products and services to reflect the bank's appetite to write the business. This decision can override the standard product pricing procedure"
+            control_record: "Credit Pricing Assessment"
+            operations: ["Evaluate", "Exchange", "Grant", "Retrieve", "Update"]
+          - name: "Credit Facility"
+            description: "The Credit Facility Service Domain manages the Credit Facilities that a Corporate Customer has with the bank. A Credit Facility is an agreement between the bank and a (corporate) customer to allow the customer to acquire asset products from the bank up to the limit of the credit facility without the need for a full due diligence and underwriting for each of these products."
+            control_record: "Credit Line Facility"
+            operations: ["Execute", "Initiate", "Retrieve", "Update"]
+            nodes:
+              - name: "Charge"
+                operations: ["Execute", "Initiate", "Retrieve", "Update"]
+              - name: "Credit Allocation"
+                operations: ["Initiate", "Retrieve", "Update"]
+          - name: "Project Finance"
+            description: "This Service Domain fulfills project financing by which major (government) projects can attract privet sector financing"
+            control_record: "Project Finance Facility"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Instrument Design"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Maintenance"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Placement"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Repayment"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Limit and Exposure Management"
+          - name: "Syndicated Loan"
+            description: "Handle the processing of syndicated loans with the bank playing the lead coordination role with other syndicate bank members. Note some initial preparation may have been made through prior customer offer processing."
+            control_record: "Syndicated Loan Facility"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Fulfillment"
+                operations: ["Exchange", "Request", "Retrieve", "Update"]
+              - name: "Instrument Design"
+                operations: ["Exchange", "Initiate", "Request", "Retrieve", "Update"]
+              - name: "Origination"
+                operations: ["Exchange", "Request", "Retrieve", "Update"]
+              - name: "Syndicate"
+                operations: ["Exchange", "Request", "Retrieve", "Update"]
+          - name: "Cash Management And Account"
+            description: "This service domain orchestrates a cash management and accounting services facility typically used by corporations to support additional cash management features over and above the standard facilities of current and savings accounts"
+            control_record: "Cash Management And Account Services Facility"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Amount Block"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Charge"
+                operations: ["Execute", "Initiate", "Retrieve"]
+              - name: "Debit and Credit"
+                operations: ["Execute", "Initiate", "Retrieve", "Update"]
+              - name: "Deposit"
+                operations: ["Execute", "Initiate", "Retrieve", "Update"]
+              - name: "Interest"
+                operations: ["Retrieve"]
+              - name: "Issued Device"
+                operations: ["Initiate", "Request", "Retrieve", "Update"]
+              - name: "Payment"
+                operations: ["Exchange", "Execute", "Initiate", "Retrieve", "Update"]
+              - name: "Positive Pay"
+                operations: ["Exchange", "Retrieve"]
+              - name: "Sweep"
+                operations: ["Execute", "Initiate", "Retrieve", "Update"]
+          - name: "Direct Debit Mandate"
+            description: "This service domains manages the customer mandates associated with direct debit processing for a corporate client"
+            control_record: "Direct Debit Mandate Directory Entry"
+            operations: ["Control", "Exchange", "Execute", "Register", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Mandate Registration"
+                operations: ["Exchange", "Execute", "Register", "Request", "Retrieve", "Update"]
+          - name: "Check Lock Box"
+            description: "This Service Domain support paper check processing services offered to corporate customers"
+            control_record: "Lock Box Facility"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Issue Resolution"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Payment"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Transaction Batch"
+                operations: ["Initiate", "Retrieve", "Update"]
+          - name: "Factoring"
+            description: "This Service Domain supports a factoring service for corporate customers enabling them to convert accounts receivable into immediate funds at a discount"
+            control_record: "Factoring Facility"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Account Receivable Factoring"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Factoring Evaluation"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Factoring Processing"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Factoring Purchase"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Cash Concentration"
+            description: "Cash Concentration is a cash management service aimed at moving a balance, or part of a balance of an account to a different account to meet various requirements."
+            control_record: "Account Balance Sweeping Facility"
+            operations: ["Activate", "Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Cash Transfer"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Notional Pooling"
+            description: "Notional pooling allows corporate customer with multiple active accounts to pool credit and debit balances to provide a single centralized liquidity position and to minimize interest expense, simplify cash management and retain a degree of local autonomy to the accounts"
+            control_record: "Notional Pooling Facility"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Cash Transfer"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Corporate Payroll Services"
+            description: "The Corporate Payroll Services Service Domain handles payroll payment processing for the employees of a corporate customer."
+            control_record: "Employee Payment Services Facility"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Issue Resolution"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Direct Debit"
+            description: "Fulfills a direct debit agreement. Handles the creditor side of direct debits."
+            control_record: "Direct Debit Facility"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Payment Batch"
+                operations: ["Execute", "Retrieve"]
+              - name: "Reporting"
+                operations: ["Initiate", "Retrieve"]
+      - name: "Wholesale Trading"
+        nodes:
+          - name: "Trading Book Oversight"
+            description: "This Service Domain oversees the bank's trading book (a type of account ledger that records details of frequently traded securities held by the bank) to manage the banks market risk"
+            control_record: "Trading Position Management Plan"
+            operations: ["Control", "Create", "Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Trading Book Analysis and Reporting"
+                operations: ["Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Trading Book Risk Mitigation"
+                operations: ["Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Trading Models"
+          - name: "Dealer Desk"
+            description: "The Dealer Workbench represents the bank's dealing desk facility supporting one or more trading lines of activity for both agency and principal trading in all chosen market instruments. It also supports sales and market risk trading desk functions"
+            control_record: "Dealer Desk Operating Session"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Dealer Desk Consolidated Position Tracking"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Dealer Desk Trading Assignment and Limits"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Information Feed Administration"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Quote Management"
+            description: "This service domain handles the procedure used by traders to obtain and selecting quotes from market makers "
+            control_record: "Quotation Procedure"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Market Quote Request"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Market Quote Selection"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Suitability Checking"
+            description: "Confirm that all involved counterparties are suitable for a proposed market trade."
+            control_record: "Suitability Assessment"
+            operations: ["Evaluate", "Exchange", "Grant", "Request", "Retrieve", "Update"]
+          - name: "Credit Risk Operations"
+            description: "This Service Domain monitors counterparty credit limits in the trading unit"
+            control_record: "Trading Credit Position Measurement"
+            operations: ["Control", "Evaluate", "Execute", "Notify", "Request", "Retrieve"]
+            nodes:
+              - name: "Trading Counterparty Credit Limit Indicator"
+                operations: ["Evaluate", "Execute", "Notify", "Request", "Retrieve"]
+          - name: "Market Making"
+            description: "This Service Domain enables the bank to fulfill its market making function typically in collaboration with a trading exchange. The bank maintains a buy/sell quote for the securities it supports as a market maker and accepts buy/sell orders on request"
+            control_record: "Market Making Facility"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Order"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Position Tracking"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Quote"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+          - name: "ECM And DCM"
+            description: "Supports the specification, pricing and issuance of equity and debt (bond) primary capital market products for corporate financing services"
+            control_record: "ECM And DCM Facility"
+            operations: ["Exchange", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Instrument Design"
+                operations: ["Request", "Retrieve", "Update"]
+              - name: "Placement"
+                operations: ["Request", "Retrieve", "Update"]
+              - name: "Prospectus"
+                operations: ["Request", "Retrieve", "Update"]
+          - name: "Program Trading"
+            description: "This Service Domain supports a program trading capability where the trading decisions are made based on predefined/programmed rules and policies. Manual oversight and monitoring capabilities are supported as appropriate"
+            control_record: "Program Trading Operating Session"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Program Trade Execution"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Program Traded Portfolio Algorithm"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Program Traded Portfolio Maintenance"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Trader Position Operations"
+            description: "This Service Domain supports the activities of individual traders working within a trading book group"
+            control_record: "Traded Position Operating Session"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Trade Capture and Reporting"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Trade Deal Blotter"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Trade Quote and Pricing"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Trader Security Position Management and Analysis"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Trader Trading Permissions and Limits"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Market Order"
+            description: "Market Order records an instruction from a customer or his or her representative to buy or sell securities. It follows the order during its lifetime and reports back to the requestor on the execution."
+            control_record: "Market Order Transaction"
+            operations: ["Exchange", "Initiate", "Retrieve", "Update"]
+            nodes:
+              - name: "Compliance"
+                operations: ["Retrieve"]
+              - name: "Confirmation"
+                operations: ["Retrieve"]
+              - name: "Quote"
+                operations: ["Retrieve"]
+              - name: "Trade Initiation"
+                operations: ["Exchange", "Retrieve"]
+          - name: "Market Order Execution"
+            description: "The Market Order Execution Service Domain is responsible for the booking of securities transactions (e.g. resulting from market orders or some types of corporate actions) on investment accounts, so in terms of security name plus quantity."
+            control_record: "Market Trade Transaction"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Position"
+                operations: ["Control", "Exchange", "Request", "Retrieve"]
+              - name: "Quote"
+                operations: ["Initiate", "Retrieve"]
+              - name: "Trade Initiation"
+                operations: ["Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+      - name: "Cards"
+        nodes:
+          - name: "Credit Card"
+            description: "This service domain orchestrates the scheduled maintenance and transactional activities associated with credit card product fulfillment"
+            control_record: "Credit Card Facility"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Billing"
+                operations: ["Execute", "Retrieve", "Update"]
+              - name: "Card Payment"
+                operations: ["Exchange", "Execute", "Retrieve", "Update"]
+              - name: "Charge"
+                operations: ["Execute", "Retrieve", "Update"]
+              - name: "Credit Plan"
+                operations: ["Initiate", "Request", "Retrieve", "Update"]
+              - name: "Interest"
+                operations: ["Execute", "Retrieve"]
+              - name: "Issued Device"
+                operations: ["Exchange", "Initiate", "Request", "Retrieve", "Update"]
+              - name: "Repayment"
+                operations: ["Execute", "Retrieve", "Update"]
+          - name: "Card Authorization"
+            description: "This service domain is responsible for the real time card authorization decisions for credit/charge cards."
+            control_record: "Credit Card Authorization Assessment"
+            operations: ["Control", "Evaluate", "Exchange", "Execute", "Grant", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Authentication"
+                operations: ["Retrieve", "Update"]
+              - name: "Authorization"
+                operations: ["Evaluate"]
+              - name: "Credit Check"
+                operations: ["Retrieve"]
+              - name: "Device Check"
+                operations: ["Retrieve", "Update"]
+              - name: "Fraud Check"
+                operations: ["Retrieve"]
+              - name: "Stand In"
+                operations: ["Retrieve"]
+          - name: "Card Transaction Capture"
+            description: "A distributed facility to capture card transactions at the point of sale"
+            control_record: "Card Financial Capture Transaction"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Transaction Authorization"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Transaction Capture"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Transaction Consolidation"
+                operations: ["Control", "Exchange", "Execute", "Initiate", "Retrieve", "Update"]
+              - name: "Transaction Reversal"
+                operations: ["Initiate", "Retrieve", "Update"]
+          - name: "Merchant Relations"
+            description: "This service domain maintains the terms and conditions agreed with merchants for cards related activity"
+            control_record: "Merchant Relationship Agreement"
+            operations: ["Control", "Evaluate", "Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Legal Term"
+                operations: ["Evaluate", "Exchange", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Operational Term"
+                operations: ["Evaluate", "Exchange", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Regulatory Term"
+                operations: ["Evaluate", "Exchange", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Merchant Acquiring Facility"
+            description: "This service domain orchestrates the activities related to Merchant fulfillment, Merchant Account maintenance, Merchant transactional activities and settlement, including the billing of merchant fees and charges."
+            control_record: "Merchant Acquiring Facility"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Charge"
+                operations: ["Exchange", "Execute", "Retrieve", "Update"]
+              - name: "Chargeback"
+                operations: ["Execute", "Retrieve", "Update"]
+              - name: "Clearing"
+                operations: ["Execute", "Retrieve", "Update"]
+              - name: "Settlement"
+                operations: ["Execute", "Retrieve", "Update"]
+              - name: "Support Facility"
+                operations: ["Retrieve"]
+          - name: "Card Network Participant Facility"
+            description: "This service domain orchestrates the activities related to the inclusion of new Acquirers and Issuers in the Card Network, their terms and conditions and their status."
+            control_record: "Card Network Participant Agreement"
+            operations: ["Control", "Initiate", "Retrieve", "Update"]
+          - name: "Card Transaction Tracking"
+            description: "Maintain a log of credit card bookings and authorizations for operational and management information, tracking and reconciliation purposes."
+          - name: "Corporate Card Service"
+      - name: "Market Operations"
+        nodes:
+          - name: "Mutual Fund Administration"
+            description: "The Mutual Fund Administration Service Domain handles all aspects of the set-up and operation of mutual funds that can be offered to the bank's general (non-accredited) customers"
+            control_record: "Mutual Fund Administrative Plan"
+            operations: ["Control", "Create", "Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Fund Accounting"
+                operations: ["Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Fund Development"
+                operations: ["Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Fund Enrollment"
+                operations: ["Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Fund Financial Reporting"
+                operations: ["Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Fund Inflows and Outflow"
+                operations: ["Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Fund Investor_Middleand Back Office Service"
+                operations: ["Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Fund Management Fee"
+                operations: ["Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Fund Tax Administration"
+                operations: ["Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Hedge Fund Administration"
+            description: "The Hedge Fund Administration Service Domain handles all aspects of the set-up and operation of a hedge fund that is offered to accredited investors within the bank's customer base"
+            control_record: "Hedge Fund Administrative Plan"
+            operations: ["Control", "Create", "Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Fund Accounting"
+                operations: ["Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Fund Development"
+                operations: ["Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Fund Enrollment Certification"
+                operations: ["Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Fund Financial Reporting"
+                operations: ["Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Fund Inflows and Outflow"
+                operations: ["Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Fund Investor_Middleand Back Office Service"
+                operations: ["Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Fund Management"
+                operations: ["Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Fund Performance Fee"
+                operations: ["Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Fund Tax Administration"
+                operations: ["Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Unit Trust Administration"
+            description: "This Service Domain handles the implementation and fulfillment of unit investment trusts"
+            control_record: "Unit Trust Administrative Plan"
+            operations: ["Control", "Create", "Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Fund Accounting"
+                operations: ["Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Fund Enrollment"
+                operations: ["Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Fund Financial Reporting"
+                operations: ["Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Fund Investor_Middleand Back Office Service"
+                operations: ["Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Fund Management Fee"
+                operations: ["Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Fund Tax Administration"
+                operations: ["Exchange", "Grant", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Trade Confirmation Matching"
+            description: "This Service Domain supports the bank's interface to a central market matching and confirmation service whether the bank acts as broker dealer or institutional investor"
+            control_record: "Trade Matching Operating Session"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Transaction Confirmation Affirmation"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Transaction Reporting"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Unmatched Market Trade Escalation"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Order Allocation"
+            description: "This Service Domain allocates partially fulfilled market trades"
+            control_record: "Securities Allocation Procedure"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Apply Order Allocation Rules"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Update"
+          - name: "Securities Fails Processing"
+            description: "This Service Domain handles the resolution of clerical and processing errors that lead to failures in the securities trade clearing and settlement processes"
+            control_record: "Security Trading Fails Procedure"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Securities Fail Analysis"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Securities Fail Determination"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Trade and Price Reporting"
+            description: "This Service Domain operates an automated facility that reports executed market trades to the market place as required by the rules of market participation"
+            control_record: "Market Trade Reporting Operating Session"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Transaction Reporting"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Custody Administration"
+            description: "A service to provide safe custody services for marketable securities for bank customers"
+            control_record: "Custody Facility"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Charge"
+                operations: ["Exchange", "Initiate", "Retrieve", "Update"]
+              - name: "Dividend"
+                operations: ["Initiate", "Retrieve"]
+              - name: "Regulatory Submission"
+                operations: ["Execute", "Initiate", "Request", "Retrieve"]
+              - name: "Safe Keeping"
+                operations: ["Control", "Request", "Retrieve", "Update"]
+              - name: "Settlement"
+                operations: ["Execute", "Initiate", "Request", "Retrieve", "Update"]
+          - name: "Corporate Action"
+            description: "This Service Domain supports the various custodial tasks associated with processing associated corporate actions for customer's with securities held at the bank"
+            control_record: "Corporate Action Procedure"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Security Dividend Payment"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Security Mergers and Acquisition Action"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Security Rights Issue Action"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Security Spin"
+              - name: "Stock Splitor Reversal Action"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Financial Instrument Valuation"
+            description: "This Service Domain provides a range of financial asset valuation services "
+            control_record: "Market Asset Valuation Procedure"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Asset Valuation"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Asset Valuation Approach Selection"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Asset Valuation Information Consolidation"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Trade Clearing"
+            description: "This Service Domain handles the back office processes that confirm and notify interested parties that securities and funds are available as traded in anticipation of settlement processing"
+            control_record: "Trade Clearing Procedure"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Market Trade Confirmation"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Market Trade Funds and Security Availability Assurance"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Market Trade Matching"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Market Trade Out Trade Resolution"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Market Trade Settlement Initiation"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Trade Settlement"
+            description: "This Service Domain handles the final movement of cash and securities between depositories as previously confirmed in the clearing process, in order to settle a market trade"
+            control_record: "Trade Settlement Procedure"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Market Trade Cash Settlement"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Market Trade Securities Settlement"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Market Trade Settlement Confirmation"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+      - name: "Corporate Financing and Advisory Services"
+        nodes:
+          - name: "Public Offering"
+            description: "This Service Domain supports a broad range of complex financial, accounting and regulatory actions involved in providing advice and practical support to companies going public and/or raising additional capital through the issuance of publicly traded securities"
+            control_record: "Public Offering Facility"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Compliance"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Instrument Design"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Item Registration"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Placement"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Prospectus"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Underwriting"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Private Placement"
+            description: "This Service Domain provides the complete range of functions involved in providing private placement services to corporate customers."
+            control_record: "Private Placement Facility"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Instrument Design"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Maintenance"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Placement"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Mergers and Acquisitions Advisory"
+            description: "This Service Domain handles mergers and acquisition, IPO, MBO and LBO projects with the bank acting in the lead and/or subordinate role"
+            control_record: "Mergers And Acquisition Advice"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Merger and Acquisition"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Corporate Tax Advisory"
+            description: "A fee or commission based product providing tax specific assessments, advice and guidance for corporate customers"
+            control_record: "Corporate Tax Advice"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Charge"
+                operations: ["Exchange", "Execute", "Initiate", "Retrieve", "Update"]
+              - name: "Taxation"
+                operations: ["Initiate", "Request", "Retrieve", "Update"]
+          - name: "Corporate Finance"
+            description: "This Service Domain handles the provision of a broad range of financial advisory services to corporate clients"
+            control_record: "Corporate Finance Services Advice"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Capital Structuring"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Strategic Funding"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Tactical Funding"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Taxation"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+      - name: "Consumer Services"
+        nodes:
+          - name: "Corporate Trust Services"
+            description: "This Service Domain provides corporate trust services centered on the handling of debt instruments and escrow account support"
+            control_record: "Corporate Trust Services Facility"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Court Liaison"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Escrow"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Financing"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Loan Agency and Administration"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Project Finance"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Currency Exchange"
+            description: "Service Domain supports over the counter currency exchange"
+            control_record: "Currency Exchange Transaction"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Document Handling"
+                operations: ["Execute", "Initiate", "Retrieve", "Update"]
+              - name: "FX Transaction Capture"
+                operations: ["Exchange", "Initiate", "Retrieve", "Update"]
+              - name: "Quote"
+                operations: ["Initiate", "Retrieve", "Update"]
+          - name: "Bank Drafts"
+            description: "This Service Domain support bank guaranteed payment transactions such as bank drafts"
+            control_record: "Bearer Document Transaction"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Bank Guaranteed Payment Remittance"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Bank Guaranteed Payment Specification"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Bearer Document Creation and Registration"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Customer Payment"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Brokered Product Proxy"
+            description: "This Service Domain oversees all activities associated with the coordinated delivery of 3rd party products and services"
+          - name: "Consumer Investments"
+            description: "Handle the consumer front-end trading requests. These will typically be blocked/netted for market execution"
+            control_record: "Consumer Securities Order Transaction"
+            operations: ["Exchange", "Initiate", "Retrieve", "Update"]
+            nodes:
+              - name: "Compliance"
+                operations: ["Retrieve"]
+              - name: "Confirmation"
+                operations: ["Retrieve"]
+              - name: "Order Initiation"
+                operations: ["Exchange", "Retrieve"]
+              - name: "Quote"
+                operations: ["Retrieve"]
+          - name: "Customer Tax Handling"
+            description: "This service domain handles consumer tax reporting obligations including the consolidation and reporting of customer tax related financial activity"
+            control_record: "Customer Tax Obligation Facility"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Analysis"
+                operations: ["Exchange", "Retrieve", "Update"]
+              - name: "Consolidation"
+                operations: ["Retrieve", "Update"]
+              - name: "Reporting"
+                operations: ["Exchange", "Retrieve", "Update"]
+          - name: "Consumer Advisory Services"
+            description: "Offer financial advisory services to consumer customers, possibly for a fee"
+            control_record: "Consumer Advice"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Charge"
+                operations: ["Exchange", "Execute", "Initiate", "Retrieve", "Update"]
+              - name: "Financial Planning"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Product Guidance"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Taxation"
+                operations: ["Initiate", "Retrieve", "Update"]
+          - name: "Trust Services"
+            description: "This Service Domain support a range of trust management services offered to high value customers"
+            control_record: "Corporate Trust Services Facility"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Court Liaison"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Loan Agency and Administration"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Funeral Policy"
+            description: "The Funeral Policy Service Domain handles the general product maintenance, premium payments and initiates claims processing."
+          - name: "Claim Assessment"
+            description: "The Claim Assessment Service Domain runs through the required tests to confirm the veracity of a claim made under an insurance policy."
+          - name: "Claim Administration"
+            description: "The claim administration Service Domain implements the payment and support obligations of the policy in respect to a verified claim"
+      - name: "Cross Product Operations"
+      - name: "Payments"
+        nodes:
+          - name: "Financial Message Analysis"
+          - name: "Financial Gateway"
+            description: "This service domain operates automated message interfaces to secure networks such as SWIFT, TELEX, ACH and Financial Market/Exchange reporting services"
+            control_record: "Financial Gateway Operating Session"
+            operations: ["Control", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Inbound"
+                operations: ["Initiate", "Retrieve"]
+              - name: "Outbound"
+                operations: ["Initiate", "Retrieve"]
+          - name: "Central Cash Handling"
+            description: "Track cash inventory, project demand and allocate inventory across the branch/ATM network"
+            control_record: "Central Cash Allocation"
+            operations: ["Capture", "Control", "Exchange", "Initiate", "Retrieve", "Update"]
+            nodes:
+              - name: "Projection and Allocation"
+                operations: ["Capture", "Control", "Exchange", "Initiate", "Retrieve", "Update"]
+              - name: "Tracking and Allocation"
+                operations: ["Capture", "Control", "Exchange", "Initiate", "Retrieve", "Update"]
+          - name: "Card Financial Settlement"
+            description: "This service domain orchestrates the settlement of the transactions between the Issuers and the Acquirers through the Card Networks."
+            control_record: "Card Financial Settlement Procedure"
+            operations: ["Control", "Initiate", "Retrieve", "Update"]
+            nodes:
+              - name: "Consolidation"
+                operations: ["Retrieve", "Update"]
+              - name: "Instruction"
+                operations: ["Retrieve", "Update"]
+              - name: "Payment"
+                operations: ["Retrieve", "Update"]
+              - name: "Processing"
+                operations: ["Retrieve", "Update"]
+          - name: "Card eCommerce Gateway"
+            description: "This service domain orchestrates the processing of e-commerce transactions for authentication, authorization and capture of the financial transactions."
+            control_record: "e Commerce Gateway Operating Session"
+            operations: ["Control", "Initiate", "Retrieve", "Update"]
+            nodes:
+              - name: "Card Authentication"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Card Payment"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Transaction Authorization"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Transaction Batch"
+                operations: ["Initiate", "Retrieve", "Update"]
+          - name: "Card Clearing"
+            description: "This service domain orchestrates the capture and consolidation of card financial transactions originating from various sources, such as POS Network, E-Commerce Gateway, ATM Network, or Card Case Management. It also handles the clearing of the transactions from the Acquirers to the Issuers through the Card Networks"
+            control_record: "Card Clearing Procedure"
+            operations: ["Execute", "Initiate", "Retrieve", "Update"]
+            nodes:
+              - name: "Addressing"
+                operations: ["Retrieve"]
+              - name: "Capture"
+                operations: ["Retrieve", "Update"]
+              - name: "Charge"
+                operations: ["Execute", "Retrieve", "Update"]
+              - name: "FX Conversion"
+                operations: ["Retrieve"]
+              - name: "Matching"
+                operations: ["Retrieve"]
+              - name: "Reconciliation"
+                operations: ["Retrieve"]
+              - name: "Routing"
+                operations: ["Retrieve"]
+          - name: "Check Processing"
+            description: "Handle the processing of paper checks, generating financial transactions for processing"
+            control_record: "Check Processing Operating Session"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Check Exception Handling"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Check Extraction"
+                operations: ["Retrieve"]
+              - name: "Financial Transaction Initiation"
+                operations: ["Exchange", "Retrieve"]
+          - name: "Payment Rail"
+            description: "This Service Domain handles the operational interface with payment service providers, formatting outbound transactions and onward routing inbound transactions during scheduled operating sessions. It also links to holding account facilities for net payment handling"
+            control_record: "Payment Rail Operating Session"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Inbound Transaction"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Outbound Transaction"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Payment Account Reconciliation"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Payment Clearing and Settlement"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Payment Settlement"
+          - name: "Payment Confirmation"
+          - name: "Payment Orchestration"
+      - name: "Account Management"
+        nodes:
+          - name: "Reward Points Account"
+            description: "Administer the booking and remittance of rewards points"
+            control_record: "Reward Points Log"
+            operations: ["Capture", "Control", "Exchange", "Grant", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Capture"
+                operations: ["Capture", "Initiate", "Retrieve", "Update"]
+              - name: "Expiration"
+                operations: ["Capture", "Initiate", "Retrieve", "Update"]
+          - name: "Product Combination"
+            description: "Product Combination supports bundled products applying necessary constraints on embedded product fulfillment and ensuring product performance analysis takes correct account of embedded products' contribution"
+            control_record: "Product Combination Facility"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Fulfillment"
+                operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+              - name: "Support Facility"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Transfer Pricing"
+                operations: ["Exchange", "Request", "Retrieve", "Update"]
+          - name: "Position Management"
+            description: "The Service Domain tracks the bank's consolidated financial positions for major customers and complex market conditions"
+            control_record: "Financial Position State"
+            operations: ["Control", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Transaction Application"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Trial Transaction"
+                operations: ["Initiate", "Retrieve", "Update"]
+          - name: "Position Keeping"
+            description: "This service domain maintains a log of monetary or value transactions and entitlements log posted to product facilities. Reconciled financial transactions are subsequently used for posting to the accounting systems."
+            control_record: "Financial Position Log"
+            operations: ["Capture", "Control", "Initiate", "Retrieve", "Update"]
+            nodes:
+              - name: "Financial Transaction Capture"
+                operations: ["Capture", "Retrieve", "Update"]
+          - name: "Fraud Evaluation"
+            description: "The service domain executes fraud behavioral pattern tests to detect possible fraudulent transactions/activity"
+            control_record: "Fraud Evaluation Assessment"
+            operations: ["Evaluate", "Exchange", "Execute", "Grant", "Request", "Retrieve"]
+            nodes:
+              - name: "Models"
+                operations: ["Retrieve"]
+              - name: "Rule Sets and Decision Trees"
+                operations: ["Retrieve"]
+          - name: "Fraud Diagnosis"
+            description: "This service domain handles the evaluation of detected possible fraud to support an appropriate response to contain the exposure"
+            control_record: "Fraud Diagnosis Analysis"
+            operations: ["Evaluate", "Exchange", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Analyst Review"
+                operations: ["Request", "Retrieve"]
+              - name: "Customer Behavior"
+                operations: ["Retrieve"]
+              - name: "Economic Model"
+                operations: ["Retrieve"]
+          - name: "Customer Position"
+            description: "This service domain maintains a consolidated financial position for a customer, combining details from all products and services in use. The position can cover available funds, credit, collateral, tax exposure and other financial measures as necessary"
+            control_record: "Customer Position State"
+            operations: ["Capture", "Control", "Evaluate", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Cashflow"
+                operations: ["Capture", "Evaluate", "Exchange", "Notify", "Retrieve"]
+              - name: "Collateral Allocation"
+                operations: ["Capture", "Exchange", "Retrieve"]
+              - name: "Credit"
+                operations: ["Capture", "Evaluate", "Exchange", "Notify", "Retrieve"]
+          - name: "Counterparty Risk"
+          - name: "Accounts Receivable"
+            description: "This service domain handles accounts receivable for invoices issue by the bank to customers and partners. It includes follow-up and resolution activity for delayed/missed payments"
+            control_record: "Accounts Receivable Procedure"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Customer Negotiation"
+                operations: ["Exchange", "Initiate", "Request", "Retrieve", "Update"]
+              - name: "Payment"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Receivables Evaluation"
+                operations: ["Exchange", "Initiate", "Retrieve", "Update"]
+              - name: "Resolution"
+                operations: ["Initiate", "Retrieve", "Update"]
+          - name: "Account Reconciliation"
+            description: "This Service Domain handles account reconciliation tasks"
+            control_record: "Account Reconciliation Procedure"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Account Assessment"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Account Resolution"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Securities Position Keeping"
+            description: "This service domain maintains a securities transaction log to support securities investment activity"
+            control_record: "Securities Position Log"
+            operations: ["Capture", "Control", "Initiate", "Retrieve", "Update"]
+            nodes:
+              - name: "Securities Transaction Capture"
+                operations: ["Capture", "Retrieve", "Update"]
+          - name: "Transaction Engine"
+            description: "Orchestrate a schedule of payment transaction and reporting activities for the fulfillment of certain long term instruments or structured facilities"
+            control_record: "Transaction Schedule Facility"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Retrieve", "Update"]
+      - name: "Operational Services"
+        nodes:
+          - name: "Reward Points Awards And Redemption"
+            description: "Handle the allocation and redemption of rewards points for customer transaction activity"
+            control_record: "Reward Points Transaction"
+            operations: ["Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Award"
+                operations: ["Exchange", "Initiate", "Retrieve", "Update"]
+              - name: "Redemption"
+                operations: ["Exchange", "Initiate", "Retrieve", "Update"]
+          - name: "Open Item Management"
+            description: "This service domain provides a service for handling the resolution of open items against accounts (such as overdue loan payments)"
+            control_record: "Open Item Procedure"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Repayment"
+                operations: ["Exchange", "Execute", "Initiate", "Retrieve", "Update"]
+              - name: "Tracking"
+                operations: ["Retrieve"]
+          - name: "Leasing Item Administration"
+            description: "Track the status of the assets underlying leasing agreements as they represent collateral items that could be accessed in the event of account recovery"
+            control_record: "Leasing Item Administrative Plan"
+            operations: ["Capture", "Control", "Exchange", "Grant", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Assurance"
+                operations: ["Capture", "Initiate", "Retrieve", "Update"]
+              - name: "Item Registration"
+                operations: ["Capture", "Initiate", "Retrieve", "Update"]
+              - name: "Valuation"
+                operations: ["Capture", "Initiate", "Retrieve", "Update"]
+          - name: "Issued Device Tracking"
+            description: "This service domain handles operational access to issued device tracking services. Services report on the status of devices such as cards, fobs, etc. that have been issued to customers. Service notifications include fraud warnings/alerts and device cancellation."
+            control_record: "Issued Device State"
+            operations: ["Capture", "Control", "Initiate", "Retrieve", "Update"]
+            nodes:
+              - name: "External Report"
+                operations: ["Capture", "Retrieve", "Update"]
+              - name: "Internal Notification"
+                operations: ["Capture", "Retrieve", "Update"]
+          - name: "Issued Device Administration"
+            description: "This service domain administers the issuance of authentication tokens to customers and third party service providers. Tokens here include physical devices such as cards, fobs, readers and intangible ''devices'' such as passwords and secret questions. Administration includes version tracking, replacement and duration/frequency limits. Specific product/service access permissions may be associated with an issued token when appropriate"
+            control_record: "Issued Device Allocation"
+            operations: ["Capture", "Control", "Exchange", "Execute", "Initiate", "Provide", "Retrieve", "Update"]
+            nodes:
+              - name: "Biometric Assignment"
+                operations: ["Control", "Exchange", "Initiate", "Retrieve", "Update"]
+              - name: "Checks Assignment"
+                operations: ["Control", "Exchange", "Initiate", "Retrieve"]
+              - name: "Device Assignment"
+                operations: ["Capture", "Control", "Retrieve", "Update"]
+              - name: "Password Assignment"
+                operations: ["Capture", "Control", "Exchange", "Initiate", "Retrieve", "Update"]
+              - name: "Question Assignment"
+                operations: ["Capture", "Control", "Exchange", "Initiate", "Retrieve", "Update"]
+              - name: "Reader Assignment"
+                operations: ["Capture", "Control", "Retrieve", "Update"]
+              - name: "Token Assignment"
+                operations: ["Capture", "Execute", "Provide", "Retrieve", "Update"]
+          - name: "Disbursement"
+            description: "This service domain handles the disbursement of funds to newly established loans/facilities as necessary"
+            control_record: "Disbursement Transaction"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+          - name: "Delinquent Account Handling"
+            description: "This service domain handles delinquent accounts (typically for active credit/charge cards) for follow-up of payments due through periodic review and contacts. This process ends when the account is canceled and is transferred to Collections"
+            control_record: "Delinquent Account Procedure"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Assessment"
+                operations: ["Retrieve"]
+              - name: "Contact"
+                operations: ["Initiate", "Request", "Retrieve"]
+              - name: "Payment"
+                operations: ["Exchange", "Initiate", "Retrieve", "Update"]
+              - name: "Resolution"
+                operations: ["Exchange", "Retrieve", "Update"]
+          - name: "Channel Activity History"
+            description: "This service domains consolidates and captures customer channel usage activity to support channel activity analysis and also can be referenced for customer access authorization and routing decisions"
+            control_record: "Channel Activity Log"
+            operations: ["Capture", "Control", "Initiate", "Retrieve", "Update"]
+            nodes:
+              - name: "Event"
+                operations: ["Capture", "Retrieve", "Update"]
+          - name: "Channel Activity Analysis"
+            description: "This service domain tracks and analyzes channel activity to support relationship development, to detect unwanted behavior, possible fraud, and to constrain channel use as necessary (for example tracking usage frequency and cumulative transaction amounts within a period)"
+            control_record: "Channel Activity Analysis"
+            operations: ["Evaluate", "Exchange", "Execute", "Request", "Retrieve"]
+            nodes:
+              - name: "Bot"
+                operations: ["Execute", "Retrieve"]
+              - name: "Customer Behavior"
+                operations: ["Execute", "Retrieve"]
+              - name: "Customer Fraud"
+                operations: ["Execute", "Retrieve"]
+              - name: "Device Error"
+                operations: ["Execute", "Retrieve"]
+              - name: "Merchant Behavior"
+                operations: ["Execute", "Retrieve"]
+              - name: "Merchant Fraud"
+                operations: ["Execute", "Retrieve"]
+          - name: "Card Transaction Switch"
+            description: "This service domain orchestrates the switching and routing of Card Authorization and Financial transactions received through the Card POS Network, Card E-Commerce Gateway, or the ATM Network from the Acquirer to the Issuer through the Card Networks."
+            control_record: "Card Transaction Switch Operating Session"
+            operations: ["Control", "Exchange", "Initiate", "Retrieve", "Update"]
+            nodes:
+              - name: "Transaction Capture"
+                operations: ["Initiate", "Retrieve"]
+          - name: "Card Collections"
+            description: "This service domain administers the recovery of outstanding amounts from canceled card accounts through internal or external collection agencies. This may involve negotiating payment terms and/or interest write-downs."
+            control_record: "Card Collections Procedure"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Assignment"
+                operations: ["Retrieve"]
+              - name: "Payment"
+                operations: ["Exchange", "Initiate", "Retrieve", "Update"]
+              - name: "Payment Terms"
+                operations: ["Exchange", "Retrieve", "Update"]
+              - name: "Resolution"
+                operations: ["Retrieve", "Update"]
+          - name: "Customer Billing"
+            description: "This service domains provides a central service to compose, issue and track customer billing and invoices"
+            control_record: "Customer Billing Procedure"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Invoicing"
+                operations: ["Retrieve", "Update"]
+              - name: "Payment"
+                operations: ["Exchange", "Initiate", "Retrieve", "Update"]
+              - name: "Tracking and Reminders"
+                operations: ["Exchange", "Initiate", "Retrieve"]
+          - name: "Internal Bank Account"
+            description: "This Service Domain manages the banking-related accounts that are not owned by customers. These are not general ledger accounts. Typical examples are holding accounts and mirror accounts."
+            control_record: "Internal Bank Account Facility"
+            operations: ["Capture", "Control", "Execute", "Initiate", "Notify", "Retrieve", "Update"]
+            nodes:
+              - name: "Booking"
+                operations: ["Execute"]
+          - name: "Processing Order"
+            description: "The Processing Order Service Domain handles the processing of a service request that comes in via a secure channel from a known requestor, which is typically an automated process itself and not a customer."
+            control_record: "Processing Order Procedure"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Incentive Program Directory"
+            description: "This service domain maintains specifications of the various Incentive Programs that are on offerr to customers."
+          - name: "Incentive Account"
+            description: "This service domain orchestrates the scheduled maintenance and transactional activities associated with Incentive Program fulfillment, including enrollment, accrual and redemption. "
+          - name: "Rewards Menu"
+            description: "The service domain presents a set of eligible rewards a customer can select from. "
+          - name: "Rewards Inventory"
+            description: "The service domain handles the allocation of rewards from available inventory."
+          - name: "Rewards Delivery"
+            description: "The service domain orchestrates the entire end-to-end process for delivering a redeemed reward."
+          - name: "Issued Certificate Directory"
+            description: "This service domain faciliatates the issuance of Rewards Certificates and their redemption."
+      - name: "Collateral Administration"
+        nodes:
+          - name: "Collections"
+            description: "Handles the liquidation of assets to offset the losses for problem accounts"
+            control_record: "Collateral Asset Liquidation Procedure"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Collateral Liquidation"
+                operations: ["Exchange", "Initiate", "Retrieve", "Update"]
+              - name: "Collateral Valuation"
+                operations: ["Exchange", "Initiate", "Retrieve", "Update"]
+              - name: "Collections Account Update"
+                operations: ["Retrieve", "Update"]
+              - name: "Collections Assessment"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Debt Factoring"
+                operations: ["Exchange", "Initiate", "Retrieve", "Update"]
+          - name: "Collateral Allocation Management"
+            description: "The Service Domain manages the allocation of party owned assets to bank issued lending and other asset products."
+            control_record: "Collateral Asset Allocation"
+            operations: ["Capture", "Exchange", "Retrieve", "Update"]
+          - name: "Party Asset Directory"
+            description: "This directory maintains reference details of assets held by a party, usually a customer of the bank. In most case, the bank''s interest in the asset is because it may be pledged to the bank as collateral."
+            operations: ["Register", "Retrieve", "Update"]
+            nodes:
+              - name: "Asset Estimated Value"
+                operations: ["Register", "Retrieve", "Update"]
+              - name: "Asset Insurance"
+                operations: ["Register", "Retrieve", "Update"]
+              - name: "Asset Maintenance"
+                operations: ["Register", "Retrieve", "Update"]
+              - name: "Asset Properties"
+                operations: ["Register", "Retrieve", "Update"]
+          - name: "Collateral Asset Administration"
+            description: "This service domain maintains the status of a customers collateral assets, including scheduled and ad-hoc valuations and confirmation of the correct completion of scheduled maintenance tasks."
+            control_record: "Collateral Asset Administrative Plan"
+            operations: ["Create", "Exchange", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Maintenance"
+                operations: ["Create", "Exchange", "Request", "Retrieve", "Update"]
+              - name: "Valuation"
+                operations: ["Create", "Request", "Retrieve", "Update"]
+  - name: "Risk and Compliance"
+    nodes:
+      - name: "Bank Portfolio and Treasury"
+        nodes:
+          - name: "Stock Lending and Repos"
+            description: "This Service Domain supports the bank offering tri-party repo transactions made between its customers to support their short term capital management requirements"
+            control_record: "Repo Transaction"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Repo Transaction Cash Transfer"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Repo Transaction Initiation"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Repo Transaction Security Transfer"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Corporate Treasury Analysis"
+          - name: "Corporate Treasury"
+            description: "This service domain orchestrates the consolidation and presentation of summary transaction details in order to assemble a timely and accurate view of the overall treasury position of the Bank at any one time. It is also responsible for determining the different interest and exchange rates applied to different products and services within the bank"
+            control_record: "Corporate Treasury Management Plan"
+            operations: ["Capture", "Retrieve", "Update"]
+            nodes:
+              - name: "Bank Rates"
+                operations: ["Retrieve"]
+              - name: "Liquidity"
+                operations: ["Capture", "Retrieve"]
+              - name: "Securitization"
+                operations: ["Retrieve", "Update"]
+              - name: "Strategic Funding"
+                operations: ["Capture", "Retrieve"]
+              - name: "Tactical Funding"
+                operations: ["Retrieve"]
+          - name: "Bank Portfolio Analysis"
+          - name: "Bank Portfolio Administration"
+          - name: "Asset Securitization"
+            description: "Determine and select assets for securitization as needed to maintain and optimize the Bank's portfolio. Administer the securitization process"
+            control_record: "Asset Securitization Transaction"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Placement"
+                operations: ["Exchange", "Initiate", "Request", "Retrieve", "Update"]
+              - name: "Securitization"
+                operations: ["Exchange", "Initiate", "Request", "Retrieve", "Update"]
+              - name: "Selection"
+                operations: ["Exchange", "Initiate", "Request", "Retrieve", "Update"]
+          - name: "Asset And Liability Management"
+            description: "The unit overseeing the banks asset & liability policies and position"
+            control_record: "Asset And Liability Portfolio Strategy"
+            operations: ["Create", "Exchange", "Grant", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Transaction Alignment"
+                operations: ["Create", "Exchange", "Request", "Retrieve"]
+      - name: "Business Analysis"
+        nodes:
+          - name: "Market Analysis"
+            description: "This service domain analyzes internal and external market information sources as necessary to develop specific market insights. It may maintain a collection of predefined market analyses and may also offer specific ad-hoc analysis on request"
+            control_record: "General Market Research Analysis"
+            operations: ["Evaluate", "Execute", "Request", "Retrieve"]
+            nodes:
+              - name: "Competitive Analysis"
+                operations: ["Evaluate"]
+          - name: "Contribution Analysis"
+          - name: "Competitor Analysis"
+            description: "Solicit, consolidate and analyze competitor specific public domain data to develop competitor insights and comparisons"
+            control_record: "Competitor Analysis"
+            operations: ["Evaluate", "Execute", "Request", "Retrieve"]
+            nodes:
+              - name: "Product Competitive Analysis"
+                operations: ["Evaluate", "Retrieve"]
+          - name: "Channel Portfolio"
+          - name: "Branch Portfolio"
+          - name: "Segment Direction"
+            description: "Define market segments and develop and assess performance against the segment plan's performance goals"
+            control_record: "Segment Strategy"
+            operations: ["Capture", "Create", "Exchange", "Grant", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Initiative"
+                operations: ["Capture", "Create", "Exchange", "Request", "Retrieve", "Update"]
+          - name: "Customer Portfolio"
+            description: "Maintain a portfolio of analytical views of the customer base to support customer segment profitability and performance analysis"
+            control_record: "Customer Portfolio Analysis"
+            operations: ["Evaluate", "Exchange", "Execute", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Performance Analysis"
+                operations: ["Evaluate", "Exchange", "Execute", "Request", "Retrieve", "Update"]
+          - name: "Product Portfolio"
+            description: "Maintain a portfolio of analytical views of the product portfolio to support product profitability and performance analysis"
+            control_record: "Product Portfolio Analysis"
+            operations: ["Evaluate", "Exchange", "Execute", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Performance Analysis"
+                operations: ["Evaluate", "Exchange", "Execute", "Request", "Retrieve", "Update"]
+          - name: "Market Research"
+            description: "This service domain handles the capture of market research from multiple external sources. This can include live feeds, analysis and reports in any form. The information is classified/cataloged and stored for retrieval."
+            control_record: "General Market Research Directory Entry"
+            operations: ["Execute", "Register", "Request", "Retrieve", "Update"]
+      - name: "Regulations and Compliance"
+        nodes:
+          - name: "Regulatory Reporting"
+            description: "This service domain administers and orchestrates the tasks required to meet the bank's regulatory reporting obligations"
+            control_record: "Regulatory Compliance Administrative Plan"
+            operations: ["Capture", "Create", "Exchange", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Authoring"
+                operations: ["Capture", "Exchange", "Retrieve"]
+              - name: "Consolidation"
+                operations: ["Retrieve", "Update"]
+              - name: "Inquiries"
+                operations: ["Capture", "Exchange", "Retrieve", "Update"]
+          - name: "Regulatory Compliance"
+            description: "This service domain provides a service to interpret regulatory requirements, provide guidance and define and implement a portfolio of regulatory compliance tests across all appropriate bank activities"
+            control_record: "Regulatory Compliance Assessment"
+            operations: ["Capture", "Evaluate", "Request", "Retrieve", "Update"]
+          - name: "Guideline Compliance"
+            description: "This service domain develops and applies a portfolio of guideline compliance tests to confirm adherence to bank and regulator imposed internal procedures. Tests may be made on complete transaction data or a meaningful samples as appropriate to mitigate exposure to non-compliant behaviors. Compliance checks may be in response to a schedule, a specific request as part of normal processing or may be initiated randomly as an oversight activity"
+            control_record: "Guideline Compliance Assessment"
+            operations: ["Evaluate", "Exchange", "Request", "Retrieve", "Update"]
+          - name: "Fraud Resolution"
+            description: "This service domain sets up and processes a fraud case resulting from fraud behavior that has been detected during production processing"
+            control_record: "Fraud Resolution Procedure"
+            operations: ["Exchange", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Case Analysis"
+                operations: ["Retrieve"]
+              - name: "Case Determination"
+                operations: ["Exchange", "Retrieve"]
+              - name: "Case Resolution"
+                operations: ["Request", "Retrieve"]
+          - name: "Financial Accounting"
+            description: "The Financial Accounting Service Domain takes in financial facts and based on these, creates accounting instructions that will update the general ledger and sub ledger accounts"
+            control_record: "Financial Booking Log"
+            operations: ["Capture", "Control", "Initiate", "Retrieve", "Update"]
+            nodes:
+              - name: "Ledger Posting"
+                operations: ["Capture", "Retrieve", "Update"]
+          - name: "Compliance Reporting"
+            description: "This service domain administers and orchestrates the tasks required to apply and report on internal audit control and reporting activity"
+            control_record: "Compliance Reporting Administrative Plan"
+            operations: ["Capture", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Compliance Assessment"
+                operations: ["Capture", "Request", "Retrieve", "Update"]
+              - name: "Consolidation"
+                operations: ["Capture", "Request", "Retrieve", "Update"]
+              - name: "Remediation"
+                operations: ["Capture", "Initiate", "Request", "Retrieve", "Update"]
+          - name: "Financial Statement Assessment"
+            description: "This Service Domain supports a range of financial analyses that can be used to extract specific insights (e.g. valuations, liquidity, risk, market sensitivities) from an entity''s financial statements"
+            control_record: "Financial Statement Assessment"
+            operations: ["Evaluate", "Execute", "Grant", "Notify", "Request", "Retrieve"]
+            nodes:
+              - name: "Asset and Liability Valuation Test"
+                operations: ["Evaluate", "Execute", "Notify", "Request", "Retrieve"]
+              - name: "Liquidity and Cash Flow Test"
+                operations: ["Evaluate", "Execute", "Notify", "Request", "Retrieve"]
+              - name: "Risk Test"
+                operations: ["Evaluate", "Execute", "Notify", "Request", "Retrieve"]
+              - name: "Sensitivity Test"
+                operations: ["Evaluate", "Execute", "Notify", "Request", "Retrieve"]
+      - name: "Models"
+        nodes:
+          - name: "Contribution Models"
+          - name: "Operational Risk Models"
+          - name: "Production Risk Models"
+          - name: "Credit and Margin Management"
+          - name: "Business Risk Models"
+          - name: "Customer Behavior Models"
+            description: "This service domain handles the design and maintenance of a portfolio of customer behavior models that might be used in all aspects of customer relationship development, sales, servicing and product fulfillment"
+            control_record: "Customer Behavior Model Specification"
+            operations: ["Capture", "Create", "Exchange", "Execute", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Functional Requirements"
+                operations: ["Capture", "Exchange", "Request", "Retrieve", "Update"]
+              - name: "Production"
+                operations: ["Execute", "Request", "Retrieve"]
+              - name: "Testing"
+                operations: ["Exchange", "Retrieve", "Update"]
+          - name: "Economic Capital"
+          - name: "Credit Risk Models"
+            description: "This service domain handles the design and maintenance of a portfolio of credit models that are used in all aspects of customer credit assessments"
+            control_record: "Credit Risk Model Specification"
+            operations: ["Capture", "Control", "Exchange", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Functional Requirements"
+                operations: ["Capture", "Request", "Retrieve", "Update"]
+              - name: "Production"
+                operations: ["Capture", "Request", "Retrieve", "Update"]
+              - name: "Testing"
+                operations: ["Capture", "Request", "Retrieve", "Update"]
+          - name: "Financial Instrument Valuation Models"
+          - name: "Market Risk Models"
+          - name: "Liquidity Risk Models"
+          - name: "Gap Analysis"
+          - name: "Fraud Model"
+            description: "This service domain handles the design and maintenance of a portfolio of fraud models used across all production activity to detect potential fraud on the part of customers, merchants and other involved parties"
+            control_record: "Fraud Model Specification"
+            operations: ["Capture", "Create", "Exchange", "Execute", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Functional Requirements"
+                operations: ["Capture", "Exchange", "Request", "Retrieve", "Update"]
+              - name: "Production"
+                operations: ["Execute", "Request", "Retrieve"]
+              - name: "Testing"
+                operations: ["Exchange", "Retrieve", "Update"]
+  - name: "Business Support"
+    nodes:
+      - name: "IT Management"
+        nodes:
+          - name: "Systems Operations"
+          - name: "Systems Assurance"
+          - name: "Systems Administration"
+            description: "Administer the configuration, maintenance, assignment and track usage and status of all IT assets deployed in development and production across the enterprise"
+            control_record: "IT System Administrative Plan"
+            operations: ["Capture", "Control", "Exchange", "Grant", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Assurance"
+                operations: ["Capture", "Request", "Retrieve", "Update"]
+              - name: "Capacity Planning and Resilience"
+                operations: ["Capture", "Request", "Retrieve", "Update"]
+              - name: "Configuration"
+                operations: ["Capture", "Request", "Retrieve", "Update"]
+              - name: "Inventory"
+                operations: ["Capture", "Request", "Retrieve", "Update"]
+          - name: "System Development"
+            description: "Develop new, enhance existing applications and integrate package based systems solutions"
+            control_record: "IT System Development"
+            operations: ["Capture", "Control", "Create", "Exchange", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Functional Specification"
+                operations: ["Capture", "Exchange", "Request", "Retrieve", "Update"]
+              - name: "Software and Data Specification"
+                operations: ["Capture", "Exchange", "Request", "Retrieve", "Update"]
+              - name: "Technical Specification"
+                operations: ["Capture", "Exchange", "Request", "Retrieve", "Update"]
+              - name: "Testing Specification"
+                operations: ["Capture", "Exchange", "Request", "Retrieve", "Update"]
+              - name: "Usage Specification"
+                operations: ["Capture", "Exchange", "Request", "Retrieve", "Update"]
+          - name: "System Deployment"
+          - name: "Production Release"
+            description: "Maintain and apply production release tests for new and updated systems"
+            control_record: "Production System Assessment"
+            operations: ["Evaluate", "Exchange", "Grant", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Business Risk"
+                operations: ["Exchange", "Retrieve"]
+              - name: "Functional Risk"
+                operations: ["Exchange", "Retrieve"]
+              - name: "Operational Risk"
+                operations: ["Exchange", "Retrieve"]
+              - name: "Production Risk"
+                operations: ["Exchange", "Retrieve"]
+          - name: "Platform Operations"
+          - name: "IT Systems Direction"
+          - name: "IT Standards And Guidelines"
+            description: "Define and apply comprehensive IT architectures, policies and standards as appropriate. Also define the IT usage guidelines and procedures governing systems use across the enterprise"
+            control_record: "Technology Standards Specification"
+            operations: ["Capture", "Control", "Exchange", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Development Tooling and Environment"
+                operations: ["Capture", "Exchange", "Initiate", "Request", "Retrieve", "Update"]
+              - name: "IT Policies and Guidelines"
+                operations: ["Capture", "Exchange", "Initiate", "Request", "Retrieve", "Update"]
+              - name: "Product Testing and Deployment Mechanisms"
+                operations: ["Capture", "Exchange", "Initiate", "Request", "Retrieve", "Update"]
+              - name: "Production Environment and Support Services"
+                operations: ["Capture", "Exchange", "Initiate", "Request", "Retrieve", "Update"]
+              - name: "Production Platforms and Infrastructure"
+                operations: ["Capture", "Exchange", "Initiate", "Request", "Retrieve", "Update"]
+          - name: "Internal Network Operation"
+          - name: "Development Environment"
+          - name: "Systems Help Desk"
+          - name: "Operational Gateway"
+            description: "This Service Domain operates production information exchanges with external parties for non-financial messages/transactions. It may employ a broad range of channels, media and technologies as needed to support the different requirements of any particular third party interface"
+            control_record: "Operational Gateway Operating Session"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Inbound Message"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Outbound Message"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Outbound With Response"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+      - name: "Non-IT and Non-HR Enterprise Services"
+        nodes:
+          - name: "Security Assurance"
+          - name: "Security Advisory"
+          - name: "Procurement"
+          - name: "Legal Compliance"
+            description: "Provide specialist legal advice, assess for legal compliance and resolve legal cases as they occur"
+            control_record: "Legal Compliance Assessment"
+            operations: ["Evaluate", "Exchange", "Request", "Retrieve", "Update"]
+          - name: "Internal Audit"
+            description: "Maintain and portfolio of internal audit checks. Select and execute a meaningful sample of checks and identify and resolve non-compliance"
+            control_record: "Internal Audit Assessment"
+            operations: ["Exchange", "Execute", "Grant", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Audit"
+                operations: ["Exchange", "Execute", "Grant", "Initiate", "Request", "Retrieve", "Update"]
+          - name: "Fixed Asset Register"
+          - name: "Company Billing and Payments"
+          - name: "Approved Supplier Directory"
+          - name: "Legal Advisory"
+            description: "The role of the Service Domain is to provide customers and bank employees with advice on legal aspects of product sales and servicing as well as on planned and executed transactions. "
+      - name: "Buildings Equipment and Facilities"
+        nodes:
+          - name: "Utilities Administration"
+          - name: "Site Operations"
+          - name: "Site Administration"
+          - name: "Property Portfolio"
+          - name: "Equipment Maintenance"
+          - name: "Equipment Administration"
+          - name: "Building Maintenance"
+      - name: "Business Command and Control"
+        nodes:
+          - name: "Business Unit Management"
+            description: "Track and report on business unit activity and financial performance"
+            control_record: "Business Unit Management Plan"
+            operations: ["Create", "Exchange", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Performance"
+                operations: ["Request", "Retrieve", "Update"]
+              - name: "Troubleshooting"
+                operations: ["Create", "Request", "Retrieve", "Update"]
+          - name: "Business Unit Financial Analysis"
+          - name: "Business Unit Direction"
+          - name: "Business Unit Accounting"
+          - name: "Business Unit Financial Operations"
+          - name: "Organization Direction"
+      - name: "Finance"
+        nodes:
+          - name: "Financial Statements"
+          - name: "Financial Control"
+          - name: "Financial Compliance"
+          - name: "Enterprise Tax Administration"
+      - name: "Human Resource Management"
+        nodes:
+          - name: "Workforce Training"
+          - name: "Travel and Expenses"
+          - name: "Recruitment"
+          - name: "Human Resources Direction"
+          - name: "Employee and Contractor Contract"
+          - name: "Employee Payroll And Incentives"
+          - name: "Employee Evaluation"
+          - name: "Employee Data Management"
+          - name: "Employee Certification"
+          - name: "Employee Benefits"
+          - name: "Employee Assignment"
+          - name: "Employee Access"
+      - name: "Knowledge and Intellectual Property"
+        nodes:
+          - name: "Management Manual"
+            description: "Develop, maintain and promulgate the management manual of required procedures and guidelines. Provide support in its reference and interpretation as appropriate"
+            control_record: "Management Manual Specification"
+            operations: ["Capture", "Control", "Exchange", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Company Mission and Policies"
+                operations: ["Capture", "Initiate", "Retrieve", "Update"]
+              - name: "Employment Related Procedures and Guidelines"
+                operations: ["Capture", "Initiate", "Retrieve", "Update"]
+              - name: "Legal and Regulatory Obligations and Guidelines"
+                operations: ["Capture", "Initiate", "Retrieve", "Update"]
+              - name: "Operational Security Procedures and Guidelines"
+                operations: ["Capture", "Initiate", "Retrieve", "Update"]
+              - name: "Operational and Production Procedures and Guidelines"
+                operations: ["Capture", "Initiate", "Retrieve", "Update"]
+              - name: "Staff Management Procedures and Guidelines"
+                operations: ["Capture", "Initiate", "Retrieve", "Update"]
+          - name: "Knowledge Exchange"
+            description: "Consolidate, classify and provide structured access to consolidated market intelligence, product and procedural knowledge gained from the workforce in the execution of business to inform business activity and support continual improvement"
+            control_record: "Intellectual Property Exchange Operating Session"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Archiving"
+                operations: ["Retrieve"]
+              - name: "Capture and Classification"
+                operations: ["Exchange", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+              - name: "Indexing and Publication"
+                operations: ["Exchange", "Retrieve", "Update"]
+              - name: "Maintenance and Access Administration"
+                operations: ["Request", "Retrieve", "Update"]
+              - name: "Review_Refinementand Editing"
+                operations: ["Exchange", "Retrieve", "Update"]
+          - name: "Intellectual Property Portfolio"
+            description: "Administer the bank's intellectual property assets"
+            control_record: "Intellectual Property Administrative Plan"
+            operations: ["Exchange", "Grant", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Assignment"
+                operations: ["Exchange", "Grant", "Initiate", "Request", "Retrieve", "Update"]
+              - name: "Maintenance"
+                operations: ["Exchange", "Initiate", "Request", "Retrieve", "Update"]
+      - name: "Corporate Relations"
+        nodes:
+          - name: "Regulatory And Legal Authority"
+            description: "Maintain effective relations with regulators, accounting and government agencies. Oversee interactions and reporting as necessary"
+            control_record: "Regulatory And Legal Authority Relationship Management Plan"
+            operations: ["Capture", "Control", "Exchange", "Grant", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Establish Relations"
+                operations: ["Initiate", "Request", "Retrieve", "Update"]
+              - name: "Maintain Relations"
+                operations: ["Initiate", "Request", "Retrieve", "Update"]
+              - name: "Represent Bank Interests"
+                operations: ["Initiate", "Request", "Retrieve", "Update"]
+              - name: "Troubleshooting"
+                operations: ["Capture", "Initiate", "Request", "Retrieve", "Update"]
+          - name: "Investor Relations"
+          - name: "Corporate Relationship"
+          - name: "Corporate Communications"
+          - name: "Corporate Alliance and Stake Holder"
+      - name: "Business Direction"
+        nodes:
+          - name: "Corporate Strategy"
+          - name: "Corporate Policies"
+          - name: "Continuity Planning"
+          - name: "Enterprise Architecture"
+            description: "Define and maintain comprehensive business architectural definitions/blueprints to help organize/direct the business"
+            control_record: "Enterprise Architecture Specification"
+            operations: ["Capture", "Control", "Exchange", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Application Architecture"
+                operations: ["Capture", "Request", "Retrieve", "Update"]
+              - name: "Business Architecture"
+                operations: ["Capture", "Request", "Retrieve", "Update"]
+              - name: "Information Architecture"
+                operations: ["Capture", "Request", "Retrieve", "Update"]
+              - name: "Organization"
+                operations: ["Capture", "Request", "Retrieve", "Update"]
+              - name: "Technology Infrastructure"
+                operations: ["Capture", "Request", "Retrieve", "Update"]
+          - name: "Products and Services Direction"
+      - name: "Document Management and Archive"
+        nodes:
+          - name: "Document Directory"
+            description: "This Service Domain provides a directory based categorization and storage mechanism for documents created and referenced by the bank"
+            control_record: "Document Directory Entry"
+            operations: ["Control", "Exchange", "Execute", "Notify", "Register", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Document Amendment Properties"
+                operations: ["Execute", "Notify", "Register", "Request", "Retrieve", "Update"]
+              - name: "Document Archiving Properties"
+                operations: ["Execute", "Notify", "Register", "Request", "Retrieve", "Update"]
+              - name: "Document Reference Properties"
+                operations: ["Execute", "Notify", "Register", "Request", "Retrieve", "Update"]
+              - name: "Document Update History Properties"
+                operations: ["Execute", "Notify", "Register", "Request", "Retrieve", "Update"]
+              - name: "Document Verification Properties"
+                operations: ["Execute", "Notify", "Register", "Request", "Retrieve", "Update"]
+              - name: "Document Version Properties"
+                operations: ["Execute", "Notify", "Register", "Request", "Retrieve", "Update"]
+          - name: "Correspondence"
+            description: "This service domain orchestrates the production of pre-formatted correspondence and batches of correspondence (e.g. mail shots)."
+            control_record: "Correspondence Operating Session"
+            operations: ["Control", "Execute", "Initiate", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Block Mailing"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Inbound"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Outbound"
+                operations: ["Initiate", "Retrieve", "Update"]
+              - name: "Outbound With Response"
+                operations: ["Initiate", "Retrieve", "Update"]
+          - name: "Archive Services"
+            description: "The Archive Services Service Domain enables the bank to retain, maintain and access significant documents that are no longer actively accessed but that might be required in the future"
+            control_record: "Archive Operating Session"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+            nodes:
+              - name: "Document Capture"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Document Maintenance"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+              - name: "Document Retrieval"
+                operations: ["Exchange", "Execute", "Initiate", "Notify", "Request", "Retrieve", "Update"]
+          - name: "Document Services"
+            description: "The Document Services Service Domain manages the creation and maintenance of documents throughout the bank."
+            control_record: "Document Service Procedure"
+            operations: ["Control", "Exchange", "Execute", "Initiate", "Notify", "Request"]

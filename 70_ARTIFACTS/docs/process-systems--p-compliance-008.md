@@ -10,7 +10,7 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_RGOV_07{{"Financial Crimes & BSA/AML<br/>Compliance"}}
+    CAP_RGOV_07{{"Financial Crime Compliance"}}
     CAP_RGOV_07_01{{"Sanctions Screening"}}
   end
 

@@ -1,0 +1,47 @@
+@startuml
+' Fraud Case — What Manages, Keeps and Uses It
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Fraud Case — What Manages, Keeps and Uses It
+
+AddElementTag("business_objects", $bgColor="#d1fae5", $borderColor="#059669", $fontColor="#0f172a", $legendText="business object")
+AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
+AddElementTag("data_assets", $bgColor="#a7f3d0", $borderColor="#047857", $fontColor="#0f172a", $legendText="data asset")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Business_Object, "Business Object") {
+  System(BO_CASE, "Case", "A matter opened on a customer or an account and worked to a resolution.", $tags="business_objects")
+  ' aac BO_CASE: company_domain=""
+  System(BO_FRAUD_CASE, "Fraud Case", "Suspected fraud on an account, from the alert to the loss recorded.", $tags="business_objects")
+  ' aac BO_FRAUD_CASE: company_domain=""
+}
+Boundary(b_Capability, "Capability") {
+  System(CAP_FRAUD, "Fraud Management", "The ability to detect, investigate and recover from fraud against the issuer and its cardholders.", $tags="capabilities")
+  ' aac CAP_FRAUD: company_domain="Servicing"
+}
+Boundary(b_Data_Asset, "Data Asset") {
+  SystemDb(DA_FRAUD_CASE, "Fraud case file", "Each suspected fraud case from the alert or claim that opened it: the accounts, cards and transactions involved, investigation notes, the confirmed fraud type, the loss written off, what was recovered, and the network fraud reports filed. Fraud Operations relies on it for loss reporting and for tuning detection.", $tags="data_assets")
+  ' aac DA_FRAUD_CASE: company_domain="Servicing"
+}
+Boundary(b_System, "System") {
+  System_Ext(SYS_DISPUTES_SAAS, "Pega Smart Dispute", "Dispute Management Platform, provided by Pegasystems and running in the vendor tenancy. Built with Pegasystems.", $tags="systems")
+  ' aac SYS_DISPUTES_SAAS: company_domain="Servicing"; hosting="SaaS"; technology="Pegasystems"
+  System(SYS_FRAUD_DETECT, "Transaction fraud detection", "Real-time transaction fraud scoring and alerting.", $tags="systems")
+  ' aac SYS_FRAUD_DETECT: company_domain="Risk and Compliance"
+}
+
+Rel(BO_FRAUD_CASE, BO_CASE, "a kind of")
+Rel(CAP_FRAUD, BO_FRAUD_CASE, "manages")
+' aac rel: source="CAP_FRAUD"; target="BO_FRAUD_CASE"; label="manages"; relation="capability_manages_business_object"
+Rel(DA_FRAUD_CASE, BO_FRAUD_CASE, "holds")
+' aac rel: source="DA_FRAUD_CASE"; target="BO_FRAUD_CASE"; label="holds"; relation="data_asset_holds_business_object"
+Rel(SYS_DISPUTES_SAAS, DA_FRAUD_CASE, "masters")
+' aac rel: source="SYS_DISPUTES_SAAS"; target="DA_FRAUD_CASE"; label="masters"; field="source_of_truth"
+Rel(SYS_DISPUTES_SAAS, DA_FRAUD_CASE, "ReadWrite")
+' aac rel: source="SYS_DISPUTES_SAAS"; target="DA_FRAUD_CASE"; label="ReadWrite"; relation="system_reads_writes"; operation="ReadWrite"
+Rel(SYS_FRAUD_DETECT, DA_FRAUD_CASE, "Write")
+' aac rel: source="SYS_FRAUD_DETECT"; target="DA_FRAUD_CASE"; label="Write"; relation="system_reads_writes"; operation="Write"
+
+SHOW_LEGEND()
+@enduml

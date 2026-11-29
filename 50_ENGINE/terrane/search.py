@@ -90,6 +90,12 @@ def build(model: Any, library: Optional[Mapping[str, Any]] = None) -> Dict[str, 
         pk = ENTITY_TYPES[type_name].pk
         for record in sorted(model.all_of(type_name), key=lambda r: str(r.get(pk))):
             texts = _texts(record, type_name, kinds)
+            # A capability is found by the business domain it is drawn in,
+            # its parent's when it names none (rollup.py).
+            from .rollup import value_of
+            had = value_of(model, dict(record, _type=type_name), "company_domain")
+            if had and not record.get("company_domain"):
+                texts["domain"] = (str(had) + " " + texts["domain"]).strip()
             best: Dict[str, float] = {}
             for field, factor in FIELDS:
                 for word in tokens(texts[field]):

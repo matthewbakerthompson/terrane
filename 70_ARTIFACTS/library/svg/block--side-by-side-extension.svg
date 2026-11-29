@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="466.4" viewBox="0 0 1100 466.4" font-family="Geist, system-ui, sans-serif" data-layout="elk">
+<title>Side-by-side extension</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g class="head"><text x="28" y="52" font-size="24" font-weight="600" fill="#101828">Side-by-side extension</text>
+<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   4 nodes · 3 edges</text>
+<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">What a bought core is extended with when it is kept clean: a platform beside it for the extension to run on, the integration platform its calls to the core go through,</text>
+<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">the event broker the core's business events arrive on, and the identity both trust. Nothing of it runs inside the core.</text>
+<line x1="28" y1="112" x2="1072" y2="112" stroke="#d2dae5" stroke-width="1"/></g>
+<g class="drawing" transform="translate(346 111.7)">
+<g class="edge" data-id="e0::extension-platform::ipaas">
+<path d="M182 109 L190 109 A8 8 0 0 0 198 101 L198 54 A10 10 0 0 1 208 44 L222.48 44" fill="none" stroke="#7b8798" stroke-width="1.6" stroke-dasharray="6 3"/>
+<path d="M226 44 L216.43 48.78 L216.43 39.22 Z" fill="#7b8798"/>
+</g>
+<g class="edge" data-id="e1::extension-platform::event-bus">
+<path d="M182 125 L222.48 125" fill="none" stroke="#7b8798" stroke-width="1.6" stroke-dasharray="6 3"/>
+<path d="M226 125 L216.43 129.78 L216.43 120.22 Z" fill="#7b8798"/>
+</g>
+<g class="edge" data-id="e2::extension-platform::identity-provider">
+<path d="M182 140 L190 140 A8 8 0 0 1 198 148 L198 196 A10 10 0 0 0 208 206 L222.48 206" fill="none" stroke="#7b8798" stroke-width="1.6" stroke-dasharray="6 3"/>
+<path d="M226 206 L216.43 210.78 L216.43 201.22 Z" fill="#7b8798"/>
+</g>
+<g class="node" data-id="extension-platform" data-type="tech_services">
+<title>Extension platform</title>
+<path d="M12 93 L125.31 93 L182 156 L68.69 156 Z" fill="#fed7aa" stroke="#c2410c" stroke-width="1.4"/>
+<text x="93" y="123.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Extension platform</text>
+<text x="97" y="150.5" font-size="8" font-weight="500" fill="#5b6577" text-anchor="middle">Azure App Service</text>
+<svg x="153" y="98" width="13" height="13" viewBox="0 0 16 16" opacity="0.9"><path d="M4.5 4.5h7v7h-7z M8 2v2.5 M8 11.5V14 M2 8h2.5 M11.5 8H14" fill="none" stroke="#3f4a5c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</g>
+<g class="node" data-id="ipaas" data-type="tech_services">
+<title>Integration platform</title>
+<path d="M226 12 L339.31 12 L396 75 L282.69 75 Z" fill="#fed7aa" stroke="#c2410c" stroke-width="1.4"/>
+<text x="307" y="42.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Integration platform</text>
+<text x="311" y="69.5" font-size="8" font-weight="500" fill="#5b6577" text-anchor="middle">Azure Integration Services</text>
+<svg x="367" y="17" width="13" height="13" viewBox="0 0 16 16" opacity="0.9"><path d="M2 5.5h9l-2.5-2.5 M14 10.5H5l2.5 2.5" fill="none" stroke="#3f4a5c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</g>
+<g class="node" data-id="event-bus" data-type="tech_services">
+<title>Event bus</title>
+<path d="M226 93 L339.31 93 L396 156 L282.69 156 Z" fill="#fed7aa" stroke="#c2410c" stroke-width="1.4"/>
+<text x="307" y="123.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Event bus</text>
+<text x="311" y="150.5" font-size="8" font-weight="500" fill="#5b6577" text-anchor="middle">Amazon EventBridge · Azure Event Grid · …</text>
+<svg x="367" y="98" width="13" height="13" viewBox="0 0 16 16" opacity="0.9"><path d="M2 5.5h9l-2.5-2.5 M14 10.5H5l2.5 2.5" fill="none" stroke="#3f4a5c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</g>
+<g class="node" data-id="identity-provider" data-type="tech_services">
+<title>Identity provider</title>
+<path d="M226 174 L339.31 174 L396 237 L282.69 237 Z" fill="#fed7aa" stroke="#c2410c" stroke-width="1.4"/>
+<text x="307" y="204.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Identity provider</text>
+<text x="311" y="231.5" font-size="8" font-weight="500" fill="#5b6577" text-anchor="middle">AWS IAM Identity Center · Microsoft Entra…</text>
+<svg x="367" y="179" width="13" height="13" viewBox="0 0 16 16" opacity="0.9"><path d="M8 2l5 2v4c0 3-2.2 5.2-5 6-2.8-.8-5-3-5-6V4z" fill="none" stroke="#3f4a5c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</g>
+</g>
+<g class="foot"><line x1="28" y1="364.4" x2="1072" y2="364.4" stroke="#d2dae5" stroke-width="1"/>
+<text x="28" y="388.4" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">TYPE</text>
+<g transform="translate(67.2 377.4)" fill="#fed7aa" stroke="#c2410c" stroke-width="1.4"><path d="M5 1h14l-4 12H1z"/></g>
+<text x="93.2" y="388.4" font-size="12" font-weight="400" fill="#343d50">technology service · 4</text>
+<text x="28" y="410.4" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">LINES</text>
+<g transform="translate(73.5 399.4)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6" stroke-dasharray="6 3"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="99.5" y="410.4" font-size="12" font-weight="400" fill="#343d50">connects to</text>
+<text x="28" y="444.4" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · block--side-by-side-extension · edit the model, not the picture</text></g>
+</svg>

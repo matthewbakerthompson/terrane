@@ -10,7 +10,7 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_COLL_08{{"Credit Bureau Reporting &<br/>Dispute Handling"}}
+    CAP_COLL_09{{"Credit Report Dispute<br/>Resolution"}}
   end
 
   subgraph grp_Control["Control"]
@@ -34,13 +34,13 @@ flowchart LR
   P_COLLECTIONS_006 -->|"Supporting"| SYS_CORE_LEDGER
   P_COLLECTIONS_006 -->|"Supporting"| SYS_CRM
   P_COLLECTIONS_006 -->|"governed by"| CTL_METRO2_RECON
-  P_COLLECTIONS_006 -->|"supports"| CAP_COLL_08
+  P_COLLECTIONS_006 -->|"supports"| CAP_COLL_09
 
   classDef s_capabilities__capabilities fill:#ddd6fe,stroke:#6d28d9,color:#0f172a,stroke-width:1.4px;
   classDef s_controls__controls fill:#fca5a5,stroke:#b91c1c,color:#0f172a,stroke-width:1.4px;
   classDef s_processes__processes fill:#bae6fd,stroke:#0369a1,color:#0f172a,stroke-width:1.4px;
   classDef s_systems__systems fill:#c7d6ff,stroke:#4338ca,color:#0f172a,stroke-width:1.4px;
-  class CAP_COLL_08 s_capabilities__capabilities;
+  class CAP_COLL_09 s_capabilities__capabilities;
   class CTL_METRO2_RECON s_controls__controls;
   class P_COLLECTIONS_006 s_processes__processes;
   class SYS_BUREAU_GW,SYS_CORE_LEDGER,SYS_CRM s_systems__systems;

@@ -143,7 +143,7 @@ gate:
 
 | Field | What it takes |
 |---|---|
-| `system_id` | An upper-case id in parts, `SYS-POLICY-ADMIN`. An inventory's own codes (`APP001`, a ServiceNow sys_id) go in `cmdb_ci_sys_id`, not here. |
+| `system_id` | An upper-case id in parts, `SYS-POLICY-ADMIN`. An inventory's own codes (`APP001`, a ServiceNow sys_id) are the mapping's `code`, below, not this. |
 | `name` | What people call it. |
 | `status` | Proposed, Planned, Active, Deprecated or Retired. |
 | `owner_org_id` | An org unit in the model. |
@@ -159,8 +159,9 @@ python -m terrane import csv --from path/to/the/export --map path/to/mapping.yam
 made-up insurer's portfolio export -- ten applications, each naming the
 department that owns it -- and its integration list, in the columns and words a
 portfolio tool uses, with the mapping that brings them in. It makes five org
-units, ten systems and eight interfaces, and the gate finds nothing wrong with
-any of them.
+units, ten systems and eight interfaces, and the gate finds no error in any of
+them; it warns that none of the ten is linked to a ServiceNow CI, which is
+true, since a portfolio tool's ids are not sys_ids.
 
 A mapping names each kind of record it makes, and under each:
 
@@ -173,7 +174,28 @@ A mapping names each kind of record it makes, and under each:
 | `values` | Per field, which of the inventory's values is which of the model's: `Tier 1: High`, `Retired - pending: Deprecated`. Case and spacing are set aside, a value that is already the model's needs no line, and a value mapped to `""` leaves the field empty. |
 | `defaults` | Per field, the value when the inventory's is empty or there is no column: `status: Active` for departments, which no export gives a status. |
 | `id` | How a row becomes an id: `{prefix: SYS-, from: name}` makes `SYS-POLICY-ADMINISTRATION` of `Policy Administration`, and `from: code` slugs the code instead. Or map a column to `system_id` when the inventory already holds ids in the model's form. |
-| `code` | The column holding the inventory's own id (`APP001`, a sys_id). Kept in `cmdb_ci_sys_id` on a system, where the drift report looks first; on any kind, matched when another row names this one. |
+| `code` | The column holding the inventory's own id (`APP001`, a sys_id), matched when another row names this one. Where it is kept follows the mapping's `source`, below. |
+| `relations` | A column of names read as rows of a relation, this record at one end: `IT Components: system_uses_tech_service`. A relation with a qualifier says it, since which way data goes is not the importer's to decide: `{relation: system_reads_writes, operation: Read}`. A name that resolves to nothing leaves out that row of the relation, and says so, and not the record. |
+| `each` | A column of names read into one reference, a record made per name: an interface with three consumers is three interfaces, each named for its consumer, `Orders (Portal)`, its id made from both names. Needs an `id` rule. |
+| `skip_rows` | Rows under the header that are not records: LeanIX writes each column's translation under its key, so `1`. |
+| `separator` | What divides the names in a cell. `;` unless said. |
+| `path_separator` | What divides a display name's parents from its own name, LeanIX's ` / `. A name that finds nothing whole finds the record by its last part, so `Sales / Order Management` is the capability called Order Management. |
+
+A mapping that names a `code` says once, at the top, which tool the codes are
+from: `source: LeanIX`. A ServiceNow sys_id (`source: ServiceNow`) is kept in
+`cmdb_ci_sys_id`, where the reconcile reads it (AAC-06), on the kinds that
+have one; any other tool's id is kept in `source_key`, behind the tool's name,
+`leanix:6c1a...`. A later export from the same tool finds a renamed record by
+that key; another tool's ids are its own, though a reference may still name a
+record by any earlier import's code. A kind read with `each` is the exception:
+its row's code names every record made from the row, so it finds none of them
+renamed. Until 2026-11-25 every import kept any tool's id in `cmdb_ci_sys_id`,
+so a LeanIX fact sheet's id counted as a link to a CI and the system was never
+offered one; a mapping with a code and no source is now refused, since either
+guess is wrong for someone. A record imported before then, with its code still
+in `cmdb_ci_sys_id`, is found there by a later export, and `--overwrite` moves
+the code to `source_key`. A mapping **Settings > Sources** kept before then
+opens as the tool its kept name implies, and saving it writes the line.
 
 A field that points at another record -- `owner_org_id`, an interface's two
 ends -- takes the record's id, its name or its inventory code, as an export
@@ -209,8 +231,29 @@ An inventory's own values are often words YAML reads as something else:
 reader takes `Yes` for true and another for the text, so a mapping with one is
 refused under either, naming the line.
 
-Relation tables are not mapped: a `relations/` folder of v2 CSVs comes in on a
-run without `--map`.
+A date in a field the model keeps as a quarter -- a lifecycle phase, a work
+package's start or end -- is read as the quarter it falls in, `2027-07-01` as
+`2027-Q3`, and the report says which fields were.
+
+A `relations/` folder of v2 CSVs still comes in only on a run without `--map`;
+through a mapping, relations are columns of the records they belong to.
+
+#### From LeanIX
+
+[`60_SOURCES/leanix/`](../60_SOURCES/leanix/README.md) is a LeanIX inventory as
+LeanIX exports it, one workbook per fact sheet type, and the mapping for it. It
+is a made-up manufacturer's, Halbrook Flow Controls', and illustrative: every
+column it reads is one LeanIX's documentation shows, and the three it does not
+show -- the lifecycle phases' columns, the owning organization, an IT
+component's provider -- are lines in the mapping to fill from a workspace's
+own export. Applications become systems, with their criticality, fit and the
+host an extension is the child of; IT components become technology services;
+business capabilities, capabilities with their parents; data objects, data
+assets. A LeanIX interface is owned by one provider and used by any number of
+consumers, which is the model's offered interface, and each consumer is a
+connection through it. LeanIX stays the inventory of record: a later export
+comes in through the same mapping, and a fact sheet's id, kept on the record
+as `leanix:<id>`, finds what is already there.
 
 ### From the app: Settings, Sources
 

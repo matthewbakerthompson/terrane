@@ -276,7 +276,7 @@ def build_pack(root: Path, out: Path, names: Sequence[str] = (), *, date: str = 
         doc = shown.sketch()
         said = list(shown.notes)
         Path(excel).parent.mkdir(parents=True, exist_ok=True)
-        Path(excel).write_bytes(workbook_bytes(sketch_sheets(doc, said, root)))
+        Path(excel).write_bytes(workbook_bytes(sketch_sheets(doc, said, root, shown.model)))
         for note in said:
             say(note)
         say("%s: what the slides show, as a workbook" % excel)

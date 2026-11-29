@@ -10,40 +10,62 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_TPS_01, "Client Program Configuration & Setup", "Configure platform, product, and treatment for a client program.", $tags="capabilities")
-  ' aac CAP_TPS_01: company_domain="Cross-Functional Services"
+  System(CAP_DATA_04, "Business Intelligence", "Serve reporting and analysis to the business.", $tags="capabilities")
+  ' aac CAP_DATA_04: company_domain=""
+  System(CAP_TECH_04_01, "Change Enablement", "Authorize change with risk assessed and rollback ready.", $tags="capabilities")
+  ' aac CAP_TECH_04_01: company_domain=""
+  System(CAP_TPS_01, "Client Program Setup", "Configure platform, product, and treatment for a client program.", $tags="capabilities")
+  ' aac CAP_TPS_01: company_domain=""
   System(CAP_TPS_06, "Client-Directed Change Management", "Intake, price, and deliver client-requested change.", $tags="capabilities")
-  ' aac CAP_TPS_06: company_domain="Cross-Functional Services"
-  System(CAP_TPRM_02, "Contract & SLA Management", "Contract suppliers and hold them to commitments.", $tags="capabilities")
-  ' aac CAP_TPRM_02: company_domain="Cross-Functional Services"
-  System(CAP_STRAT_04, "Enterprise Architecture & Change Portfolio", "Govern the shape of the estate and the pipeline of change.", $tags="capabilities")
-  ' aac CAP_STRAT_04: company_domain="Cross-Functional Services"
-  System(CAP_TECH_06, "Enterprise Integration & API Management", "Operate the integration and API estate.", $tags="capabilities")
-  ' aac CAP_TECH_06: company_domain="Technology"
-  System(CAP_RGOV_04, "Issue & Remediation Management", "Track findings and issues to evidenced closure.", $tags="capabilities")
-  ' aac CAP_RGOV_04: company_domain="Cross-Functional Services"
-  System(CAP_PROD_02, "Pricing, Fee & APR Management", "Set and maintain rate, fee, and pricing structures across products.", $tags="capabilities")
-  ' aac CAP_PROD_02: company_domain="Products"
-  System(CAP_PROD_01, "Product Design & Configuration", "Define product features, eligibility, and operating parameters.", $tags="capabilities")
-  ' aac CAP_PROD_01: company_domain="Products"
-  System(CAP_PROD_05, "Product Lifecycle & Retirement", "Launch, amend, sunset, and migrate products through their lifecycle.", $tags="capabilities")
-  ' aac CAP_PROD_05: company_domain="Products"
-  System(CAP_TECH_08, "Quality Engineering & Testing", "Prove that a change does what it claims before and after it reaches production: test strategy, automation, performance, acceptance, defects, and release certification.", $tags="capabilities")
-  ' aac CAP_TECH_08: company_domain="Technology"
+  ' aac CAP_TPS_06: company_domain=""
+  System(CAP_DATA_08, "Data Architecture Management", "Define the enterprise's data domains, flows and standards, and the target state they move toward.", $tags="capabilities")
+  ' aac CAP_DATA_08: company_domain=""
+  System(CAP_STRAT_04, "Enterprise Architecture Management", "Govern the shape of the estate and the pipeline of change.", $tags="capabilities")
+  ' aac CAP_STRAT_04: company_domain=""
+  System(CAP_TECH_06, "Enterprise Integration Management", "Operate the integration and API estate.", $tags="capabilities")
+  ' aac CAP_TECH_06: company_domain=""
+  System(CAP_RGOV_04, "Issue Management", "Track findings and issues to evidenced closure.", $tags="capabilities")
+  ' aac CAP_RGOV_04: company_domain=""
+  System(CAP_TECH_03_03, "Problem Management", "Find and remove the causes of recurring incidents.", $tags="capabilities")
+  ' aac CAP_TECH_03_03: company_domain=""
+  System(CAP_PROD_01, "Product Design", "Define product features, eligibility, and operating parameters.", $tags="capabilities")
+  ' aac CAP_PROD_01: company_domain=""
+  System(CAP_PROD_05, "Product Lifecycle Management", "Launch, amend, sunset, and migrate products through their lifecycle.", $tags="capabilities")
+  ' aac CAP_PROD_05: company_domain=""
+  System(CAP_PROD_02, "Product Pricing", "Set and maintain rate, fee, and pricing structures across products.", $tags="capabilities")
+  ' aac CAP_PROD_02: company_domain=""
+  System(CAP_TECH_08, "Quality Engineering", "Prove that a change does what it claims before and after it reaches production: test strategy, automation, performance, acceptance, defects, and release certification.", $tags="capabilities")
+  ' aac CAP_TECH_08: company_domain=""
   System(CAP_RGOV_02, "Regulatory Change Management", "Detect, interpret, and land regulatory change across the enterprise.", $tags="capabilities")
-  ' aac CAP_RGOV_02: company_domain="Cross-Functional Services"
-  System(CAP_TECH_04, "Release & Change Management", "Move change into production safely.", $tags="capabilities")
-  ' aac CAP_TECH_04: company_domain="Technology"
-  System(CAP_TECH_01, "Solution Delivery & Engineering", "Build and change software.", $tags="capabilities")
-  ' aac CAP_TECH_01: company_domain="Technology"
-  System(CAP_TPRM_04, "Vendor Exit & Continuity Planning", "Maintain exit and continuity plans for critical suppliers.", $tags="capabilities")
-  ' aac CAP_TPRM_04: company_domain="Cross-Functional Services"
-  System(CAP_TPRM_01, "Vendor Sourcing & Due Diligence", "Select and diligence suppliers.", $tags="capabilities")
-  ' aac CAP_TPRM_01: company_domain="Cross-Functional Services"
+  ' aac CAP_RGOV_02: company_domain=""
+  System(CAP_TECH_04_02, "Release Management", "Package changes into releases the business can absorb.", $tags="capabilities")
+  ' aac CAP_TECH_04_02: company_domain=""
+  System(CAP_TECH_01_02, "Secure Development", "Integrate security practice into the development lifecycle: scanning, secrets, dependency hygiene.", $tags="capabilities")
+  ' aac CAP_TECH_01_02: company_domain=""
+  System(CAP_SEC_11, "Security Assessment", "Test controls through assessments, penetration tests and exercises, and act on what they find.", $tags="capabilities")
+  ' aac CAP_SEC_11: company_domain=""
+  System(CAP_TECH_01_01, "Software Development", "Design, build, and maintain application software through its lifecycle.", $tags="capabilities")
+  ' aac CAP_TECH_01_01: company_domain=""
+  System(CAP_TECH_01, "Solution Delivery", "Build and change software.", $tags="capabilities")
+  ' aac CAP_TECH_01: company_domain=""
+  System(CAP_TECH_04, "Technology Change Management", "Move change into production safely.", $tags="capabilities")
+  ' aac CAP_TECH_04: company_domain=""
+  System(CAP_TPRM_02, "Vendor Contract Management", "Contract suppliers and hold them to commitments.", $tags="capabilities")
+  ' aac CAP_TPRM_02: company_domain=""
+  System(CAP_TPRM_01, "Vendor Due Diligence", "Select and diligence suppliers.", $tags="capabilities")
+  ' aac CAP_TPRM_01: company_domain=""
+  System(CAP_TPRM_04, "Vendor Exit Planning", "Maintain exit and continuity plans for critical suppliers.", $tags="capabilities")
+  ' aac CAP_TPRM_04: company_domain=""
 }
 Boundary(b_Process, "Process") {
+  System(P_TECH_013, "Assess and authorize a normal change", "Assess a proposed production change for risk, impact, test evidence, and back-out plan, then approve, reject, or reschedule it through the change advisory board or a delegated approver. Standard changes run on pre-approved models; anything that touches cardholder data, payments processing, or a freeze window needs the board's recorded decision.", $tags="processes")
+  ' aac P_TECH_013: company_domain=""
   System(P_COMPLIANCE_001, "Assess and land regulatory change", "Detect a regulatory change, assess applicability and impact, and drive implementation. Starts at horizon scanning and ends when the change is implemented and evidenced in the affected processes; applicability calls are documented even when the answer is not applicable.", $tags="processes")
   ' aac P_COMPLIANCE_001: company_domain=""
+  System(P_DATAENG_003, "Build and certify management reports and dashboards", "Take reporting requests from the business, build reports and dashboards on certified data sets in the enterprise data platform, and reconcile each one to its source before release. Every certified report has an owner and a refresh schedule, so a number quoted in a business review traces back to one governed definition.", $tags="processes")
+  ' aac P_DATAENG_003: company_domain=""
+  System(P_INFOSEC_017, "Commission penetration tests and track findings to closure", "Scope and commission internal and external penetration tests of the cardholder data environment, internet-facing applications and major changes, then log each finding as an issue with an owner and a due date set by severity. PCI DSS asks for these tests at least once a year and after significant change; a finding closes only when a retest confirms the fix.", $tags="processes")
+  ' aac P_INFOSEC_017: company_domain=""
   System(P_TPS_001, "Configure client program", "Configure platform, product, treatment, and reporting for a new client program. Program configuration translates the client contract into platform, product, treatment, and reporting settings; every setting traces to a contract clause or a documented default.", $tags="processes")
   ' aac P_TPS_001: company_domain=""
   System(P_TECH_001, "Deliver software change", "Design, build, test, and release a software change into production. The umbrella delivery flow from approved demand to production release; the engineering-level decomposition lives in the P-APPDEV and P-QE processes it coordinates.", $tags="processes")
@@ -56,6 +78,8 @@ Boundary(b_Process, "Process") {
   ' aac P_VENDORMGMT_003: company_domain=""
   System(P_TPS_008, "Intake and deliver client-directed change", "Receive, price, approve, and deliver a change requested by a servicing client. Client-directed changes are priced, approved, and delivered under the contract's change provisions; scope discipline here is what keeps serviced portfolios profitable.", $tags="processes")
   ' aac P_TPS_008: company_domain=""
+  System(P_TECH_012, "Investigate root cause and track the permanent fix", "Open a problem record for each major incident and each recurring incident pattern, find the underlying cause, publish the known error and workaround to the service desk, and track the permanent fix through change. A problem closes on evidence that the incidents stopped, not on the day the fix ships.", $tags="processes")
+  ' aac P_TECH_012: company_domain=""
   System(P_PRODUCT_003, "Launch product to market", "Configure, test, and release a product for origination across all affected systems. Launch is a coordinated configuration across origination, core, servicing, and statements, verified in test before the product opens to volume.", $tags="processes")
   ' aac P_PRODUCT_003: company_domain=""
   System(P_QE_006, "Manage defects to closure", "Triage, prioritize, assign, and verify defects found in test or production, and report defect trends by area.", $tags="processes")
@@ -72,12 +96,20 @@ Boundary(b_Process, "Process") {
   ' aac P_QE_001: company_domain=""
   System(P_APPDEV_001, "Refine and prioritize the product backlog", "Break approved demand into sized, ordered work items with acceptance criteria, and agree the next increment with the business owner.", $tags="processes")
   ' aac P_APPDEV_001: company_domain=""
+  System(P_DATAGOV_005, "Review proposed data flows against domain standards and target state", "Check each proposed change that creates, moves or copies enterprise data against the data domain map, the authoritative-source rules and the target-state data architecture, and record the decision. Approved flows go into the architecture repository, so the lineage examiners ask about is drawn before the interface is built, not after.", $tags="processes")
+  ' aac P_DATAGOV_005: company_domain=""
   System(P_EA_002, "Review solution architecture for an initiative", "Assess a proposed solution against standards, target state, and risk before funding and again before build; record the decision.", $tags="processes")
   ' aac P_EA_002: company_domain=""
+  System(P_TECH_014, "Set the release calendar and freeze windows", "Group approved changes into scheduled releases, set the calendar around business events such as the holiday peak, statement cycles, and the card networks' twice-yearly mandate dates, and agree go and no-go criteria with the business. The calendar that leaves this process is published as the change calendar, so a change scheduled into a freeze is stopped at approval, and it tells operations, servicing, and marketing what changes when.", $tags="processes")
+  ' aac P_TECH_014: company_domain=""
+  System(P_APPDEV_011, "Threat-model a design before build", "Walk a new or materially changed design through a threat model with application security, and record the security requirements and abuse cases the build must meet. The requirements become acceptance criteria and test cases; a design that touches cardholder data, authentication, or secrets does not enter build without a reviewed model.", $tags="processes")
+  ' aac P_APPDEV_011: company_domain=""
+  System(P_APPDEV_010, "Upgrade application runtimes and frameworks", "Plan and carry out upgrades of the language runtimes, frameworks, and libraries an application depends on before vendor support ends. An application left on an unsupported runtime stops getting security fixes; the upgrade plan that leaves this process goes into the backlog and the lifecycle view EA keeps.", $tags="processes")
+  ' aac P_APPDEV_010: company_domain=""
 }
 Boundary(b_System, "System") {
   System_Ext(SYS_WORKTRACK, "Work and change tracking", "Work item and change tracking. Built with SaaS.", $tags="systems")
-  ' aac SYS_WORKTRACK: company_domain=""; hosting="SaaS"; technology="SaaS"
+  ' aac SYS_WORKTRACK: company_domain="Enterprise Platform"; hosting="SaaS"; technology="SaaS"
 }
 
 Rel(P_TPS_001, SYS_WORKTRACK, "Supporting")
@@ -112,6 +144,22 @@ Rel(P_APPDEV_002, SYS_WORKTRACK, "Supporting")
 ' aac rel: source="P_APPDEV_002"; target="SYS_WORKTRACK"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_APPDEV_006, SYS_WORKTRACK, "Primary")
 ' aac rel: source="P_APPDEV_006"; target="SYS_WORKTRACK"; label="Primary"; relation="process_uses_system"; role="Primary"
+Rel(P_APPDEV_010, SYS_WORKTRACK, "Supporting")
+' aac rel: source="P_APPDEV_010"; target="SYS_WORKTRACK"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_APPDEV_011, SYS_WORKTRACK, "Supporting")
+' aac rel: source="P_APPDEV_011"; target="SYS_WORKTRACK"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_DATAENG_003, SYS_WORKTRACK, "Supporting")
+' aac rel: source="P_DATAENG_003"; target="SYS_WORKTRACK"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_DATAGOV_005, SYS_WORKTRACK, "Supporting")
+' aac rel: source="P_DATAGOV_005"; target="SYS_WORKTRACK"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_INFOSEC_017, SYS_WORKTRACK, "Supporting")
+' aac rel: source="P_INFOSEC_017"; target="SYS_WORKTRACK"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_TECH_012, SYS_WORKTRACK, "Supporting")
+' aac rel: source="P_TECH_012"; target="SYS_WORKTRACK"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_TECH_013, SYS_WORKTRACK, "Supporting")
+' aac rel: source="P_TECH_013"; target="SYS_WORKTRACK"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_TECH_014, SYS_WORKTRACK, "Supporting")
+' aac rel: source="P_TECH_014"; target="SYS_WORKTRACK"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_TPS_001, CAP_TPS_01, "supports")
 ' aac rel: source="P_TPS_001"; target="CAP_TPS_01"; label="supports"; relation="process_supports_capability"
 Rel(P_TPS_008, CAP_TPS_06, "supports")
@@ -152,6 +200,22 @@ Rel(P_APPDEV_006, CAP_TECH_01, "supports")
 ' aac rel: source="P_APPDEV_006"; target="CAP_TECH_01"; label="supports"; relation="process_supports_capability"
 Rel(P_APPDEV_006, CAP_STRAT_04, "supports")
 ' aac rel: source="P_APPDEV_006"; target="CAP_STRAT_04"; label="supports"; relation="process_supports_capability"
+Rel(P_APPDEV_010, CAP_TECH_01_01, "supports")
+' aac rel: source="P_APPDEV_010"; target="CAP_TECH_01_01"; label="supports"; relation="process_supports_capability"
+Rel(P_APPDEV_011, CAP_TECH_01_02, "supports")
+' aac rel: source="P_APPDEV_011"; target="CAP_TECH_01_02"; label="supports"; relation="process_supports_capability"
+Rel(P_DATAENG_003, CAP_DATA_04, "supports")
+' aac rel: source="P_DATAENG_003"; target="CAP_DATA_04"; label="supports"; relation="process_supports_capability"
+Rel(P_DATAGOV_005, CAP_DATA_08, "supports")
+' aac rel: source="P_DATAGOV_005"; target="CAP_DATA_08"; label="supports"; relation="process_supports_capability"
+Rel(P_INFOSEC_017, CAP_SEC_11, "supports")
+' aac rel: source="P_INFOSEC_017"; target="CAP_SEC_11"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_012, CAP_TECH_03_03, "supports")
+' aac rel: source="P_TECH_012"; target="CAP_TECH_03_03"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_013, CAP_TECH_04_01, "supports")
+' aac rel: source="P_TECH_013"; target="CAP_TECH_04_01"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_014, CAP_TECH_04_02, "supports")
+' aac rel: source="P_TECH_014"; target="CAP_TECH_04_02"; label="supports"; relation="process_supports_capability"
 
 SHOW_LEGEND()
 @enduml

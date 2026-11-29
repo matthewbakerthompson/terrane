@@ -86,6 +86,9 @@
       DRAW[name] = css.getPropertyValue("--draw-" + name).trim();
     });
     DRAW.accent = css.getPropertyValue("--accent").trim();
+    // A legend's tile in small: a name's ink and a line under it in gray.
+    DRAW.ink = css.getPropertyValue("--ink").trim();
+    DRAW.ink3 = css.getPropertyValue("--ink-3").trim();
   }
 
   // ---- transport --------------------------------------------------------
@@ -154,6 +157,7 @@
    * left unfilled. */
   var SUBJECT_NOUNS = {
     systems: "System", products: "Product", capabilities: "Capability", frameworks: "Framework",
+    business_objects: "Business object",
     processes: "Process", work_packages: "Work package", value_streams: "Value stream",
     roadmaps: "Roadmap", controls: "Control", policies: "Policy",
   };
@@ -231,7 +235,7 @@
   //: The order sections are listed in, within whichever layer has them:
   //: the map before what it is measured against, the landscape before its
   //: detail, plans before their impact. A section not named here follows.
-  var SECTION_ORDER = ["Capabilities", "Frameworks", "Processes and value streams", "People and channels",
+  var SECTION_ORDER = ["Capabilities", "Capability assessment", "Frameworks", "Processes and value streams", "People and channels",
     "Landscape", "Integration", "Capabilities and processes", "Products and systems", "Lineage and flow",
     "Governance", "Hosting", "Network and resilience", "Plans", "Impact"];
 
@@ -543,6 +547,9 @@
     products: "round-tag",
     capabilities: "hexagon",
     data_assets: "barrel",
+    /* A record, not a store: a plain box with the document mark, beside the
+     * barrel of the store that holds it. */
+    business_objects: "rectangle",
     tech_services: "rhomboid",
     org_units: "rectangle",
     interfaces: "tag",
@@ -603,6 +610,7 @@
     products: '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/>',
     interfaces: '<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>',
     data_assets: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>',
+    business_objects: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
     tech_services: '<rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/>',
     org_units: '<path d="M10 12h4"/><path d="M10 8h4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/>',
     policies: '<path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/>',
@@ -2159,7 +2167,7 @@
     syncUrl();
   }
 
-  /* A report's grid: the domains down the side by tier, the frameworks
+  /* A report's grid: the domains down the side by architecture domain, the frameworks
    * across the top, a ring for how firmly the domain follows the framework
    * and a count of its capabilities placed there. A column's head and a
    * count open that framework's landscape; a domain opens in the inspector. */
@@ -2189,8 +2197,7 @@
     m.groups.forEach(function (g) {
       if (g.name) {
         body.appendChild(el("tr", { class: "mx-group" }, [
-          el("td", { colspan: String(m.columns.length + 2), text: (BAND_GLOSS.capability_tier && BAND_GLOSS.capability_tier[g.name])
-            ? g.name + " \u00b7 " + BAND_GLOSS.capability_tier[g.name].toLowerCase() : g.name }),
+          el("td", { colspan: String(m.columns.length + 2), text: g.name }),
         ]));
       }
       g.rows.forEach(function (r) {
@@ -2227,6 +2234,22 @@
     var foot = el("tr", { class: "mx-foot" }, [el("td", { class: "mx-name", text: "Placed in each" })]);
     m.columns.forEach(function (c) { foot.appendChild(el("td", { class: "mx-cell", text: c.total ? String(c.total) : "\u2014" })); });
     foot.appendChild(el("td"));
+    // How much of each framework the map reaches, counted against its
+    // outline: "76 of 341" over "service domains". A framework with no
+    // outline (PCI DSS, BIZBOK) is followed, not placed in, and says nothing.
+    var feet = [foot];
+    if (m.columns.some(function (c) { return c.coverage; })) {
+      var reach = el("tr", { class: "mx-foot mx-reach" }, [el("td", { class: "mx-name", text: "Of the framework" })]);
+      m.columns.forEach(function (c) {
+        var split = /^(\d+) of (\d+) (.*)$/.exec(c.coverage || "");
+        reach.appendChild(split
+          ? el("td", { class: "mx-cell mx-cover", title: split[1] + " of " + c.outline + "'s " + split[2] + " " + split[3] + " have a capability placed in them" }, [
+            el("span", { class: "mx-of", text: split[1] + " of " + split[2] }), el("span", { class: "mx-kind", text: split[3] })])
+          : el("td", { class: "mx-cell" }, [el("span", { class: "mx-none", "aria-hidden": "true" })]));
+      });
+      reach.appendChild(el("td"));
+      feet.push(reach);
+    }
     var key = el("p", { class: "mx-key" }, [
       el("span", { class: "mx-mark is-governed" }), " Governed by ",
       el("span", { class: "mx-mark is-aligned" }), " Aligned to ",
@@ -2234,7 +2257,7 @@
       el("span", { class: "mx-count is-mid", text: "8" }), " capabilities placed in it",
     ]);
     return el("div", { class: "matrix-host" }, [
-      el("table", { class: "matrix" }, [el("thead", {}, [head]), body, el("tfoot", {}, [foot])]),
+      el("table", { class: "matrix" }, [el("thead", {}, [head]), body, el("tfoot", {}, feet)]),
       key,
     ]);
   }
@@ -2262,16 +2285,44 @@
     return found ? found.label : key;
   }
 
-  function lensOf(viewId) { return (state.lens || {})[viewId] || "all"; }
+  // Before anything is pressed, the mark the view opens on (`style.lens`,
+  // which the server sends only when something on the map carries it).
+  function lensOf(viewId) {
+    var chosen = (state.lens || {})[viewId];
+    if (chosen) return chosen;
+    var g = state.lastGraph;
+    return (g && g.viewId === viewId && g.marks && g.marks.lens) || "all";
+  }
+
+  // A tile's places in one framework, in a few words (`place_line` in
+  // terrane.draw.tiles).
+  function placeLine(d, lens) {
+    return ((d && d.places && d.places[lens]) || []).join(", ");
+  }
 
   function applyLens() {
     var host = $("tiles"), g = state.lastGraph;
     if (!g || !g.marks) { host.removeAttribute("data-lens"); return; }
     var lens = lensOf(g.viewId);
     host.setAttribute("data-lens", lens === "none" || lens === "all" ? lens : "one");
+    var one = lens !== "none" && lens !== "all";
     Array.prototype.forEach.call(host.querySelectorAll(".tile"), function (t) {
       var marks = (t.getAttribute("data-marks") || "").split(" ").filter(Boolean);
-      t.classList.toggle("is-lens-off", lens !== "none" && lens !== "all" && marks.indexOf(lens) === -1);
+      t.classList.toggle("is-lens-off", one && marks.indexOf(lens) === -1);
+      // Under one framework the line below the name says where the tile
+      // sits in it, in place of its technology line: the owner saw a map
+      // of boxes mapped to nothing (2026-11-29) while BIAN was a dot.
+      var d = t.tileData || {}, placed = one ? placeLine(d, lens) : "", text = placed || d.tech || "";
+      var sub = t.querySelector(".tile-sub");
+      if (text && !sub) {
+        sub = el("span", { class: "tile-sub" });
+        t.insertBefore(sub, t.querySelector(".tile-name").nextSibling);
+      }
+      if (sub && !text) sub.parentNode.removeChild(sub);
+      else if (sub) {
+        sub.textContent = text;
+        sub.classList.toggle("is-place", !!placed);
+      }
       Array.prototype.forEach.call(t.querySelectorAll(".tile-marks i"), function (i) {
         i.classList.toggle("is-other", lens !== "all" && lens !== "none" && i.getAttribute("data-fw") !== lens);
       });
@@ -3181,7 +3232,6 @@
   //: A line under a band's name, where the field is one everybody reads the
   //: same way.
   var BAND_GLOSS = {
-    capability_tier: { Direct: "Strategy and management", Core: "Customer-facing operations", Enable: "Shared support services" },
   };
 
   function plural(n, word) {
@@ -3199,8 +3249,10 @@
     var parents = {};
     payload.elements.forEach(function (e) { if (e.data.isGroup && e.data.parent) parents[e.data.parent] = true; });
     var leaves = payload.elements.filter(function (e) { return e.data.isGroup && !parents[e.data.id]; }).length;
+    // A landscape drawn from an outline says how much of the framework it
+    // reaches; its boxes, gaps among them, are not what is worth counting.
     return payload.counts.nodes + " " + plural(payload.counts.nodes, typeLabel)
-      + (leaves ? " \u00b7 " + leaves + " " + plural(leaves, "group") : "");
+      + (payload.coverage ? " \u00b7 " + payload.coverage : leaves ? " \u00b7 " + leaves + " " + plural(leaves, "group") : "");
   }
 
   function sentence(text) {
@@ -3274,9 +3326,13 @@
         el("span", { class: "tile-name", text: d.label }),
         d.tech ? el("span", { class: "tile-sub", text: d.tech }) : null,
       ]);
+      b.tileData = d;
       if (payload.marks && d.marks && d.marks.length) {
         b.setAttribute("data-marks", d.marks.join(" "));
-        b.title += " \u00b7 placed in " + d.marks.map(function (k) { return markName(payload, k); }).join(", ");
+        b.title += " \u00b7 placed in " + d.marks.map(function (k) {
+          var where = placeLine(d, k);
+          return markName(payload, k) + (where ? " (" + where + ")" : "");
+        }).join(", ");
         var marks = el("span", { class: "tile-marks", "aria-hidden": "true" });
         d.marks.forEach(function (k) {
           var dot = el("i", { "data-fw": k });
@@ -3315,10 +3371,15 @@
       return g;
     }
     function card(g) {
-      var box = el("section", { class: "tcard" }, [
+      // A box of a framework's outline with nothing placed in it is drawn,
+      // dashed, saying so, rather than left out; one above the outline's
+      // counted level says how much of it is reached.
+      var gap = !!g.data.gap;
+      var sub = gap ? "Nothing placed" : (g.data.cover || "");
+      var box = el("section", { class: "tcard" + (gap ? " is-gap" : "") }, [
         el("h4", { class: "tcard-h" }, [
-          el("span", { text: g.data.label }),
-          el("span", { class: "tcard-n", text: String(countOf(g)) }),
+          el("span", {}, [g.data.label, sub ? el("span", { class: "tcard-sub", text: sub }) : null]),
+          gap ? null : el("span", { class: "tcard-n", text: String(countOf(g)) }),
         ]),
       ]);
       if (g.nodes.length) box.appendChild(grid(g.nodes, "is-list"));
@@ -3344,6 +3405,7 @@
           el("span", { class: "tband-name", text: g.data.label }),
           gloss ? el("span", { class: "tband-gloss", text: gloss }) : null,
           el("span", { class: "tband-n", text: n + " " + plural(n, typeLabel) }),
+          g.data.cover ? el("span", { class: "tband-cover", text: g.data.cover }) : null,
         ]),
         body,
       ]);
@@ -4850,6 +4912,16 @@
     return value === "default" ? "not recorded" : String(value).replace(/_/g, " ");
   }
 
+  // How a legend says one key: the engine's label when it sent one ("3
+  // Defined", "not rated"), which a rating's bare number needs.
+  function keyText(k) { return k.label || keyLabel(k.value); }
+  // A dimension's legend row: two values or more, or one on a heat map,
+  // where every tile "not rated" is what the picture says.
+  function dimensionRow(dim) {
+    return !!(dim.name && dim.keys && (dim.keys.length > 1 || (dim.heat && dim.keys.length)) &&
+      (dim.role === "ordinal" || dim.role === "status"));
+  }
+
   function renderLegend(payload) {
     var box = $("legend");
     box.textContent = "";
@@ -4880,15 +4952,15 @@
     box.appendChild(types);
 
     var dim = legend.dimension || {};
-    if (dim.name && dim.keys && dim.keys.length > 1 && (dim.role === "ordinal" || dim.role === "status")) {
+    if (dimensionRow(dim)) {
       var row = el("div", { class: "lg-row" }, [
-        el("span", { class: "cap", text: sentence(dim.name) }),
+        el("span", { class: "cap", text: sentence(dim.label || dim.name) }),
       ]);
       var sample = legend.types[0] ? legend.types[0].key : "systems";
       dim.keys.forEach(function (k) {
         var key = el("span", { class: "key" + (k.faded ? " is-faded" : "") }, [
           shapeKey(sample, k.fill, k.stroke, k.width, k.dash),
-          el("span", { text: keyLabel(k.value) + " · " + k.count }),
+          el("span", { text: keyText(k) + " · " + k.count }),
         ]);
         row.appendChild(key);
       });
@@ -4975,17 +5047,17 @@
     // Colored by type, the dimension is the list just above; a second copy
     // under "type · hue and shape" said the same thing twice.
     if (dim.name && dim.keys && dim.keys.length && dim.role !== "type") {
-      var how = dim.role === "ordinal" ? "shade and border"
+      var how = dim.heat ? "fill" : dim.role === "ordinal" ? "shade and border"
         : dim.role === "status" ? "border style"
         : dim.grouped ? "grouping" : "";
-      box.appendChild(el("h3", { class: "brief-h", text: sentence(dim.name) + (how ? " · " + how : "") }));
+      box.appendChild(el("h3", { class: "brief-h", text: sentence(dim.label || dim.name) + (how ? " · " + how : "") }));
       var sample = legend.types[0] ? legend.types[0].key : "systems";
       dim.keys.forEach(function (k) {
         var swatchEl = (dim.role === "ordinal" || dim.role === "status")
           ? shapeKey(sample, k.fill, k.stroke, k.width, k.dash)
           : el("span", { class: "sw-blank" });
         box.appendChild(el("div", { class: "brief-row" + (k.faded ? " is-faded" : "") }, [
-          swatchEl, keyLabel(k.value), el("span", { class: "brief-count", text: String(k.count) }),
+          swatchEl, keyText(k), el("span", { class: "brief-count", text: String(k.count) }),
         ]));
       });
     }
@@ -5309,7 +5381,7 @@
       });
       ctx.font = (11 * S) + "px " + mono;
       ctx.fillStyle = "#495366";
-      ctx.fillText("Generated from the model by architecture-as-code \u00b7 " + ((graph && graph.viewId) || "") + " \u00b7 edit the model, not the picture",
+      ctx.fillText("Generated from the model by Terrane \u00b7 " + ((graph && graph.viewId) || "") + " \u00b7 edit the model, not the picture",
         pad, canvas.height - pad + 6 * S);
       var a = document.createElement("a");
       a.href = canvas.toDataURL("image/png");
@@ -5340,10 +5412,10 @@
       }) });
     }
     var dim = legend.dimension || {};
-    if (dim.name && dim.keys && dim.keys.length > 1 && (dim.role === "ordinal" || dim.role === "status")) {
-      rows.push({ cap: dim.name.replace(/_/g, " "), keys: dim.keys.map(function (k) {
+    if (dimensionRow(dim)) {
+      rows.push({ cap: dim.label || dim.name.replace(/_/g, " "), keys: dim.keys.map(function (k) {
         return { kind: "shape", type: legend.types[0] ? legend.types[0].key : "systems", fill: k.fill, stroke: k.stroke,
-          dash: k.dash, width: k.width, text: keyLabel(k.value) + " \u00b7 " + k.count };
+          dash: k.dash, width: k.width, text: keyText(k) + " \u00b7 " + k.count };
       }) });
     }
     if (legend.boundaries && legend.boundaries.length) {
@@ -5362,11 +5434,30 @@
       });
       rows.push({ cap: "lines", keys: keys });
     }
+    // A tile map exported under one framework says which: the pill is not
+    // in the picture, and a gray line under a name would be nobody's
+    // (`lens_rows` in terrane/draw/svg.py says the same on the sheet).
+    var lens = graph && graph.marks && isTileMap(graph) && !(graph.parameters && graph.parameters.length)
+      ? lensOf(graph.viewId) : "all";
+    if (lens !== "all" && lens !== "none") {
+      var nodes = (graph.elements || []).map(function (e) { return e.data; })
+        .filter(function (d) { return !d.source && !d.isGroup && d.marks; });
+      var placed = nodes.filter(function (d) { return d.marks.indexOf(lens) !== -1; });
+      var sample = placed[0] || {}, name = markName(graph, lens);
+      var lensKeys = [{ kind: "place", fill: sample.fill, stroke: sample.stroke,
+        text: "under each name, where it sits in " + name + " \u00b7 " + placed.length }];
+      if (nodes.length > placed.length) {
+        lensKeys.push({ kind: "place", faded: true, fill: sample.fill, stroke: sample.stroke,
+          text: "faded, not placed in " + name + " \u00b7 " + (nodes.length - placed.length) });
+      }
+      rows.push({ cap: name, keys: lensKeys });
+    }
     return rows;
   }
 
   function drawKey(ctx, key, x, y, S) {
     ctx.save();
+    if (key.faded) ctx.globalAlpha = 0.25;
     ctx.lineWidth = (key.width || 1.4) * S;
     ctx.setLineDash(key.dash === "dashed" ? [4 * S, 2 * S] : key.dash === "dotted" ? [1.5 * S, 2 * S] : []);
     if (key.kind === "line") {
@@ -5385,6 +5476,14 @@
       ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
       ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
       ctx.fill(); ctx.stroke();
+      if (key.kind === "place") {
+        // A tile in small: its name, and the gray line under it.
+        ctx.setLineDash([]);
+        ctx.strokeStyle = DRAW.ink; ctx.lineWidth = 1.6 * S;
+        ctx.beginPath(); ctx.moveTo(x + 3.5 * S, y + 4.5 * S); ctx.lineTo(x + 13.5 * S, y + 4.5 * S); ctx.stroke();
+        ctx.strokeStyle = DRAW.ink3; ctx.lineWidth = 1.2 * S;
+        ctx.beginPath(); ctx.moveTo(x + 3.5 * S, y + 8.5 * S); ctx.lineTo(x + 10.5 * S, y + 8.5 * S); ctx.stroke();
+      }
     }
     ctx.restore();
   }
@@ -5757,7 +5856,10 @@
           text: data.generated ? "Open instance" : "Edit",
           onclick: function () {
             if (data.generated) showEntity(r.archetype_instance);
-            else openEntityEditor(data.type, id, r, null, null, home);
+            else {
+              state.inheritedNow = { id: id, fields: data.inherited || {} };
+              openEntityEditor(data.type, id, r, null, null, home);
+            }
           },
         }));
       }
@@ -5868,8 +5970,16 @@
       // connections, as "placed in" and, for a domain, "follows".
       var onMap = [];
       if (r.capability_level) onMap.push(chip("level", r.capability_level));
-      if (r.capability_tier) onMap.push(chip("tier", r.capability_tier));
       if (r.strategic_importance) onMap.push(chip("importance", r.strategic_importance));
+      // The company's own business domain: the capability's, or its
+      // parent's when it says none, which a remap of the parent carries.
+      var had = (data.inherited || {}).company_domain;
+      if (data.type === "capabilities" && (r.company_domain || had)) {
+        var dom = chip("business domain", r.company_domain || had.value + " \u00b7 inherited");
+        if (!r.company_domain) dom.title = "From " + had.fromName + ", the nearest above it that names one: "
+          + "this capability names none of its own";
+        onMap.push(dom);
+      }
       if (data.type === "capabilities") {
         body.appendChild(section("On the map", [
           onMap.length ? el("div", { class: "placement" }, onMap) : null,
@@ -6794,7 +6904,10 @@
           return;
         }
         d.changes.forEach(function (c) {
-          menu.appendChild(el("p", { class: "regroup-change" }, [
+          // A business domain cleared is one taken from the new parent.
+          menu.appendChild(el("p", { class: "regroup-change" }, c.after === "" ? [
+            "Takes its " + c.words + " from its parent", c.beforeLabel ? ", where it named " + c.beforeLabel + "." : ".",
+          ] : [
             "Sets its " + c.words + " to ", el("b", { text: c.afterLabel || String(c.after) }),
             c.beforeLabel ? ", from " + c.beforeLabel + "." : "; it has none now.",
           ]));
@@ -7297,7 +7410,7 @@
     system_category: "category", node_label: "box labels", order_by: "order", group_direction: "box direction",
     render_for: "which subjects it is drawn for", parameters: "a subject to choose", lanes: "lanes",
     up: "the level above it",
-    owner_org_id: "owner", capability_tier: "tier", capability_level: "level",
+    owner_org_id: "owner", capability_level: "level",
   };
 
   function fieldWord(name) {
@@ -7594,7 +7707,8 @@
             el("option", { value: "", text: c.conds.length ? "+ and only where…" : "+ only where…" }),
           ]);
           fieldsOf(c.type).forEach(function (f) {
-            if (used.indexOf(f.name) !== -1 || f.ref) return;
+            // A worked-out dimension is colored and grouped by, never filtered on.
+            if (used.indexOf(f.name) !== -1 || f.ref || f.derived) return;
             addField.appendChild(el("option", { value: f.name, text: fieldWord(f.name) }));
           });
           addField.addEventListener("change", function () {
@@ -8881,17 +8995,20 @@
 
   /* A stylized picture of each starting view, so the landing page shows what
    * a view looks like before it is opened: a context diagram is a thing in
-   * the middle with actors around it, a capability map is bands of tiles. */
+   * the middle with actors around it, a capability map is domains of tiles. */
   var THUMBS = {
     "system-context": '<rect x="46" y="24" width="28" height="16" rx="2" class="th-f"/>'
       + '<path d="M20 14l26 14M20 50l26-14M100 14L74 28M100 50L74 36M60 10v14" class="th-l"/>'
       + '<circle cx="14" cy="12" r="6" class="th-o"/><circle cx="14" cy="52" r="6" class="th-o"/>'
       + '<circle cx="106" cy="12" r="6" class="th-o"/><circle cx="106" cy="52" r="6" class="th-o"/><circle cx="60" cy="6" r="4.5" class="th-o"/>',
-    "capability-map": [4, 25, 46].map(function (y, i) {
-      return '<rect x="2" y="' + y + '" width="16" height="14" rx="1.5" class="th-b"/>'
-        + [0, 1, 2, 3].map(function (j) {
-          return '<rect x="' + (24 + j * 24) + '" y="' + y + '" width="20" height="14" rx="1.5" class="th-t'
-            + ((i + j) % 3 === 0 ? " is-deep" : "") + '"/>';
+    // The domains as cards of tiles, as the map draws them since its tier
+    // bands were dropped (2026-11-28).
+    "capability-map": [0, 1, 2, 3, 4, 5].map(function (n) {
+      var x = 2 + (n % 3) * 40, y = 2 + Math.floor(n / 3) * 31;
+      return '<rect x="' + x + '" y="' + y + '" width="36" height="28" rx="2" class="th-g"/>'
+        + [0, 1, 2].map(function (k) {
+          return '<rect x="' + (x + 3) + '" y="' + (y + 4 + k * 8) + '" width="30" height="6" rx="1.5" class="th-t'
+            + ((n + k) % 3 === 0 ? " is-deep" : "") + '"/>';
         }).join("");
     }).join(""),
     "application-landscape": '<rect x="2" y="2" width="56" height="28" rx="2" class="th-g"/>'
@@ -9274,7 +9391,7 @@
    * is classic's, for the moment before it arrives. */
   var TYPE_SWATCH = {
     systems: ["#c7d6ff", "#4338ca"], offered_interfaces: ["#e6ecff", "#6366f1"], products: ["#fbcfe8", "#be185d"],
-    interfaces: ["#a5f3fc", "#0e7490"], data_assets: ["#a7f3d0", "#047857"], tech_services: ["#fed7aa", "#c2410c"], capabilities: ["#ddd6fe", "#6d28d9"],
+    interfaces: ["#a5f3fc", "#0e7490"], data_assets: ["#a7f3d0", "#047857"], business_objects: ["#d1fae5", "#059669"], tech_services: ["#fed7aa", "#c2410c"], capabilities: ["#ddd6fe", "#6d28d9"],
     value_streams: ["#e9d5ff", "#9333ea"], value_stream_stages: ["#f3e8ff", "#a855f7"], org_units: ["#cbd5e1", "#334155"],
     actors: ["#fde68a", "#b45309"], flows: ["#fbcfe8", "#db2777"], controls: ["#fca5a5", "#b91c1c"],
     policies: ["#fecaca", "#dc2626"], frameworks: ["#d9f99d", "#4d7c0f"], processes: ["#bae6fd", "#0369a1"],
@@ -9314,6 +9431,11 @@
     "model.load": "Rows the loader had to drop",
     "library.shape_candidate": "Hand-written products a shape would reproduce",
     "library.unused_part": "Parts no product composes",
+    "capability.name_joins_two": "Capabilities whose names join two things",
+    "capability.maturity_no_basis": "Capabilities rated with nothing said of the evidence",
+    "capability.name_verb": "Capabilities named for an activity, not a business object",
+    "capability.no_business_object": "Domains that manage no business object",
+    "capability.object_twice": "Business objects managed in two places",
   };
 
   // ---- the pictures -------------------------------------------------------
@@ -9865,6 +9987,7 @@
             "Every field of every record, and every row of every relation. This is "
             + "the model, not a rendering of it." }),
         ]),
+        estateExport(),
       ]);
       panel.appendChild(head);
 
@@ -9910,7 +10033,10 @@
         api("/api/table?" + query).then(function (data) {
           state.table = data;
           renderTable(host, data);
-          var rows = (data.rows || []).length, cols = (data.columns || []).length;
+          // A column worked out from relations (a capability's frameworks)
+          // is no field of the record's, and is not counted as one.
+          var rows = (data.rows || []).length;
+          var cols = (data.columns || []).filter(function (c) { return !c.derived; }).length;
           host.insertBefore(el("div", { class: "data-head" }, [
             el("h2", { class: "data-title", text: t.kind === "entity" ? t.plural : t.label }),
             el("span", { class: "kind-tag", text: rows + " " + plural(rows, t.kind === "entity" ? "record" : "row")
@@ -9926,6 +10052,30 @@
         || tables.filter(function (t) { return t.count; })[0];
       if (wanted) loadTable(wanted);
     }).catch(fail);
+  }
+
+  /* The whole estate as a file, beside the tables it holds: the workbook
+   * `terrane export excel` writes, a sheet per type and one for the
+   * relations, or the CSVs `terrane export csv` writes, zipped, which the
+   * Sources page and `terrane import csv` read back. The table's own CSV and
+   * JSON buttons take the one table on screen; this takes all of it. The
+   * read-only copy links the two files the site was built with. */
+  function estateExport() {
+    var slug = (state.overview && state.overview.estateSlug) || "estate";
+    var hosted = !!window.__AAC_STATIC__;
+    var menu = el("details", { class: "acts-menu data-export", id: "dataExport" });
+    function file(format, baked, saved, label, note) {
+      return el("a", { class: "btn small", href: hosted ? "api/export/" + baked : "/api/export/estate?format=" + format,
+        download: saved, onclick: function () { menu.open = false; } }, [label, el("span", { class: "note", text: note })]);
+    }
+    menu.appendChild(el("summary", { class: "btn small" }, [svgIcon("i-download"), el("span", { text: "Export" }),
+      svgIcon("i-chevron-down")]));
+    menu.appendChild(el("div", { class: "acts-list" }, [
+      file("xlsx", "estate.xlsx", slug + ".xlsx", "Excel workbook", "Every type a sheet, the relations on one more"),
+      file("csv", "estate-csv.zip", slug + "-csv.zip", "CSV files",
+        "A file per type and per relation, zipped, as an import reads them back"),
+    ]));
+    return menu;
   }
 
   function renderTable(host, data) {
@@ -10199,9 +10349,9 @@
   //: What each drift category means, for the row that names it.
   var DRIFT_NAMES = {
     ATTR_MISMATCH: "Linked, but a field disagrees",
-    UNLINKED_MATCH: "Matched by name, not yet linked",
+    UNLINKED_MATCH: "Matched, not yet linked",
     CANDIDATE_MATCH: "Probably the same, unconfirmed",
-    AMBIGUOUS: "Several systems share the name",
+    AMBIGUOUS: "Several records share the name",
     LINKED_OK: "Linked and agreeing",
     MODEL_ONLY: "In the model, not in the CMDB",
     CMDB_ONLY: "In the CMDB, not in the model",
@@ -10217,7 +10367,7 @@
     panel.textContent = "";
     panel.classList.remove("is-table");
     panel.appendChild(checksHead("drift",
-      "The model against a ServiceNow CI export, read-only: nothing is written to either. "
+      "The model against ServiceNow CI exports, read-only: nothing is written to either. "
       + "The model stays authoritative while the CMDB is unreliable; the drift is the evidence "
       + "that makes the CMDB better, one reconciled CI at a time."));
     var host = el("div", { class: "chg-body" });
@@ -10228,17 +10378,21 @@
       ? "?export=" + encodeURIComponent(exportPath) : "")).then(function (d) {
       host.textContent = "";
       if (d.error) { host.appendChild(el("p", { class: "brief-hint", text: d.error })); return; }
-      host.appendChild(el("p", { class: "brief-hint mono", text: "CI export: " + d.export + " · " + d.ciRecords + " records" }));
+      host.appendChild(el("p", { class: "brief-hint mono", text: (d.export.indexOf(", ") === -1 ? "CI export: " : "CI exports: ")
+        + d.export + " · " + d.ciRecords + " records" }));
       var totals = el("div", { class: "cov-totals" });
-      [["systems", d.coverage.systems], ["reconciled", d.coverage.linked],
-       ["coverage", d.coverage.percent === null ? "—" : d.coverage.percent + "%"],
-       ["CI records", d.ciRecords]].forEach(function (pair) {
+      // Per kind the exports hold CIs of, its records linked by sys_id; a
+      // kind they hold none of is not reconciled, so not shown.
+      d.coverage.map(function (k) { return [k.label + " linked", k.linked + " of " + k.records]; })
+        .concat([["CI records", d.ciRecords]]).forEach(function (pair) {
         totals.appendChild(el("div", { class: "cov-total" }, [
           el("span", { class: "ct-n", text: String(pair[1]) }),
           el("span", { class: "ct-k", text: pair[0] }),
         ]));
       });
       host.appendChild(totals);
+      // The engine's own words, as the report has them.
+      if (d.setAsideNote) host.appendChild(el("p", { class: "brief-hint", text: d.setAsideNote }));
 
       host.appendChild(el("p", { class: "group-title", text: "Findings" }));
       var list = el("div", { class: "lz-list drift-findings" });
@@ -10256,55 +10410,56 @@
       });
       host.appendChild(list);
 
-      function systemRow(row, text, what, gone) {
+      function recordRow(row, text, what, gone) {
         var name = gone
           ? el("span", { text: text })
           : el("button", { type: "button", text: text, onclick: function () {
-              showPanel(false); showEntity(row.system_id);
+              showPanel(false); showEntity(row.record_id);
             } });
         return el("div", { class: "drift-row" + (gone ? " is-gone" : "") }, [
-          el("span", { class: "dr-sys" }, [name, el("span", { class: "gi-id", text: gone ? (row.cmdb_sys_id || "") : row.system_id })]),
+          el("span", { class: "dr-sys" }, [name, el("span", { class: "gi-id", text: gone ? (row.cmdb_sys_id || "") : row.record_id })]),
           el("span", { class: "dr-what", text: what || "" }),
         ]);
       }
       var byCategory = {};
       d.rows.forEach(function (r) { (byCategory[r.category] = byCategory[r.category] || []).push(r); });
-
-      var mismatches = byCategory.ATTR_MISMATCH || [];
-      if (mismatches.length) {
-        host.appendChild(el("p", { class: "group-title", text: "Attribute mismatches · " + mismatches.length }));
-        host.appendChild(el("p", { class: "brief-hint", text:
-          "Model on the left of the arrow, CMDB on the right; the source of truth per field is what field_sot.yaml says." }));
-        var items = el("div", { class: "drift-rows" });
-        mismatches.forEach(function (r) {
-          items.appendChild(systemRow(r, r.model_name || r.system_id,
-            r.field + ": " + (r.model_value || "—") + " → " + (r.cmdb_value || "—")
-            + " (source of truth: " + (d.fieldSot[r.field] || "model") + ")"));
+      // A group per kind of record within each finding, named for the kind
+      // when the exports held more than one.
+      var several = d.coverage.length > 1;
+      function section(category, words, describe, before) {
+        var rows = byCategory[category] || [];
+        if (rows.length && before) host.appendChild(before);
+        d.coverage.forEach(function (k) {
+          var mine = rows.filter(function (r) { return r.record_type === k.type; });
+          if (!mine.length) return;
+          host.appendChild(el("p", { class: "group-title",
+            text: words + (several ? " · " + k.label : "") + " · " + mine.length }));
+          var items = el("div", { class: "drift-rows" });
+          mine.forEach(function (r) { items.appendChild(describe(r)); });
+          host.appendChild(items);
         });
-        host.appendChild(items);
       }
-      [["UNLINKED_MATCH", "Matched by name, not yet linked"], ["CANDIDATE_MATCH", "Candidates awaiting confirmation"],
+      section("ATTR_MISMATCH", "Attribute mismatches", function (r) {
+        return recordRow(r, r.model_name || r.record_id,
+          r.field + ": " + (r.model_value || "—") + " → " + (r.cmdb_value || "—")
+          + " (source of truth: " + (d.fieldSot[r.field] || "model") + ")");
+      }, el("p", { class: "brief-hint", text:
+        "Model on the left of the arrow, CMDB on the right; the source of truth per field is what field_sot.yaml says." }));
+      [["UNLINKED_MATCH", "Matched, not yet linked"], ["CANDIDATE_MATCH", "Candidates awaiting confirmation"],
        ["AMBIGUOUS", "Ambiguous"], ["MODEL_ONLY", "In the model, not in the CMDB"]].forEach(function (pair) {
-        var rows = byCategory[pair[0]] || [];
-        if (!rows.length) return;
-        host.appendChild(el("p", { class: "group-title", text: pair[1] + " · " + rows.length }));
-        var items = el("div", { class: "drift-rows" });
-        rows.forEach(function (r) {
+        section(pair[0], pair[1], function (r) {
           var note = (r.cmdb_name ? "CMDB: " + r.cmdb_name + (r.cmdb_sys_id ? " (" + r.cmdb_sys_id + ")" : "") : "")
             + (r.confidence ? " · confidence " + r.confidence : "") + (r.note ? " · " + r.note : "");
-          items.appendChild(systemRow(r, r.model_name || r.system_id, note));
+          return recordRow(r, r.model_name || r.record_id, note);
         });
-        host.appendChild(items);
       });
-      var only = byCategory.CMDB_ONLY || [];
-      if (only.length) {
-        host.appendChild(el("p", { class: "group-title", text: "In the CMDB, not in the model · " + only.length }));
-        var cis = el("div", { class: "drift-rows" });
-        only.forEach(function (r) {
-          cis.appendChild(systemRow(r, r.cmdb_name || "(unnamed CI)", r.sys_class_name || "", true));
-        });
-        host.appendChild(cis);
-      }
+      // The class is in cmdb_value: the row had no sys_class_name, so a
+      // CMDB-only CI's class never showed. A note other than the usual one
+      // says why it is here (a CI named as a record linked to another).
+      section("CMDB_ONLY", "In the CMDB, not in the model", function (r) {
+        var why = r.note && r.note !== "In the CMDB, absent from the model." ? " · " + r.note : "";
+        return recordRow(r, r.cmdb_name || "(unnamed CI)", (r.cmdb_value || "") + why, true);
+      });
       host.appendChild(el("p", { class: "brief-hint", text:
         "A high CMDB-only count is expected and is not a defect in the model. The number worth "
         + "tracking is coverage; the number worth escalating is a mismatch on a field the CMDB is "
@@ -10494,21 +10649,39 @@
         });
         var list = el("datalist", { id: "f__terms" });
         var term = el("input", { id: "f__term", type: "text", list: "f__terms", placeholder: "Area > Domain > Term" });
+        var hint = el("p", { class: "brief-hint", text: "Pick one the model already uses, or write a new one." });
+        // The places the model already uses first, then the rest of the
+        // framework's outline, so the first capability placed in a part of
+        // BIAN is picked from BIAN rather than typed from memory.
+        var outlines = {};
         function suggest() {
+          var framework = fw.value;
           list.textContent = "";
           var seen = {};
-          placed.forEach(function (row) {
-            var ref = row.ref || row.value;
-            if (row.framework_id !== fw.value || !ref || seen[ref]) return;
+          function offer(ref) {
+            if (!ref || seen[ref]) return;
             seen[ref] = true;
             list.appendChild(el("option", { value: ref }));
-          });
+          }
+          placed.forEach(function (row) { if (row.framework_id === framework) offer(row.ref || row.value); });
+          var known = outlines[framework];
+          if (known) {
+            known.paths.forEach(offer);
+            hint.textContent = known.outline
+              ? "Pick from " + known.outline + ", the places the model uses first, or write a new one."
+              : "Pick one the model already uses, or write a new one.";
+            return;
+          }
+          api("/api/outline?framework=" + encodeURIComponent(framework)).then(function (got) {
+            outlines[framework] = got;
+            if (fw.value === framework) suggest();
+          }).catch(function () { outlines[framework] = { outline: null, paths: [] }; });
         }
         fw.addEventListener("change", suggest);
         suggest();
         body.appendChild(el("div", { class: "field" }, [el("label", { for: "f__fw", text: "Framework" }), fw]));
         body.appendChild(el("div", { class: "field" }, [el("label", { for: "f__term", text: "Where in it" }), term, list,
-          el("p", { class: "brief-hint", text: "Pick one the model already uses, or write a new one." })]));
+          hint]));
         var firm = null;
         if (isDomain) {
           firm = el("select", { id: "f__firm" });
@@ -10751,12 +10924,46 @@
         input.appendChild(el("option", { value: String(value), text: String(value) + "  (unknown)" }));
       }
       input.value = value == null ? "" : String(value);
+    } else if (field.name === "company_domain" && state.schema && (state.schema.companyDomains || []).length
+               && state.formType === "capabilities") {
+      // The company's own business domains, listed once in model.yaml: a
+      // name picked, not typed, so a remap cannot invent a domain by a slip.
+      // The blank choice says whose it takes.
+      // Said only for the record the inspector read it for: another path
+      // into the form (the canvas, New) has no inherited value to show.
+      var held = state.inheritedNow || {};
+      var had = held.id && held.id === state.formId ? (held.fields || {}).company_domain : null;
+      input = el("select", { id: id, name: field.name });
+      input.appendChild(el("option", { value: "", text: had ? "\u2014 " + had.fromName + "'s: " + had.value
+        : "\u2014 its parent's" }));
+      state.schema.companyDomains.forEach(function (opt) { input.appendChild(el("option", { value: opt, text: opt })); });
+      if (value && state.schema.companyDomains.indexOf(String(value)) === -1) {
+        input.appendChild(el("option", { value: String(value), text: String(value) + "  (not listed)" }));
+      }
+      input.value = value == null ? "" : String(value);
     } else if (field.enum) {
       input = el("select", { id: id, name: field.name });
       input.appendChild(el("option", { value: "", text: "—" }));
       field.enum.forEach(function (opt) { input.appendChild(el("option", { value: opt, text: opt })); });
       input.value = value == null ? "" : String(value);
-    } else if (field.name === "description") {
+    } else if (field.scale) {
+      // A rating: the number is stored, its word is said ("3 Defined"). A
+      // value off the scale stays visible to be corrected, as an unknown
+      // reference does, rather than being dropped by the select.
+      input = el("select", { id: id, name: field.name });
+      input.appendChild(el("option", { value: "", text: "\u2014 not rated" }));
+      field.scale.forEach(function (word, n) {
+        // What the level needs beside it (BA-03 4.1), so a rating is chosen
+        // against the evidence rather than a feeling about the number.
+        var needs = field.evidence && field.evidence[n] ? " \u00b7 " + field.evidence[n] : "";
+        input.appendChild(el("option", { value: String(n), text: n + " " + word + needs }));
+      });
+      var rated = value == null ? "" : String(value);
+      if (rated && (!/^[0-9]$/.test(rated) || +rated >= field.scale.length)) {
+        input.appendChild(el("option", { value: rated, text: rated + "  (off the scale)" }));
+      }
+      input.value = rated;
+    } else if (field.name === "description" || field.name === "maturity_basis") {
       input = el("textarea", { id: id, name: field.name });
       input.value = value == null ? "" : String(value);
     } else {
@@ -10780,6 +10987,10 @@
    * re-expansion. The form offers it; the person decides. */
   function openEntityEditor(type, existingId, record, onSaved, into, home) {
     var spec = state.schema.entities[type];
+    // Which type the form is for, read by a field that lists the estate's
+    // own names; and no inherited value carried over from another record.
+    state.formType = type;
+    state.formId = existingId || "";
     var isNew = !existingId;
     openDrawer(
       isNew ? "New " + spec.label : "Edit " + spec.label,
@@ -10816,12 +11027,37 @@
         ]));
 
         var required = spec.fields.filter(function (f) { return f.required; });
+        // A rating and its evidence get a section of their own above
+        // Optional: folded among nineteen fields, the level sat between the
+        // owner and the parent, and its evidence was another field away.
+        var rated = spec.fields.filter(function (f) { return f.scale; });
+        var paired = rated.map(function (f) { return f.basis; }).filter(Boolean);
         var optional = spec.fields.filter(function (f) {
-          return !f.required && f.name !== "archetype" && f.name !== "archetype_instance";
+          return !f.required && f.name !== "archetype" && f.name !== "archetype_instance"
+            && !f.scale && paired.indexOf(f.name) === -1;
         });
 
         body.appendChild(el("p", { class: "group-title", text: "Required" }));
         required.forEach(function (f) { body.appendChild(fieldRow(f, record && record[f.name])); });
+
+        rated.forEach(function (f) {
+          var word = f.name.replace(/_level$/, "");
+          body.appendChild(el("p", { class: "group-title rated-title" }, [
+            el("span", { text: word.charAt(0).toUpperCase() + word.slice(1) }),
+            el("span", { class: "rated-rule", text: "Rated by its owner, on evidence" }),
+          ]));
+          var level = fieldRow(f, record && record[f.name]);
+          level.querySelector("label").firstChild.textContent = "Level";
+          body.appendChild(level);
+          var basisSpec = spec.fields.filter(function (b) { return b.name === f.basis; })[0];
+          if (basisSpec) {
+            var rests = fieldRow(basisSpec, record && record[basisSpec.name]);
+            rests.querySelector("label").firstChild.textContent = "What it rests on";
+            body.appendChild(rests);
+          }
+          body.appendChild(el("p", { class: "brief-hint rated-hint", text:
+            "Leave it unrated rather than guess. A level with nothing here is a warning in Checks." }));
+        });
 
         var more = el("details", { class: "fields" }, [
           el("summary", { text: "Everything else (" + optional.length + ")" }),
@@ -12592,6 +12828,22 @@
       keys.appendChild(el("span", { text: k[1] }));
     });
     g.appendChild(keys);
+
+    // How the model is built, in brief: the owner asked why every
+    // capability said Business and none showed a framework (2026-11-25).
+    g.appendChild(el("h2", { class: "guide-h", text: "How the model is built" }));
+    [
+      "The model is records and relations. A record is one thing, a capability, a system or a control, and "
+      + "its fields are facts about it alone. A relation is a fact about two things: a system realizes a "
+      + "capability, a capability is placed in a framework. Each relation has a table of its own on the Model "
+      + "page, and a capability's frameworks are written out beside its name in the capabilities table.",
+      "A capability says what it is about in three ways: its TOGAF layer, Business for every capability, since "
+      + "a capability map is business architecture; its architecture domain, Technology, Data or Business, by "
+      + "its subject; and the company domain the organization groups it under.",
+      "There is one capability map, and each part of it answers to the framework that governs that part: BIAN "
+      + "for the banking core, ITIL for technology, the CRI Profile for security, DMBOK for data and APQC for "
+      + "the enterprise functions. The method's AAC-18 explains the whole model and why it is built this way.",
+    ].forEach(function (text) { g.appendChild(el("p", { class: "guide-p", text: text })); });
 
     g.appendChild(el("h2", { class: "guide-h", text: "Where the data comes from" }));
     g.appendChild(el("p", { class: "guide-p", text:
@@ -14387,7 +14639,7 @@
             ? [el("span", { class: "nd-n", text: (f.asked - f.lacking) + " of " + f.asked + " carry it" })]
             : [needBar(n), el("span", { class: "nd-n is-short", text: f.lacking + " of " + f.asked + " have none" })];
           return row(needWord(n), "on " + typeWord(f.type, true), count, readBy(f.views),
-            readOnly ? null : el("button", { class: "btn small", type: "button", text: f.kind === "tag" ? "Tag some" : "Set on many",
+            readOnly || f.settable === false ? null : el("button", { class: "btn small", type: "button", text: f.kind === "tag" ? "Tag some" : "Set on many",
               onclick: function () { openSetMany({ type: f.type, field: f.field }); } }));
         }));
       }
@@ -15176,7 +15428,9 @@
       if (s.simple) act("Mapping", "i-columns", function () { editSource(s); }, !readOnly);
     } else {
       act("Compare again", "i-refresh", function () { renderSettings(); });
-      act("Open in Checks", "i-list-checks", function () { openDrift(s.export); });
+      // The hosted copy baked the default exports, which for the sample are
+      // this folder's; asked for the folder, it has nothing to serve.
+      act("Open in Checks", "i-list-checks", function () { openDrift(readOnly ? "" : s.export); });
     }
     return el("div", { class: "src-row" }, [
       el("span", { class: "src-icon" }, [svgIcon(brings ? "i-file-sheet" : "i-compare")]),
@@ -15229,7 +15483,9 @@
     state.src = {
       answer: answer, step: "columns", kept: kept || null,
       choice: {
-        kind: sug.kind, columns: columns, code: sug.code || null,
+        // The tool a kept mapping's codes are from, so editing it keeps the
+        // name a person may have corrected in the file.
+        kind: sug.kind, columns: columns, code: sug.code || null, source: sug.source || null,
         prefix: sug.prefix || (answer.kinds[sug.kind] || {}).prefix,
         values: JSON.parse(JSON.stringify(sug.values || {})), defaults: JSON.parse(JSON.stringify(sug.defaults || {})),
         unitsFrom: sug.unitsFrom || null,

@@ -10,28 +10,28 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_LEND_07, "Ancillary Product & Dealer Reserve Administration", "Administer the dealer's reserve on each loan and the protection products sold with it, including refunds when a loan ends early.", $tags="capabilities")
-  ' aac CAP_LEND_07: company_domain="Lending"
-  System(CAP_LEND_06_02, "Collateral Remarketing & Deficiency Recovery", "Sell recovered collateral, and collect, place or sell the deficiency balance.", $tags="capabilities")
-  ' aac CAP_LEND_06_02: company_domain="Lending"
-  System(CAP_LEND_04, "Collateral, Title & Lien Management", "Perfect and track liens and titles on financed assets across state regimes; release on payoff.", $tags="capabilities")
-  ' aac CAP_LEND_04: company_domain="Lending"
+  System(CAP_LEND_04, "Collateral Management", "Perfect and track liens and titles on financed assets across state regimes; release on payoff.", $tags="capabilities")
+  ' aac CAP_LEND_04: company_domain=""
+  System(CAP_LEND_06_02, "Collateral Remarketing", "Sell recovered collateral, and collect, place or sell the deficiency balance.", $tags="capabilities")
+  ' aac CAP_LEND_06_02: company_domain=""
+  System(CAP_LEND_06_01, "Collateral Repossession", "Recover collateral through licensed agents and give the notices state law requires before sale.", $tags="capabilities")
+  ' aac CAP_LEND_06_01: company_domain=""
+  System(CAP_LEND_07, "Dealer Reserve Administration", "Administer the dealer's reserve on each loan and the protection products sold with it, including refunds when a loan ends early.", $tags="capabilities")
+  ' aac CAP_LEND_07: company_domain=""
   System(CAP_LEND_05, "Installment Loan Servicing", "Bill, post, and service fixed-term installment loans: payments, payoffs, extensions, and customer contact.", $tags="capabilities")
-  ' aac CAP_LEND_05: company_domain="Lending"
-  System(CAP_LEND_04_01, "Lien Perfection & Title Custody", "Record the lien with the titling state and hold the title, through an outsourced title servicer.", $tags="capabilities")
-  ' aac CAP_LEND_04_01: company_domain="Lending"
-  System(CAP_LEND_03, "Loan Boarding & Dealer Funding", "Board approved loans, verify stipulations and documentation, and fund the dealer.", $tags="capabilities")
-  ' aac CAP_LEND_03: company_domain="Lending"
+  ' aac CAP_LEND_05: company_domain=""
+  System(CAP_LEND_04_01, "Lien Perfection", "Record the lien with the titling state and hold the title, through an outsourced title servicer.", $tags="capabilities")
+  ' aac CAP_LEND_04_01: company_domain=""
+  System(CAP_LEND_04_02, "Lien Release", "Quote and apply payoffs, and release the lien within each state's deadline.", $tags="capabilities")
+  ' aac CAP_LEND_04_02: company_domain=""
+  System(CAP_LEND_03, "Loan Boarding", "Board approved loans, verify stipulations and documentation, and fund the dealer.", $tags="capabilities")
+  ' aac CAP_LEND_03: company_domain=""
   System(CAP_COLL_02, "Outbound Contact Operations", "Execute dialer, digital, and letter treatment.", $tags="capabilities")
-  ' aac CAP_COLL_02: company_domain="Collections"
+  ' aac CAP_COLL_02: company_domain=""
   System(CAP_COLL_02_01, "Owned-Portfolio Collections Contact", "Contact delinquent borrowers on the bank's own card and loan portfolios.", $tags="capabilities")
-  ' aac CAP_COLL_02_01: company_domain="Collections"
-  System(CAP_LEND_04_02, "Payoff & Lien Release", "Quote and apply payoffs, and release the lien within each state's deadline.", $tags="capabilities")
-  ' aac CAP_LEND_04_02: company_domain="Lending"
-  System(CAP_LEND_06, "Repossession & Asset Remarketing", "Recover, recondition, and remarket collateral on defaulted loans; manage deficiency balances.", $tags="capabilities")
-  ' aac CAP_LEND_06: company_domain="Lending"
-  System(CAP_LEND_06_01, "Repossession & Redemption Notices", "Recover collateral through licensed agents and give the notices state law requires before sale.", $tags="capabilities")
-  ' aac CAP_LEND_06_01: company_domain="Lending"
+  ' aac CAP_COLL_02_01: company_domain=""
+  System(CAP_LEND_06, "Repossession Management", "Recover, recondition, and remarket collateral on defaulted loans; manage deficiency balances.", $tags="capabilities")
+  ' aac CAP_LEND_06: company_domain=""
 }
 Boundary(b_Process, "Process") {
   System(P_LENDING_012, "Assign repossession and send required notices", "Assign a licensed repossession agent, confirm the recovery and the personal property found inside, and send the notices of redemption rights and intended sale each state requires. A repossession done or noticed outside state law voids the deficiency and invites a claim, so the notice timeline is controlled state by state.", $tags="processes")
@@ -57,7 +57,7 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System(SYS_LOAN_SVC, "Installment loan servicing platform", "System of record for installment loans: boarding, billing, payment posting, payoff quotes, deferrals and ancillary product refunds.", $tags="systems")
-  ' aac SYS_LOAN_SVC: company_domain=""
+  ' aac SYS_LOAN_SVC: company_domain="Lending"
 }
 
 Rel(P_LENDING_006, SYS_LOAN_SVC, "Primary")

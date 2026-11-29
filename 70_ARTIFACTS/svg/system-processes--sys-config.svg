@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="495.7" viewBox="0 0 1100 495.7" font-family="Geist, system-ui, sans-serif" data-layout="elk">
+<title>Patch and hardening management — Processes and Capabilities</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g class="head"><text x="28" y="52" font-size="24" font-weight="600" fill="#101828">Patch and hardening management — Processes and Capabilities</text>
+<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   5 nodes · 4 edges</text>
+<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One system, every process that uses it and in what role, and the capabilities those processes support. This shows the business impact of changing the system. A</text>
+<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">long list against a low criticality rating is worth a second look.</text>
+<line x1="28" y1="112" x2="1072" y2="112" stroke="#d2dae5" stroke-width="1"/></g>
+<g class="drawing" transform="translate(177.72 99.2)">
+<g class="boundary" data-id="grp::Capability">
+<rect x="271.43" y="98.3" width="197.13" height="143.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="313.43" y="115.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Capability</text>
+</g>
+<g class="boundary" data-id="grp::Process">
+<rect x="9.87" y="61.26" width="212.27" height="207.44" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="42.72" y="78.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Process</text>
+</g>
+<g class="boundary" data-id="grp::System">
+<rect x="513.3" y="24.3" width="221.4" height="103.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="543.1" y="41.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
+</g>
+<g class="edge" data-id="e0::P-INFOSEC-015::SYS-CONFIG">
+<title>Primary</title>
+<path d="M196 109.67 L224.94 110 A10 10 0 0 0 225.06 110 L233 110 A8 8 0 0 0 241 102 L241 77.01 A10 10 0 0 1 251.01 67.01 L509.99 67.33 A10 10 0 0 0 510.01 67.33 L535.48 67.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M539 67.33 L529.43 72.12 L529.43 62.55 Z" fill="#7b8798"/>
+</g>
+<g class="edge-label" data-edge="e0::P-INFOSEC-015::SYS-CONFIG">
+<rect x="346.32" y="44.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
+<text x="367.5" y="56.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
+</g>
+<g class="edge" data-id="e1::P-TECH-006::SYS-CONFIG">
+<title>Primary</title>
+<path d="M196 220.33 L224.94 220 A10 10 0 0 1 225.06 220 L233 220 A8 8 0 0 1 241 228 L241 248 A10 10 0 0 0 251 258 L472 258 A10 10 0 0 0 482 248 L482 94.88 A10 10 0 0 1 491.88 84.88 L509.94 84.67 A10 10 0 0 1 510.06 84.67 L535.48 84.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M539 84.67 L529.43 89.45 L529.43 79.88 Z" fill="#7b8798"/>
+</g>
+<g class="edge-label" data-edge="e1::P-TECH-006::SYS-CONFIG">
+<rect x="346.32" y="264.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
+<text x="367.5" y="276.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
+</g>
+<g class="edge" data-id="e2::P-INFOSEC-015::CAP-SEC-08">
+<title>supports</title>
+<path d="M196 132.33 L224.94 132 A10 10 0 0 1 225.06 132 L236 132 A5 5 0 0 1 241 137 L241 137 A5 5 0 0 0 246 142 L269 142 L294.48 142" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M298 142 L288.43 146.78 L288.43 137.22 Z" fill="#7b8798"/>
+</g>
+<g class="edge" data-id="e3::P-TECH-006::CAP-SEC-03-02">
+<title>supports</title>
+<path d="M196 197.67 L224.94 198 A10 10 0 0 0 225.06 198 L269 198 L294.48 198" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M298 198 L288.43 202.78 L288.43 193.22 Z" fill="#7b8798"/>
+</g>
+<g class="node" data-id="CAP-SEC-03-02" data-type="capabilities">
+<title>Patch Management</title>
+<path d="M334 180 L298 198 L334 216 L406 216 L442 198 L406 180 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="370" y="202.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Patch Management</text>
+</g>
+<g class="node" data-id="CAP-SEC-08" data-type="capabilities">
+<title>Platform Security</title>
+<path d="M334 124 L298 142 L334 160 L406 160 L442 142 L406 124 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="370" y="146.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Platform Security</text>
+</g>
+<g class="node" data-id="P-INFOSEC-015" data-type="processes">
+<title>Check configurations against hardening baselines and fix drift</title>
+<path d="M116 87 L36 112.97 L66.56 155 L165.44 155 L196 112.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="116" y="113.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Check configurations</text>
+<text x="116" y="125.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">against hardening</text>
+<text x="116" y="137.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">baselines and fix drift</text>
+</g>
+<g class="node" data-id="P-TECH-006" data-type="processes">
+<title>Deploy security patches within severity service levels</title>
+<path d="M116 175 L36 200.97 L66.56 243 L165.44 243 L196 200.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="116" y="201.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Deploy security</text>
+<text x="116" y="213.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">patches within</text>
+<text x="116" y="225.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">severity service levels</text>
+</g>
+<g class="node" data-id="SYS-CONFIG" data-type="systems">
+<title>Patch and hardening management</title>
+<rect x="539" y="50" width="170" height="52" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
+<text x="620" y="74.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Patch and hardening</text>
+<text x="620" y="86.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">management</text>
+<svg x="691" y="55" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
+</g>
+</g>
+<g class="foot"><line x1="28" y1="393.7" x2="1072" y2="393.7" stroke="#d2dae5" stroke-width="1"/>
+<text x="28" y="417.7" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">TYPE</text>
+<g transform="translate(67.2 406.7)" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"><path d="M5 1h10l4 6-4 6H5L1 7z"/></g>
+<text x="93.2" y="417.7" font-size="12" font-weight="400" fill="#343d50">capability · 2</text>
+<g transform="translate(180.32 406.7)" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"><path d="M10 1l9 5.5-3.5 6.5h-11L1 6.5z"/></g>
+<text x="206.32" y="417.7" font-size="12" font-weight="400" fill="#343d50">process · 2</text>
+<g transform="translate(283.41 406.7)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
+<text x="309.41" y="417.7" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
+<text x="28" y="439.7" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">LINES</text>
+<g transform="translate(73.5 428.7)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="99.5" y="439.7" font-size="12" font-weight="400" fill="#343d50">supports</text>
+<g transform="translate(166.02 428.7)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="192.02" y="439.7" font-size="12" font-weight="400" fill="#343d50">uses</text>
+<text x="28" y="473.7" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-processes--sys-config · edit the model, not the picture</text></g>
+</svg>

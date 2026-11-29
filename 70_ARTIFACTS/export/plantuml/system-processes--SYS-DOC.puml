@@ -10,100 +10,108 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_SERV_02, "Account Maintenance & Servicing Requests", "Execute cardholder-requested account changes.", $tags="capabilities")
+  System(CAP_SERV_11, "Account Closure", "Close an account and settle its final balance, rewards and notices.", $tags="capabilities")
+  ' aac CAP_SERV_11: company_domain="Servicing"
+  System(CAP_COLL_06, "Account Legal Status Management", "Handle accounts under legal protection or in estate.", $tags="capabilities")
+  ' aac CAP_COLL_06: company_domain=""
+  System(CAP_SERV_02, "Account Maintenance", "Execute cardholder-requested account changes.", $tags="capabilities")
   ' aac CAP_SERV_02: company_domain="Servicing"
-  System(CAP_MERCH_05, "Acquiring Chargeback Processing", "Work chargebacks from the acquiring side: represent on behalf of merchants and pass losses to the right party.", $tags="capabilities")
-  ' aac CAP_MERCH_05: company_domain="Merchant Services"
-  System(CAP_ORIG_05, "Adverse Action & Notice Generation", "Produce compliant decline and counter-offer notices.", $tags="capabilities")
-  ' aac CAP_ORIG_05: company_domain="Originations"
+  System(CAP_ORIG_05, "Adverse Action Notification", "Produce compliant decline and counter-offer notices.", $tags="capabilities")
+  ' aac CAP_ORIG_05: company_domain=""
   System(CAP_COLL_06_01, "Bankruptcy Processing", "Stop collection on notice of bankruptcy, file claims, and follow the case to discharge or dismissal.", $tags="capabilities")
-  ' aac CAP_COLL_06_01: company_domain="Collections"
-  System(CAP_COLL_06, "Bankruptcy, Deceased & Legal Account Handling", "Handle accounts under legal protection or in estate.", $tags="capabilities")
-  ' aac CAP_COLL_06: company_domain="Collections"
-  System(CAP_TPS_05, "Client Audit & Oversight Support", "Support client and client-regulator oversight activity.", $tags="capabilities")
-  ' aac CAP_TPS_05: company_domain="Cross-Functional Services"
-  System(CAP_PART_05, "Co-Brand & Program Partner Management", "Manage co-brand and program partner economics and obligations.", $tags="capabilities")
-  ' aac CAP_PART_05: company_domain="Cross-Functional Services"
+  ' aac CAP_COLL_06_01: company_domain=""
+  System(CAP_PART_02, "Card Network Relationship", "Manage network membership, rules, and mandate adoption.", $tags="capabilities")
+  ' aac CAP_PART_02: company_domain=""
+  System(CAP_TPS_05, "Client Oversight Support", "Support client and client-regulator oversight activity.", $tags="capabilities")
+  ' aac CAP_TPS_05: company_domain=""
+  System(CAP_PART_05, "Co-Brand Partner Management", "Manage co-brand and program partner economics and obligations.", $tags="capabilities")
+  ' aac CAP_PART_05: company_domain=""
+  System(CAP_LEND_06_01, "Collateral Repossession", "Recover collateral through licensed agents and give the notices state law requires before sale.", $tags="capabilities")
+  ' aac CAP_LEND_06_01: company_domain=""
+  System(CAP_COLL_06_03, "Collection Litigation", "Sue on selected accounts through outside counsel, and manage judgments.", $tags="capabilities")
+  ' aac CAP_COLL_06_03: company_domain=""
   System(CAP_COLL_07, "Collections Compliance Oversight", "Assure conformance with debt collection, contact, and state-law requirements.", $tags="capabilities")
-  ' aac CAP_COLL_07: company_domain="Collections"
-  System(CAP_SERV_04, "Correspondence & Notification Management", "Generate and deliver required and elective communications.", $tags="capabilities")
-  ' aac CAP_SERV_04: company_domain="Servicing"
-  System(CAP_CRED_03, "Credit Line Assignment & Management", "Set initial lines and manage increases, decreases, and reallocation.", $tags="capabilities")
-  ' aac CAP_CRED_03: company_domain="Originations"
-  System(CAP_CRED_03_02, "Credit Line Decrease & Account Action", "Decrease lines and restrict accounts on risk, with the adverse action notices that requires.", $tags="capabilities")
-  ' aac CAP_CRED_03_02: company_domain="Originations"
-  System(CAP_LEND_01, "Dealer Network & Program Management", "Recruit, contract, monitor, and manage the dealer network that originates recreation loans, including program terms and dealer performance.", $tags="capabilities")
-  ' aac CAP_LEND_01: company_domain="Lending"
+  ' aac CAP_COLL_07: company_domain=""
+  System(CAP_SERV_04, "Correspondence Management", "Generate and deliver required and elective communications.", $tags="capabilities")
+  ' aac CAP_SERV_04: company_domain=""
+  System(CAP_CRED_03_02, "Credit Line Decrease", "Decrease lines and restrict accounts on risk, with the adverse action notices that requires.", $tags="capabilities")
+  ' aac CAP_CRED_03_02: company_domain=""
+  System(CAP_CRED_03, "Credit Line Management", "Set initial lines and manage increases, decreases, and reallocation.", $tags="capabilities")
+  ' aac CAP_CRED_03: company_domain=""
+  System(CAP_LEND_01, "Dealer Program Management", "Recruit, contract, monitor, and manage the dealer network that originates recreation loans, including program terms and dealer performance.", $tags="capabilities")
+  ' aac CAP_LEND_01: company_domain=""
+  System(CAP_COLL_03, "Debt Resolution Management", "Negotiate and administer arrangements and settlements.", $tags="capabilities")
+  ' aac CAP_COLL_03: company_domain=""
   System(CAP_COLL_06_02, "Deceased Account Handling", "Close the accounts of deceased borrowers and work with the estate.", $tags="capabilities")
-  ' aac CAP_COLL_06_02: company_domain="Collections"
-  System(CAP_DEP_05, "Deposit Compliance & Insurance Administration", "FDIC insurance administration, interest reporting, escheatment, and deposit-side regulatory obligations.", $tags="capabilities")
-  ' aac CAP_DEP_05: company_domain="Deposits"
+  ' aac CAP_COLL_06_02: company_domain=""
+  System(CAP_DEP_04, "Deposit Account Servicing", "Accrue and pay interest, process maturities and renewals, and handle early withdrawal within terms.", $tags="capabilities")
+  ' aac CAP_DEP_04: company_domain=""
+  System(CAP_DEP_05, "Deposit Insurance Administration", "FDIC insurance administration, interest reporting, escheatment, and deposit-side regulatory obligations.", $tags="capabilities")
+  ' aac CAP_DEP_05: company_domain=""
+  System(CAP_DEP_04_01, "Deposit Interest Accrual", "Accrue and pay interest, and produce year-end tax reporting.", $tags="capabilities")
+  ' aac CAP_DEP_04_01: company_domain=""
+  System(CAP_DEP_04_02, "Deposit Maturity Management", "Notify ahead of maturity, renew or pay out, and apply early withdrawal penalties.", $tags="capabilities")
+  ' aac CAP_DEP_04_02: company_domain=""
   System(CAP_DEP_01, "Deposit Product Management", "Define and price CD and savings products: terms, rates, disclosures, and the rate sheet cadence.", $tags="capabilities")
-  ' aac CAP_DEP_01: company_domain="Deposits"
-  System(CAP_DEP_04, "Deposit Servicing, Interest & Maturities", "Accrue and pay interest, process maturities and renewals, and handle early withdrawal within terms.", $tags="capabilities")
-  ' aac CAP_DEP_04: company_domain="Deposits"
-  System(CAP_FRAUD_03, "Dispute Intake & Provisional Credit", "Take dispute claims and apply provisional credit within regulatory timers.", $tags="capabilities")
+  ' aac CAP_DEP_01: company_domain=""
+  System(CAP_FRAUD_03, "Dispute Intake", "Take dispute claims and apply provisional credit within regulatory timers.", $tags="capabilities")
   ' aac CAP_FRAUD_03: company_domain="Servicing"
-  System(CAP_STRAT_04, "Enterprise Architecture & Change Portfolio", "Govern the shape of the estate and the pipeline of change.", $tags="capabilities")
-  ' aac CAP_STRAT_04: company_domain="Cross-Functional Services"
-  System(CAP_RGOV_07, "Financial Crimes & BSA/AML Compliance", "Operate the KYC/CIP program, transaction monitoring, sanctions screening, and regulatory filing.", $tags="capabilities")
-  ' aac CAP_RGOV_07: company_domain="Cross-Functional Services"
-  System(CAP_DEP_04_01, "Interest Accrual & Tax Reporting", "Accrue and pay interest, and produce year-end tax reporting.", $tags="capabilities")
-  ' aac CAP_DEP_04_01: company_domain="Deposits"
-  System(CAP_RGOV_05, "Internal Audit & Examination Management", "Coordinate internal audits and regulatory examinations.", $tags="capabilities")
-  ' aac CAP_RGOV_05: company_domain="Cross-Functional Services"
-  System(CAP_MERCH_01, "ISO & Agent Program Management", "Recruit, contract, and oversee ISOs and agents who bring merchant volume; manage program economics and liability.", $tags="capabilities")
-  ' aac CAP_MERCH_01: company_domain="Merchant Services"
-  System(CAP_PART_01, "Issuing Bank & Sponsor Relationship", "Manage the issuing bank relationship and its obligations.", $tags="capabilities")
-  ' aac CAP_PART_01: company_domain="Cross-Functional Services"
-  System(CAP_COLL_06_03, "Legal Placement & Litigation", "Sue on selected accounts through outside counsel, and manage judgments.", $tags="capabilities")
-  ' aac CAP_COLL_06_03: company_domain="Collections"
-  System(CAP_LEND_03, "Loan Boarding & Dealer Funding", "Board approved loans, verify stipulations and documentation, and fund the dealer.", $tags="capabilities")
-  ' aac CAP_LEND_03: company_domain="Lending"
-  System(CAP_ACQ_04, "Marketing Compliance & Disclosure Review", "Review creative and offers for regulatory adequacy before release.", $tags="capabilities")
-  ' aac CAP_ACQ_04: company_domain="MarTech"
-  System(CAP_DEP_04_02, "Maturity, Renewal & Early Withdrawal", "Notify ahead of maturity, renew or pay out, and apply early withdrawal penalties.", $tags="capabilities")
-  ' aac CAP_DEP_04_02: company_domain="Deposits"
+  System(CAP_STRAT_04, "Enterprise Architecture Management", "Govern the shape of the estate and the pipeline of change.", $tags="capabilities")
+  ' aac CAP_STRAT_04: company_domain=""
+  System(CAP_RGOV_07, "Financial Crime Compliance", "Operate the KYC/CIP program, transaction monitoring, sanctions screening, and regulatory filing.", $tags="capabilities")
+  ' aac CAP_RGOV_07: company_domain=""
+  System(CAP_RGOV_10, "Internal Audit", "Independently test the enterprise's controls and governance, and report to the audit committee.", $tags="capabilities")
+  ' aac CAP_RGOV_10: company_domain=""
+  System(CAP_MERCH_01, "ISO Program Management", "Recruit, contract, and oversee ISOs and agents who bring merchant volume; manage program economics and liability.", $tags="capabilities")
+  ' aac CAP_MERCH_01: company_domain=""
+  System(CAP_CORP_03, "Legal Counsel", "Provide legal advice and contracting support.", $tags="capabilities")
+  ' aac CAP_CORP_03: company_domain="Cross-Functional Services"
+  System(CAP_LEGAL_01, "Litigation Management", "Defend and bring the lawsuits and arbitrations the enterprise is party to, through counsel, and hold the legal reserves.", $tags="capabilities")
+  ' aac CAP_LEGAL_01: company_domain=""
+  System(CAP_LEND_03, "Loan Boarding", "Board approved loans, verify stipulations and documentation, and fund the dealer.", $tags="capabilities")
+  ' aac CAP_LEND_03: company_domain=""
+  System(CAP_ACQ_04, "Marketing Material Review", "Review creative and offers for regulatory adequacy before release.", $tags="capabilities")
+  ' aac CAP_ACQ_04: company_domain=""
+  System(CAP_MERCH_05, "Merchant Chargeback Processing", "Work chargebacks from the acquiring side: represent on behalf of merchants and pass losses to the right party.", $tags="capabilities")
+  ' aac CAP_MERCH_05: company_domain=""
   System(CAP_MERCH_02_01, "Merchant Credit Underwriting", "Assess a merchant's credit and chargeback exposure, and set its limits and reserve terms.", $tags="capabilities")
-  ' aac CAP_MERCH_02_01: company_domain="Merchant Services"
-  System(CAP_MERCH_02, "Merchant Underwriting & Risk Vetting", "Underwrite merchants against credit and brand risk appetite — the specialty-vertical appetite is the differentiator.", $tags="capabilities")
-  ' aac CAP_MERCH_02: company_domain="Merchant Services"
-  System(CAP_PART_02, "Network & Scheme Relationship", "Manage network membership, rules, and mandate adoption.", $tags="capabilities")
-  ' aac CAP_PART_02: company_domain="Cross-Functional Services"
-  System(CAP_PART_05_01, "Partner Agreement & Program Governance", "Negotiate co-brand and affinity agreements, and govern the partner's obligations.", $tags="capabilities")
-  ' aac CAP_PART_05_01: company_domain="Cross-Functional Services"
-  System(CAP_COLL_03, "Payment Arrangement & Settlement Offers", "Negotiate and administer arrangements and settlements.", $tags="capabilities")
-  ' aac CAP_COLL_03: company_domain="Collections"
-  System(CAP_TPS_02, "Portfolio Conversion & Deconversion", "Convert client portfolios onto and off the servicing platform.", $tags="capabilities")
-  ' aac CAP_TPS_02: company_domain="Cross-Functional Services"
-  System(CAP_PROD_05, "Product Lifecycle & Retirement", "Launch, amend, sunset, and migrate products through their lifecycle.", $tags="capabilities")
-  ' aac CAP_PROD_05: company_domain="Products"
-  System(CAP_DATA_07, "Records Retention & Disposition", "Retain and dispose of records to the retention schedule.", $tags="capabilities")
-  ' aac CAP_DATA_07: company_domain="Cross-Functional Services"
-  System(CAP_LEND_06, "Repossession & Asset Remarketing", "Recover, recondition, and remarket collateral on defaulted loans; manage deficiency balances.", $tags="capabilities")
-  ' aac CAP_LEND_06: company_domain="Lending"
-  System(CAP_LEND_06_01, "Repossession & Redemption Notices", "Recover collateral through licensed agents and give the notices state law requires before sale.", $tags="capabilities")
-  ' aac CAP_LEND_06_01: company_domain="Lending"
-  System(CAP_SERV_09, "Retention, Product Change & Account Closure", "Keep customers who ask to leave, move accounts between products, and close accounts with balances, rewards and notices settled.", $tags="capabilities")
-  ' aac CAP_SERV_09: company_domain="Servicing"
+  ' aac CAP_MERCH_02_01: company_domain=""
+  System(CAP_MERCH_02, "Merchant Underwriting", "Underwrite merchants against credit and brand risk appetite — the specialty-vertical appetite is the differentiator.", $tags="capabilities")
+  ' aac CAP_MERCH_02: company_domain=""
+  System(CAP_PART_05_01, "Partner Agreement Management", "Negotiate co-brand and affinity agreements, and govern the partner's obligations.", $tags="capabilities")
+  ' aac CAP_PART_05_01: company_domain=""
+  System(CAP_RGOV_11, "Policy Management", "Author, approve, version and attest the enterprise's policies.", $tags="capabilities")
+  ' aac CAP_RGOV_11: company_domain=""
+  System(CAP_TPS_02, "Portfolio Conversion", "Convert client portfolios onto and off the servicing platform.", $tags="capabilities")
+  ' aac CAP_TPS_02: company_domain=""
+  System(CAP_PROD_05, "Product Lifecycle Management", "Launch, amend, sunset, and migrate products through their lifecycle.", $tags="capabilities")
+  ' aac CAP_PROD_05: company_domain=""
+  System(CAP_PROD_03, "Product Terms Management", "Author, version, and control cardholder agreements and disclosures.", $tags="capabilities")
+  ' aac CAP_PROD_03: company_domain=""
+  System(CAP_DATA_07, "Records Management", "Retain and dispose of records to the retention schedule.", $tags="capabilities")
+  ' aac CAP_DATA_07: company_domain=""
+  System(CAP_RGOV_05, "Regulatory Examination Management", "Coordinate regulatory examinations and the responses to what they find.", $tags="capabilities")
+  ' aac CAP_RGOV_05: company_domain=""
+  System(CAP_LEND_06, "Repossession Management", "Recover, recondition, and remarket collateral on defaulted loans; manage deficiency balances.", $tags="capabilities")
+  ' aac CAP_LEND_06: company_domain=""
   System(CAP_SERV_02_03, "Secured Card Collateral Administration", "Hold, adjust and return the deposits that secure secured cards.", $tags="capabilities")
-  ' aac CAP_SERV_02_03: company_domain="Servicing"
+  ' aac CAP_SERV_02_03: company_domain=""
   System(CAP_SERV_02_02, "Servicemember Protections", "Identify covered borrowers, and apply the rate, fee and collection protections they are owed.", $tags="capabilities")
-  ' aac CAP_SERV_02_02: company_domain="Servicing"
-  System(CAP_PART_03, "Servicing Client Origination & Contracting", "Win and contract third-party servicing engagements.", $tags="capabilities")
-  ' aac CAP_PART_03: company_domain="Cross-Functional Services"
-  System(CAP_SERV_06, "Servicing Knowledge & Agent Enablement", "Equip agents with current, compliant guidance.", $tags="capabilities")
-  ' aac CAP_SERV_06: company_domain="Servicing"
+  ' aac CAP_SERV_02_02: company_domain=""
+  System(CAP_PART_03, "Servicing Client Contracting", "Win and contract third-party servicing engagements.", $tags="capabilities")
+  ' aac CAP_PART_03: company_domain=""
+  System(CAP_SERV_06, "Servicing Knowledge Management", "Equip agents with current, compliant guidance.", $tags="capabilities")
+  ' aac CAP_SERV_06: company_domain=""
   System(CAP_COLL_03_02, "Settlement Offers", "Structure and execute settlements within the approved matrix.", $tags="capabilities")
-  ' aac CAP_COLL_03_02: company_domain="Collections"
-  System(CAP_TECH_01, "Solution Delivery & Engineering", "Build and change software.", $tags="capabilities")
-  ' aac CAP_TECH_01: company_domain="Technology"
-  System(CAP_BILL_03, "Statement Delivery & Archive", "Deliver statements by print and electronic channels, and retain and retrieve them.", $tags="capabilities")
-  ' aac CAP_BILL_03: company_domain="Servicing"
-  System(CAP_PROD_03, "Terms & Disclosure Management", "Author, version, and control cardholder agreements and disclosures.", $tags="capabilities")
-  ' aac CAP_PROD_03: company_domain="Products"
-  System(CAP_RGOV_07_02, "Transaction Monitoring & Suspicious Activity Reporting", "Monitor activity for suspicious patterns, investigate alerts, and file reports.", $tags="capabilities")
-  ' aac CAP_RGOV_07_02: company_domain="Cross-Functional Services"
+  ' aac CAP_COLL_03_02: company_domain=""
+  System(CAP_TECH_01, "Solution Delivery", "Build and change software.", $tags="capabilities")
+  ' aac CAP_TECH_01: company_domain=""
+  System(CAP_PART_01, "Sponsor Bank Relationship", "Manage the sponsor bank relationship that issues the cards, and its obligations.", $tags="capabilities")
+  ' aac CAP_PART_01: company_domain=""
+  System(CAP_BILL_03, "Statement Delivery", "Deliver statements by print and electronic channels, and retain and retrieve them.", $tags="capabilities")
+  ' aac CAP_BILL_03: company_domain=""
+  System(CAP_RGOV_07_03, "Suspicious Activity Reporting", "Investigate escalated alerts, and decide and file suspicious activity reports on time.", $tags="capabilities")
+  ' aac CAP_RGOV_07_03: company_domain=""
 }
 Boundary(b_Process, "Process") {
   System(P_DEPOSITS_008, "Administer deposit insurance records and escheatment", "Keep the ownership categories and records the deposit insurer needs to determine coverage, answer depositors' coverage questions, and report and remit dormant balances to the states. In a failure, coverage is determined from these records, so a record that cannot be read is a depositor who cannot be paid on time.", $tags="processes")
@@ -114,12 +122,10 @@ Boundary(b_Process, "Process") {
   ' aac P_PRODUCT_002: company_domain=""
   System(P_MERCHANT_002, "Capture merchant application", "Take a merchant's application, sent by an ISO or made directly in the merchant portal, with its owners, processing history, business model and bank account, and check it is complete before underwriting. Beneficial ownership is collected here because sanctions screening and the network's terminated-merchant check both read it.", $tags="processes")
   ' aac P_MERCHANT_002: company_domain=""
-  System(P_RISK_003, "Coordinate regulatory examination", "Coordinate the response to a regulatory examination, including evidence and findings. Exam coordination controls the single flow of requests, evidence, and meetings; every submission is logged and consistent with what other responses have said.", $tags="processes")
-  ' aac P_RISK_003: company_domain=""
   System(P_APPDEV_009, "Decommission an application", "Retire an application: migrate or archive its data to the retention schedule, remove interfaces and access, and update the inventory.", $tags="processes")
   ' aac P_APPDEV_009: company_domain=""
-  System(P_SERVICING_002, "Deliver and archive statement", "Deliver the statement by the cardholder's elected channel and retain it for retrieval. Delivery honors the e-consent election and postal fallback; the archived statement is the legal record retrieved for disputes and subpoenas.", $tags="processes")
-  ' aac P_SERVICING_002: company_domain=""
+  System(P_CLIENTMGMT_003, "Draft and negotiate client servicing agreement", "Draft the servicing agreement from the bank's template, negotiate the client's changes to liability, data use, audit rights and regulatory provisions, and approve or escalate each deviation from the standard terms. The executed agreement is what every later stage configures, reports and bills against, so a term Legal concedes here becomes an obligation Operations carries for the life of the program.", $tags="processes")
+  ' aac P_CLIENTMGMT_003: company_domain=""
   System(P_CREDIT_004, "Execute credit line decrease or account action", "Apply risk-driven line decreases or account actions, with required notice. Adverse action obligations apply to decreases and closures just as they do to declines; the notice must state the principal reasons and bureau information used.", $tags="processes")
   ' aac P_CREDIT_004: company_domain=""
   System(P_DATAGOV_004, "Execute records retention and disposition", "Apply the retention schedule and execute defensible disposition of records. Disposition is defensible destruction: eligibility verified against holds, execution evidenced by certificate, and the retention schedule is the single authority.", $tags="processes")
@@ -128,12 +134,8 @@ Boundary(b_Process, "Process") {
   ' aac P_DISPUTE_004: company_domain=""
   System(P_PARTNERSHIPS_001, "Fulfill issuing bank oversight obligations", "Produce contracted reporting, respond to oversight requests, and manage obligations under the issuing bank agreement.", $tags="processes")
   ' aac P_PARTNERSHIPS_001: company_domain=""
-  System(P_SERVICING_007, "Generate and deliver required notice", "Generate and deliver a regulatory or contractual notice to the cardholder. Notice generation is driven by account events with content owned by legal and compliance; proof of delivery and version are retained per notice.", $tags="processes")
-  ' aac P_SERVICING_007: company_domain=""
   System(P_RECOVERY_003, "Handle bankruptcy notification", "Receive, verify, and action a bankruptcy notification with required account treatment. The automatic stay stops collection on notice; verification, claim filing, and account treatment follow bankruptcy chapter rules with dates that are court deadlines.", $tags="processes")
   ' aac P_RECOVERY_003: company_domain=""
-  System(P_RECOVERY_004, "Handle deceased cardholder and estate", "Verify a deceased notification and manage the account through estate resolution. Estate handling balances recovery with conduct: verified notification stops collection contact, and the claim proceeds through the estate at the estate's pace.", $tags="processes")
-  ' aac P_RECOVERY_004: company_domain=""
   System(P_PAYMENTS_005, "Implement network mandate release", "Assess and implement network mandate and release changes by the required date. Network mandates carry hard effective dates and fines for misses; assessment, build, and attestation are tracked per mandate from bulletin to production.", $tags="processes")
   ' aac P_PAYMENTS_005: company_domain=""
   System(P_COMPLIANCE_004, "Investigate and file suspicious activity report", "Investigate an alert and, where warranted, prepare and file the regulatory report. The SAR decision and filing run on the BSA clock from alert qualification; the investigation file must stand on its own for examiner review, and filing is confidential by law.", $tags="processes")
@@ -160,8 +162,6 @@ Boundary(b_Process, "Process") {
   ' aac P_CLIENTMGMT_001: company_domain=""
   System(P_LENDING_001, "Recruit, vet, and contract dealer", "Recruit a dealer, check its licensing, ownership and complaint history, and sign the dealer agreement and program terms. A dealer takes credit applications in the bank's name, so diligence before the first application is the control that matters; an unvetted dealer is a fair lending and fraud exposure on every loan it sends.", $tags="processes")
   ' aac P_LENDING_001: company_domain=""
-  System(P_RECOVERY_006, "Refer account to legal and manage litigation", "Choose accounts for suit under the legal placement strategy, place them with outside counsel, track filings, judgments and garnishments, and post the recoveries. Every account sued needs the documents to prove the debt, and a suit on a time-barred or disputed account is a conduct finding.", $tags="processes")
-  ' aac P_RECOVERY_006: company_domain=""
   System(P_PRODUCT_004, "Retire or migrate product", "Sunset a product and migrate affected accounts with required notice. Retirement manages the migration and notices for live accounts; terms changes ride the change-in-terms rules, and the product stays resolvable for history.", $tags="processes")
   ' aac P_PRODUCT_004: company_domain=""
   System(P_LENDING_005, "Review contract package and clear stipulations", "Check the signed retail installment contract, the title application and the proofs of income, insurance and identity the approval was conditioned on, and send back what is missing or wrong. A contract funded with an open stipulation is a loan the bank may not be able to enforce or perfect, which is why funding waits on this review.", $tags="processes")
@@ -173,7 +173,7 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System(SYS_DOC, "Document management and archive", "Document generation, management, and archive.", $tags="systems")
-  ' aac SYS_DOC: company_domain=""
+  ' aac SYS_DOC: company_domain="Enterprise Platform"
 }
 
 Rel(P_MARKETING_004, SYS_DOC, "Supporting")
@@ -184,10 +184,6 @@ Rel(P_CREDIT_004, SYS_DOC, "Supporting")
 ' aac rel: source="P_CREDIT_004"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_PAYMENTS_005, SYS_DOC, "Supporting")
 ' aac rel: source="P_PAYMENTS_005"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_SERVICING_002, SYS_DOC, "Supporting")
-' aac rel: source="P_SERVICING_002"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_SERVICING_007, SYS_DOC, "Primary")
-' aac rel: source="P_SERVICING_007"; target="SYS_DOC"; label="Primary"; relation="process_uses_system"; role="Primary"
 Rel(P_DISPUTE_001, SYS_DOC, "Supporting")
 ' aac rel: source="P_DISPUTE_001"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_DISPUTE_004, SYS_DOC, "Supporting")
@@ -196,12 +192,8 @@ Rel(P_COLLECTIONS_007, SYS_DOC, "Primary")
 ' aac rel: source="P_COLLECTIONS_007"; target="SYS_DOC"; label="Primary"; relation="process_uses_system"; role="Primary"
 Rel(P_RECOVERY_003, SYS_DOC, "Supporting")
 ' aac rel: source="P_RECOVERY_003"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_RECOVERY_004, SYS_DOC, "Supporting")
-' aac rel: source="P_RECOVERY_004"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_COMPLIANCE_004, SYS_DOC, "Supporting")
 ' aac rel: source="P_COMPLIANCE_004"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_RISK_003, SYS_DOC, "Supporting")
-' aac rel: source="P_RISK_003"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_DATAGOV_004, SYS_DOC, "Primary")
 ' aac rel: source="P_DATAGOV_004"; target="SYS_DOC"; label="Primary"; relation="process_uses_system"; role="Primary"
 Rel(P_PRODUCT_002, SYS_DOC, "Primary")
@@ -234,12 +226,12 @@ Rel(P_DEPOSITS_008, SYS_DOC, "Supporting")
 ' aac rel: source="P_DEPOSITS_008"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_COLLECTIONS_008, SYS_DOC, "Supporting")
 ' aac rel: source="P_COLLECTIONS_008"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_RECOVERY_006, SYS_DOC, "Supporting")
-' aac rel: source="P_RECOVERY_006"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_PARTNERSHIPS_002, SYS_DOC, "Supporting")
 ' aac rel: source="P_PARTNERSHIPS_002"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_CLIENTMGMT_001, SYS_DOC, "Supporting")
 ' aac rel: source="P_CLIENTMGMT_001"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
+Rel(P_CLIENTMGMT_003, SYS_DOC, "Primary")
+' aac rel: source="P_CLIENTMGMT_003"; target="SYS_DOC"; label="Primary"; relation="process_uses_system"; role="Primary"
 Rel(P_MARKETING_004, CAP_ACQ_04, "supports")
 ' aac rel: source="P_MARKETING_004"; target="CAP_ACQ_04"; label="supports"; relation="process_supports_capability"
 Rel(P_ORIG_005, CAP_ORIG_05, "supports")
@@ -250,10 +242,6 @@ Rel(P_CREDIT_004, CAP_ORIG_05, "supports")
 ' aac rel: source="P_CREDIT_004"; target="CAP_ORIG_05"; label="supports"; relation="process_supports_capability"
 Rel(P_PAYMENTS_005, CAP_PART_02, "supports")
 ' aac rel: source="P_PAYMENTS_005"; target="CAP_PART_02"; label="supports"; relation="process_supports_capability"
-Rel(P_SERVICING_002, CAP_BILL_03, "supports")
-' aac rel: source="P_SERVICING_002"; target="CAP_BILL_03"; label="supports"; relation="process_supports_capability"
-Rel(P_SERVICING_007, CAP_SERV_04, "supports")
-' aac rel: source="P_SERVICING_007"; target="CAP_SERV_04"; label="supports"; relation="process_supports_capability"
 Rel(P_DISPUTE_001, CAP_FRAUD_03, "supports")
 ' aac rel: source="P_DISPUTE_001"; target="CAP_FRAUD_03"; label="supports"; relation="process_supports_capability"
 Rel(P_DISPUTE_004, CAP_FRAUD_03, "supports")
@@ -264,12 +252,8 @@ Rel(P_COLLECTIONS_007, CAP_COLL_07, "supports")
 ' aac rel: source="P_COLLECTIONS_007"; target="CAP_COLL_07"; label="supports"; relation="process_supports_capability"
 Rel(P_RECOVERY_003, CAP_COLL_06, "supports")
 ' aac rel: source="P_RECOVERY_003"; target="CAP_COLL_06"; label="supports"; relation="process_supports_capability"
-Rel(P_RECOVERY_004, CAP_COLL_06, "supports")
-' aac rel: source="P_RECOVERY_004"; target="CAP_COLL_06"; label="supports"; relation="process_supports_capability"
 Rel(P_COMPLIANCE_004, CAP_RGOV_07, "supports")
 ' aac rel: source="P_COMPLIANCE_004"; target="CAP_RGOV_07"; label="supports"; relation="process_supports_capability"
-Rel(P_RISK_003, CAP_RGOV_05, "supports")
-' aac rel: source="P_RISK_003"; target="CAP_RGOV_05"; label="supports"; relation="process_supports_capability"
 Rel(P_DATAGOV_004, CAP_DATA_07, "supports")
 ' aac rel: source="P_DATAGOV_004"; target="CAP_DATA_07"; label="supports"; relation="process_supports_capability"
 Rel(P_PRODUCT_002, CAP_PROD_03, "supports")
@@ -306,24 +290,18 @@ Rel(P_DEPOSITS_008, CAP_DEP_05, "supports")
 ' aac rel: source="P_DEPOSITS_008"; target="CAP_DEP_05"; label="supports"; relation="process_supports_capability"
 Rel(P_COLLECTIONS_008, CAP_COLL_03_02, "supports")
 ' aac rel: source="P_COLLECTIONS_008"; target="CAP_COLL_03_02"; label="supports"; relation="process_supports_capability"
-Rel(P_RECOVERY_006, CAP_COLL_06_03, "supports")
-' aac rel: source="P_RECOVERY_006"; target="CAP_COLL_06_03"; label="supports"; relation="process_supports_capability"
 Rel(P_PARTNERSHIPS_002, CAP_PART_05_01, "supports")
 ' aac rel: source="P_PARTNERSHIPS_002"; target="CAP_PART_05_01"; label="supports"; relation="process_supports_capability"
 Rel(P_CLIENTMGMT_001, CAP_PART_03, "supports")
 ' aac rel: source="P_CLIENTMGMT_001"; target="CAP_PART_03"; label="supports"; relation="process_supports_capability"
 Rel(P_RECOVERY_003, CAP_COLL_06_01, "supports")
 ' aac rel: source="P_RECOVERY_003"; target="CAP_COLL_06_01"; label="supports"; relation="process_supports_capability"
-Rel(P_RECOVERY_004, CAP_COLL_06_02, "supports")
-' aac rel: source="P_RECOVERY_004"; target="CAP_COLL_06_02"; label="supports"; relation="process_supports_capability"
-Rel(P_COMPLIANCE_004, CAP_RGOV_07_02, "supports")
-' aac rel: source="P_COMPLIANCE_004"; target="CAP_RGOV_07_02"; label="supports"; relation="process_supports_capability"
+Rel(P_COMPLIANCE_004, CAP_RGOV_07_03, "supports")
+' aac rel: source="P_COMPLIANCE_004"; target="CAP_RGOV_07_03"; label="supports"; relation="process_supports_capability"
 Rel(P_CREDIT_004, CAP_CRED_03_02, "supports")
 ' aac rel: source="P_CREDIT_004"; target="CAP_CRED_03_02"; label="supports"; relation="process_supports_capability"
 Rel(P_COLLECTIONS_008, CAP_COLL_03, "supports")
 ' aac rel: source="P_COLLECTIONS_008"; target="CAP_COLL_03"; label="supports"; relation="process_supports_capability"
-Rel(P_RECOVERY_006, CAP_COLL_06, "supports")
-' aac rel: source="P_RECOVERY_006"; target="CAP_COLL_06"; label="supports"; relation="process_supports_capability"
 Rel(P_PARTNERSHIPS_002, CAP_PART_05, "supports")
 ' aac rel: source="P_PARTNERSHIPS_002"; target="CAP_PART_05"; label="supports"; relation="process_supports_capability"
 Rel(P_LENDING_012, CAP_LEND_06, "supports")
@@ -334,6 +312,8 @@ Rel(P_DEPOSITS_006, CAP_DEP_04, "supports")
 ' aac rel: source="P_DEPOSITS_006"; target="CAP_DEP_04"; label="supports"; relation="process_supports_capability"
 Rel(P_DEPOSITS_007, CAP_DEP_04, "supports")
 ' aac rel: source="P_DEPOSITS_007"; target="CAP_DEP_04"; label="supports"; relation="process_supports_capability"
+Rel(P_CLIENTMGMT_003, CAP_CORP_03, "supports")
+' aac rel: source="P_CLIENTMGMT_003"; target="CAP_CORP_03"; label="supports"; relation="process_supports_capability"
 
 SHOW_LEGEND()
 @enduml

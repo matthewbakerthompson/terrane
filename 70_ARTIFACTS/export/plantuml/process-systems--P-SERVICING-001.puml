@@ -12,8 +12,8 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_BILL_01, "Interest & Fee Assessment", "Calculate interest, fees, and minimum payment.", $tags="capabilities")
-  ' aac CAP_BILL_01: company_domain="Servicing"
+  System(CAP_BILL_01, "Finance Charge Assessment", "Calculate interest, fees, and minimum payment.", $tags="capabilities")
+  ' aac CAP_BILL_01: company_domain=""
 }
 Boundary(b_Control, "Control") {
   System(CTL_CYCLE_VALID, "Cycle assessment validation", "Interest, fee, and minimum-payment computation is validated against the cardholder agreement on every pricing or product change, and sampled each cycle.", $tags="controls")

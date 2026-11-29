@@ -170,17 +170,17 @@ TILE_GEOMETRY = r"""
     return out.map(function (s) { return s.replace(/\s+$/, ""); });
   }
   var items = [];
-  var wanted = ".tband, .tband-h, .tband-name, .tband-gloss, .tband-n, .tband-body, .tcards, .tcard, .tcard-h, "
-    + ".tcard-h > span:first-child, .tcard-n, .tgrid, .tile, .tile-name, .tile-sub";
+  var wanted = ".tband, .tband-h, .tband-name, .tband-gloss, .tband-n, .tband-cover, .tband-body, .tcards, .tcard, "
+    + ".tcard-h, .tcard-h > span:first-child, .tcard-sub, .tcard-n, .tgrid, .tile, .tile-name, .tile-sub";
   host.querySelectorAll(wanted).forEach(function (e) {
     var s = getComputedStyle(e);
     var cls = e.className;
     if (e.parentElement && e.parentElement.classList.contains("tcard-h") && !cls) cls = "tcard-name";
-    var textual = /tband-name|tband-gloss|tband-n|tcard-name|tcard-n|tile-name|tile-sub/.test(cls);
+    var textual = /tband-name|tband-gloss|tband-n|tband-cover|tcard-name|tcard-sub|tcard-n|tile-name|tile-sub/.test(cls);
     items.push({
       cls: cls, id: e.getAttribute("data-id") || "", box: box(e),
       text: textual ? e.textContent : "",
-      lines: /tband-name|tband-gloss|tcard-name|tile-name/.test(cls) ? lines(e) : undefined,
+      lines: /tband-name|tband-gloss|tband-cover|tcard-name|tcard-sub|tile-name|is-place/.test(cls) ? lines(e) : undefined,
       border: [s.borderTopWidth, s.borderRightWidth, s.borderBottomWidth, s.borderLeftWidth].map(parseFloat),
       font: textual ? s.fontWeight + " " + s.fontSize + "/" + s.lineHeight + " " + s.fontFamily.split(",")[0] : "",
     });

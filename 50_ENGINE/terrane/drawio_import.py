@@ -47,7 +47,8 @@ SHAPE_TYPES: List[Tuple[re.Pattern, str]] = [
                 r"mxgraph\.archimate3\.(node|device|network|tech)|mxgraph\.flowchart\.internal_storage)"), "tech_services"),
     (re.compile(r"shape=(document|mxgraph\.flowchart\.document|note)\b"), "policies"),
     (re.compile(r"shape=(card|mxgraph\.flowchart\.card|mxgraph\.archimate3\.product)\b"), "products"),
-    (re.compile(r"shape=mxgraph\.archimate3\.(businessObject|dataObject|artifact)\b"), "data_assets"),
+    (re.compile(r"shape=mxgraph\.archimate3\.businessObject\b"), "business_objects"),
+    (re.compile(r"shape=mxgraph\.archimate3\.(dataObject|artifact)\b"), "data_assets"),
     (re.compile(r"shape=mxgraph\.archimate3\.application\b"), "systems"),
     (re.compile(r"shape=(octagon|mxgraph\.basic\.octagon2?)\b"), "controls"),
 ]

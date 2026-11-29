@@ -10,9 +10,12 @@ flowchart LR
 
   subgraph grp_Data_and_Analytics["Data and Analytics"]
     direction LR
+    SYS_CREDIT_DATA["Credit data and<br/>decisioning environment<br/>[Snowflake Data Cloud]"]
     SYS_CUST360_PIPELINE["Customer 360 Pipeline<br/>[Snowflake Data Cloud +1]"]
     SYS_CUST360_SEMANTIC["Customer 360 Semantic<br/>Layer<br/>[Snowflake Data Cloud]"]
     SYS_DATA_INGEST["Enterprise Data Ingestion<br/>Hub<br/>[Service Bus · Snowflake Data Cloud]"]
+    SYS_CATALOG["Governance catalog<br/>[Collibra Data Intelligence]"]
+    SYS_MODEL["Model platform"]
   end
 
   subgraph grp_Lending["Lending"]
@@ -31,10 +34,6 @@ flowchart LR
     SYS_CARDSVC_EVENTS["Card Servicing Event<br/>Publisher<br/>[Service Bus]"]
     SYS_DISPUTES_SAAS["Pega Smart Dispute<br/>[Pegasystems]"]
   end
-
-  SYS_CREDIT_DATA["Credit data and<br/>decisioning environment<br/>[Snowflake Data Cloud]"]
-  SYS_CATALOG["Governance catalog<br/>[Collibra Data Intelligence]"]
-  SYS_MODEL["Model platform"]
 
   SYS_DATA_INGEST -->|"SQL"| SYS_MODEL
   SYS_DATA_INGEST -->|"HTTPS"| SYS_CATALOG

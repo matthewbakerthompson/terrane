@@ -1,0 +1,77 @@
+@startuml
+' Employee — What Manages, Keeps and Uses It
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Employee — What Manages, Keeps and Uses It
+
+AddElementTag("business_objects", $bgColor="#d1fae5", $borderColor="#059669", $fontColor="#0f172a", $legendText="business object")
+AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
+AddElementTag("data_assets", $bgColor="#a7f3d0", $borderColor="#047857", $fontColor="#0f172a", $legendText="data asset")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Business_Object, "Business Object") {
+  System(BO_EMPLOYEE, "Employee", "A person who works for the issuer, with the licenses and training the role needs.", $tags="business_objects")
+  ' aac BO_EMPLOYEE: company_domain=""
+  System(BO_PARTY, "Party", "A person or an organization the issuer deals with in any role.", $tags="business_objects")
+  ' aac BO_PARTY: company_domain=""
+}
+Boundary(b_Capability, "Capability") {
+  System(CAP_CORP, "Workforce Management", "The ability to hire, pay, develop and certify the people who work for the enterprise.", $tags="capabilities")
+  ' aac CAP_CORP: company_domain="Cross-Functional Services"
+}
+Boundary(b_Data_Asset, "Data Asset") {
+  SystemDb(DA_EMPLOYEE_MASTER, "Employee master record", "Each employee's identity, position, reporting line, employment history, compensation, and the licenses and registrations the role requires. Payroll, access provisioning and workforce planning rely on it.", $tags="data_assets")
+  ' aac DA_EMPLOYEE_MASTER: company_domain="Enterprise Platform"
+  SystemDb(DA_TRAINING_RECORD, "Training and certification record", "The courses assigned to each employee by role, with completions, scores, certifications, and due and overdue dates. Kept as the evidence of required training, such as BSA/AML and fair lending, for audit and examination.", $tags="data_assets")
+  ' aac DA_TRAINING_RECORD: company_domain="Enterprise Platform"
+}
+Boundary(b_System, "System") {
+  System(SYS_COMMS, "Corporate communications publishing", "Corporate communications publishing: the employee intranet, the external newsroom and the hand-off to the press release wire service, with the review and approval trail behind each release.", $tags="systems")
+  ' aac SYS_COMMS: company_domain="Enterprise Platform"
+  System(SYS_HRIS, "Human resources information system", "Human resources information management.", $tags="systems")
+  ' aac SYS_HRIS: company_domain="Enterprise Platform"
+  System(SYS_IAM, "Identity and access management", "Workforce identity, authentication, and access governance.", $tags="systems")
+  ' aac SYS_IAM: company_domain="Enterprise Platform"
+  System(SYS_IWMS, "Integrated workplace management system", "Integrated workplace management system: holds the site and lease portfolio with each lease's critical dates, space and occupancy, and the planned and reactive maintenance work orders for every site.", $tags="systems")
+  ' aac SYS_IWMS: company_domain="Enterprise Platform"
+  System(SYS_LMS, "Learning management system", "Learning management system: assigns required and role-based courses by role, delivers and tracks them, and holds completion and certification records for audit and examination.", $tags="systems")
+  ' aac SYS_LMS: company_domain="Enterprise Platform"
+  System(SYS_PACS, "Physical access control system", "Physical access control system: issues badges, holds each badge's access levels by site and zone, controls the door readers, and logs every entry and alarm.", $tags="systems")
+  ' aac SYS_PACS: company_domain="Enterprise Platform"
+  System(SYS_AWARENESS, "Security awareness and phishing simulation", "Security awareness platform: delivers annual and role-based security training, runs simulated phishing campaigns, and reports completion, click and report rates by person and team.", $tags="systems")
+  ' aac SYS_AWARENESS: company_domain="Enterprise Platform"
+}
+
+Rel(BO_EMPLOYEE, BO_PARTY, "a kind of")
+Rel(CAP_CORP, BO_EMPLOYEE, "manages")
+' aac rel: source="CAP_CORP"; target="BO_EMPLOYEE"; label="manages"; relation="capability_manages_business_object"
+Rel(DA_EMPLOYEE_MASTER, BO_EMPLOYEE, "holds")
+' aac rel: source="DA_EMPLOYEE_MASTER"; target="BO_EMPLOYEE"; label="holds"; relation="data_asset_holds_business_object"
+Rel(DA_TRAINING_RECORD, BO_EMPLOYEE, "holds")
+' aac rel: source="DA_TRAINING_RECORD"; target="BO_EMPLOYEE"; label="holds"; relation="data_asset_holds_business_object"
+Rel(SYS_HRIS, DA_EMPLOYEE_MASTER, "masters")
+' aac rel: source="SYS_HRIS"; target="DA_EMPLOYEE_MASTER"; label="masters"; field="source_of_truth"
+Rel(SYS_LMS, DA_TRAINING_RECORD, "masters")
+' aac rel: source="SYS_LMS"; target="DA_TRAINING_RECORD"; label="masters"; field="source_of_truth"
+Rel(SYS_AWARENESS, DA_EMPLOYEE_MASTER, "Read")
+' aac rel: source="SYS_AWARENESS"; target="DA_EMPLOYEE_MASTER"; label="Read"; relation="system_reads_writes"; operation="Read"
+Rel(SYS_COMMS, DA_EMPLOYEE_MASTER, "Read")
+' aac rel: source="SYS_COMMS"; target="DA_EMPLOYEE_MASTER"; label="Read"; relation="system_reads_writes"; operation="Read"
+Rel(SYS_HRIS, DA_EMPLOYEE_MASTER, "ReadWrite")
+' aac rel: source="SYS_HRIS"; target="DA_EMPLOYEE_MASTER"; label="ReadWrite"; relation="system_reads_writes"; operation="ReadWrite"
+Rel(SYS_IAM, DA_EMPLOYEE_MASTER, "Read")
+' aac rel: source="SYS_IAM"; target="DA_EMPLOYEE_MASTER"; label="Read"; relation="system_reads_writes"; operation="Read"
+Rel(SYS_IWMS, DA_EMPLOYEE_MASTER, "Read")
+' aac rel: source="SYS_IWMS"; target="DA_EMPLOYEE_MASTER"; label="Read"; relation="system_reads_writes"; operation="Read"
+Rel(SYS_LMS, DA_EMPLOYEE_MASTER, "Read")
+' aac rel: source="SYS_LMS"; target="DA_EMPLOYEE_MASTER"; label="Read"; relation="system_reads_writes"; operation="Read"
+Rel(SYS_PACS, DA_EMPLOYEE_MASTER, "Read")
+' aac rel: source="SYS_PACS"; target="DA_EMPLOYEE_MASTER"; label="Read"; relation="system_reads_writes"; operation="Read"
+Rel(SYS_AWARENESS, DA_TRAINING_RECORD, "Write")
+' aac rel: source="SYS_AWARENESS"; target="DA_TRAINING_RECORD"; label="Write"; relation="system_reads_writes"; operation="Write"
+Rel(SYS_LMS, DA_TRAINING_RECORD, "ReadWrite")
+' aac rel: source="SYS_LMS"; target="DA_TRAINING_RECORD"; label="ReadWrite"; relation="system_reads_writes"; operation="ReadWrite"
+
+SHOW_LEGEND()
+@enduml

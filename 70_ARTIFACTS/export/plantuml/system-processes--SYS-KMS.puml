@@ -1,0 +1,47 @@
+@startuml
+' Key and certificate management — Processes and Capabilities
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Key and certificate management — Processes and Capabilities
+
+AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
+AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColor="#0f172a", $legendText="process")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Capability, "Capability") {
+  System(CAP_SEC_04_03, "Cryptographic Key Management", "Generate, store, rotate and retire the cryptographic keys that protect cardholder data.", $tags="capabilities")
+  ' aac CAP_SEC_04_03: company_domain=""
+  System(CAP_SEC_04_01, "Data-at-Rest Protection", "Protect stored data with encryption and key management to policy.", $tags="capabilities")
+  ' aac CAP_SEC_04_01: company_domain=""
+  System(CAP_SEC_04_02, "Data-in-Transit Protection", "Protect data moving between systems and parties.", $tags="capabilities")
+  ' aac CAP_SEC_04_02: company_domain=""
+}
+Boundary(b_Process, "Process") {
+  System(P_INFOSEC_010, "Confirm encryption at rest for sensitive data stores", "Match the data stores the governance catalog classifies as holding cardholder or personal data against the keys under management, and get every store that is unencrypted, or encrypted under a key nobody manages, fixed or excepted. PCI DSS requires stored card numbers to be unreadable; the coverage report this process produces is the evidence, and each exception carries an owner and an end date.", $tags="processes")
+  ' aac P_INFOSEC_010: company_domain=""
+  System(P_INFOSEC_011, "Issue and renew TLS certificates for internal and partner connections", "Issue certificates for internal services and for connections to card networks, bureaus and vendors, track their expiry, and renew or revoke them before they lapse or are compromised. An expired certificate on a network or bureau link stops traffic, and a weak protocol fails the PCI DSS scan; the certificate inventory this process keeps is the evidence for both.", $tags="processes")
+  ' aac P_INFOSEC_011: company_domain=""
+  System(P_INFOSEC_012, "Rotate and retire cardholder data encryption keys", "Generate replacement keys in the hardware security modules under dual control and split knowledge, re-encrypt or re-wrap what they protect (the card ledger's stored card numbers, the authorization switch's PIN and card verification keys, the token vault, and the keys shared with the card personalization bureau), and destroy retired keys on schedule. Each ceremony leaves a signed key log that PCI DSS assessors and the card networks' PIN security reviews ask for; a key past its cryptoperiod is an open finding.", $tags="processes")
+  ' aac P_INFOSEC_012: company_domain=""
+}
+Boundary(b_System, "System") {
+  System(SYS_KMS, "Key and certificate management", "Key and certificate management: generates and stores encryption keys in hardware security modules, rotates and retires them on their cryptoperiods, and issues and renews the TLS certificates services and partner connections present.", $tags="systems")
+  ' aac SYS_KMS: company_domain="Enterprise Platform"
+}
+
+Rel(P_INFOSEC_010, SYS_KMS, "Primary")
+' aac rel: source="P_INFOSEC_010"; target="SYS_KMS"; label="Primary"; relation="process_uses_system"; role="Primary"
+Rel(P_INFOSEC_011, SYS_KMS, "Primary")
+' aac rel: source="P_INFOSEC_011"; target="SYS_KMS"; label="Primary"; relation="process_uses_system"; role="Primary"
+Rel(P_INFOSEC_012, SYS_KMS, "Primary")
+' aac rel: source="P_INFOSEC_012"; target="SYS_KMS"; label="Primary"; relation="process_uses_system"; role="Primary"
+Rel(P_INFOSEC_010, CAP_SEC_04_01, "supports")
+' aac rel: source="P_INFOSEC_010"; target="CAP_SEC_04_01"; label="supports"; relation="process_supports_capability"
+Rel(P_INFOSEC_011, CAP_SEC_04_02, "supports")
+' aac rel: source="P_INFOSEC_011"; target="CAP_SEC_04_02"; label="supports"; relation="process_supports_capability"
+Rel(P_INFOSEC_012, CAP_SEC_04_03, "supports")
+' aac rel: source="P_INFOSEC_012"; target="CAP_SEC_04_03"; label="supports"; relation="process_supports_capability"
+
+SHOW_LEGEND()
+@enduml

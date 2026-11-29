@@ -8,30 +8,48 @@ title DAMA-DMBOK — Landscape
 AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
 
 Boundary(b_Data_Governance, "Data Governance") {
-  System(CAP_DATA_01, "Data Governance & Stewardship", "Own data policy, ownership, and stewardship across the enterprise.", $tags="capabilities")
-  ' aac CAP_DATA_01: company_domain="Cross-Functional Services"
+  System(CAP_DATA_01, "Data Governance", "Own data policy, ownership, and stewardship across the enterprise.", $tags="capabilities")
+  ' aac CAP_DATA_01: company_domain=""
+}
+Boundary(b_Data_Architecture, "Data Architecture") {
+  System(CAP_DATA_08, "Data Architecture Management", "Define the enterprise's data domains, flows and standards, and the target state they move toward.", $tags="capabilities")
+  ' aac CAP_DATA_08: company_domain=""
+}
+Boundary(b_Data_Modeling_and_Design, "Data Modeling and Design") {
+  System(CAP_DATA_09, "Data Model Management", "Design and keep the conceptual, logical and physical models of the enterprise's data.", $tags="capabilities")
+  ' aac CAP_DATA_09: company_domain=""
+}
+Boundary(b_Data_Storage_and_Operations, "Data Storage and Operations") {
+  System(CAP_DATA_11, "Database Management", "Run the databases and data platforms: provision, back up, restore, tune and retire them.", $tags="capabilities")
+  ' aac CAP_DATA_11: company_domain=""
+}
+Boundary(b_Data_Security, "Data Security") {
 }
 Boundary(b_Data_Integration_and_Interoperability, "Data Integration and Interoperability") {
-  System(CAP_TPS_03, "Client Reporting & Data Exchange", "Deliver contracted reporting and data feeds to clients.", $tags="capabilities")
-  ' aac CAP_TPS_03: company_domain="Cross-Functional Services"
-  System(CAP_DATA_02, "Data Sourcing & Integration", "Acquire and integrate internal and third-party data.", $tags="capabilities")
-  ' aac CAP_DATA_02: company_domain="Cross-Functional Services"
+  System(CAP_TPS_03, "Client Reporting", "Deliver contracted reporting and data feeds to clients.", $tags="capabilities")
+  ' aac CAP_TPS_03: company_domain=""
+  System(CAP_DATA_02, "Data Integration", "Acquire and integrate internal and third-party data.", $tags="capabilities")
+  ' aac CAP_DATA_02: company_domain=""
+}
+Boundary(b_Document_and_Content_Management, "Document and Content Management") {
+  System(CAP_DATA_07, "Records Management", "Retain and dispose of records to the retention schedule.", $tags="capabilities")
+  ' aac CAP_DATA_07: company_domain=""
+}
+Boundary(b_Reference_and_Master_Data, "Reference and Master Data") {
+  System(CAP_DATA_10, "Master Data Management", "Keep one trusted record of each party, product and code set, and share it with every system that needs it.", $tags="capabilities")
+  ' aac CAP_DATA_10: company_domain=""
+}
+Boundary(b_Data_Warehousing_and_Business_Intelligence, "Data Warehousing and Business Intelligence") {
+  System(CAP_DATA_04, "Business Intelligence", "Serve reporting and analysis to the business.", $tags="capabilities")
+  ' aac CAP_DATA_04: company_domain=""
+}
+Boundary(b_Metadata_Management, "Metadata Management") {
+  System(CAP_DATA_05, "Metadata Management", "Maintain the governed catalog, metadata, and lineage.", $tags="capabilities")
+  ' aac CAP_DATA_05: company_domain=""
 }
 Boundary(b_Data_Quality, "Data Quality") {
   System(CAP_DATA_03, "Data Quality Management", "Define, measure, and remediate data quality.", $tags="capabilities")
-  ' aac CAP_DATA_03: company_domain="Cross-Functional Services"
-}
-Boundary(b_Data_Warehousing_and_Business_Intelligence, "Data Warehousing and Business Intelligence") {
-  System(CAP_DATA_04, "Analytics, Reporting & BI", "Serve reporting and analysis to the business.", $tags="capabilities")
-  ' aac CAP_DATA_04: company_domain="Cross-Functional Services"
-}
-Boundary(b_Document_and_Content_Management, "Document and Content Management") {
-  System(CAP_DATA_07, "Records Retention & Disposition", "Retain and dispose of records to the retention schedule.", $tags="capabilities")
-  ' aac CAP_DATA_07: company_domain="Cross-Functional Services"
-}
-Boundary(b_Metadata_Management, "Metadata Management") {
-  System(CAP_DATA_05, "Metadata, Lineage & Catalog", "Maintain the governed catalog, metadata, and lineage.", $tags="capabilities")
-  ' aac CAP_DATA_05: company_domain="Cross-Functional Services"
+  ' aac CAP_DATA_03: company_domain=""
 }
 
 SHOW_LEGEND()

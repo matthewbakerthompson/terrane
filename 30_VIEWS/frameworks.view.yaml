@@ -7,8 +7,9 @@ description: >
   Every framework the model maps to, against every capability domain, in one
   grid. A ring is how firmly the domain follows the framework: governed by,
   aligned to or informed by. A number is how many of the domain's
-  capabilities are placed in it, and a domain with neither follows no
-  framework, which is worth confirming rather than filling in.
+  capabilities are placed in it, and the last row how much of each framework
+  the map reaches; a domain with neither follows no framework, which is
+  worth confirming rather than filling in.
 layout: LR
 node_label: name
 renderers: [mermaid]
@@ -27,15 +28,20 @@ edges:
 
 style:
   # A report, drawn as the grid it is rather than as a list of pairs: the
-  # domains down the side by tier, the frameworks across the top.
+  # domains down the side by their architecture domain (Business, Data,
+  # Technology), the frameworks across the top.
   matrix:
     rows: {capability_level: L0}
-    group: capability_tier
+    group: architecture_domain
     columns: frameworks
     column_detail: framework_type
     roll_up: parent_capability_id
     mark: capability_aligns_to_framework
     count: capability_references_framework
+    # Under each framework, how much of it the map reaches: the nodes of
+    # its outline at the level a capability answers to with something
+    # placed in them. A framework with no outline shows a count alone.
+    column_coverage: outline
 
 limits:
   max_nodes: 400

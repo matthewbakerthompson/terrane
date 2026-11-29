@@ -38,12 +38,14 @@ Every data asset flagged as personal data, its system of record, and the systems
 | Enterprise Data Ingestion Hub <br>`SYS-DATA-INGEST` | system reads writes | Dispute Management Platform vendor feed <br>`DA-DISPUTES-VENDOR-FEED` | Read |
 | Financial crimes platform <br>`SYS-AML` | system reads writes | Card transaction history <br>`DA-TRANSACTION` | Read |
 | IVR and self-service voice <br>`SYS-IVR` | system reads writes | Card account master <br>`DA-CARD-ACCOUNT` | Read |
+| Master data management hub <br>`SYS-MDM` | system reads writes | Customer profile <br>`DA-CUSTOMER-PROFILE` | Read |
 | Pega Smart Dispute <br>`SYS-DISPUTES-SAAS` | system reads writes | Dispute Management Platform vendor feed <br>`DA-DISPUTES-VENDOR-FEED` | Write |
 | Reconciliation platform <br>`SYS-RECON` | system reads writes | Card transaction history <br>`DA-TRANSACTION` | Read |
 | Regulatory Reporting Engine <br>`SYS-REG-REPORTING` | system reads writes | Customer 360 curated dataset <br>`DA-CUST360-CURATED` | Read |
+| Rewards ledger <br>`SYS-REWARDS` | system reads writes | Card transaction history <br>`DA-TRANSACTION` | Read |
 | Statement Generation <br>`SYS-STATEMENTS` | system reads writes | Card account master <br>`DA-CARD-ACCOUNT` | Read |
 | Statement Generation <br>`SYS-STATEMENTS` | system reads writes | Card transaction history <br>`DA-TRANSACTION` | Read |
 | Tokenization and credential management <br>`SYS-TOKEN` | system reads writes | Card account master <br>`DA-CARD-ACCOUNT` | Read |
 | Transaction fraud detection <br>`SYS-FRAUD-DETECT` | system reads writes | Card transaction history <br>`DA-TRANSACTION` | Read |
 
-39 relationships across 29 entities. Generated from the model; this is a report rather than a diagram, so it is a table.
+41 relationships across 31 entities. Generated from the model; this is a report rather than a diagram, so it is a table.

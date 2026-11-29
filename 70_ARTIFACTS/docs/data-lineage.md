@@ -49,6 +49,7 @@ Where each data asset is mastered and which systems read or write it. More than 
 | IVR and self-service voice <br>`SYS-IVR` | system reads writes | Card account master <br>`DA-CARD-ACCOUNT` | Read |
 | Lending Portfolio Performance Pipeline <br>`SYS-LENDPERF-PIPELINE` | system reads writes | Lending Portfolio Performance curated dataset <br>`DA-LENDPERF-CURATED` | Write |
 | Lending Portfolio Performance Semantic Layer <br>`SYS-LENDPERF-SEMANTIC` | system reads writes | Lending Portfolio Performance curated dataset <br>`DA-LENDPERF-CURATED` | Read |
+| Master data management hub <br>`SYS-MDM` | system reads writes | Customer profile <br>`DA-CUSTOMER-PROFILE` | Read |
 | Merchant Portal Service <br>`SYS-MERCHANT-API` | system reads writes | Merchant Portal operational data <br>`DA-MERCHANT-OPERATIONAL` | ReadWrite |
 | NICE Actimize Screening <br>`SYS-SCREENING-VENDOR` | system reads writes | NICE Actimize Screening outcomes <br>`DA-SCREENING-OUTCOMES` | Write |
 | Pega Smart Dispute <br>`SYS-DISPUTES-SAAS` | system reads writes | Dispute Management Platform vendor feed <br>`DA-DISPUTES-VENDOR-FEED` | Write |
@@ -57,6 +58,8 @@ Where each data asset is mastered and which systems read or write it. More than 
 | Reconciliation platform <br>`SYS-RECON` | system reads writes | Card transaction history <br>`DA-TRANSACTION` | Read |
 | Regulatory Reporting Engine <br>`SYS-REG-REPORTING` | system reads writes | Lending Portfolio Performance curated dataset <br>`DA-LENDPERF-CURATED` | Read |
 | Regulatory Reporting Engine <br>`SYS-REG-REPORTING` | system reads writes | Customer 360 curated dataset <br>`DA-CUST360-CURATED` | Read |
+| Rewards ledger <br>`SYS-REWARDS` | system reads writes | Rewards Redemption operational data <br>`DA-REWARDS-OPERATIONAL` | ReadWrite |
+| Rewards ledger <br>`SYS-REWARDS` | system reads writes | Card transaction history <br>`DA-TRANSACTION` | Read |
 | Rewards Redemption Database <br>`SYS-REWARDS-STORE` | system reads writes | Rewards Redemption operational data <br>`DA-REWARDS-OPERATIONAL` | ReadWrite |
 | Rewards Redemption Service <br>`SYS-REWARDS-API` | system reads writes | Rewards Redemption operational data <br>`DA-REWARDS-OPERATIONAL` | ReadWrite |
 | Statement Generation <br>`SYS-STATEMENTS` | system reads writes | Card account master <br>`DA-CARD-ACCOUNT` | Read |
@@ -64,4 +67,4 @@ Where each data asset is mastered and which systems read or write it. More than 
 | Tokenization and credential management <br>`SYS-TOKEN` | system reads writes | Card account master <br>`DA-CARD-ACCOUNT` | Read |
 | Transaction fraud detection <br>`SYS-FRAUD-DETECT` | system reads writes | Card transaction history <br>`DA-TRANSACTION` | Read |
 
-57 relationships across 47 entities. Generated from the model; this is a report rather than a diagram, so it is a table.
+60 relationships across 49 entities. Generated from the model; this is a report rather than a diagram, so it is a table.

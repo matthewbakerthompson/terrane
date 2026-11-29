@@ -44,6 +44,9 @@ MARGIN = 20
 #: the type; a type not here is drawn by its shape.
 TYPE_STYLES: Dict[str, str] = {
     "data_assets": "shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=8;",
+    # ArchiMate's business object, which draw.io draws as a box with a band
+    # across its head, and which the reader takes back to the type.
+    "business_objects": "shape=mxgraph.archimate3.businessObject;overflow=fill;",
     "actors": "ellipse;",
     "capabilities": "shape=hexagon;perimeter=hexagonPerimeter2;spacingLeft=14;spacingRight=14;",
     "processes": "shape=process;",
@@ -626,7 +629,9 @@ def gather_scenes(model, views, palette, icons, components, web=None) -> Tuple[L
                     notes.append("%s: %s; left out" % (page_id, exc))
                     continue
                 if not collected and is_tile_map(payload):
-                    collected.append(tile_scene(payload, layout_tiles(payload, 1240, default_metrics())))
+                    # Without the lens: a page or a slide's shapes have no
+                    # legend to say what a faded tile or a gray line means.
+                    collected.append(tile_scene(payload, layout_tiles(payload, 1240, default_metrics(), lens=False)))
                 if not collected:
                     notes.append("%s: nothing to draw; left out" % page_id)
                     continue

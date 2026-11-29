@@ -1,0 +1,45 @@
+# Model-level configuration for the third example estate.
+name: Halbrook Flow Controls
+description: >
+  A maker of industrial pumps, control valves and actuators, made up: four
+  plants, distributors and OEMs, a connected installed base, and an ERP in
+  the middle that is moving from SAP ECC to a clean SAP S/4HANA between
+  2026 and 2028. The third estate the repository ships, kept so the
+  library, the views, the portfolio fields and the clean-core checks can be
+  seen working for an SAP shop in the middle of its migration.
+
+# Not the sample estate. That one is `10_MODEL/` at the repository root and
+# the engine's tests are seeded from it; nothing here is copied anywhere.
+sample_estate: false
+
+# The shipped library, read from two folders up, as Thurman Health reads it.
+shipped_library: ../..
+
+# And a library of Halbrook's own: the SAP connection kinds an ERP estate
+# has hundreds of and the card issuer has none of.
+library_paths: [library]
+
+metamodel:
+  aligns_to: architecture_method_metamodel.v2
+  contract: 00_METHOD/AAC-07_METAMODEL_CONTRACT.md
+
+# The patterns Halbrook's interfaces apply, as Halbrook holds them.
+patterns:
+  clean-core-extension:
+    owner_org_id: ORG-EA
+    satisfies: [CTL-EXTENSION-REVIEW]
+  analytics-landing-zone:
+    owner_org_id: ORG-DATA
+
+# The company's own roll-up of its capabilities, in the order it reads them
+# (00_METHOD/AAC-10_BUSINESS_LAYER.md). A capability's company_domain names
+# one of these, or it takes its parent's; Capability Map by Business Domain
+# draws the map in them. Each may be a name, or {name, description}.
+company_domains:
+  - Sales
+  - Engineering
+  - Manufacturing
+  - Supply Chain
+  - Service
+  - Finance
+  - Enterprise

@@ -49,6 +49,10 @@ from terrane.blocks import LibraryError, load_blocks, load_components, offered  
 from terrane.blocks import expand as block_expand  # noqa: E402
 from terrane.loader import ModelFileError, parse_data_text, read_data_file  # noqa: E402
 from terrane.model import ModelError, load  # noqa: E402
+from terrane import rollup as rollup_module  # noqa: E402
+from terrane.outlines import FRAMEWORKS_COLUMN, OutlineError, framework_cells, load_outlines, outline_of  # noqa: E402
+from terrane import assessment as assessment_module  # noqa: E402
+from terrane.schema import SCALE_BASIS, SCALE_EVIDENCE  # noqa: E402
 from terrane.palette import TONES, Palette  # noqa: E402
 from terrane.estate import is_shipped_view, views_of  # noqa: E402
 from terrane.shipped import sample_inventory  # noqa: E402
@@ -64,7 +68,9 @@ from terrane.importer import LIST_FIELDS, _yaml_scalar as _yaml_value  # noqa: E
 from terrane.blocks import PATTERN_STATUS, load_patterns  # noqa: E402
 from terrane.answers import adopted_patterns, estate_answers  # noqa: E402
 from terrane.adoption import candidates as shape_candidates, drifts as shape_drifts  # noqa: E402
-from terrane.cmdb import load_field_sot, read_ci_export, reconcile as reconcile_cmdb  # noqa: E402
+from terrane.cmdb import KINDS as CMDB_KINDS, load_field_sot, read_ci_exports, sample_exports  # noqa: E402
+from terrane.cmdb import exports_in as cmdb_exports_in, set_aside_sentence as cmdb_set_aside_sentence  # noqa: E402
+from terrane.cmdb import reconcile as reconcile_cmdb  # noqa: E402
 from terrane.archetype import landing_providers  # noqa: E402
 from terrane.build_types import BuildTypeError, load_build_types, uses_by_build_types  # noqa: E402
 from terrane.archetype import (  # noqa: E402
@@ -409,6 +415,8 @@ def api_overview(query, _body) -> dict:
             )
     return {
         "modelName": model.config.get("name") or "Architecture Model",
+        # What the estate's downloads are saved as: architecture-model.xlsx.
+        "estateSlug": estate_slug(model.config.get("name") or "Architecture Model"),
         # Which estate this is, so the sample can say it is one and point at
         # starting your own, and the estate menu can mark the open one.
         "estate": {"path": str(REPO_ROOT), "folder": REPO_ROOT.name, "sample": bool(model.config.get("sample_estate"))},
@@ -459,6 +467,7 @@ def _subject_of(view):
 
 
 def api_schema(_query, _body) -> dict:
+    model, _views = _load_all()
     out = {}
     for name, entity_type in ENTITY_TYPES.items():
         out[name] = {
@@ -472,12 +481,20 @@ def api_schema(_query, _body) -> dict:
                     "enum": list(f.enum) if f.enum else None,
                     "ref": f.ref,
                     "extension": f.extension,
+                    # A rating's words, the index being the number stored,
+                    # what each level needs, and where its evidence goes.
+                    "scale": list(f.scale) if f.scale else None,
+                    "evidence": list(SCALE_EVIDENCE.get(f.name, ())) or None,
+                    "basis": SCALE_BASIS.get(f.name),
                 }
                 for f in entity_type.fields
             ],
         }
     return {
         "entities": out,
+        # The company's own business domains, in its order (rollup.py): the
+        # form offers them for a capability's company_domain.
+        "companyDomains": rollup_module.order(model),
         "relations": {
             name: {
                 "left": spec.left,
@@ -879,11 +896,23 @@ def api_entity(query, _body) -> dict:
                         "qualifier": None})
 
     clean = {k: v for k, v in record.items() if not k.startswith("_")}
+    # What the record takes from its parent where it says none: a
+    # capability's business domain (terrane/rollup.py). Said apart from the
+    # record, which the form saves: written into it, the inherited value
+    # would become the capability's own and stop following a remap.
+    inherited = {}
+    for field in rollup_module.INHERITED.get(type_name, {}):
+        value, source = rollup_module.inherited(model, type_name, record, field)
+        if value and source:
+            located = model.get(type_name, source)
+            inherited[field] = {"value": value, "from": source,
+                                "fromName": str((located or {}).get("name") or source)}
     return {
         "type": type_name,
         "pk": entity_type.pk,
         "label": entity_type.label,
         "record": clean,
+        "inherited": inherited,
         "sourceFile": str(Path(record.get("_source_file", "")).relative_to(REPO_ROOT))
         if record.get("_source_file")
         else "",
@@ -1462,12 +1491,18 @@ def _view_vocabulary(model) -> dict:
                     if item in (None, "") or isinstance(item, dict):
                         continue
                     seen[str(item)] = seen.get(str(item), 0) + 1
-            if not seen and not spec.enum:
+            if not seen and not spec.enum and not spec.scale:
                 continue
-            values = list(spec.enum) if spec.enum else [
+            values = list(spec.enum) if spec.enum else [str(n) for n in range(len(spec.scale))] if spec.scale else [
                 v for v, _n in sorted(seen.items(), key=lambda kv: (-kv[1], kv[0]))[:60]
             ]
             fields.append({"name": spec.name, "values": values, "ref": spec.ref, "used": sum(seen.values())})
+        if type_name == "capabilities":
+            # What the model works out about a capability: colored and
+            # grouped by, never filtered on or set, so it says so.
+            for name, dimension in assessment_module.DIMENSIONS.items():
+                fields.append({"name": name, "values": list(dimension.words), "ref": None, "used": len(records),
+                               "derived": True, "label": dimension.label})
         types[type_name] = {"label": entity_type.label, "count": len(records), "fields": fields}
     relations = [
         {"name": name, "left": spec.left, "right": spec.right, "qualifier": spec.qualifier}
@@ -2403,6 +2438,7 @@ def _entity_table(model, type_name: str) -> dict:
             for record in records
             for key in record
             if key not in ordered and key not in INTERNAL_KEYS
+            and not (type_name == "capabilities" and key in assessment_module.DIMENSIONS)
         }
     )
 
@@ -2417,6 +2453,7 @@ def _entity_table(model, type_name: str) -> dict:
                 "required": bool(field and field.required),
                 "ref": field.ref if field else None,
                 "enum": list(field.enum) if field and field.enum else None,
+                "scale": list(field.scale) if field and field.scale else None,
                 "declared": field is not None,
                 "filled": filled,
             }
@@ -2431,6 +2468,25 @@ def _entity_table(model, type_name: str) -> dict:
         row = {name: _cell(record.get(name)) for name in ordered + extra}
         row["_file"] = _where(record)
         rows.append(row)
+
+    if type_name == "capabilities":
+        # A capability's frameworks are relations, so a table of its fields
+        # showed none; written out beside its name, read-only.
+        cells = framework_cells(model)
+        for row in rows:
+            row[FRAMEWORKS_COLUMN] = cells.get(str(row[entity_type.pk]), "")
+        columns.insert(2, {"name": FRAMEWORKS_COLUMN, "pk": False, "required": False, "ref": None, "enum": None,
+                           "declared": False, "derived": True,
+                           "filled": sum(1 for row in rows if row[FRAMEWORKS_COLUMN])})
+        # And what the model works out about each one, after its
+        # frameworks, read-only: the heat maps' dimensions as columns.
+        worked = assessment_module.cells(model)
+        for offset, name in enumerate(assessment_module.COLUMNS, 3):
+            for row in rows:
+                row[name] = worked.get(str(row[entity_type.pk]), {}).get(name, "")
+            columns.insert(offset, {"name": name, "pk": False, "required": False, "ref": None, "enum": None,
+                                    "declared": False, "derived": True,
+                                    "filled": sum(1 for row in rows if row[name])})
 
     return {
         "kind": "entity",
@@ -2510,6 +2566,29 @@ def _relation_table(model, name: str) -> dict:
         "rows": rows,
         "count": len(rows),
     }
+
+
+def api_outline(query, _body) -> dict:
+    """A framework's outline, for Map to a framework to suggest from: every
+    place in it a capability can be placed, at the level a capability
+    answers to and below, written as a placement writes it. Until
+    2026-11-24 the form offered only the places the model already used, so
+    the first capability placed in a part of BIAN had its path typed from
+    memory. A framework with no outline answers with no places."""
+    framework_id = (query.get("framework") or [""])[0]
+    model, _views = _load_all()
+    record = model.get("frameworks", framework_id)
+    if record is None:
+        raise ApiError("unknown framework %r" % framework_id, 404)
+    try:
+        outline = outline_of(record, load_outlines(model.root))
+    except OutlineError as exc:
+        raise ApiError(str(exc), 422)
+    if outline is None:
+        return {"framework": framework_id, "outline": None, "counted": None, "paths": []}
+    paths = [outline.written_path(n) for n in outline.walk()
+             if n.kind == "node" and n.depth >= outline.counted_depth]
+    return {"framework": framework_id, "outline": outline.title, "counted": outline.counted, "paths": paths}
 
 
 def api_table(query, _body) -> dict:
@@ -2607,10 +2686,10 @@ def _gap(model, key: str, title: str, why: str, type_name: str, ids) -> dict:
 DRIFT_ACTIONS = {
     "LINKED_OK": "Nothing. Linked and agreeing.",
     "ATTR_MISMATCH": "Decide per field. field_sot.yaml records who wins.",
-    "UNLINKED_MATCH": "Record cmdb_ci_sys_id on the system to make the link durable.",
+    "UNLINKED_MATCH": "Record cmdb_ci_sys_id on the record to make the link durable.",
     "CANDIDATE_MATCH": "Human confirmation. Not applied automatically.",
     "AMBIGUOUS": "Disambiguate the model names, then re-run.",
-    "MODEL_ONLY": "Either the CI is missing from ServiceNow, or the system is stale.",
+    "MODEL_ONLY": "Either the CI is missing from ServiceNow, or the record is stale.",
     "CMDB_ONLY": "Either the model is incomplete, or the CI is junk. Usually the latter, for now.",
 }
 
@@ -2618,31 +2697,52 @@ DRIFT_ACTIONS = {
 def api_cmdb_drift(query, _body) -> dict:
     """The model against a CMDB export, read-only: the same reconciliation
     `terrane cmdb drift` runs, for the Drift panel. `export` names a CSV inside
-    the repository; left out, the sample export. Nothing is written to
-    ServiceNow or to the model."""
+    the repository, or a source's folder, whose every CI export is read with
+    its own field_sot.yaml, as its Sources card counts them; left out, the
+    sample exports, one per table. Nothing is written to ServiceNow or to
+    the model."""
     asked = (query.get("export") or [""])[0].strip()
     base = REPO_ROOT / "60_SOURCES" / "servicenow"
-    path = (REPO_ROOT / asked).resolve() if asked else base / "sample_cmdb_ci_export.csv"
-    if asked and REPO_ROOT.resolve() not in path.parents:
-        raise ApiError("the CI export has to be a file inside the repository", 400)
-    if not path.exists():
-        raise ApiError("CI export not found: %s" % (asked or path.name), 404)
+    if asked:
+        path = (REPO_ROOT / asked).resolve()
+        if REPO_ROOT.resolve() not in path.parents:
+            raise ApiError("the CI export has to be a file inside the repository", 400)
+        if not path.exists():
+            raise ApiError("CI export not found: %s" % asked, 404)
+        if path.is_dir():
+            # A source's card counts every export in its folder; opened from
+            # the card, Checks read only the first by name, which since
+            # 2026-11-25 was the capabilities' and not the applications'.
+            paths = cmdb_exports_in(path)
+            if not paths:
+                raise ApiError("no CI export in %s" % asked, 404)
+            if (path / "field_sot.yaml").exists():
+                base = path
+        else:
+            paths = [path]
+    else:
+        paths = sample_exports(REPO_ROOT)
+        if not paths:
+            raise ApiError("no sample CI export in 60_SOURCES/servicenow", 404)
     model, _views = _load_all()
-    rows = read_ci_export(path)
+    rows = read_ci_exports(paths)
     field_sot = load_field_sot(base / "field_sot.yaml") if (base / "field_sot.yaml").exists() else {}
-    shown = str(path.relative_to(REPO_ROOT.resolve())).replace("\\", "/")
+    shown = ", ".join(str(p.resolve().relative_to(REPO_ROOT.resolve())).replace("\\", "/") for p in paths)
     result = reconcile_cmdb(model, rows, field_sot=field_sot, export_path=shown)
-    total = len(model.all_of("systems"))
-    linked = result.counts.get("LINKED_OK", 0) + result.counts.get("ATTR_MISMATCH", 0)
+    plural = {k.type_name: k.plural for k in CMDB_KINDS}
     return {
         "export": shown,
         "ciRecords": len(rows),
-        "coverage": {
-            "systems": total,
-            "linked": linked,
-            "percent": round(100.0 * linked / total) if total else None,
-        },
+        # Per kind the export holds CIs of: a record linked by its sys_id
+        # counts once, however many of its fields disagree.
+        "coverage": [
+            {"type": type_name, "label": plural.get(type_name, type_name), "records": total, "linked": linked,
+             "percent": round(100.0 * linked / total) if total else None}
+            for type_name, (linked, total) in (result.coverage or {}).items()
+        ],
         "counts": dict(sorted(result.counts.items())),
+        "setAside": result.set_aside,
+        "setAsideNote": cmdb_set_aside_sentence(result.set_aside, markdown=False) if result.set_aside else "",
         "actions": DRIFT_ACTIONS,
         "fieldSot": dict(result.field_sot),
         "rows": [row._asdict() for row in result.rows],
@@ -3965,6 +4065,42 @@ def api_instantiate(_query, body) -> dict:
     }
 
 
+#: What the Model page downloads: the estate in each form a person or a tool
+#: takes whole, by `format`. The workbook is `terrane export excel`'s, a sheet
+#: per type and one for the relations; the zip is `terrane export csv`'s
+#: folder, the layout `terrane import csv` and the Sources page read back.
+ESTATE_DOWNLOADS = {
+    "xlsx": ("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "%s.xlsx"),
+    "csv": ("application/zip", "%s-csv.zip"),
+}
+
+
+def estate_slug(name: str) -> str:
+    """The estate's name as a file name: "Architecture Model" is
+    architecture-model, and a name of nothing but punctuation is estate."""
+    return re.sub(r"[^a-z0-9]+", "-", str(name or "").lower()).strip("-") or "estate"
+
+
+def api_export_estate(query) -> Tuple[bytes, str, str]:
+    """The estate as one file: (its bytes, its type, the name it is saved
+    as). Not JSON, so `_handle` sends it as an attachment."""
+    wanted = (query.get("format") or ["xlsx"])[0]
+    if wanted not in ESTATE_DOWNLOADS:
+        raise ApiError("format is %s, not %r" % (" or ".join(sorted(ESTATE_DOWNLOADS)), wanted))
+    model, _views = _load_all()
+    slug = estate_slug(model.config.get("name") or "Architecture Model")
+    content_type, file_name = ESTATE_DOWNLOADS[wanted]
+    if wanted == "xlsx":
+        from terrane.render_excel import estate_sheets, workbook_bytes, estate_offers
+
+        body = workbook_bytes(estate_sheets(model), estate_offers(model))
+    else:
+        # Under a folder named for the estate, so it unpacks beside the
+        # other downloads rather than spilling forty-seven files into them.
+        body = exports.csv_zip(model, folder=slug + "-csv")
+    return body, content_type, file_name % slug
+
+
 def api_validate(_query, _body) -> dict:
     model, views = _load_all()
     report = _report(model, views)
@@ -4224,7 +4360,7 @@ def _mapping_from(staged: Dict[str, Any], choice: dict) -> dict:
         staged["table"], kind, _choice_columns(choice), code=choice.get("code") or None,
         values=choice.get("values") or {}, defaults=choice.get("defaults") or {},
         prefix=choice.get("prefix") or None, units_from=choice.get("unitsFrom") or None,
-        description=str(choice.get("description") or ""))
+        description=str(choice.get("description") or ""), source=str(choice.get("source") or ""))
 
 
 def _kept(source_id: str):
@@ -6706,7 +6842,7 @@ _NEED_CONTEXT = {
     "tech_services": ("cloud_provider", "cloud_account", "service_category", "status"),
     "data_assets": ("classification", "source_of_truth", "status"),
     "org_units": ("parent_org_id", "status"),
-    "capabilities": ("capability_level", "capability_tier", "status"),
+    "capabilities": ("capability_level", "strategic_importance", "status"),
     "processes": ("value_stream_id", "criticality", "status"),
     "interfaces": ("source_system_id", "target_system_id", "status"),
 }
@@ -6830,16 +6966,23 @@ def api_needs_records(query, _body) -> dict:
         view, subject = _bound(model, views, view_id, query)
         result = needs_module.needs_of(model, view, subject=subject)
         found = [n for n in result.needs if n.type == type_name and n.field == field]
-        lanes = view.lanes.get(field)
+        lanes = rollup_module.lanes(model, view).get(field)
         reading = [{"viewId": result.view_id, "title": result.title, "roles": list(found[0].roles)}] if found else []
     else:
         results = needs_module.estate_needs(model, views)
         found = [n for n in needs_module.by_field(model, results, views) if n.type == type_name and n.field == field]
         reading = [{"viewId": v, "title": t, "roles": list(r)} for v, t, r, _n in found[0].views] if found else []
-        lanes = next((v.lanes.get(field) for v in views if v.lanes.get(field)), None)
+        lanes = next((rollup_module.lanes(model, v).get(field) for v in views
+                      if rollup_module.lanes(model, v).get(field)), None)
     if not found:
         raise ApiError("no diagram reads %s on %s" % (field, ENTITY_TYPES[type_name].label), 404)
     need = found[0]
+    if not need.settable and need.kind == "field":
+        # A rating, refused in the words the write path refuses it in.
+        try:
+            records_module.settable_value(model, type_name, field, "0")
+        except records_module.Refused as refused:
+            raise ApiError(str(refused), 422)
     if not need.settable:
         raise ApiError("%s is a relation, drawn by connecting two records rather than set on one" % field, 422)
     context = [c for c in _NEED_CONTEXT.get(type_name, ("status",)) if c != field
@@ -7160,6 +7303,7 @@ ROUTES: Dict[Tuple[str, str], Callable] = {
     ("POST", "/api/relate"): api_relate,
     ("POST", "/api/unrelate"): api_unrelate,
     ("GET", "/api/list"): api_list,
+    ("GET", "/api/outline"): api_outline,
     ("GET", "/api/search/index"): api_search_index,
     ("GET", "/api/icons"): api_icons,
     ("GET", "/api/validate"): api_validate,
@@ -7178,9 +7322,11 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):  # noqa: A003
         sys.stderr.write("[terrane-app] %s\n" % (fmt % args))
 
-    def _send(self, status: int, payload: bytes, content_type: str) -> None:
+    def _send(self, status: int, payload: bytes, content_type: str, attachment: str = "") -> None:
         self.send_response(status)
         self.send_header("Content-Type", content_type)
+        if attachment:
+            self.send_header("Content-Disposition", 'attachment; filename="%s"' % attachment)
         self.send_header("Content-Length", str(len(payload)))
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
@@ -7214,6 +7360,18 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(409, {"error": str(exc)})
                 return
             self._send(200, svg.encode("utf-8"), "image/svg+xml; charset=utf-8")
+            return
+        # The other: the estate as a file to save.
+        if method == "GET" and parsed.path == "/api/export/estate":
+            try:
+                body, content_type, file_name = api_export_estate(parse_qs(parsed.query))
+            except ApiError as exc:
+                self._json(exc.status, {"error": exc.message})
+                return
+            except ModelError as exc:
+                self._json(409, {"error": str(exc)})
+                return
+            self._send(200, body, content_type, attachment=file_name)
             return
         route = ROUTES.get((method, parsed.path))
         if route is not None:

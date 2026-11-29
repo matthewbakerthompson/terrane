@@ -8,6 +8,11 @@
 #
 # `scope` is the honest part: it says what the framework is actually for, so
 # nobody claims coverage it does not give.
+#
+# `outline` names the framework's own structure in `22_FRAMEWORKS/`, which a
+# capability's placement is read against and coverage is counted by. ISO
+# 27001, PCI DSS, BIZBOK, TOGAF and NIST CSF have none, and that folder's
+# README says why; they are followed, not placed in.
 
 - framework_id: FW-BIAN
   name: BIAN
@@ -19,7 +24,8 @@
   publisher: BIAN e.V.
   framework_type: Reference model
   scope: Banking business capabilities and service domains
-  version: "12"
+  version: "14"
+  outline: bian-14
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
@@ -27,8 +33,8 @@
 - framework_id: FW-APQC
   name: APQC Process Classification Framework
   description: >
-    A cross-industry process taxonomy. Used here for the enabling tier, where a
-    card-specific name adds nothing: finance, HR and corporate services look
+    A cross-industry process taxonomy. Used here for the corporate functions,
+    where a card-specific name adds nothing: finance, HR and corporate services look
     much the same in any industry, and inventing local names for them costs
     comparability for no benefit.
   status: Active
@@ -36,6 +42,7 @@
   framework_type: Reference model
   scope: Cross-industry operating and management processes
   version: "7.4"
+  outline: apqc-pcf-7-4
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual
@@ -51,6 +58,7 @@
   framework_type: Practice framework
   scope: IT service management
   version: "4"
+  outline: itil-4
   togaf_layer: Technology
   architecture_domain: Technology
   abstraction_level: Conceptual
@@ -66,6 +74,7 @@
   framework_type: Body of knowledge
   scope: Data management and governance
   version: "2"
+  outline: dmbok-2
   togaf_layer: Data
   architecture_domain: Data
   abstraction_level: Conceptual
@@ -81,6 +90,7 @@
   framework_type: Governance framework
   scope: Governance and management of enterprise IT
   version: "2019"
+  outline: cobit-2019
   togaf_layer: Technology
   architecture_domain: Governance
   abstraction_level: Conceptual
@@ -174,6 +184,7 @@
   framework_type: Practice framework
   scope: Cyber risk management and resilience in financial institutions
   version: "2.0"
+  outline: cri-2
   togaf_layer: Business
   architecture_domain: Business
   abstraction_level: Conceptual

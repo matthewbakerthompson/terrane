@@ -351,7 +351,11 @@
             "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$"
           },
           "alignment": {
-            "type": "string"
+            "enum": [
+              "Governed by",
+              "Aligned to",
+              "Informed by"
+            ]
           }
         },
         "required": [
@@ -402,6 +406,90 @@
         "required": [
           "system_id",
           "data_asset_id"
+        ]
+      }
+    },
+    "capability_manages_business_object": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "capability_id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$"
+          },
+          "business_object_id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$"
+          }
+        },
+        "required": [
+          "capability_id",
+          "business_object_id"
+        ]
+      }
+    },
+    "system_uses_business_object": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "system_id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$"
+          },
+          "business_object_id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$"
+          }
+        },
+        "required": [
+          "system_id",
+          "business_object_id"
+        ]
+      }
+    },
+    "data_asset_holds_business_object": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data_asset_id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$"
+          },
+          "business_object_id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$"
+          }
+        },
+        "required": [
+          "data_asset_id",
+          "business_object_id"
+        ]
+      }
+    },
+    "interface_carries_business_object": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "interface_id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$"
+          },
+          "business_object_id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$"
+          }
+        },
+        "required": [
+          "interface_id",
+          "business_object_id"
         ]
       }
     },

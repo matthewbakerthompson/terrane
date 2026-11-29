@@ -1,17 +1,17 @@
 %%{init: {'flowchart': {'curve': 'basis'}} }%%
 flowchart LR
-  %% Finance, Treasury & Settlement Accounting — Frameworks, Controls, Systems
+  %% Financial Management — Frameworks, Controls, Systems
   %% Generated from the model by `terrane render`. Do not edit by hand.
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_FIN_05{{"Accounts Payable &<br/>Procurement Finance"}}
-    CAP_FIN_06{{"Cash & Settlement<br/>Reconciliation"}}
-    CAP_FIN{{"Finance, Treasury &<br/>Settlement Accounting"}}
-    CAP_FIN_03{{"Funding & Liquidity<br/>Management"}}
-    CAP_FIN_01{{"General Ledger & Financial<br/>Close"}}
-    CAP_FIN_02{{"Interchange & Revenue<br/>Accounting"}}
-    CAP_FIN_04{{"Regulatory & Financial<br/>Reporting"}}
+    CAP_FIN_05{{"Accounts Payable<br/>Management"}}
+    CAP_FIN_06{{"Cash Reconciliation"}}
+    CAP_FIN{{"Financial Management"}}
+    CAP_FIN_01{{"General Ledger Management"}}
+    CAP_FIN_03{{"Liquidity Management"}}
+    CAP_FIN_04{{"Regulatory Report<br/>Management"}}
+    CAP_FIN_02{{"Revenue Accounting"}}
   end
 
   subgraph grp_Control["Control"]
@@ -70,7 +70,7 @@ flowchart LR
   CAP_FIN_02 -->|"Risk and Compliance #gt…"| FW_BIAN
   CAP_FIN_03 -->|"Operations and Executio…"| FW_BIAN
   CAP_FIN_04 -->|"Risk and Compliance #gt…"| FW_BIAN
-  CAP_FIN_05 -->|"8.0 Manage Financial Re…"| FW_APQC
+  CAP_FIN_05 -->|"9.0 Manage Financial Re…"| FW_APQC
   CAP_FIN_06 -->|"Operations and Executio…"| FW_BIAN
   P_INTERCHANGE_POST_001 -->|"supported by"| CAP_FIN_02
   P_SETTLEMENT_001 -->|"supported by"| CAP_FIN_03

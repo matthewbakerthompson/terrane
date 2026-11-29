@@ -25,7 +25,7 @@ from .archetype import (
 )
 from .blocks import LibraryError, load_blocks, load_components, load_patterns
 from .answers import PATTERNS_KEY, EstateError, adopted_patterns, pattern_adoption
-from .connections import load_connections, overlaps as connection_overlaps
+from .connections import kind_of, load_connections, overlaps as connection_overlaps
 from .model import Model
 from .loader import load_folder
 from .build_types import (
@@ -36,10 +36,12 @@ from .build_types import (
     uses_by_build_types,
 )
 from .modules import ModuleError, load_modules, members_of, uses_of
+from .outlines import OUTLINE_FIELD, OutlineError, load_outlines, split_path
 from .estate import from_the_package
+from .lifecycle import LIFECYCLE_FIELDS, QUARTER
 from .places import problems as place_problems
 from .query import View, ViewError, bind, render_targets, resolve
-from .schema import ENTITY_TYPES, RELATION_TYPES, field_map
+from .schema import ENTITY_TYPES, MATURITY_LEVELS, RELATION_TYPES, field_map, maturity_of
 
 ID_PATTERN = re.compile(r"^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$")
 
@@ -50,6 +52,7 @@ ID_PREFIXES = {
     "interfaces": "INT-",
     "offered_interfaces": "OI-",
     "data_assets": "DA-",
+    "business_objects": "BO-",
     "tech_services": "TS-",
     "capabilities": "CAP-",
     "org_units": "ORG-",
@@ -202,6 +205,21 @@ def _check_references(model: Model) -> List[Finding]:
                             str(row.get("_source", "")),
                         )
                     )
+            # A closed qualifier is an enum like a field's, and an error like
+            # one: "Governed by" is a fact a review acts on, and "Goverend by"
+            # was read as no alignment at all.
+            value = row.get(spec.qualifier) if spec.qualifier else None
+            if spec.qualifier_enum and value not in (None, "") and str(value) not in spec.qualifier_enum:
+                findings.append(
+                    Finding(
+                        "error",
+                        "relation.enum",
+                        "relation %s row %s - %s has %s=%r, expected one of %s"
+                        % (name, row.get(spec.left_column), row.get(spec.right_column), spec.qualifier,
+                           value, ", ".join(spec.qualifier_enum)),
+                        str(row.get("_source", "")),
+                    )
+                )
     return findings
 
 
@@ -435,6 +453,380 @@ def _check_change(model: Model) -> List[Finding]:
     return findings
 
 
+def _check_lifecycle(model: Model) -> List[Finding]:
+    """A system's lifecycle and what was decided about it.
+
+    Silent in a model that records neither, like the change checks: an estate
+    that has not assessed its portfolio is not told so once per system. What
+    it does say is the decision with no way out -- a system marked Migrate or
+    Eliminate that names no successor and that no work package touches -- because
+    that is the rationalization finding a portfolio review exists to catch:
+    agreed in a workshop, scheduled by nobody.
+    """
+    findings: List[Finding] = []
+    systems = model.all_of("systems")
+    by_id = {str(r["system_id"]): r for r in systems}
+    touched = {str(row.get("system_id")) for row in model.relation_rows("work_package_affects_system")}
+    for record in systems:
+        system_id = str(record["system_id"])
+        where = record.get("_source_file", "")
+        dated: List[Tuple[str, str]] = []
+        for name in LIFECYCLE_FIELDS:
+            value = str(record.get(name) or "")
+            if not value:
+                continue
+            if not QUARTER.match(value):
+                findings.append(Finding(
+                    "warning", "lifecycle.quarter",
+                    "system %s has %s %r, which is not a YYYY-Qn quarter" % (system_id, name, value), where))
+                continue
+            dated.append((name, value))
+        # Compared in the order the phases come, each with the last one
+        # before it, so a single slip is named once rather than once for
+        # every phase after it.
+        for (before, then), (name, value) in zip(dated, dated[1:]):
+            if value < then:
+                findings.append(Finding(
+                    "warning", "lifecycle.order",
+                    "system %s reaches %s in %s, before its %s in %s"
+                    % (system_id, name[len("lifecycle_"):].replace("_", " "), value,
+                       before[len("lifecycle_"):].replace("_", " "), then), where))
+
+        successor = str(record.get("successor_system_id") or "")
+        if successor:
+            if successor == system_id:
+                findings.append(Finding(
+                    "warning", "rationalization.successor",
+                    "system %s names itself as its successor" % system_id, where))
+            elif str((by_id.get(successor) or {}).get("status") or "") == "Retired":
+                findings.append(Finding(
+                    "warning", "rationalization.successor",
+                    "system %s is succeeded by %s, which is retired" % (system_id, successor), where))
+        disposition = str(record.get("time_disposition") or "")
+        if disposition in ("Migrate", "Eliminate") and not successor and system_id not in touched \
+                and str(record.get("status") or "") != "Retired":
+            findings.append(Finding(
+                "warning", "rationalization.no_exit",
+                "system %s is marked %s and names no successor, and no work package touches it"
+                % (system_id, disposition), where))
+    return findings
+
+
+#: The tag that says a system is a bought core kept as its vendor ships it.
+CLEAN_CORE_TAG = "clean-core"
+
+
+def _check_clean_core(model: Model) -> List[Finding]:
+    """A core kept clean, and what touches it (the `clean-core-extension`
+    pattern, AAC-11). Silent until a system is tagged `clean-core`.
+
+    Three findings, all warnings, since a core that is not yet clean is the
+    starting point of every migration, not an error in the model:
+
+    * `clean_core.reach_in` -- an interface into the core by a connection
+      kind whose `core_access` is Internal or Modification: its tables, its
+      internals, a change to it. Published and Classic are clean.
+    * `clean_core.point_to_point` -- an interface between the core and a
+      system that is neither an integration platform (a system whose
+      component type is in the Integration category) nor an extension of
+      the core reaching it by a published interface. Only asked where the
+      estate records an integration platform: with none, every interface
+      would be one, and the finding would be the absence of a platform,
+      said once per interface. An interface that records the patterns it
+      applies is a design written down, as an analytics platform reading
+      its ERP's released views directly is by its vendor's design, and is
+      not asked; reaching in is asked of it all the same.
+    * `clean_core.in_core` -- an extension of the core that reaches it by no
+      interface at all, which is what an extension built inside it looks
+      like from outside: LeanIX models one deployed on its host as the
+      host's child and one beside it as joined by an interface.
+
+    A retired interface or system is history and is not asked.
+    """
+    systems = {str(r["system_id"]): r for r in model.all_of("systems")}
+    cores = {sid for sid, r in systems.items() if CLEAN_CORE_TAG in _tag_list(r.get("tags"))}
+    if not cores:
+        return []
+    try:
+        kinds = load_connections(model.root)
+        components = load_components(model.root)
+    except LibraryError:
+        return []  # said by the library and connection checks
+    platforms = {sid for sid, r in systems.items()
+                 if getattr(components.get(str(r.get("component_type") or "")), "category", "") == "Integration"}
+    findings: List[Finding] = []
+    joined: Set[Tuple[str, str]] = set()
+    for record in model.all_of("interfaces"):
+        if str(record.get("status") or "") == "Retired":
+            continue
+        source, target = str(record.get("source_system_id") or ""), str(record.get("target_system_id") or "")
+        joined.update({(source, target), (target, source)})
+        for core, other in ((target, source), (source, target)):
+            if core not in cores or other in cores:
+                continue
+            if str(systems.get(other, {}).get("status") or "") == "Retired":
+                continue
+            interface_id = str(record["interface_id"])
+            where = record.get("_source_file", "")
+            kind = kinds.get(kind_of(record, kinds) or "")
+            access = kind.core_access if kind else ""
+            if access in ("Internal", "Modification"):
+                findings.append(Finding(
+                    "warning", "clean_core.reach_in",
+                    "interface %s reaches %s by %s, which is %s access: not through an interface the vendor "
+                    "publishes" % (interface_id, core, kind.name.lower(), access.lower()), where))
+            extension = str(systems.get(other, {}).get("extends_system_id") or "") == core
+            decided = bool(_tag_list(record.get("patterns")))
+            if platforms and other not in platforms and not decided                     and not (extension and access == "Published"):
+                findings.append(Finding(
+                    "warning", "clean_core.point_to_point",
+                    "interface %s joins %s to %s directly, not through the integration platform"
+                    % (interface_id, other, core), where))
+    for sid, record in systems.items():
+        core = str(record.get("extends_system_id") or "")
+        if core in cores and (sid, core) not in joined and str(record.get("status") or "") != "Retired":
+            findings.append(Finding(
+                "warning", "clean_core.in_core",
+                "system %s extends %s and reaches it by no interface, so it is built inside the core"
+                % (sid, core), record.get("_source_file", "")))
+    return findings
+
+
+#: Words a capability's name may not start with: a verb in its base form
+#: names something done, which is a process, not an ability (AAC-12). Only
+#: words that are verbs before they are nouns are listed. "Plan", "Service",
+#: "Design", "Process" and "Source" start good names ("Plan Management") and
+#: are judged by what follows them; a name that reads as a sentence has an
+#: article in it, and that is asked separately.
+CAPABILITY_NAME_VERBS = frozenset((
+    "acquire", "administer", "analyze", "approve", "assess", "authorize", "build",
+    "collect", "configure", "create", "deliver", "detect", "develop", "enable",
+    "engage", "engineer", "ensure", "establish", "execute", "fulfill", "govern",
+    "grow", "handle", "hire", "identify", "improve", "maintain", "make", "manage",
+    "measure", "onboard", "operate", "optimize", "originate", "pay", "perform",
+    "procure", "protect", "provide", "recover", "resolve", "respond", "retain",
+    "run", "sell", "serve", "settle", "underwrite", "verify",
+))
+#: Words that end in -ing and are nouns before they are anything else.
+CAPABILITY_ING_NOUNS = frozenset(("building", "ceiling", "ring", "spring", "string", "thing", "wing"))
+_ARTICLES = frozenset(("the", "a", "an"))
+
+
+def capability_depths(model: Model) -> Dict[str, int]:
+    """Each capability's level, counted down from the top of the map by its
+    parents: 0 for one with none.
+
+    Read from the tree, not from `capability_level`: a LeanIX import or a
+    drawing brings a name and a parent and no level, and a level written by
+    hand can disagree with the tree it sits in. A parent that is missing or
+    part of a loop ends the count where it is; the reference check says so.
+    """
+    parent = {str(r["capability_id"]): str(r.get("parent_capability_id") or "")
+              for r in model.all_of("capabilities")}
+    depths: Dict[str, int] = {}
+    for start in parent:
+        seen = {start}
+        node, depth = start, 0
+        while parent.get(node) in parent and parent[node] not in seen:
+            node = parent[node]
+            seen.add(node)
+            depth += 1
+        depths[start] = depth
+    return depths
+
+
+def capability_name_problems(name: str) -> List[Tuple[str, str]]:
+    """What BIZBOK's naming would say of a capability's name, as (code, why).
+
+    A capability is one thing, defined once, and named as the business object
+    it is about and what is done with it: Agreement Management, Payment
+    Authorization. So a name that joins two things ("&", "and", a comma)
+    names two capabilities, and one that starts with a verb or reads as a
+    sentence names an activity: Run the Enterprise. So does an -ing word
+    standing alone, the whole name or joined to the next by "&" or a comma
+    (Marketing; Billing, Statements & Rewards), or one made of a listed verb
+    (Managing Customers). An -ing word describing the noun after it passes
+    (Issuing Bank Relationship, Ongoing Vendor Review), and so does an object
+    followed by its action's usual noun, -ing or not (Card Clearing, Sanctions
+    Screening): that is the object-and-action form, and the vocabulary BIAN's
+    service domains use. Ongoing was the first of those the rule refused,
+    when it read every leading -ing word as a gerund.
+    """
+    out: List[Tuple[str, str]] = []
+    text = str(name or "")
+    joined = [mark for mark, hit in (("&", "&" in text), ('"and"', re.search(r"\band\b", text, re.I)),
+                                      ("a comma", "," in text)) if hit]
+    if joined:
+        out.append(("capability.name_joins_two", "joins two things with %s" % " and ".join(joined)))
+    words = re.findall(r"[A-Za-z][A-Za-z'-]*", text)
+    if not words:
+        return out
+    first = words[0].lower()
+    stem = first[:-3]
+    alone = len(words) == 1 or bool(re.match(r"\s*[&,]|\s+and\b", text[text.find(words[0]) + len(words[0]):], re.I))
+    if first in CAPABILITY_NAME_VERBS:
+        out.append(("capability.name_verb", 'starts with the verb "%s"' % words[0]))
+    elif first.endswith("ing") and first.split("-")[-1] not in CAPABILITY_ING_NOUNS and (
+            alone or {stem, stem + "e", stem[:-1]} & CAPABILITY_NAME_VERBS):
+        out.append(("capability.name_verb", 'starts with "%s", which names an activity, not a business object'
+                    % words[0]))
+    elif any(word.lower() in _ARTICLES for word in words[1:]):
+        out.append(("capability.name_verb", "reads as a sentence"))
+    return out
+
+
+def _check_capabilities(model: Model) -> List[Finding]:
+    """BIZBOK's rules for a capability map (AAC-12), as warnings, since a map
+    drawn another way is a map to rework, not a broken model.
+
+    * `capability.name_joins_two` and `capability.name_verb` -- the name, as
+      `capability_name_problems` reads it.
+    * `capability.no_business_object` -- a capability at the top of the map
+      that manages no business object. BIZBOK anchors each top-level
+      capability on a business object of its own. Below the top a capability
+      may break its parent's object down by what is done with it (Payment
+      Authorization under Payment Management) and manage nothing of its own,
+      so only the top is asked. Silent in an estate that records no business
+      objects, like the change checks: not modeling them is not one finding
+      per domain.
+    * `capability.object_twice` -- a business object managed in two places in
+      the map, neither inside the other: it is managed once, in one branch.
+      Said once per object, with every place.
+    * `capability.maturity_scale`, an error -- a maturity rating that is not
+      a whole number from 0 (None) to 5 (Optimized). Asked of every
+      capability, a retired one too, the way a word off a field's list is:
+      neither the heat map nor the grid can place it.
+    * `capability.maturity_no_basis` -- a rating with nothing said of the
+      evidence it rests on (BA-03 section 4.1 has the owner rate on evidence,
+      and the business repository refuses a rating without its basis). An
+      unrated capability is not a finding: the map is unrated until its
+      owners rate it.
+
+    A retired capability is history and is not asked.
+    """
+    findings: List[Finding] = []
+    for record in model.all_of("capabilities"):
+        rating = record.get("maturity_level")
+        if rating in (None, ""):
+            continue
+        name = 'capability %s, "%s",' % (record["capability_id"], record.get("name"))
+        level = maturity_of(rating)
+        if level is None:
+            findings.append(Finding(
+                "error", "capability.maturity_scale",
+                "%s has maturity_level %r; a rating is a whole number from 0 (None) to 5 (Optimized)"
+                % (name, rating), record.get("_source_file", "")))
+        elif str(record.get("status") or "") != "Retired" and not str(record.get("maturity_basis") or "").strip():
+            findings.append(Finding(
+                "warning", "capability.maturity_no_basis",
+                "%s is rated %d (%s) and maturity_basis says nothing of what the rating rests on"
+                % (name, level, MATURITY_LEVELS[level]), record.get("_source_file", "")))
+    caps = [r for r in model.all_of("capabilities") if str(r.get("status") or "") != "Retired"]
+    if not caps:
+        return findings
+    for record in caps:
+        for code, why in capability_name_problems(record.get("name")):
+            findings.append(Finding(
+                "warning", code, 'capability %s, "%s", %s' % (record["capability_id"], record.get("name"), why),
+                record.get("_source_file", "")))
+    objects = {str(r["business_object_id"]): r for r in model.all_of("business_objects")}
+    if not objects:
+        return findings
+    live = {str(r["capability_id"]) for r in caps}
+    managed: Dict[str, List[str]] = {}
+    for row in model.relation_rows("capability_manages_business_object"):
+        capability, thing = str(row.get("capability_id") or ""), str(row.get("business_object_id") or "")
+        if capability in live and thing in objects:
+            managed.setdefault(thing, []).append(capability)
+    anchored = {capability for holders in managed.values() for capability in holders}
+    depths = capability_depths(model)
+    for record in caps:
+        capability_id = str(record["capability_id"])
+        if depths.get(capability_id) == 0 and capability_id not in anchored:
+            findings.append(Finding(
+                "warning", "capability.no_business_object",
+                'capability %s, "%s", is at the top of the map and manages no business object'
+                % (capability_id, record.get("name")), record.get("_source_file", "")))
+    parent = {str(r["capability_id"]): str(r.get("parent_capability_id") or "") for r in model.all_of("capabilities")}
+
+    def above(upper: str, lower: str) -> bool:
+        seen = set()
+        node = parent.get(lower, "")
+        while node and node not in seen:
+            if node == upper:
+                return True
+            seen.add(node)
+            node = parent.get(node, "")
+        return False
+
+    for thing in sorted(managed):
+        holders = sorted(set(managed[thing]))
+        places = [c for c in holders if not any(above(other, c) for other in holders if other != c)]
+        if len(places) > 1:
+            findings.append(Finding(
+                "warning", "capability.object_twice",
+                "business object %s is managed in %d places in the map, none inside another: %s"
+                % (thing, len(places), _spoken(places)), objects[thing].get("_source_file", "")))
+    return findings
+
+
+def _check_frameworks(model: Model) -> List[Finding]:
+    """Each placement read against its framework's outline.
+
+    A framework that names an outline its libraries lack is an error, like
+    any dangling reference: nothing about it can be counted. A placement an
+    outline marked `checked` lacks is a warning, saying where the thing it
+    ends on actually sits when it sits somewhere: "Detect > PR.DS-01" is a
+    real statement under the wrong function. A names-only outline is not
+    checked, since it was typed from a table of contents rather than taken
+    whole from the publisher.
+    """
+    frameworks = list(model.all_of("frameworks"))
+    if not any(str(f.get(OUTLINE_FIELD) or "").strip() for f in frameworks):
+        return []
+    try:
+        outlines = load_outlines(model.root)
+    except OutlineError as exc:
+        return [Finding("error", "framework.outline_invalid", str(exc))]
+    findings: List[Finding] = []
+    named = {}
+    for record in frameworks:
+        wanted = str(record.get(OUTLINE_FIELD) or "").strip()
+        if not wanted:
+            continue
+        framework_id = str(record.get("framework_id"))
+        if wanted not in outlines:
+            findings.append(Finding(
+                "error", "framework.outline_unknown",
+                "framework %s names outline %r, which no 22_FRAMEWORKS folder holds (%s)"
+                % (framework_id, wanted, ", ".join(sorted(outlines)) or "there are none"),
+                record.get("_source_file", "")))
+            continue
+        named[framework_id] = (str(record.get("name") or framework_id), outlines[wanted])
+    for row in model.relation_rows("capability_references_framework"):
+        framework_id = str(row.get("framework_id") or "")
+        if framework_id not in named:
+            continue
+        name, outline = named[framework_id]
+        ref = str(row.get("ref") or "").strip()
+        if not outline.checked or not ref or outline.resolve(ref) is not None:
+            continue
+        message = "capability %s is placed at %r in %s, which %s does not have" % (
+            row.get("capability_id"), ref, name, outline.title)
+        elements = split_path(ref)
+        near = outline.candidates(elements[-1]) if elements else []
+        if near:
+            message += "; %s is at %s" % (elements[-1], outline.written_path(near[0]))
+        findings.append(Finding("warning", "framework.ref_unknown", message, str(row.get("_source", ""))))
+    return findings
+
+
+def _tag_list(value) -> List[str]:
+    if isinstance(value, (list, tuple)):
+        return [str(v).strip() for v in value]
+    return [part.strip() for part in str(value or "").split(";") if part.strip()]
+
+
 def _nothing_of_its_kind(model: Model, view: View) -> List[str]:
     """The kinds of thing a view shows, when the model holds none of any of
     them: a capability map in an estate that has not brought its capability
@@ -615,6 +1007,79 @@ def _check_views(model: Model, views: Sequence[View]) -> List[Finding]:
                     str(view.source_file or ""),
                 )
             )
+    findings.extend(_check_lenses(model, views))
+    return findings
+
+
+def _check_rollups(model: Model) -> List[Finding]:
+    """The company's roll-ups (`company_domains` in model.yaml, rollup.py).
+    Listed, a capability naming one the list lacks is a slip a map would
+    draw as a box of its own, and a level-1 capability that lands in none,
+    by its own value or a parent's, is missing from the company's picture.
+    Unlisted, a roll-up is whatever the capabilities say, and nothing is
+    asked."""
+    from .rollup import RollupError, declared, inherited
+
+    try:
+        listed = declared(model.config)
+    except RollupError as exc:
+        return [Finding("error", "model.company_domains", str(exc), "10_MODEL/model.yaml")]
+    if not listed:
+        return []
+    names = {r.name for r in listed}
+    findings: List[Finding] = []
+    capabilities = model.all_of("capabilities")
+    by_id = {str(c.get("capability_id")): c for c in capabilities}
+    for record in capabilities:
+        cid = str(record.get("capability_id") or "")
+        own = str(record.get("company_domain") or "")
+        where = str(record.get("_source_file") or "")
+        if own and own not in names:
+            findings.append(Finding("warning", "company_domain.unknown",
+                                    "capability %s is in %s, which company_domains in model.yaml does not list"
+                                    % (cid, own), where))
+        # Level 1 read off the tree, as the naming checks read it: a child of
+        # a capability with no parent.
+        parent = by_id.get(str(record.get("parent_capability_id") or ""))
+        if parent is not None and not parent.get("parent_capability_id") and \
+                not inherited(model, "capabilities", record, "company_domain")[0]:
+            findings.append(Finding("warning", "capability.no_company_domain",
+                                    "capability %s is in none of the company's domains, nor is its parent %s"
+                                    % (cid, parent.get("capability_id")), where))
+    return findings
+
+
+def _check_lenses(model: Model, views: Sequence[View]) -> List[Finding]:
+    """A view's `style.lens` is the mark its map opens on. One the map
+    cannot carry opens it on all of them, silently, which is right for an
+    estate with nothing placed anywhere (the shipped map names BIAN, and a
+    hospital places nothing in it) and wrong for a slip of the hand in an
+    estate that places things: there the lens names nothing the relation
+    ever points at, and says so."""
+    findings: List[Finding] = []
+    for view in views:
+        style = view.style or {}
+        lens = str(style.get("lens") or "").strip()
+        if not lens:
+            continue
+        spec = RELATION_TYPES.get(str(style.get("marks") or ""))
+        if spec is None:
+            findings.append(Finding("warning", "view.lens",
+                                    "view %s opens on %s but carries no marks (`style.marks`) to open on"
+                                    % (view.view_id, lens), str(view.source_file or "")))
+            continue
+        rows = model.relation_rows(spec.name)
+        # The far end only: a lens names what the tiles are placed in, not
+        # one of the tiles.
+        drawn = {str(i.get("type") or "") for i in (view.scope or {}).get("include") or [] if isinstance(i, dict)}
+        far = [spec.right_column] if spec.left in drawn and spec.right not in drawn else \
+            [spec.left_column] if spec.right in drawn and spec.left not in drawn else \
+            [spec.left_column, spec.right_column]
+        ends = {str(row.get(column) or "") for row in rows for column in far}
+        if rows and lens not in ends:
+            findings.append(Finding("warning", "view.lens",
+                                    "view %s opens on %s, which nothing in %s points at"
+                                    % (view.view_id, lens, spec.name), str(view.source_file or "")))
     return findings
 
 
@@ -1139,6 +1604,11 @@ def run(model: Model, views: Optional[Sequence[View]] = None) -> Report:
     findings.extend(_check_offered(model))
     findings.extend(_check_governance(model))
     findings.extend(_check_change(model))
+    findings.extend(_check_lifecycle(model))
+    findings.extend(_check_clean_core(model))
+    findings.extend(_check_capabilities(model))
+    findings.extend(_check_rollups(model))
+    findings.extend(_check_frameworks(model))
     findings.extend(_check_library(model))
     findings.extend(_check_connections(model))
     findings.extend(_check_build_types(model))

@@ -16,10 +16,46 @@ Boundary(b_Card_Issuing, "Card Issuing") {
 Boundary(b_Collections, "Collections") {
   SystemDb(DA_COLLECT_OPERATIONAL, "Collections Workspace operational data", "Operational records held by Collections Workspace.", $tags="data_assets")
   ' aac DA_COLLECT_OPERATIONAL: company_domain="Collections"
+  SystemDb(DA_LEGAL_MATTER, "Legal matter file", "Each lawsuit, claim, regulatory inquiry and legal placement the issuer is party to, with outside counsel, filings, deadlines, reserves, legal holds and outcome. Legal works from it; Finance books litigation reserves from it, and Collections reads the legal status of placed accounts.", $tags="data_assets")
+  ' aac DA_LEGAL_MATTER: company_domain="Collections"
 }
 Boundary(b_Data_and_Analytics, "Data and Analytics") {
   SystemDb(DA_CUST360_CURATED, "Customer 360 curated dataset", "Curated, governed dataset produced by Customer 360.", $tags="data_assets")
   ' aac DA_CUST360_CURATED: company_domain="Data and Analytics"
+  SystemDb(DA_CREDIT_PROFILE, "Customer credit profile", "For each customer, the bureau attributes and scores from the periodic account-review refreshes, and the risk grade each line increase, line decrease or account-review decision used, with their history over time. The internal behavior scores themselves are kept in the model feature store and read from there. Credit Risk relies on it for line management, account review and portfolio monitoring.", $tags="data_assets")
+  ' aac DA_CREDIT_PROFILE: company_domain="Data and Analytics"
+  SystemDb(DA_FIRM_OFFER, "Firm offer register", "Each firm offer of credit made to a prospect or customer: the prescreen criteria and bureau attributes used, the terms offered, the channel, and whether it was accepted and honored. Kept to show firm-offer compliance under the FCRA and for fair lending review.", $tags="data_assets")
+  ' aac DA_FIRM_OFFER: company_domain="Data and Analytics"
+  SystemDb(DA_PARTY_MASTER, "Party master record", "Golden records for every person and organization the issuer deals with, matched and merged from the source systems, with the roles each plays and cross-references back to each source. Data stewards work the match conflicts, and subscribing systems rely on it for one identifier per party.", $tags="data_assets")
+  ' aac DA_PARTY_MASTER: company_domain="Data and Analytics"
+  SystemDb(DA_PRODUCT_CATALOG, "Product catalog", "The golden record of every card, loan and deposit product: its features, pricing, fees, rate index, eligible channels and lifecycle status, matched from the ledger and the lending and deposit platforms. Disclosures, marketing and servicing rely on it for one definition of each product.", $tags="data_assets")
+  ' aac DA_PRODUCT_CATALOG: company_domain="Data and Analytics"
+  SystemDb(DA_REFERENCE_DATA, "Reference data code sets", "The shared code sets and hierarchies every system agrees on: product codes and the product hierarchy, merchant category codes, and country, state and currency codes, each version with its effective dates. Product pricing and terms stay with the product on the card ledger. Data Governance stewards the code sets in the master data hub, which publishes them to every subscribing system.", $tags="data_assets")
+  ' aac DA_REFERENCE_DATA: company_domain="Data and Analytics"
+}
+Boundary(b_Enterprise_Platform, "Enterprise Platform") {
+  SystemDb(DA_CMDB, "Configuration management database", "Hardware, software and cloud resources and the services they make up, each with its owner, the person an endpoint is assigned to, its environment, relationships and lifecycle dates. Incident, change, vulnerability and technology cost management all key off it.", $tags="data_assets")
+  ' aac DA_CMDB: company_domain="Enterprise Platform"
+  SystemDb(DA_CONTRACT_REPOSITORY, "Contract and agreement repository", "Every version of the issuer's consumer agreements, from the cardholder agreement to the loan contract forms, and the executed vendor, partner and servicing-client contracts, with signatories, effective dates and amendments. Legal relies on it to show which terms were in force when.", $tags="data_assets")
+  ' aac DA_CONTRACT_REPOSITORY: company_domain="Enterprise Platform"
+  SystemDb(DA_STRATEGY_PLAN, "Corporate strategy and plan register", "The enterprise's approved goals, chosen markets, strategic initiatives and the courses of action committed to them, with the targets each is measured against. Corporate Strategy keeps it; Enterprise Architecture and Finance trace roadmap and investment decisions back to it.", $tags="data_assets")
+  ' aac DA_STRATEGY_PLAN: company_domain="Enterprise Platform"
+  SystemDb(DA_CORRESPONDENCE_ARCHIVE, "Customer correspondence archive", "Every letter, notice, email and secure message sent to a customer, as rendered and delivered, from adverse action and change-in-terms notices to payment reminders, with the template version, channel and delivery or return status. Servicing and Compliance rely on it to prove that a required notice went out on time.", $tags="data_assets")
+  ' aac DA_CORRESPONDENCE_ARCHIVE: company_domain="Enterprise Platform"
+  SystemDb(DA_EMPLOYEE_MASTER, "Employee master record", "Each employee's identity, position, reporting line, employment history, compensation, and the licenses and registrations the role requires. Payroll, access provisioning and workforce planning rely on it.", $tags="data_assets")
+  ' aac DA_EMPLOYEE_MASTER: company_domain="Enterprise Platform"
+  SystemDb(DA_INCIDENT_REGISTER, "Incident and problem register", "Every service incident from detection to closure, with its priority, affected services, timeline, resolution and post-incident review, and the problems raised from them. Technology operations runs on it; Enterprise Risk Management and Internal Audit read it for operational loss and resilience reporting.", $tags="data_assets")
+  ' aac DA_INCIDENT_REGISTER: company_domain="Enterprise Platform"
+  SystemDb(DA_RECORDS_ARCHIVE, "Records retention schedule and document archive", "The retention schedule's record series, each with its retention period, disposal rule and the systems that keep it; the legal holds that suspend disposal; and the documents archived in document management, each filed under a record series with its disposal date. Records kept in their own systems, such as statements in the statement archive and signed loan agreements in the lending object store, stay there under the schedule. Data Governance owns the schedule; Legal places and lifts holds from the legal matter file.", $tags="data_assets")
+  ' aac DA_RECORDS_ARCHIVE: company_domain="Enterprise Platform"
+  SystemDb(DA_SECURITY_EVENT_LOG, "Security event and incident log", "Audit logs collected from the estate and from bought services, the alerts correlated from them, and each security incident's triage, containment and closure record. The security operations center works from it; incident response, forensics and breach notification decisions rely on it.", $tags="data_assets")
+  ' aac DA_SECURITY_EVENT_LOG: company_domain="Enterprise Platform"
+  SystemDb(DA_SITE_LEASE, "Site and lease portfolio", "Every office, operations center and data center the issuer occupies, with its lease and critical dates, space and occupancy, and the maintenance work orders raised against it. Facilities runs it; Finance reads the lease obligations, and Technology and business continuity plan against the sites.", $tags="data_assets")
+  ' aac DA_SITE_LEASE: company_domain="Enterprise Platform"
+  SystemDb(DA_TRAINING_RECORD, "Training and certification record", "The courses assigned to each employee by role, with completions, scores, certifications, and due and overdue dates. Kept as the evidence of required training, such as BSA/AML and fair lending, for audit and examination.", $tags="data_assets")
+  ' aac DA_TRAINING_RECORD: company_domain="Enterprise Platform"
+  SystemDb(DA_ACCESS_ENTITLEMENT, "Workforce identity and entitlement record", "Every workforce identity and service account, the roles and entitlements it holds in each application, who requested and approved each grant, and the result of the last access certification. Information Security governs it; managers certify against it, and Internal Audit and examiners test from it.", $tags="data_assets")
+  ' aac DA_ACCESS_ENTITLEMENT: company_domain="Enterprise Platform"
 }
 Boundary(b_Lending, "Lending") {
   SystemDb(DA_LENDING_OPERATIONAL, "Installment Lending operational data", "Operational records held by Installment Lending.", $tags="data_assets")
@@ -29,6 +65,10 @@ Boundary(b_Lending, "Lending") {
   SystemDb(DA_POSFIN_OPERATIONAL, "Point-of-Sale Finance operational data", "Operational records held by Point-of-Sale Finance.", $tags="data_assets")
   ' aac DA_POSFIN_OPERATIONAL: company_domain="Lending"
 }
+Boundary(b_Marketing, "Marketing") {
+  SystemDb(DA_CAMPAIGN, "Campaign plan and response history", "Each campaign's offer, audience selection criteria, channels, drop dates and creative versions, with the contacts made and the responses, applications and bookings it produced. Marketing runs campaigns from it; Analytics measures them and Fair Lending reviews the selection criteria.", $tags="data_assets")
+  ' aac DA_CAMPAIGN: company_domain="Marketing"
+}
 Boundary(b_Payments, "Payments") {
   SystemDb(DA_TRANSACTION, "Card transaction history", "Authorized, cleared and settled card transactions.", $tags="data_assets")
   ' aac DA_TRANSACTION: company_domain="Payments"
@@ -36,16 +76,30 @@ Boundary(b_Payments, "Payments") {
   ' aac DA_MERCHANT_OPERATIONAL: company_domain="Payments"
 }
 Boundary(b_Risk_and_Compliance, "Risk and Compliance") {
+  SystemDb(DA_RISK_REGISTER, "Enterprise risk and control register", "Each identified risk with its owner, inherent and residual ratings against appetite, the controls that mitigate it, key risk indicators and open issues. Enterprise Risk Management keeps it; the risk committees, Internal Audit and the business lines rely on it.", $tags="data_assets")
+  ' aac DA_RISK_REGISTER: company_domain="Risk and Compliance"
   SystemDb(DA_SCREENING_OUTCOMES, "NICE Actimize Screening outcomes", "What the vendor decided and why, landed our side. Held because a decision we cannot explain is a decision we cannot defend.", $tags="data_assets")
   ' aac DA_SCREENING_OUTCOMES: company_domain="Risk and Compliance"
+  SystemDb(DA_OBLIGATION_REGISTER, "Regulatory obligation inventory", "Each law, regulation and examiner expectation that applies to the issuer, mapped to the policies that meet it and to the controls kept in the enterprise risk and control register, with compliance testing results and the regulatory changes in flight. Compliance keeps it; Legal, Internal Audit and the business lines rely on it for exams and new-product reviews.", $tags="data_assets")
+  ' aac DA_OBLIGATION_REGISTER: company_domain="Risk and Compliance"
+  SystemDb(DA_SAR_FILINGS, "Suspicious activity report filings", "Each suspicious activity report filed with FinCEN, the decisions not to file, the narratives, and the supporting documentation, kept for five years. Access is limited to Financial Crimes because a SAR's existence may not be disclosed.", $tags="data_assets")
+  ' aac DA_SAR_FILINGS: company_domain="Risk and Compliance"
+  SystemDb(DA_VENDOR_INVENTORY, "Third-party vendor inventory", "Every supplier of software, services or data, with its criticality tier, due diligence results, risk ratings, the contracts in force with their renewal and notice dates, performance reviews and exit plans. Vendor Management and the second line rely on it for third-party risk oversight and examinations.", $tags="data_assets")
+  ' aac DA_VENDOR_INVENTORY: company_domain="Risk and Compliance"
 }
 Boundary(b_Servicing, "Servicing") {
   SystemDb(DA_CARDSVC_OPERATIONAL, "Card Servicing operational data", "Operational records held by Card Servicing.", $tags="data_assets")
   ' aac DA_CARDSVC_OPERATIONAL: company_domain="Servicing"
+  SystemDb(DA_COMPLAINT_REGISTER, "Complaint register", "Every complaint from any channel, from calls and letters to the CFPB portal and regulator referrals, with its category, product, root cause, response and timeliness. Compliance relies on it to spot unfair, deceptive or abusive practice trends and to answer regulators.", $tags="data_assets")
+  ' aac DA_COMPLAINT_REGISTER: company_domain="Servicing"
+  SystemDb(DA_CUSTOMER_CONSENT, "Customer privacy choice record", "Each customer's privacy notice deliveries, the consents given and the opt-outs from affiliate and third-party sharing and from marketing calls, texts and email, with the date, channel and notice version behind each. The Privacy Office owns it; Marketing, servicing and outbound contact must check it before every contact or share.", $tags="data_assets")
+  ' aac DA_CUSTOMER_CONSENT: company_domain="Servicing"
   SystemDb(DA_CUSTOMER_PROFILE, "Customer profile", "Contact details, preferences and servicing history.", $tags="data_assets")
   ' aac DA_CUSTOMER_PROFILE: company_domain="Servicing"
   SystemDb(DA_DISPUTES_VENDOR_FEED, "Dispute Management Platform vendor feed", "Landed vendor extract from Pegasystems.", $tags="data_assets")
   ' aac DA_DISPUTES_VENDOR_FEED: company_domain="Servicing"
+  SystemDb(DA_FRAUD_CASE, "Fraud case file", "Each suspected fraud case from the alert or claim that opened it: the accounts, cards and transactions involved, investigation notes, the confirmed fraud type, the loss written off, what was recovered, and the network fraud reports filed. Fraud Operations relies on it for loss reporting and for tuning detection.", $tags="data_assets")
+  ' aac DA_FRAUD_CASE: company_domain="Servicing"
 }
 SystemDb(DA_AUTH_LOG, "Authorization log", "Every authorization request and response, with the decision, the reason and whether stand-in answered.", $tags="data_assets")
 ' aac DA_AUTH_LOG: company_domain=""
@@ -79,6 +133,8 @@ SystemDb(DA_PAYMENT_INSTR, "Payment instructions", "Cardholder payment methods a
 ' aac DA_PAYMENT_INSTR: company_domain=""
 SystemDb(DA_PROSPECT, "Prospect marketing list", "Permissioned prospect records with bureau pre-screen attributes.", $tags="data_assets")
 ' aac DA_PROSPECT: company_domain=""
+SystemDb(DA_REGULATORY_FILINGS, "Regulatory filing register", "Each regulatory filing Finance submits, as submitted, from the quarterly call report to the FR 2900 deposit reports, with its workpapers, sign-offs, submission confirmations and resubmissions. Today these are the spreadsheet process's controlled files, so the register has no system of record yet; the planned Regulatory Reporting Engine is meant to become it.", $tags="data_assets")
+' aac DA_REGULATORY_FILINGS: company_domain=""
 SystemDb(DA_CLIENT_SERV, "Servicing client program data", "Client program configuration, SLAs, and reporting extracts for serviced portfolios.", $tags="data_assets")
 ' aac DA_CLIENT_SERV: company_domain=""
 SystemDb(DA_STATEMENTS, "Statement archive", "Rendered periodic statements and disclosures as delivered.", $tags="data_assets")

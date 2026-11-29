@@ -1,0 +1,143 @@
+# Halbrook Flow Controls' org structure: accountability, not reporting lines.
+# Made up, like everything in this estate.
+
+- org_unit_id: ORG-HALBROOK
+  name: Halbrook Flow Controls
+  description: >
+    The company: pumps, control valves and actuators from four plants, sold
+    through distributors and to OEMs, and serviced in the field.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+
+- org_unit_id: ORG-FINANCE
+  name: Finance
+  description: Accounting, tax, treasury and the controls over financial reporting.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  parent_org_unit_id: ORG-HALBROOK
+
+- org_unit_id: ORG-TRADE
+  name: Trade Compliance
+  description: Export classification and screening of every order and shipment.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  parent_org_unit_id: ORG-FINANCE
+
+- org_unit_id: ORG-SALES
+  name: Sales and Distribution
+  description: >
+    Distributor and OEM sales, quotation of engineered products, and order
+    management.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  parent_org_unit_id: ORG-HALBROOK
+
+- org_unit_id: ORG-OPERATIONS
+  name: Manufacturing Operations
+  description: "The four plants: Rockford, Monterrey, Brno and Pune."
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  parent_org_unit_id: ORG-HALBROOK
+
+- org_unit_id: ORG-SUPPLY-CHAIN
+  name: Supply Chain
+  description: >
+    Demand and supply planning, purchasing, warehousing and transportation.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  parent_org_unit_id: ORG-HALBROOK
+
+- org_unit_id: ORG-ENGINEERING
+  name: Product Engineering
+  description: Product design, engineering bills of materials and change control.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  parent_org_unit_id: ORG-HALBROOK
+
+- org_unit_id: ORG-SERVICE
+  name: Aftermarket Service
+  description: Field service, warranty and the connected installed base.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  parent_org_unit_id: ORG-HALBROOK
+
+- org_unit_id: ORG-PEOPLE
+  name: People
+  description: Human resources and payroll input.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  parent_org_unit_id: ORG-HALBROOK
+
+- org_unit_id: ORG-IT
+  name: Information Technology
+  description: Applications, platforms, integration, data and security.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  parent_org_unit_id: ORG-HALBROOK
+
+- org_unit_id: ORG-EA
+  name: Enterprise Architecture
+  description: Architecture standards, the review board and the target state.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  parent_org_unit_id: ORG-IT
+
+- org_unit_id: ORG-ERP-PROGRAM
+  name: ERP Modernization Program
+  description: The program moving Halbrook from SAP ECC to SAP S/4HANA, 2026 to 2028.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  parent_org_unit_id: ORG-IT
+
+- org_unit_id: ORG-INTEGRATION
+  name: Integration Platform
+  description: >
+    The team that runs PI/PO today and Integration Suite and the event broker
+    next.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  parent_org_unit_id: ORG-IT
+
+- org_unit_id: ORG-DATA
+  name: Data and Analytics
+  description: Reporting, the data platform and master data.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  parent_org_unit_id: ORG-IT
+
+- org_unit_id: ORG-SECURITY
+  name: Information Security
+  description: Identity, access reviews and monitoring.
+  status: Active
+  togaf_layer: Business
+  architecture_domain: Business
+  abstraction_level: Conceptual
+  parent_org_unit_id: ORG-IT

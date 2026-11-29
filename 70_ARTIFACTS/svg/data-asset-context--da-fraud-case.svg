@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="438.1" viewBox="0 0 1100 438.1" font-family="Geist, system-ui, sans-serif" data-layout="elk">
+<title>Fraud case file — Where It Lives and Who Uses It</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g class="head"><text x="28" y="52" font-size="24" font-weight="600" fill="#101828">Fraud case file — Where It Lives and Who Uses It</text>
+<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   3 nodes · 3 edges</text>
+<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One data asset in full: the system that masters it, the systems that read or write it, the processes that use it, the controls that govern it and the policies it is subject</text>
+<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">to. The page a privacy or audit question starts from.</text>
+<line x1="28" y1="112" x2="1072" y2="112" stroke="#d2dae5" stroke-width="1"/></g>
+<g class="drawing" transform="translate(242.53 99.05)">
+<g class="boundary" data-id="grp::Data Asset">
+<rect x="411.9" y="40.7" width="192.6" height="88.6" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="453.9" y="58.11" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Data Asset</text>
+</g>
+<g class="boundary" data-id="grp::System">
+<rect x="10.45" y="24.45" width="221.1" height="175.1" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="40.25" y="41.86" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
+</g>
+<g class="edge" data-id="e0::SYS-DISPUTES-SAAS::DA-FRAUD-CASE">
+<title>masters</title>
+<path d="M206 67.33 L234.94 67 A10 10 0 0 1 235.06 67 L312.1 67 L357.2 67 A4 4 0 0 1 361.2 71 L361.2 71 A4 4 0 0 0 365.2 75 L389.2 75 L427.7 75 A0.5 0.5 0 0 1 428.2 75.5 L428.2 75.5 A0.5 0.5 0 0 0 428.7 76 L434.68 76" fill="none" stroke="#7b8798" stroke-width="1.6" stroke-dasharray="6 3"/>
+<path d="M438.2 76 L428.63 80.78 L428.63 71.22 Z" fill="#7b8798"/>
+</g>
+<g class="edge" data-id="e1::SYS-DISPUTES-SAAS::DA-FRAUD-CASE">
+<title>ReadWrite</title>
+<path d="M206 84.67 L234.94 85 A10 10 0 0 0 235.06 85 L389.2 85 L434.68 85" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M438.2 85 L428.63 89.78 L428.63 80.22 Z" fill="#7b8798"/>
+</g>
+<g class="edge-label" data-edge="e1::SYS-DISPUTES-SAAS::DA-FRAUD-CASE">
+<rect x="284.71" y="91.5" width="54.78" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
+<text x="312.1" y="103.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">ReadWrite</text>
+</g>
+<g class="edge" data-id="e2::SYS-FRAUD-DETECT::DA-FRAUD-CASE">
+<title>Write</title>
+<path d="M206 148 L235 148 L351.2 148 A10 10 0 0 0 361.2 138 L361.2 105 A10 10 0 0 1 371.2 95 L389.2 95 L427.7 95 A0.5 0.5 0 0 0 428.2 94.5 L428.2 94.5 A0.5 0.5 0 0 1 428.7 94 L434.68 94" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M438.2 94 L428.63 98.78 L428.63 89.22 Z" fill="#7b8798"/>
+</g>
+<g class="edge-label" data-edge="e2::SYS-FRAUD-DETECT::DA-FRAUD-CASE">
+<rect x="296.65" y="154.5" width="30.91" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
+<text x="312.1" y="166.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Write</text>
+</g>
+<g class="node" data-id="DA-FRAUD-CASE" data-type="data_assets">
+<title>Fraud case file</title>
+<path d="M438.2 68.8 Q445.2 67 473.2 67 L543.2 67 Q571.2 67 578.2 68.8 L578.2 101.2 Q571.2 103 543.2 103 L473.2 103 Q445.2 103 438.2 101.2 Z" fill="#70c9a7" stroke="#047857" stroke-width="2.6"/>
+<text x="504.2" y="89.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Fraud case file</text>
+<svg x="560.2" y="72" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#047857" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
+</g>
+<g class="node" data-id="SYS-DISPUTES-SAAS" data-type="systems">
+<title>Pega Smart Dispute</title>
+<rect x="36" y="50" width="170" height="52" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.1"/>
+<text x="117" y="74.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Pega Smart Dispute</text>
+<text x="121" y="96.5" font-size="8" font-weight="500" fill="#5b6577" text-anchor="middle">Pegasystems</text>
+<svg x="188" y="55" width="13" height="13" viewBox="0 0 16 16" opacity="0.9"><path d="M2 3.5h12v9H2z M2 6.5h12" fill="none" stroke="#3f4a5c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</g>
+<g class="node" data-id="SYS-FRAUD-DETECT" data-type="systems">
+<title>Transaction fraud detection</title>
+<rect x="36" y="122" width="170" height="52" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.1"/>
+<text x="117" y="146.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Transaction fraud</text>
+<text x="117" y="158.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">detection</text>
+<svg x="188" y="127" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
+</g>
+</g>
+<g class="foot"><line x1="28" y1="314.1" x2="1072" y2="314.1" stroke="#d2dae5" stroke-width="1"/>
+<text x="28" y="338.1" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">TYPE</text>
+<g transform="translate(67.2 327.1)" fill="#a7f3d0" stroke="#047857" stroke-width="1.4"><path d="M3 1h14c1.5 0 2 1 2 2v8c0 1-.5 2-2 2H3c-1.5 0-2-1-2-2V3c0-1 .5-2 2-2z"/></g>
+<text x="93.2" y="338.1" font-size="12" font-weight="400" fill="#343d50">data asset · 1</text>
+<g transform="translate(181.3 327.1)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
+<text x="207.3" y="338.1" font-size="12" font-weight="400" fill="#343d50">system · 2</text>
+<text x="28" y="360.1" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">CLASSIFICATION</text>
+<g transform="translate(130.2 349.1)" fill="#70c9a7" stroke="#047857" stroke-width="2.6"><path d="M3 1h14c1.5 0 2 1 2 2v8c0 1-.5 2-2 2H3c-1.5 0-2-1-2-2V3c0-1 .5-2 2-2z"/></g>
+<text x="156.2" y="360.1" font-size="12" font-weight="400" fill="#343d50">Restricted · 1</text>
+<g transform="translate(243.85 349.1)" fill="#a7f3d0" stroke="#047857" stroke-width="1.1"><path d="M3 1h14c1.5 0 2 1 2 2v8c0 1-.5 2-2 2H3c-1.5 0-2-1-2-2V3c0-1 .5-2 2-2z"/></g>
+<text x="269.85" y="360.1" font-size="12" font-weight="400" fill="#343d50">not recorded · 2</text>
+<text x="28" y="382.1" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">LINES</text>
+<g transform="translate(73.5 371.1)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6" stroke-dasharray="6 3"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="99.5" y="382.1" font-size="12" font-weight="400" fill="#343d50">masters</text>
+<g transform="translate(161.76 371.1)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="187.76" y="382.1" font-size="12" font-weight="400" fill="#343d50">reads / writes</text>
+<text x="28" y="416.1" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · data-asset-context--da-fraud-case · edit the model, not the picture</text></g>
+</svg>

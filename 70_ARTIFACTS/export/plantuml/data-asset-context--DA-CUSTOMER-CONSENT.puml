@@ -1,0 +1,30 @@
+@startuml
+' Customer privacy choice record — Where It Lives and Who Uses It
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Customer privacy choice record — Where It Lives and Who Uses It
+
+AddElementTag("data_assets", $bgColor="#a7f3d0", $borderColor="#047857", $fontColor="#0f172a", $legendText="data asset")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Data_Asset, "Data Asset") {
+  SystemDb(DA_CUSTOMER_CONSENT, "Customer privacy choice record", "Each customer's privacy notice deliveries, the consents given and the opt-outs from affiliate and third-party sharing and from marketing calls, texts and email, with the date, channel and notice version behind each. The Privacy Office owns it; Marketing, servicing and outbound contact must check it before every contact or share.", $tags="data_assets")
+  ' aac DA_CUSTOMER_CONSENT: company_domain="Servicing"
+}
+Boundary(b_System, "System") {
+  System(SYS_MARKETING, "Campaign management", "Campaign management and execution.", $tags="systems")
+  ' aac SYS_MARKETING: company_domain="Marketing"
+  System_Ext(SYS_CRM, "Dynamics 365 Customer Service", "Contact center desktop and case management for servicing agents. Built with Microsoft.", $tags="systems")
+  ' aac SYS_CRM: company_domain="Servicing"; hosting="SaaS"; technology="Microsoft"
+}
+
+Rel(SYS_CRM, DA_CUSTOMER_CONSENT, "masters")
+' aac rel: source="SYS_CRM"; target="DA_CUSTOMER_CONSENT"; label="masters"; field="source_of_truth"
+Rel(SYS_CRM, DA_CUSTOMER_CONSENT, "ReadWrite")
+' aac rel: source="SYS_CRM"; target="DA_CUSTOMER_CONSENT"; label="ReadWrite"; relation="system_reads_writes"; operation="ReadWrite"
+Rel(SYS_MARKETING, DA_CUSTOMER_CONSENT, "Read")
+' aac rel: source="SYS_MARKETING"; target="DA_CUSTOMER_CONSENT"; label="Read"; relation="system_reads_writes"; operation="Read"
+
+SHOW_LEGEND()
+@enduml

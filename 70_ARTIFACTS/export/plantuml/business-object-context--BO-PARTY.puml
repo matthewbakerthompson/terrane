@@ -1,0 +1,64 @@
+@startuml
+' Party — What Manages, Keeps and Uses It
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Party — What Manages, Keeps and Uses It
+
+AddElementTag("business_objects", $bgColor="#d1fae5", $borderColor="#059669", $fontColor="#0f172a", $legendText="business object")
+AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
+AddElementTag("data_assets", $bgColor="#a7f3d0", $borderColor="#047857", $fontColor="#0f172a", $legendText="data asset")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Business_Object, "Business Object") {
+  System(BO_CUSTOMER, "Customer", "A party that holds or has applied for a card, a loan or a deposit account.", $tags="business_objects")
+  ' aac BO_CUSTOMER: company_domain=""
+  System(BO_DEALER, "Dealer", "A recreation or vehicle dealer that originates installment loans for the issuer.", $tags="business_objects")
+  ' aac BO_DEALER: company_domain=""
+  System(BO_EMPLOYEE, "Employee", "A person who works for the issuer, with the licenses and training the role needs.", $tags="business_objects")
+  ' aac BO_EMPLOYEE: company_domain=""
+  System(BO_MERCHANT, "Merchant", "A business that accepts cards through the issuer's acquiring program.", $tags="business_objects")
+  ' aac BO_MERCHANT: company_domain=""
+  System(BO_PARTY, "Party", "A person or an organization the issuer deals with in any role.", $tags="business_objects")
+  ' aac BO_PARTY: company_domain=""
+  System(BO_PARTNER, "Program Partner", "A co-brand or affinity partner whose name is on a card program.", $tags="business_objects")
+  ' aac BO_PARTNER: company_domain=""
+  System(BO_PROSPECT, "Prospect", "A party the issuer may market a firm offer of credit to, not yet a customer.", $tags="business_objects")
+  ' aac BO_PROSPECT: company_domain=""
+  System(BO_SERVICING_CLIENT, "Servicing Client", "Another issuer or lender whose portfolio the issuer services under contract.", $tags="business_objects")
+  ' aac BO_SERVICING_CLIENT: company_domain=""
+  System(BO_VENDOR, "Vendor", "A supplier of software, services or data to the issuer.", $tags="business_objects")
+  ' aac BO_VENDOR: company_domain=""
+}
+Boundary(b_Capability, "Capability") {
+  System(CAP_DATA_10, "Master Data Management", "Keep one trusted record of each party, product and code set, and share it with every system that needs it.", $tags="capabilities")
+  ' aac CAP_DATA_10: company_domain=""
+}
+Boundary(b_Data_Asset, "Data Asset") {
+  SystemDb(DA_PARTY_MASTER, "Party master record", "Golden records for every person and organization the issuer deals with, matched and merged from the source systems, with the roles each plays and cross-references back to each source. Data stewards work the match conflicts, and subscribing systems rely on it for one identifier per party.", $tags="data_assets")
+  ' aac DA_PARTY_MASTER: company_domain="Data and Analytics"
+}
+Boundary(b_System, "System") {
+  System(SYS_MDM, "Master data management hub", "Master data management: matches and merges party, product and reference code records from the source systems into golden records, queues conflicts for data stewards, and publishes the result to subscribing systems.", $tags="systems")
+  ' aac SYS_MDM: company_domain="Data and Analytics"
+}
+
+Rel(BO_CUSTOMER, BO_PARTY, "a kind of")
+Rel(BO_PROSPECT, BO_PARTY, "a kind of")
+Rel(BO_MERCHANT, BO_PARTY, "a kind of")
+Rel(BO_DEALER, BO_PARTY, "a kind of")
+Rel(BO_PARTNER, BO_PARTY, "a kind of")
+Rel(BO_SERVICING_CLIENT, BO_PARTY, "a kind of")
+Rel(BO_VENDOR, BO_PARTY, "a kind of")
+Rel(BO_EMPLOYEE, BO_PARTY, "a kind of")
+Rel(CAP_DATA_10, BO_PARTY, "manages")
+' aac rel: source="CAP_DATA_10"; target="BO_PARTY"; label="manages"; relation="capability_manages_business_object"
+Rel(DA_PARTY_MASTER, BO_PARTY, "holds")
+' aac rel: source="DA_PARTY_MASTER"; target="BO_PARTY"; label="holds"; relation="data_asset_holds_business_object"
+Rel(SYS_MDM, DA_PARTY_MASTER, "masters")
+' aac rel: source="SYS_MDM"; target="DA_PARTY_MASTER"; label="masters"; field="source_of_truth"
+Rel(SYS_MDM, DA_PARTY_MASTER, "ReadWrite")
+' aac rel: source="SYS_MDM"; target="DA_PARTY_MASTER"; label="ReadWrite"; relation="system_reads_writes"; operation="ReadWrite"
+
+SHOW_LEGEND()
+@enduml

@@ -28,6 +28,7 @@
       "enum": [
         "actors",
         "architecture_change_requests",
+        "business_objects",
         "capabilities",
         "controls",
         "data_assets",
@@ -99,6 +100,9 @@
           "type": "object"
         },
         "architecture_change_requests": {
+          "type": "object"
+        },
+        "business_objects": {
           "type": "object"
         },
         "capabilities": {
@@ -308,6 +312,12 @@
             "type": "object"
           }
         },
+        "business_objects": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
         "tech_services": {
           "type": "array",
           "items": {
@@ -507,6 +517,30 @@
           }
         },
         "system_reads_writes": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "capability_manages_business_object": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "system_uses_business_object": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "data_asset_holds_business_object": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "interface_carries_business_object": {
           "type": "array",
           "items": {
             "type": "object"

@@ -1,20 +1,20 @@
-# Third-Party & Vendor Management — Frameworks, Controls, Systems
+# Vendor Management — Frameworks, Controls, Systems
 
 One capability domain and everything connected to it: its level-1 capabilities, the frameworks it aligns to, the controls that govern it, and the systems that realize it. Click any capability to continue from there.
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}} }%%
 flowchart LR
-  %% Third-Party & Vendor Management — Frameworks, Controls, Systems
+  %% Vendor Management — Frameworks, Controls, Systems
   %% Generated from the model by `terrane render`. Do not edit by hand.
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_TPRM_02{{"Contract & SLA Management"}}
     CAP_TPRM_03{{"Ongoing Vendor Risk<br/>Monitoring"}}
-    CAP_TPRM{{"Third-Party & Vendor<br/>Management"}}
-    CAP_TPRM_04{{"Vendor Exit & Continuity<br/>Planning"}}
-    CAP_TPRM_01{{"Vendor Sourcing & Due<br/>Diligence"}}
+    CAP_TPRM_02{{"Vendor Contract Management"}}
+    CAP_TPRM_01{{"Vendor Due Diligence"}}
+    CAP_TPRM_04{{"Vendor Exit Planning"}}
+    CAP_TPRM{{"Vendor Management"}}
   end
 
   subgraph grp_Control["Control"]
@@ -48,11 +48,11 @@ flowchart LR
   CAP_TPRM_03 -->|"part of"| CAP_TPRM
   CAP_TPRM_04 -->|"part of"| CAP_TPRM
   CAP_TPRM -->|"Informed by"| FW_APQC
-  CAP_TPRM_01 -->|"Extend #gt; EX.DD-01"| FW_CRI
+  CAP_TPRM_01 -->|"Extend #gt; EX.DD #gt;…"| FW_CRI
   CAP_TPRM_02 -->|"Reference Data #gt; Ext…"| FW_BIAN
-  CAP_TPRM_02 -->|"Extend #gt; EX.CN-01"| FW_CRI
-  CAP_TPRM_03 -->|"Extend #gt; EX.MM-01"| FW_CRI
-  CAP_TPRM_04 -->|"Extend #gt; EX.TR-01"| FW_CRI
+  CAP_TPRM_02 -->|"Extend #gt; EX.CN #gt;…"| FW_CRI
+  CAP_TPRM_03 -->|"Extend #gt; EX.MM #gt;…"| FW_CRI
+  CAP_TPRM_04 -->|"Extend #gt; EX.TR #gt;…"| FW_CRI
   P_VENDORMGMT_001 -->|"supported by"| CAP_TPRM_01
   P_VENDORMGMT_001 -->|"supported by"| CAP_TPRM_02
   P_VENDORMGMT_002 -->|"supported by"| CAP_TPRM_03
@@ -83,7 +83,7 @@ flowchart LR
 
 The same view as the app draws it, written beside the Mermaid by `terrane render`:
 
-![Third-Party & Vendor Management — Frameworks, Controls, Systems](../svg/capability-alignment--cap-tprm.svg)
+![Vendor Management — Frameworks, Controls, Systems](../svg/capability-alignment--cap-tprm.svg)
 
 **Hue is the entity type.**
 

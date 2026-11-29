@@ -10,7 +10,7 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_LEND_03{{"Loan Boarding & Dealer<br/>Funding"}}
+    CAP_LEND_03{{"Loan Boarding"}}
   end
 
   subgraph grp_Control["Control"]

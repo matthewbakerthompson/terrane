@@ -11,12 +11,12 @@ flowchart LR
   subgraph grp_Capability["Capability"]
     direction LR
     CAP_ORIG_01{{"Application Capture"}}
+    CAP_PAY_07{{"Card Token Management"}}
+    CAP_PAY_03{{"Cardholder Payment<br/>Management"}}
     CAP_SERV_03{{"Digital Self-Service"}}
     CAP_ORIG_08{{"Digital Wallet<br/>Provisioning"}}
-    CAP_FRAUD_03{{"Dispute Intake &<br/>Provisional Credit"}}
-    CAP_PAY_03{{"Payment Capture &<br/>Application"}}
+    CAP_FRAUD_03{{"Dispute Intake"}}
     CAP_PAY_03_01{{"Payment Channel Capture"}}
-    CAP_PAY_07{{"Tokenization & Credential<br/>Management"}}
   end
 
   subgraph grp_Process["Process"]

@@ -66,6 +66,10 @@ class ConnectionKind(NamedTuple):
     #: into or out of one: "target", "source" or "both", or "" for a kind
     #: that is neither. The chooser offers it first where that end is one.
     datastore: str = ""
+    #: How a connection of this kind reaches into a bought core it touches
+    #: (`CORE_ACCESS`), or "" for a kind that says nothing about it. Read
+    #: by the clean-core checks only where an end is tagged `clean-core`.
+    core_access: str = ""
     source: Optional[Path] = None
     library: str = ""
     replaced: str = ""
@@ -89,6 +93,16 @@ class ConnectionKind(NamedTuple):
 #: The ends a kind may say are a data store: the one it goes into, the one
 #: it comes out of, or both, as a replica's.
 DATASTORE_ENDS = ("target", "source", "both")
+
+#: How a connection reaches into a packaged core, best first: through an
+#: interface the vendor publishes and keeps stable across upgrades; through
+#: an older one it still supports; through its internals, which an upgrade
+#: may change; by modifying it. SAP's clean-core levels A to D say the same
+#: four things of an S/4HANA extension, in SAP's terms (AAC-11): released
+#: APIs, classic APIs such as BAPIs and RFCs, internal objects, and
+#: modifications. Published and Classic keep a core clean; Internal and
+#: Modification do not, which is `clean_core.reach_in`.
+CORE_ACCESS = ("Published", "Classic", "Internal", "Modification")
 
 
 def data_stores(library) -> Set[str]:
@@ -141,6 +155,12 @@ def parse_connection(data: dict, source: Optional[Path] = None) -> ConnectionKin
         # A kind with no protocol recognizes nothing, and says nothing a new
         # interface could be proposed with.
         raise LibraryError("connection kind %s names no protocol%s" % (kind_id, where))
+    core_access = str(data.get("core_access") or "")
+    if core_access and core_access not in CORE_ACCESS:
+        raise LibraryError(
+            "connection kind %s has core_access %r; it is one of %s%s"
+            % (kind_id, core_access, ", ".join(CORE_ACCESS), where)
+        )
     datastore = str(data.get("datastore") or "")
     if datastore and datastore not in DATASTORE_ENDS:
         raise LibraryError(
@@ -158,6 +178,7 @@ def parse_connection(data: dict, source: Optional[Path] = None) -> ConnectionKin
         direction=str(data.get("direction") or ""),
         patterns=_listed(data.get("patterns")),
         datastore=datastore,
+        core_access=core_access,
         source=source,
     )
 

@@ -10,7 +10,7 @@ flowchart LR
 
   subgraph grp_Capability["Capability"]
     direction LR
-    CAP_PROD_03{{"Terms & Disclosure<br/>Management"}}
+    CAP_PROD_03{{"Product Terms Management"}}
   end
 
   subgraph grp_Control["Control"]

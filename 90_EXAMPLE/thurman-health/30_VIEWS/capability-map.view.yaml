@@ -4,10 +4,11 @@ category: Business
 section: Capabilities
 kind: map
 description: >
-  Everything the business does, on one page: the three tiers, the domains in
-  each, and the capabilities in each domain. It shows what the business needs
+  Everything the business does, on one page: the domains, and the
+  capabilities in each domain. It shows what the business needs
   to be able to do, not which systems do it; Capability Realization says that.
-  Show a framework to see which capabilities are placed in it.
+  Pick a framework to see where each capability sits in it, under its
+  name; where capabilities are placed in BIAN, the map opens on BIAN.
 layout: TB
 node_label: name
 renderers: [mermaid]
@@ -15,7 +16,7 @@ renderers: [mermaid]
 # The whole map, rather than the top level on one page and the working
 # level on another: the two halves of one picture were two views, and
 # neither was the picture.
-group_by: [capability_tier, parent_capability_id]
+group_by: [parent_capability_id]
 
 scope:
   include:
@@ -30,6 +31,10 @@ style:
   # Each capability carries the frameworks it is placed in, which the app
   # shows on the tiles when a framework is chosen.
   marks: capability_references_framework
+  # The framework the map opens on: each capability placed in it says where
+  # under its name, the rest are faded. An estate that places nothing in
+  # BIAN opens on all of them, as before.
+  lens: FW-BIAN
 
 limits:
   max_nodes: 200

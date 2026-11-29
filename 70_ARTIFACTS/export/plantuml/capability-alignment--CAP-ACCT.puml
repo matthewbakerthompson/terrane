@@ -1,0 +1,134 @@
+@startuml
+' Card Account Management — Frameworks, Controls, Systems
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Card Account Management — Frameworks, Controls, Systems
+
+AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
+AddElementTag("controls", $bgColor="#fca5a5", $borderColor="#b91c1c", $fontColor="#0f172a", $legendText="control")
+AddElementTag("frameworks", $bgColor="#d9f99d", $borderColor="#4d7c0f", $fontColor="#0f172a", $legendText="framework")
+AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColor="#0f172a", $legendText="process")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Capability, "Capability") {
+  System(CAP_SERV_11, "Account Closure", "Close an account and settle its final balance, rewards and notices.", $tags="capabilities")
+  ' aac CAP_SERV_11: company_domain="Servicing"
+  System(CAP_ORIG_06, "Account Establishment", "Open the account and issue credentials.", $tags="capabilities")
+  ' aac CAP_ORIG_06: company_domain="Originations"
+  System(CAP_SERV_02, "Account Maintenance", "Execute cardholder-requested account changes.", $tags="capabilities")
+  ' aac CAP_SERV_02: company_domain="Servicing"
+  System(CAP_SERV_10, "Account Product Change", "Move an account to another product, up or down, with its balances, rewards and notices carried over.", $tags="capabilities")
+  ' aac CAP_SERV_10: company_domain="Servicing"
+  System(CAP_ACCT, "Card Account Management", "The ability to open, maintain, change and close card accounts, and to adjust their terms when a cardholder needs it.", $tags="capabilities")
+  ' aac CAP_ACCT: company_domain="Card Operations"
+  System(CAP_SERV_07, "Hardship Program Management", "Operate hardship, forbearance, and payment assistance programs.", $tags="capabilities")
+  ' aac CAP_SERV_07: company_domain="Servicing"
+}
+Boundary(b_Control, "Control") {
+  System(CTL_BUREAU_ACC, "Bureau furnishing accuracy", "Furnished tradeline data is reconciled to the system of record before transmission; consumer disputes update furnishing.", $tags="controls")
+  ' aac CTL_BUREAU_ACC: company_domain=""
+  System(CTL_AUTH_POLICY, "Cardholder authentication to policy", "Cardholder authentication meets the risk-tiered policy before disclosure or account change, across every servicing channel.", $tags="controls")
+  ' aac CTL_AUTH_POLICY: company_domain=""
+  System(CTL_NOTICE_CONTENT, "Notice content and delivery evidence", "Required notices use legal-owned templates with version control, and delivery evidence is retained per notice.", $tags="controls")
+  ' aac CTL_NOTICE_CONTENT: company_domain=""
+  System(CTL_SCRA_MLA, "Servicemember protections screening", "SCRA and MLA eligibility is screened at origination and on notification, with rate and protection application evidenced.", $tags="controls")
+  ' aac CTL_SCRA_MLA: company_domain=""
+}
+Boundary(b_Framework, "Framework") {
+  System(FW_BIAN, "BIAN", "The Banking Industry Architecture Network's service landscape. A reference model of banking service domains, organized into business areas. Strong on what a bank does and deliberately silent on how it is run.", $tags="frameworks")
+  ' aac FW_BIAN: company_domain=""
+}
+Boundary(b_Process, "Process") {
+  System(P_SERVICING_011, "Administer secured card deposit lifecycle", "Collect, hold, apply, and refund security deposits for secured card accounts, including graduation and charge-off application, with correct accounting and disclosure treatment.", $tags="processes")
+  ' aac P_SERVICING_011: company_domain=""
+  System(P_SERVICING_012, "Apply servicemember and military lending protections", "Identify covered borrowers, apply the required rate and fee protections, and evidence compliance for servicemember accounts.", $tags="processes")
+  ' aac P_SERVICING_012: company_domain=""
+  System(P_SERVICING_015, "Close account and settle final balance", "Close the account at the cardholder's or the bank's request, stop new charges while recurring payments and pending items clear, forfeit or pay out rewards per the terms, report the closure to the bureaus correctly, and confirm it in writing. A closed account still has a balance to bill and a bureau line to keep accurate.", $tags="processes")
+  ' aac P_SERVICING_015: company_domain=""
+  System(P_SERVICING_008, "Enroll account in hardship or assistance program", "Assess eligibility and enroll an account into a hardship or payment assistance program. Hardship enrollment applies documented eligibility consistently; program terms change interest, fees, and reporting, so enrollment is evidenced and reviewed.", $tags="processes")
+  ' aac P_SERVICING_008: company_domain=""
+  System(P_ORIG_006, "Establish account and issue credentials", "Open the account on the core platform and issue the card credential. Account establishment writes the account of record and triggers credential issuance; a failure here strands an approved applicant, which is why it carries a same-day SLA.", $tags="processes")
+  ' aac P_ORIG_006: company_domain=""
+  System(P_SERVICING_004, "Execute account maintenance request", "Execute a cardholder-requested change to account details or preferences. Maintenance changes execute after authentication with an audit trail; address changes get extra scrutiny because they precede takeover fraud.", $tags="processes")
+  ' aac P_SERVICING_004: company_domain=""
+  System(P_CUST_INQ_001, "Handle cardholder inquiry", "Receive, understand, and resolve a cardholder inquiry across any servicing channel. First-contact resolution is the design goal across phone, chat, and secure message; anything unresolved routes to a case with ownership and a promise date.", $tags="processes")
+  ' aac P_CUST_INQ_001: company_domain=""
+  System(P_SERVICING_013, "Process product change or upgrade", "Move an account to another card product at the cardholder's request or by invitation, carrying over the balance, history and rewards as the program rules say, and issue the new card and terms. A product change that resets the account's age or loses rewards is a complaint and, if terms worsen without notice, a disclosure failure.", $tags="processes")
+  ' aac P_SERVICING_013: company_domain=""
+}
+Boundary(b_System, "System") {
+  System(SYS_CARDSVC_API, "Card Servicing Service", "The service behind the Card Servicing API, backing the channel. Built with AKS · Card Servicing Cache.", $tags="systems")
+  ' aac SYS_CARDSVC_API: company_domain="Servicing"; hosting="Azure"; technology="AKS · Card Servicing Cache"
+  System(SYS_COLLECT_API, "Collections Workspace Service", "The service behind the Collections Workspace API, backing the channel. Built with AKS · Collections Workspace Cache.", $tags="systems")
+  ' aac SYS_COLLECT_API: company_domain="Collections"; hosting="Azure"; technology="AKS · Collections Workspace Cache"
+  System(SYS_CONTACT, "Contact center platform", "Contact center routing, voice, and digital channels.", $tags="systems")
+  ' aac SYS_CONTACT: company_domain="Servicing"
+  System(SYS_CORE_LEDGER, "Core Card Ledger", "The mainframe card ledger holding balances, limits, postings and interest. Everything else in the estate is downstream of this.", $tags="systems")
+  ' aac SYS_CORE_LEDGER: company_domain="Card Issuing"; hosting="On-prem"
+}
+
+Rel(CAP_ORIG_06, CAP_ACCT, "part of")
+Rel(CAP_SERV_02, CAP_ACCT, "part of")
+Rel(CAP_SERV_07, CAP_ACCT, "part of")
+Rel(CAP_SERV_10, CAP_ACCT, "part of")
+Rel(CAP_SERV_11, CAP_ACCT, "part of")
+Rel(CAP_ACCT, FW_BIAN, "Aligned to")
+' aac rel: source="CAP_ACCT"; target="FW_BIAN"; label="Aligned to"; relation="capability_aligns_to_framework"; alignment="Aligned to"
+Rel(CAP_ORIG_06, FW_BIAN, "Operations and Execution > Cards > Credit Card")
+' aac rel: source="CAP_ORIG_06"; target="FW_BIAN"; label="Operations and Execution > Cards > Credit Card"; relation="capability_references_framework"; ref="Operations and Execution > Cards > Credit Card"
+Rel(CAP_SERV_02, FW_BIAN, "Sales and Service > Cross Channel > Customer Workbench")
+' aac rel: source="CAP_SERV_02"; target="FW_BIAN"; label="Sales and Service > Cross Channel > Customer Workbench"; relation="capability_references_framework"; ref="Sales and Service > Cross Channel > Customer Workbench"
+Rel(CAP_SERV_07, FW_BIAN, "Operations and Execution > Operational Services > Delinquent Account Handling")
+' aac rel: source="CAP_SERV_07"; target="FW_BIAN"; label="Operations and Execution > Operational Services > Delinquent Account Handling"; relation="capability_references_framework"; ref="Operations and Execution > Operational Services > Delinquent Account Handling"
+Rel(CAP_SERV_10, FW_BIAN, "Sales and Service > Customer Management > Customer Product And Service Eligibility")
+' aac rel: source="CAP_SERV_10"; target="FW_BIAN"; label="Sales and Service > Customer Management > Customer Product And Service Eligibility"; relation="capability_references_framework"; ref="Sales and Service > Customer Management > Customer Product And Service Eligibility"
+Rel(CAP_SERV_11, FW_BIAN, "Sales and Service > Customer Management > Customer Agreement")
+' aac rel: source="CAP_SERV_11"; target="FW_BIAN"; label="Sales and Service > Customer Management > Customer Agreement"; relation="capability_references_framework"; ref="Sales and Service > Customer Management > Customer Agreement"
+Rel(P_ORIG_006, CAP_ORIG_06, "supported by")
+' aac rel: source="P_ORIG_006"; target="CAP_ORIG_06"; label="supported by"; relation="process_supports_capability"
+Rel(P_CUST_INQ_001, CAP_SERV_02, "supported by")
+' aac rel: source="P_CUST_INQ_001"; target="CAP_SERV_02"; label="supported by"; relation="process_supports_capability"
+Rel(P_SERVICING_004, CAP_SERV_02, "supported by")
+' aac rel: source="P_SERVICING_004"; target="CAP_SERV_02"; label="supported by"; relation="process_supports_capability"
+Rel(P_SERVICING_008, CAP_SERV_07, "supported by")
+' aac rel: source="P_SERVICING_008"; target="CAP_SERV_07"; label="supported by"; relation="process_supports_capability"
+Rel(P_SERVICING_011, CAP_SERV_02, "supported by")
+' aac rel: source="P_SERVICING_011"; target="CAP_SERV_02"; label="supported by"; relation="process_supports_capability"
+Rel(P_SERVICING_012, CAP_SERV_02, "supported by")
+' aac rel: source="P_SERVICING_012"; target="CAP_SERV_02"; label="supported by"; relation="process_supports_capability"
+Rel(P_SERVICING_013, CAP_SERV_10, "supported by")
+' aac rel: source="P_SERVICING_013"; target="CAP_SERV_10"; label="supported by"; relation="process_supports_capability"
+Rel(P_SERVICING_015, CAP_SERV_11, "supported by")
+' aac rel: source="P_SERVICING_015"; target="CAP_SERV_11"; label="supported by"; relation="process_supports_capability"
+Rel(CAP_ACCT, CTL_AUTH_POLICY, "governed by")
+' aac rel: source="CAP_ACCT"; target="CTL_AUTH_POLICY"; label="governed by"; relation="capability_governed_by_control"; basis="Descendant"
+Rel(CAP_ACCT, CTL_BUREAU_ACC, "governed by")
+' aac rel: source="CAP_ACCT"; target="CTL_BUREAU_ACC"; label="governed by"; relation="capability_governed_by_control"; basis="Descendant"
+Rel(CAP_ACCT, CTL_NOTICE_CONTENT, "governed by")
+' aac rel: source="CAP_ACCT"; target="CTL_NOTICE_CONTENT"; label="governed by"; relation="capability_governed_by_control"; basis="Descendant"
+Rel(CAP_ACCT, CTL_SCRA_MLA, "governed by")
+' aac rel: source="CAP_ACCT"; target="CTL_SCRA_MLA"; label="governed by"; relation="capability_governed_by_control"; basis="Descendant"
+Rel(CAP_ORIG_06, CTL_AUTH_POLICY, "governed by")
+' aac rel: source="CAP_ORIG_06"; target="CTL_AUTH_POLICY"; label="governed by"; relation="capability_governed_by_control"; basis="Process"
+Rel(CAP_SERV_02, CTL_SCRA_MLA, "governed by")
+' aac rel: source="CAP_SERV_02"; target="CTL_SCRA_MLA"; label="governed by"; relation="capability_governed_by_control"; basis="Process"
+Rel(CAP_SERV_10, CTL_NOTICE_CONTENT, "governed by")
+' aac rel: source="CAP_SERV_10"; target="CTL_NOTICE_CONTENT"; label="governed by"; relation="capability_governed_by_control"; basis="Process"
+Rel(CAP_SERV_11, CTL_BUREAU_ACC, "governed by")
+' aac rel: source="CAP_SERV_11"; target="CTL_BUREAU_ACC"; label="governed by"; relation="capability_governed_by_control"; basis="Process"
+Rel(SYS_CORE_LEDGER, CAP_ORIG_06, "realizes")
+' aac rel: source="SYS_CORE_LEDGER"; target="CAP_ORIG_06"; label="realizes"; relation="system_realizes_capability"
+Rel(SYS_CARDSVC_API, CAP_SERV_10, "realizes")
+' aac rel: source="SYS_CARDSVC_API"; target="CAP_SERV_10"; label="realizes"; relation="system_realizes_capability"
+Rel(SYS_COLLECT_API, CAP_SERV_07, "realizes")
+' aac rel: source="SYS_COLLECT_API"; target="CAP_SERV_07"; label="realizes"; relation="system_realizes_capability"
+Rel(SYS_CONTACT, CAP_SERV_02, "realizes")
+' aac rel: source="SYS_CONTACT"; target="CAP_SERV_02"; label="realizes"; relation="system_realizes_capability"
+Rel(SYS_CORE_LEDGER, CAP_SERV_02, "realizes")
+' aac rel: source="SYS_CORE_LEDGER"; target="CAP_SERV_02"; label="realizes"; relation="system_realizes_capability"
+Rel(SYS_CORE_LEDGER, CAP_SERV_11, "realizes")
+' aac rel: source="SYS_CORE_LEDGER"; target="CAP_SERV_11"; label="realizes"; relation="system_realizes_capability"
+
+SHOW_LEGEND()
+@enduml

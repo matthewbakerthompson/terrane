@@ -12,10 +12,10 @@ AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColo
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
-  System(CAP_LEND_06_02, "Collateral Remarketing & Deficiency Recovery", "Sell recovered collateral, and collect, place or sell the deficiency balance.", $tags="capabilities")
-  ' aac CAP_LEND_06_02: company_domain="Lending"
-  System(CAP_LEND_06, "Repossession & Asset Remarketing", "Recover, recondition, and remarket collateral on defaulted loans; manage deficiency balances.", $tags="capabilities")
-  ' aac CAP_LEND_06: company_domain="Lending"
+  System(CAP_LEND_06_02, "Collateral Remarketing", "Sell recovered collateral, and collect, place or sell the deficiency balance.", $tags="capabilities")
+  ' aac CAP_LEND_06_02: company_domain=""
+  System(CAP_LEND_06, "Repossession Management", "Recover, recondition, and remarket collateral on defaulted loans; manage deficiency balances.", $tags="capabilities")
+  ' aac CAP_LEND_06: company_domain=""
 }
 Boundary(b_Control, "Control") {
   System(CTL_REPO_NOTICE, "Repossession and disposition notices", "Notices of repossession, redemption rights and intended sale are sent in each state's form and time before collateral is sold.", $tags="controls")
@@ -37,11 +37,11 @@ Boundary(b_System, "System") {
   System(SYS_COLLECT_API, "Collections Workspace Service", "The service behind the Collections Workspace API, backing the channel. Built with AKS · Collections Workspace Cache.", $tags="systems")
   ' aac SYS_COLLECT_API: company_domain="Collections"; hosting="Azure"; technology="AKS · Collections Workspace Cache"
   System(SYS_GL, "General ledger", "General ledger and financial accounting.", $tags="systems")
-  ' aac SYS_GL: company_domain=""
+  ' aac SYS_GL: company_domain="Finance"
   System(SYS_LOAN_SVC, "Installment loan servicing platform", "System of record for installment loans: boarding, billing, payment posting, payoff quotes, deferrals and ancillary product refunds.", $tags="systems")
-  ' aac SYS_LOAN_SVC: company_domain=""
+  ' aac SYS_LOAN_SVC: company_domain="Lending"
   System_Ext(SYS_REMARKET, "Repossession and remarketing management", "Assigns repossession agents, tracks condition reports and notices, and runs auction and retail remarketing. Built with external.", $tags="systems")
-  ' aac SYS_REMARKET: company_domain=""; hosting="External"; technology="external"
+  ' aac SYS_REMARKET: company_domain="Collections"; hosting="External"; technology="external"
 }
 
 Rel(P_LENDING_013, SYS_REMARKET, "Primary")

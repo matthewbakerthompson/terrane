@@ -17,7 +17,9 @@ flowchart LR
     direction LR
     OI_IDENTITY_API("Customer Identity API<br/>[HTTPS]")
     SYS_IDENTITY_SVC["Customer Identity Service<br/>[AKS]"]
+    SYS_IAM["Identity and access<br/>management"]
     SYS_IDV_EGRESS["Identity Document<br/>Verification Private<br/>Egress"]
+    SYS_ITSM["IT service management<br/>[SaaS]"]
     SYS_SCREENING_FEDERATION["NICE Actimize Screening<br/>Identity Federation"]
     SYS_SCREENING_EGRESS["NICE Actimize Screening<br/>Private Egress"]
     SYS_OBAFF_EGRESS["Open Banking Affordability<br/>Private Egress"]
@@ -44,9 +46,6 @@ flowchart LR
     direction LR
     SYS_CARDSVC_API["Card Servicing Service<br/>[AKS · Card Servicing Cache]"]
   end
-
-  SYS_IAM["Identity and access<br/>management"]
-  SYS_ITSM["IT service management<br/>[SaaS]"]
 
   SYS_IAM -->|"Syslog"| SYS_SIEM
   SYS_SIEM -->|"HTTPS"| SYS_ITSM

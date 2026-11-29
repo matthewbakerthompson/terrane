@@ -1,0 +1,39 @@
+@startuml
+' Patch and hardening management — Processes and Capabilities
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Patch and hardening management — Processes and Capabilities
+
+AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
+AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColor="#0f172a", $legendText="process")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Capability, "Capability") {
+  System(CAP_SEC_03_02, "Patch Management", "Remediate through managed patching within severity service levels.", $tags="capabilities")
+  ' aac CAP_SEC_03_02: company_domain=""
+  System(CAP_SEC_08, "Platform Security", "Harden and maintain the configuration of hardware, software and services to the security baseline.", $tags="capabilities")
+  ' aac CAP_SEC_08: company_domain=""
+}
+Boundary(b_Process, "Process") {
+  System(P_INFOSEC_015, "Check configurations against hardening baselines and fix drift", "Compare servers, endpoints, databases and network devices with the approved hardening baselines, and send each deviation to its owner to fix or to document as an exception. PCI DSS requires configuration standards for every system in the cardholder data environment; the drift report this process produces is how the bank shows they are applied.", $tags="processes")
+  ' aac P_INFOSEC_015: company_domain=""
+  System(P_TECH_006, "Deploy security patches within severity service levels", "Package, test and deploy operating system and software patches through change control, with critical fixes due within days and lower severities on the monthly cycle. A patch that misses its service level needs a documented exception with compensating controls, and the rescan that follows is the proof the vulnerability is closed.", $tags="processes")
+  ' aac P_TECH_006: company_domain=""
+}
+Boundary(b_System, "System") {
+  System(SYS_CONFIG, "Patch and hardening management", "Patch and hardening management: deploys operating system and software patches to servers and endpoints, and checks their configuration against the approved hardening baselines. Not the configuration management database, which is part of IT service management.", $tags="systems")
+  ' aac SYS_CONFIG: company_domain="Enterprise Platform"
+}
+
+Rel(P_INFOSEC_015, SYS_CONFIG, "Primary")
+' aac rel: source="P_INFOSEC_015"; target="SYS_CONFIG"; label="Primary"; relation="process_uses_system"; role="Primary"
+Rel(P_TECH_006, SYS_CONFIG, "Primary")
+' aac rel: source="P_TECH_006"; target="SYS_CONFIG"; label="Primary"; relation="process_uses_system"; role="Primary"
+Rel(P_INFOSEC_015, CAP_SEC_08, "supports")
+' aac rel: source="P_INFOSEC_015"; target="CAP_SEC_08"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_006, CAP_SEC_03_02, "supports")
+' aac rel: source="P_TECH_006"; target="CAP_SEC_03_02"; label="supports"; relation="process_supports_capability"
+
+SHOW_LEGEND()
+@enduml

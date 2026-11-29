@@ -1,0 +1,173 @@
+# The estate as ServiceNow's Common Service Data Model holds it, for
+# `terrane export csdm`. Files out, never a write in (AAC-06): the export
+# writes a CSV per table below and one of CI relationships, for an import
+# set and a transform map per file, and nothing writes to ServiceNow.
+#
+# Checked on 2026-11-25 against the CSDM 5 white paper (ServiceNow, revised
+# 2025-06-16; still the current version in the Brazil release's docs) and
+# the docs pages listed under `sources`. The tables and relationship types
+# are confirmed there; the column names are not. The docs show a form's
+# labels (Business criticality, Install type, Managed by group, Parent), not
+# its database names, and every column below but `name` is ServiceNow's
+# usual name for its label: check them against an instance's dictionary
+# before a first load. An instance whose names differ changes the line, not
+# the engine.
+#
+# An estate may keep its own copy of this file at the same path; the export
+# reads that one when it is there and this one when it is not.
+
+csdm: "5"
+checked: "2026-11-25"
+sources:
+  - "CSDM 5 white paper: servicenow.com/community/common-service-data-model/csdm-5-finally-get-the-csdm-5-white-paper-here/ta-p/3254967"
+  - "CI relationships (Brazil): servicenow.com/docs/r/servicenow-platform/common-service-data-model-csdm/ci-relationships.html"
+  - "Design and Planning domain (Brazil): servicenow.com/docs/r/servicenow-platform/common-service-data-model-csdm/design-domain.html"
+  - "Life cycle of logical CIs (Brazil): servicenow.com/docs/r/servicenow-platform/common-service-data-model-csdm/csdm-lifecycle-logical.html"
+
+# Per table: `from`, the kind of record its rows are (the key itself when
+# unsaid); `table`, CSDM's; `columns`, each CSDM column and the field it is
+# read from, or a value every row has. A reference is written `by` the
+# target's correlation id or its name; a field with a fixed list says its
+# `values`, every one of them, the same word included, so no model word
+# reaches a choice list unsaid (the export refuses a mapping that does not).
+# A table a transform map cannot coalesce on `correlation_id` says what it
+# can (`coalesce: name`).
+tables:
+  # The teams, as the groups that own and manage the CIs below; first, since
+  # the other files name them. A group is not a CI, so it coalesces on its
+  # name, or on a field an instance adds for the id.
+  org_units:
+    table: sys_user_group
+    label: Group
+    coalesce: name
+    columns:
+      name: name
+      description: description
+      parent: {field: parent_org_unit_id, by: name}
+
+  capabilities:
+    table: cmdb_ci_business_capability
+    label: Business Capability
+    columns:
+      name: name
+      short_description: description
+      # The capability tree is the Parent field, not a relationship; Level
+      # and Hierarchy ID are filled in by ServiceNow.
+      parent: {field: parent_capability_id, by: correlation_id}
+
+  systems:
+    table: cmdb_ci_business_app
+    label: Business Application
+    columns:
+      name: name
+      short_description: description
+      # The owning team. owned_by and it_application_owner are people, and
+      # the model holds teams.
+      managed_by_group: {field: owner_org_id, by: name}
+      business_criticality:
+        field: criticality
+        values: {High: "1 - most critical", Medium: "3 - less critical", Low: "4 - not critical"}
+      # The stage a business application is in, from its status: CSDM keeps
+      # the stage, not the dates it moves (the lifecycle quarters stay in
+      # the model's timeline). Stages and statuses are the docs' pairs for a
+      # logical CI.
+      life_cycle_stage:
+        field: status
+        values: {Proposed: Ideation, Planned: Design, Active: Operational, Deprecated: Operational,
+                 Retired: "End of Life"}
+      life_cycle_stage_status:
+        field: status
+        values: {Proposed: "Under Evaluation", Planned: Chartered, Active: "In Use",
+                 Deprecated: "Pending Retirement", Retired: Retired}
+      install_type:
+        field: hosting
+        values: {On-prem: "On Premise", Azure: Cloud, AWS: Cloud, GCP: Cloud, External: "Third Party Hosted",
+                 SaaS: "Third Party Hosted"}
+      # The model's four words; an instance whose choice list differs says
+      # its own here.
+      data_classification:
+        field: data_classification_supported
+        values: {Public: Public, Internal: Internal, Confidential: Confidential, Restricted: Restricted}
+      vendor: provider
+
+  # CSDM's application service: the business application where it runs.
+  # One per system that names its environment, named for both; made by hand
+  # or by import, so the discovered class, which the white paper gives for
+  # both (the docs' Service Instance is its parent class).
+  application_services:
+    from: systems
+    per: environment
+    table: cmdb_ci_service_discovered
+    label: Application Service
+    columns:
+      name: name
+      # The model's words; an instance whose choice list has others
+      # (Development, QA) says which here.
+      environment:
+        field: environment
+        values: {Production: Production, UAT: UAT, Test: Test, Dev: Dev}
+      managed_by_group: {field: owner_org_id, by: name}
+
+  business_objects:
+    table: cmdb_ci_information_object
+    label: Information Object
+    columns:
+      name: name
+      short_description: description
+      data_classification:
+        field: classification
+        values: {Public: Public, Internal: Internal, Confidential: Confidential, Restricted: Restricted}
+
+  # A technology management service per service category, which the
+  # technology services in it are offerings of: "Network services".
+  technology_management_services:
+    from: tech_services
+    group: service_category
+    name: "{value} services"
+    except_tag: network-fabric
+    table: cmdb_ci_service_technical
+    label: Technology Management Service
+    columns:
+      name: name
+      service_classification: {value: "Technical Service"}
+
+  technology_service_offerings:
+    from: tech_services
+    except_tag: network-fabric
+    table: service_offering
+    label: Technology Management Service Offering
+    columns:
+      name: name
+      short_description: description
+      service_classification: {value: "Technical Service"}
+      # The service it is an offering of: a reference field, not a CI
+      # relationship.
+      parent: {group: technology_management_services}
+      managed_by_group: {field: owner_org_id, by: name}
+
+# Each relationship in ServiceNow's `Parent::Child` words, the parent end
+# first. A relation the model holds is read as it is; three are worked out
+# (the export's README says how).
+relationships:
+  - {relation: system_realizes_capability, type: "Provided by::Provides", parent: capabilities, child: systems}
+  - {relation: system_uses_business_object, type: "Uses::Used by", parent: systems, child: business_objects}
+  - {relation: system_uses_business_object_through_data_asset, type: "Uses::Used by", parent: systems,
+     child: business_objects}
+  # The CSDM 5 white paper's figure says Uses::Used by here, and its docs
+  # page says CSDM 5 implements it; the same page, the white paper's prose
+  # and the product's Enterprise Architecture timelines still expect
+  # Consumes::Consumed by, so that is what is written until the product
+  # catches up. Change the one word when it does.
+  - {relation: system_consumes_application_service, type: "Consumes::Consumed by", parent: systems,
+     child: application_services}
+  # The offering is the parent: Contains::Contained by, not Depends on.
+  - {relation: tech_service_contains_application_service, type: "Contains::Contained by",
+     parent: technology_service_offerings, child: application_services}
+
+unmapped:
+  - "Products: CSDM's nearest is a business service and its offerings, and a product is not one; a later cut maps them."
+  - "Interfaces: CSDM has one application service depend on another, and which way an interface's dependency runs is not something the model records."
+  - "Data assets: a store is a CI of its own class (a database, a bucket) that discovery finds, not a CSDM design record."
+  - "Lifecycle quarters: CSDM keeps the stage a record is in, not the dates it moves; the stage comes from the status."
+  - "Owners as people: owned_by and it_application_owner name people, and the model names teams."
+  - "Processes, value streams, controls, policies and frameworks: CSDM has no table for them."
