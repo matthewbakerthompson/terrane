@@ -55,15 +55,21 @@ def table_of(graph) -> Tuple[List[str], List[Row], List[str]]:
 
     def side(key: str) -> Tuple[str, str]:
         node = by_key.get(key)
-        return (node.label, key) if node is not None else (key, "")
+        if node is None:
+            return (key, "")
+        # A capability's level beside its id: the same coverage listed at
+        # three levels read as three findings (the audit, 2026-11-30).
+        level = str(node.record.get("capability_level") or "") if node.entity_type == "capabilities" else ""
+        return (node.label, "%s · %s" % (level, key) if level else key)
 
     if not graph.edges:
         rows = [Row([(str(i), ""), (node.label, ""), (node.key, "")])
                 for i, node in enumerate(sorted(graph.nodes, key=lambda n: n.label.lower()), 1)]
         return ["", "Entity", "Id"], rows, []
     labeled = any(edge.label for edge in graph.edges)
-    columns = ["From", "Relationship", "To"] + (["Detail"] if labeled else [])
-    ordered = sorted(graph.edges, key=lambda e: (str(e.kind), side(e.source)[0].lower()))
+    ends = end_words(graph)
+    columns = [ends[0], "Relationship", ends[1]] + (["Detail"] if labeled else [])
+    ordered = sorted(graph.edges, key=lambda e: (str(e.kind), side(e.source)[0].lower(), side(e.target)[0].lower()))
     rows = []
     for edge in ordered:
         cells = [side(edge.source), (str(edge.kind or "").replace("_", " "), ""), side(edge.target)]
@@ -79,7 +85,48 @@ def table_of(graph) -> Tuple[List[str], List[Row], List[str]]:
                 columns.pop(i)
                 for row in rows:
                     row.cells.pop(i)
+    # A Detail that only repeats the relationship ("realizes" under "system
+    # realizes capability") is said once already (the audit, 2026-11-30).
+    # Matched against the relationship's words, whole: matched against the
+    # whole sentence, "on" or "every" dropped a Detail that said something
+    # (the review, 2026-11-30).
+    relation = next((s.split(": ", 1)[1] for s in said if s.startswith("Relationship, on every row: ")), "")
+    detail = next((s for s in said if s.startswith("Detail, on every row: ")), "")
+    if relation and detail and " %s " % detail.split(": ", 1)[1] in " %s " % relation:
+        said.remove(detail)
     return columns, rows, said
+
+
+def said_once(columns: Sequence[str], rows: Sequence[Row]) -> List[Row]:
+    """Rows under one thing at the left say it once, at the top of its run:
+    a system's name on forty rows in a row was the audit's finding. Done on
+    the rows a page draws, so a slide that opens mid-run still names it (the
+    review of 2026-11-30: blanked over the whole table, a deck's second page
+    opened on rows with no system)."""
+    if not columns or columns[0] in ("From", "", "Entity"):
+        return list(rows)
+    out: List[Row] = []
+    last = None
+    for row in rows:
+        this = row.cells[0]
+        out.append(Row([("", "")] + row.cells[1:]) if this == last else row)
+        last = this
+    return out
+
+
+def end_words(graph) -> Tuple[str, str]:
+    """A report's two end columns named for what they hold, "System" and
+    "Capability", where every row runs from one type to one other; "From"
+    and "To" otherwise."""
+    from ..schema import ENTITY_TYPES
+
+    types = {node.key: node.entity_type for node in graph.nodes}
+    sources = {types.get(e.source) for e in graph.edges}
+    targets = {types.get(e.target) for e in graph.edges}
+    if len(sources) == 1 and len(targets) == 1 and None not in sources | targets and sources != targets:
+        return tuple(ENTITY_TYPES[t].label.capitalize() if t in ENTITY_TYPES else "From"
+                     for t in (next(iter(sources)), next(iter(targets))))
+    return ("From", "To")
 
 
 def pages(graph, per_page: int = ROWS_PER_PAGE) -> List[Tuple[int, int]]:
@@ -98,8 +145,10 @@ def pages(graph, per_page: int = ROWS_PER_PAGE) -> List[Tuple[int, int]]:
 
 def _widths(columns: Sequence[str]) -> List[float]:
     """Each column's share of the table, by what it holds."""
-    shares = {"From": 0.3, "To": 0.3, "Relationship": 0.16, "Detail": 0.24, "": 0.05, "Entity": 0.55, "Id": 0.4}
-    weights = [shares.get(c, 0.2) for c in columns]
+    shares = {"Relationship": 0.16, "Detail": 0.24, "": 0.05, "Entity": 0.55, "Id": 0.4}
+    # Any other column is an end, From or To or named for its type (System,
+    # Capability): named, the ends fell to a default narrower than Detail.
+    weights = [shares.get(c, 0.3) for c in columns]
     total = sum(weights)
     return [TABLE_W * w / total for w in weights]
 
@@ -117,7 +166,7 @@ def render_table_svg(graph, *, metrics: Optional[Metrics] = None, sheet_: bool =
     m = metrics or default_metrics()
     view = graph.view
     columns, all_rows, said = table_of(graph)
-    rows = all_rows[rows_from - 1:rows_to] if all_rows else []
+    rows = said_once(columns, all_rows[rows_from - 1:rows_to]) if all_rows else []
     widths = _widths(columns)
     out: List[str] = []
     y = 0.0
@@ -199,8 +248,12 @@ def _mark_el(cx: float, cy: float, mark: str) -> str:
     the ink ring, and the key names it."""
     if mark == "Governed by":
         return '<circle cx="%s" cy="%s" r="4.5" fill="%s"/>' % (fmt(cx), fmt(cy), INK)
+    # Informed by dashed, not only paler: a gray ring beside a black one was
+    # hard to tell apart at reading size (the audit, 2026-11-30).
+    dashed = ' stroke-dasharray="2 1.6"' if mark == "Informed by" else ""
     stroke = MARK_LIGHT if mark == "Informed by" else INK
-    return '<circle cx="%s" cy="%s" r="4" fill="#ffffff" stroke="%s" stroke-width="1.6"/>' % (fmt(cx), fmt(cy), stroke)
+    return '<circle cx="%s" cy="%s" r="4" fill="#ffffff" stroke="%s" stroke-width="1.6"%s/>' % (
+        fmt(cx), fmt(cy), stroke, dashed)
 
 
 def _count_el(m: Metrics, x: float, cy: float, count: int) -> Tuple[str, float]:
@@ -224,6 +277,16 @@ def _coverage_parts(phrase: str) -> Tuple[str, str, str]:
     return " ".join(words[:3]), " ", words[3]
 
 
+def _kept(m: Metrics, lines: List[str], most: int, width: float, weight: int, size: float) -> List[str]:
+    """At most `most` lines of a head, the last ending in an ellipsis when
+    words were left out: cut with none, "APQC Process" read as whole."""
+    if len(lines) <= most:
+        return lines
+    kept = lines[:most]
+    kept[-1] = m.fit(kept[-1] + "…", width, "Geist", weight, size)
+    return kept
+
+
 def render_matrix_svg(graph, grid, *, metrics: Optional[Metrics] = None, sheet_: bool = True,
                       font_loader: Optional[IconLoader] = None, font_url_prefix: str = "", model_name: str = "",
                       date: str = "") -> str:
@@ -235,19 +298,26 @@ def render_matrix_svg(graph, grid, *, metrics: Optional[Metrics] = None, sheet_:
     columns = list(grid.columns)
     col_w = (TABLE_W - NAME_W - TOTAL_W) / max(1, len(columns))
     out: List[str] = []
-    # The header: each column's name over its kind.
-    out.append('<rect x="0" y="0" width="%s" height="%s" fill="%s"/>' % (fmt(TABLE_W), fmt(GRID_HEAD_H), STRIPE))
+    # The header: each column's name over its kind, wrapped whole rather than
+    # cut: the committed picture dropped words with no ellipsis ("APQC
+    # Process") while the app wrapped them (the audit, 2026-11-30).
+    names = [_kept(m, m.wrap(c.label, col_w - 6, "Geist", 600, 10.5), 4, col_w - 6, 600, 10.5) for c in columns]
+    kinds = [_kept(m, m.wrap(c.detail, col_w - 6, "Geist", 400, 9.5), 2, col_w - 6, 400, 9.5) if c.detail else []
+             for c in columns]
+    words = grid.words
+    head_h = max(GRID_HEAD_H, 14 + 12 * max([len(n) for n in names] or [1]) + 11 * max([len(k) for k in kinds] or [0]) + 6)
+    out.append('<rect x="0" y="0" width="%s" height="%s" fill="%s"/>' % (fmt(TABLE_W), fmt(head_h), STRIPE))
     for i, column in enumerate(columns):
         cx = NAME_W + col_w * i + col_w / 2
-        lines = m.wrap(column.label, col_w - 6, "Geist", 600, 10.5)[:2]
-        top = GRID_HEAD_H - 14 - (len(lines) - 1) * 12 - (12 if column.detail else 0)
-        for k, line in enumerate(lines):
+        top = head_h - 8 - 11 * len(kinds[i]) - 12 * (len(names[i]) - 1)
+        for k, line in enumerate(names[i]):
             out.append(text_el(cx, top + k * 12, line, 10.5, 600, INK, anchor="middle"))
-        if column.detail:
-            out.append(text_el(cx, GRID_HEAD_H - 10, m.fit(column.detail, col_w - 6, "Geist", 400, 9.5),
-                               9.5, 400, INK_SOFT, anchor="middle"))
-    out.append(text_el(TABLE_W - 8, GRID_HEAD_H - 12, "Placed", 10.5, 600, INK_2, anchor="end"))
-    y = GRID_HEAD_H
+        for k, line in enumerate(kinds[i]):
+            out.append(text_el(cx, head_h - 8 - 11 * (len(kinds[i]) - 1 - k), line, 9.5, 400, INK_SOFT,
+                               anchor="middle"))
+    out.append(text_el(CELL_PAD_X, head_h - 12, words["rows"], 10.5, 600, INK_2))
+    out.append(text_el(TABLE_W - 8, head_h - 12, words["total"], 10.5, 600, INK_2, anchor="end"))
+    y = head_h
     out.append('<line x1="0" y1="%s" x2="%s" y2="%s" stroke="%s" stroke-width="1.2"/>'
                % (fmt(y), fmt(TABLE_W), fmt(y), RULE))
     rows = 0
@@ -294,21 +364,27 @@ def render_matrix_svg(graph, grid, *, metrics: Optional[Metrics] = None, sheet_:
             out.append('<line x1="0" y1="%s" x2="%s" y2="%s" stroke="%s" stroke-width="0.6"/>'
                        % (fmt(y), fmt(TABLE_W), fmt(y), RULE))
     # The columns' totals, and a key for the two things a cell says.
-    out.append(text_el(CELL_PAD_X, y + 19, "Placed in each", 11, 600, INK_2))
+    out.append(text_el(CELL_PAD_X, y + 19, words["foot"], 11, 600, INK_2))
     for i, column in enumerate(columns):
         cx = NAME_W + col_w * i + col_w / 2
         out.append(text_el(cx, y + 19, str(column.total) if column.total else "—", 11.5, 600,
                            INK if column.total else INK_SOFT, anchor="middle"))
     y += 30
     # How much of each framework the map reaches, as the app's row says it:
-    # "76 of 341" over "service domains". Nothing under one with no outline.
+    # "76 of 341" over "service domains"; under one with no outline, that
+    # none is held, where a blank had read as nothing reached.
     if any(column.coverage for column in columns):
-        out.append(text_el(CELL_PAD_X, y + 15, "Of the framework", 11, 600, INK_2))
+        out.append(text_el(CELL_PAD_X, y + 15, words["reach"], 11, 600, INK_2))
         for i, column in enumerate(columns):
             numbers, _, noun = _coverage_parts(column.coverage)
-            if not numbers:
-                continue
             cx = NAME_W + col_w * i + col_w / 2
+            if not numbers:
+                # Over two lines, as a figure sits over its noun: on one,
+                # four neighbors ran together into one sentence.
+                for k, line in enumerate(m.wrap(words["no_outline"], min(col_w - 6, 40), "Geist", 400, 9.5)[:2]
+                                         if words["no_outline"] else []):
+                    out.append(text_el(cx, y + 15 + k * 13, line, 9.5, 400, INK_SOFT, anchor="middle"))
+                continue
             out.append(text_el(cx, y + 15, numbers, 11, 600, INK, anchor="middle"))
             for k, line in enumerate(m.wrap(noun, col_w - 6, "Geist", 400, 9.5)[:2]):
                 out.append(text_el(cx, y + 28 + k * 11, line, 9.5, 400, INK_SOFT, anchor="middle"))
@@ -319,10 +395,20 @@ def render_matrix_svg(graph, grid, *, metrics: Optional[Metrics] = None, sheet_:
         out.append(text_el(x + 14, y + 16, mark, 11, 400, INK_2))
         x += 24 + m.width(mark, "Geist", 400, 11) + 10
     out.append(_count_el(m, x, y + 12, 8)[0])
-    out.append(text_el(x + 28, y + 16, "capabilities placed in it", 11, 400, INK_2))
+    out.append(text_el(x + 28, y + 16, words["count"], 11, 400, INK_2))
     y += 26
+    # What each thing on the grid says, in words: a ring is the domain's
+    # stance, a number its capabilities placed, and the two can stand apart.
+    said = " ".join(s for s in (words["explain"], words["no_outline_why"] if any(
+        not c.coverage for c in columns) and any(c.coverage for c in columns) else "") if s)
+    for line in (m.wrap(said, TABLE_W - 2 * CELL_PAD_X, "Geist", 400, 11) if said else []):
+        out.append(text_el(CELL_PAD_X, y + 14, line, 11, 400, INK_2))
+        y += 16
+    y += 6
     extent = (0.0, 0.0, TABLE_W, y)
-    facts = "%d rows · %d columns" % (rows, len(columns))
+    from .tiles import plural
+    one, other = words["facts"]
+    facts = "%d %s · %d %s" % (rows, plural(rows, one), len(columns), plural(len(columns), other))
     payload = {"viewId": view.view_id, "title": view.title, "description": view.description, "kind": "report",
                "legend": []}
     return frame_sheet(payload, m, "\n".join(out), extent, "table", facts, sheet=sheet_, pad=28,

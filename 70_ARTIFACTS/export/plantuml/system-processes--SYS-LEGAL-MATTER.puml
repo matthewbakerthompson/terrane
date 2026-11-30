@@ -20,24 +20,22 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_LEGAL_01: company_domain=""
 }
 Boundary(b_Process, "Process") {
-  System(P_CLIENTMGMT_003, "Draft and negotiate client servicing agreement", "Draft the servicing agreement from the bank's template, negotiate the client's changes to liability, data use, audit rights and regulatory provisions, and approve or escalate each deviation from the standard terms. The executed agreement is what every later stage configures, reports and bills against, so a term Legal concedes here becomes an obligation Operations carries for the life of the program.", $tags="processes")
-  ' aac P_CLIENTMGMT_003: company_domain=""
-  System(P_RISK_004, "Open, staff and reserve litigation matters", "Open a matter for each lawsuit or arbitration demand brought against the bank, issue the legal hold, assign outside counsel, and track filings through to judgment or settlement. Exposure on each matter is reassessed quarterly with Finance, and the reserve that leaves this process is what the bank books and discloses.", $tags="processes")
-  ' aac P_RISK_004: company_domain=""
-  System(P_RECOVERY_006, "Refer account to legal and manage litigation", "Choose accounts for suit under the legal placement strategy, place them with outside counsel, track filings, judgments and garnishments, and post the recoveries. Every account sued needs the documents to prove the debt, and a suit on a time-barred or disputed account is a conduct finding.", $tags="processes")
-  ' aac P_RECOVERY_006: company_domain=""
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_RISK_004, "Open, staff and reserve litigation matters", "Open a matter for each lawsuit or arbitration demand brought against the bank, issue the legal hold, assign outside counsel, and track filings through to judgment or settlement. Exposure on each matter is reassessed quarterly with Finance, and the reserve that leaves this process is what the bank books and discloses.", $tags="processes")
+    ' aac P_RISK_004: company_domain=""
+    System(P_RECOVERY_006, "Refer account to legal and manage litigation", "Choose accounts for suit under the legal placement strategy, place them with outside counsel, track filings, judgments and garnishments, and post the recoveries. Every account sued needs the documents to prove the debt, and a suit on a time-barred or disputed account is a conduct finding.", $tags="processes")
+    ' aac P_RECOVERY_006: company_domain=""
+  }
+  Boundary(b_Process__Supporting, "Supporting") {
+    System(P_CLIENTMGMT_003, "Draft and negotiate client servicing agreement", "Draft the servicing agreement from the bank's template, negotiate the client's changes to liability, data use, audit rights and regulatory provisions, and approve or escalate each deviation from the standard terms. The executed agreement is what every later stage configures, reports and bills against, so a term Legal concedes here becomes an obligation Operations carries for the life of the program.", $tags="processes")
+    ' aac P_CLIENTMGMT_003: company_domain=""
+  }
 }
 Boundary(b_System, "System") {
   System_Ext(SYS_LEGAL_MATTER, "Legal matter management", "Tracks litigation, outside counsel, filings, judgments and legal placements. Built with SaaS.", $tags="systems")
   ' aac SYS_LEGAL_MATTER: company_domain="Collections"; hosting="SaaS"; technology="SaaS"
 }
 
-Rel(P_RECOVERY_006, SYS_LEGAL_MATTER, "Primary")
-' aac rel: source="P_RECOVERY_006"; target="SYS_LEGAL_MATTER"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_CLIENTMGMT_003, SYS_LEGAL_MATTER, "Supporting")
-' aac rel: source="P_CLIENTMGMT_003"; target="SYS_LEGAL_MATTER"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_RISK_004, SYS_LEGAL_MATTER, "Primary")
-' aac rel: source="P_RISK_004"; target="SYS_LEGAL_MATTER"; label="Primary"; relation="process_uses_system"; role="Primary"
 Rel(P_RECOVERY_006, CAP_COLL_06_03, "supports")
 ' aac rel: source="P_RECOVERY_006"; target="CAP_COLL_06_03"; label="supports"; relation="process_supports_capability"
 Rel(P_RECOVERY_006, CAP_COLL_06, "supports")

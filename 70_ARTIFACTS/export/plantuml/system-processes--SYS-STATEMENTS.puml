@@ -1,0 +1,67 @@
+@startuml
+' Statement Generation — Processes and Capabilities
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Statement Generation — Processes and Capabilities
+
+AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
+AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColor="#0f172a", $legendText="process")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Capability, "Capability") {
+  System(CAP_ORIG_05, "Adverse Action Notification", "Produce compliant decline and counter-offer notices.", $tags="capabilities")
+  ' aac CAP_ORIG_05: company_domain=""
+  System(CAP_SERV_04, "Correspondence Management", "Generate and deliver required and elective communications.", $tags="capabilities")
+  ' aac CAP_SERV_04: company_domain=""
+  System(CAP_FRAUD_03, "Dispute Intake", "Take dispute claims and apply provisional credit within regulatory timers.", $tags="capabilities")
+  ' aac CAP_FRAUD_03: company_domain="Servicing"
+  System(CAP_LEND_05, "Installment Loan Servicing", "Bill, post, and service fixed-term installment loans: payments, payoffs, extensions, and customer contact.", $tags="capabilities")
+  ' aac CAP_LEND_05: company_domain=""
+  System(CAP_BILL_04, "Rewards Account Management", "Operate the rewards ledger, accrual, and redemption.", $tags="capabilities")
+  ' aac CAP_BILL_04: company_domain="Servicing"
+  System(CAP_BILL_03, "Statement Delivery", "Deliver statements by print and electronic channels, and retain and retrieve them.", $tags="capabilities")
+  ' aac CAP_BILL_03: company_domain=""
+  System(CAP_BILL_02, "Statement Generation", "Cut billing cycles and generate statements.", $tags="capabilities")
+  ' aac CAP_BILL_02: company_domain=""
+}
+Boundary(b_Process, "Process") {
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_SERVICING_002, "Deliver and archive statement", "Deliver the statement by the cardholder's elected channel and retain it for retrieval. Delivery honors the e-consent election and postal fallback; the archived statement is the legal record retrieved for disputes and subpoenas.", $tags="processes")
+    ' aac P_SERVICING_002: company_domain=""
+  }
+  Boundary(b_Process__Supporting, "Supporting") {
+    System(P_LENDING_009, "Bill installment loan and post payments", "Send the monthly bill, take payments by ACH, debit card, check and automatic payment, and post them to interest, principal and fees in the order the contract says. Posting drives the delinquency that collections and bureau reporting read, so a misposted payment shows up as a wrong late fee, a wrong call and a wrong bureau line.", $tags="processes")
+    ' aac P_LENDING_009: company_domain=""
+    System(P_STMT_GEN_001, "Cut cycle and generate statement", "Cut the billing cycle and generate the cardholder statement including the rewards position. Cycle cut is the hard deadline that sequences assessment, statement generation, and delivery; a late cut cascades into payment due dates and regulatory timing.", $tags="processes")
+    ' aac P_STMT_GEN_001: company_domain=""
+    System(P_SERVICING_007, "Generate and deliver required notice", "Generate and deliver a regulatory or contractual notice to the cardholder. Notice generation is driven by account events with content owned by legal and compliance; proof of delivery and version are retained per notice.", $tags="processes")
+    ' aac P_SERVICING_007: company_domain=""
+    System(P_ORIG_005, "Issue adverse action notice", "Generate and deliver a compliant adverse action or counter-offer notice within the required period. ECOA and FCRA set the notice content and the clock; the principal reasons must match the actual decision factors, which is exactly what fair-lending testing checks.", $tags="processes")
+    ' aac P_ORIG_005: company_domain=""
+    System(P_DISPUTE_001, "Process cardholder dispute claim", "Take a cardholder dispute claim, apply provisional credit, investigate, determine, and notify within regulatory timers.", $tags="processes")
+    ' aac P_DISPUTE_001: company_domain=""
+  }
+}
+Boundary(b_System, "System") {
+  System(SYS_STATEMENTS, "Statement Generation", "Composes, renders and dispatches customer statements.", $tags="systems")
+  ' aac SYS_STATEMENTS: company_domain="Servicing"; hosting="On-prem"
+}
+
+Rel(P_ORIG_005, CAP_ORIG_05, "supports")
+' aac rel: source="P_ORIG_005"; target="CAP_ORIG_05"; label="supports"; relation="process_supports_capability"
+Rel(P_STMT_GEN_001, CAP_BILL_02, "supports")
+' aac rel: source="P_STMT_GEN_001"; target="CAP_BILL_02"; label="supports"; relation="process_supports_capability"
+Rel(P_STMT_GEN_001, CAP_BILL_04, "supports")
+' aac rel: source="P_STMT_GEN_001"; target="CAP_BILL_04"; label="supports"; relation="process_supports_capability"
+Rel(P_SERVICING_002, CAP_BILL_03, "supports")
+' aac rel: source="P_SERVICING_002"; target="CAP_BILL_03"; label="supports"; relation="process_supports_capability"
+Rel(P_SERVICING_007, CAP_SERV_04, "supports")
+' aac rel: source="P_SERVICING_007"; target="CAP_SERV_04"; label="supports"; relation="process_supports_capability"
+Rel(P_DISPUTE_001, CAP_FRAUD_03, "supports")
+' aac rel: source="P_DISPUTE_001"; target="CAP_FRAUD_03"; label="supports"; relation="process_supports_capability"
+Rel(P_LENDING_009, CAP_LEND_05, "supports")
+' aac rel: source="P_LENDING_009"; target="CAP_LEND_05"; label="supports"; relation="process_supports_capability"
+
+SHOW_LEGEND()
+@enduml

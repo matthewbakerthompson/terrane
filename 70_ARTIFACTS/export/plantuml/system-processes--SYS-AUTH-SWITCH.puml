@@ -1,0 +1,83 @@
+@startuml
+' Authorization Switch — Processes and Capabilities
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Authorization Switch — Processes and Capabilities
+
+AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
+AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColor="#0f172a", $legendText="process")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Capability, "Capability") {
+  System(CAP_PAY_01_02, "Authorization Fraud Screening", "Real-time fraud scoring inside the authorization decision.", $tags="capabilities")
+  ' aac CAP_PAY_01_02: company_domain=""
+  System(CAP_PAY_01, "Authorization Processing", "Decision and respond to real-time authorization requests.", $tags="capabilities")
+  ' aac CAP_PAY_01: company_domain=""
+  System(CAP_CRED_06, "Authorization Strategy Management", "Set the rules governing real-time authorization decisions.", $tags="capabilities")
+  ' aac CAP_CRED_06: company_domain=""
+  System(CAP_PAY_01_01, "Credential Authentication", "Validate card credentials and cryptograms in the authorization path.", $tags="capabilities")
+  ' aac CAP_PAY_01_01: company_domain=""
+  System(CAP_PAY_01_03, "Credit Limit Check", "Open-to-buy and account-status verification at authorization.", $tags="capabilities")
+  ' aac CAP_PAY_01_03: company_domain=""
+  System(CAP_SEC_04_03, "Cryptographic Key Management", "Generate, store, rotate and retire the cryptographic keys that protect cardholder data.", $tags="capabilities")
+  ' aac CAP_SEC_04_03: company_domain=""
+  System(CAP_RGOV_07, "Financial Crime Compliance", "Operate the KYC/CIP program, transaction monitoring, sanctions screening, and regulatory filing.", $tags="capabilities")
+  ' aac CAP_RGOV_07: company_domain=""
+  System(CAP_RGOV_07_01, "Sanctions Screening", "Screen customers, merchants and transactions against sanctions lists and watchlists.", $tags="capabilities")
+  ' aac CAP_RGOV_07_01: company_domain=""
+  System(CAP_PAY_01_04, "Stand-In Processing", "Decision under network stand-in when the host is unavailable.", $tags="capabilities")
+  ' aac CAP_PAY_01_04: company_domain=""
+  System(CAP_PAY_01_05, "Transaction Switching", "Route authorization traffic between networks and the host.", $tags="capabilities")
+  ' aac CAP_PAY_01_05: company_domain=""
+}
+Boundary(b_Process, "Process") {
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_PAYMENTS_007, "Maintain authorization routing and network connectivity", "Maintain the switch's routing tables, network keys and message specifications, apply the networks' release changes, and test connectivity with each network. A routing or key error declines every transaction on that path until it is fixed.", $tags="processes")
+    ' aac P_PAYMENTS_007: company_domain=""
+    System(P_PAYMENTS_006, "Operate stand-in authorization during a host outage", "When the authorization host is slow or down, switch to stand-in so the switch or the network approves within set limits, then replay the stand-in decisions to the ledger when the host returns. Stand-in limits trade lost sales against unsecured exposure, and every stand-in approval must post or it is a balance nobody owes.", $tags="processes")
+    ' aac P_PAYMENTS_006: company_domain=""
+  }
+  Boundary(b_Process__Supporting, "Supporting") {
+    System(P_PAYMENTS_001, "Process authorization request", "Receive, decision, and respond to a real-time authorization request within the network response window.", $tags="processes")
+    ' aac P_PAYMENTS_001: company_domain=""
+    System(P_INFOSEC_012, "Rotate and retire cardholder data encryption keys", "Generate replacement keys in the hardware security modules under dual control and split knowledge, re-encrypt or re-wrap what they protect (the card ledger's stored card numbers, the authorization switch's PIN and card verification keys, the token vault, and the keys shared with the card personalization bureau), and destroy retired keys on schedule. Each ceremony leaves a signed key log that PCI DSS assessors and the card networks' PIN security reviews ask for; a key past its cryptoperiod is an open finding.", $tags="processes")
+    ' aac P_INFOSEC_012: company_domain=""
+    System(P_COMPLIANCE_008, "Screen transactions and parties against sanctions in line", "Screen card transactions in the authorization path, and customers and counterparties nightly, against sanctions, politically exposed person and adverse media lists, and hold or block the true matches. A missed sanctions match is a strict-liability violation, so list updates are applied the day they are published.", $tags="processes")
+    ' aac P_COMPLIANCE_008: company_domain=""
+  }
+}
+Boundary(b_System, "System") {
+  System(SYS_AUTH_SWITCH, "Authorization Switch", "Real-time card authorization switch connected to the scheme networks.", $tags="systems")
+  ' aac SYS_AUTH_SWITCH: company_domain="Payments"; hosting="On-prem"
+}
+
+Rel(P_PAYMENTS_001, CAP_PAY_01, "supports")
+' aac rel: source="P_PAYMENTS_001"; target="CAP_PAY_01"; label="supports"; relation="process_supports_capability"
+Rel(P_PAYMENTS_001, CAP_CRED_06, "supports")
+' aac rel: source="P_PAYMENTS_001"; target="CAP_CRED_06"; label="supports"; relation="process_supports_capability"
+Rel(P_PAYMENTS_006, CAP_PAY_01_04, "supports")
+' aac rel: source="P_PAYMENTS_006"; target="CAP_PAY_01_04"; label="supports"; relation="process_supports_capability"
+Rel(P_PAYMENTS_007, CAP_PAY_01_05, "supports")
+' aac rel: source="P_PAYMENTS_007"; target="CAP_PAY_01_05"; label="supports"; relation="process_supports_capability"
+Rel(P_COMPLIANCE_008, CAP_RGOV_07_01, "supports")
+' aac rel: source="P_COMPLIANCE_008"; target="CAP_RGOV_07_01"; label="supports"; relation="process_supports_capability"
+Rel(P_PAYMENTS_001, CAP_PAY_01_01, "supports")
+' aac rel: source="P_PAYMENTS_001"; target="CAP_PAY_01_01"; label="supports"; relation="process_supports_capability"
+Rel(P_PAYMENTS_001, CAP_PAY_01_02, "supports")
+' aac rel: source="P_PAYMENTS_001"; target="CAP_PAY_01_02"; label="supports"; relation="process_supports_capability"
+Rel(P_PAYMENTS_001, CAP_PAY_01_03, "supports")
+' aac rel: source="P_PAYMENTS_001"; target="CAP_PAY_01_03"; label="supports"; relation="process_supports_capability"
+Rel(P_PAYMENTS_001, CAP_PAY_01_05, "supports")
+' aac rel: source="P_PAYMENTS_001"; target="CAP_PAY_01_05"; label="supports"; relation="process_supports_capability"
+Rel(P_PAYMENTS_006, CAP_PAY_01, "supports")
+' aac rel: source="P_PAYMENTS_006"; target="CAP_PAY_01"; label="supports"; relation="process_supports_capability"
+Rel(P_PAYMENTS_007, CAP_PAY_01, "supports")
+' aac rel: source="P_PAYMENTS_007"; target="CAP_PAY_01"; label="supports"; relation="process_supports_capability"
+Rel(P_COMPLIANCE_008, CAP_RGOV_07, "supports")
+' aac rel: source="P_COMPLIANCE_008"; target="CAP_RGOV_07"; label="supports"; relation="process_supports_capability"
+Rel(P_INFOSEC_012, CAP_SEC_04_03, "supports")
+' aac rel: source="P_INFOSEC_012"; target="CAP_SEC_04_03"; label="supports"; relation="process_supports_capability"
+
+SHOW_LEGEND()
+@enduml

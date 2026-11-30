@@ -7,7 +7,6 @@ title Legal Matter Management — Frameworks, Controls, Systems
 
 AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
 AddElementTag("frameworks", $bgColor="#d9f99d", $borderColor="#4d7c0f", $fontColor="#0f172a", $legendText="framework")
-AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColor="#0f172a", $legendText="process")
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
@@ -22,12 +21,6 @@ Boundary(b_Framework, "Framework") {
   System(FW_APQC, "APQC Process Classification Framework", "A cross-industry process taxonomy. Used here for the corporate functions, where a card-specific name adds nothing: finance, HR and corporate services look much the same in any industry, and inventing local names for them costs comparability for no benefit.", $tags="frameworks")
   ' aac FW_APQC: company_domain=""
 }
-Boundary(b_Process, "Process") {
-  System(P_CLIENTMGMT_003, "Draft and negotiate client servicing agreement", "Draft the servicing agreement from the bank's template, negotiate the client's changes to liability, data use, audit rights and regulatory provisions, and approve or escalate each deviation from the standard terms. The executed agreement is what every later stage configures, reports and bills against, so a term Legal concedes here becomes an obligation Operations carries for the life of the program.", $tags="processes")
-  ' aac P_CLIENTMGMT_003: company_domain=""
-  System(P_RISK_004, "Open, staff and reserve litigation matters", "Open a matter for each lawsuit or arbitration demand brought against the bank, issue the legal hold, assign outside counsel, and track filings through to judgment or settlement. Exposure on each matter is reassessed quarterly with Finance, and the reserve that leaves this process is what the bank books and discloses.", $tags="processes")
-  ' aac P_RISK_004: company_domain=""
-}
 Boundary(b_System, "System") {
   System(SYS_DOC, "Document management and archive", "Document generation, management, and archive.", $tags="systems")
   ' aac SYS_DOC: company_domain="Enterprise Platform"
@@ -37,16 +30,12 @@ Boundary(b_System, "System") {
 
 Rel(CAP_CORP_03, CAP_LEGAL, "part of")
 Rel(CAP_LEGAL_01, CAP_LEGAL, "part of")
-Rel(CAP_LEGAL, FW_APQC, "Aligned to")
-' aac rel: source="CAP_LEGAL"; target="FW_APQC"; label="Aligned to"; relation="capability_aligns_to_framework"; alignment="Aligned to"
+Rel(CAP_LEGAL, FW_APQC, "stance: Aligned to")
+' aac rel: source="CAP_LEGAL"; target="FW_APQC"; label="stance: Aligned to"; relation="capability_aligns_to_framework"; alignment="Aligned to"
 Rel(CAP_CORP_03, FW_APQC, "12.0 Manage External Relationships")
 ' aac rel: source="CAP_CORP_03"; target="FW_APQC"; label="12.0 Manage External Relationships"; relation="capability_references_framework"; ref="12.0 Manage External Relationships"
 Rel(CAP_LEGAL_01, FW_APQC, "12.0 Manage External Relationships")
 ' aac rel: source="CAP_LEGAL_01"; target="FW_APQC"; label="12.0 Manage External Relationships"; relation="capability_references_framework"; ref="12.0 Manage External Relationships"
-Rel(P_CLIENTMGMT_003, CAP_CORP_03, "supported by")
-' aac rel: source="P_CLIENTMGMT_003"; target="CAP_CORP_03"; label="supported by"; relation="process_supports_capability"
-Rel(P_RISK_004, CAP_LEGAL_01, "supported by")
-' aac rel: source="P_RISK_004"; target="CAP_LEGAL_01"; label="supported by"; relation="process_supports_capability"
 Rel(SYS_DOC, CAP_CORP_03, "realizes")
 ' aac rel: source="SYS_DOC"; target="CAP_CORP_03"; label="realizes"; relation="system_realizes_capability"
 Rel(SYS_LEGAL_MATTER, CAP_LEGAL_01, "realizes")

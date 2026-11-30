@@ -12,8 +12,11 @@ flowchart LR
 
   subgraph grp_Process["Process"]
     direction LR
-    P_LENDING_012[\"Assign repossession and<br/>send required notices"/]
-    P_LENDING_013[\"Remarket recovered<br/>collateral and pursue<br/>deficiency"/]
+    subgraph grp_Process__Primary["Primary"]
+      direction LR
+      P_LENDING_012[\"Assign repossession and<br/>send required notices"/]
+      P_LENDING_013[\"Remarket recovered<br/>collateral and pursue<br/>deficiency"/]
+    end
   end
 
   subgraph grp_System["System"]
@@ -21,8 +24,6 @@ flowchart LR
     SYS_REMARKET["Repossession and<br/>remarketing management<br/>[external]"]
   end
 
-  P_LENDING_012 -->|"Primary"| SYS_REMARKET
-  P_LENDING_013 -->|"Primary"| SYS_REMARKET
   P_LENDING_012 -->|"supports"| CAP_LEND_06_01
   P_LENDING_013 -->|"supports"| CAP_LEND_06_02
   P_LENDING_012 -->|"supports"| CAP_LEND_06
@@ -34,5 +35,7 @@ flowchart LR
   class CAP_LEND_06,CAP_LEND_06_01,CAP_LEND_06_02 s_capabilities__capabilities;
   class P_LENDING_012,P_LENDING_013 s_processes__processes;
   class SYS_REMARKET s_systems__systems;
-  classDef boundary1 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
-  class grp_Capability,grp_Process,grp_System boundary1;
+  classDef boundary1 fill:#e7ebf6,stroke:#8f9bb5,color:#3b4a6b;
+  class grp_Process__Primary boundary1;
+  classDef boundary2 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
+  class grp_Capability,grp_Process,grp_System boundary2;

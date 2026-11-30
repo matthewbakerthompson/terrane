@@ -1,6 +1,6 @@
 # Rewards ledger — Processes and Capabilities
 
-One system, every process that uses it and in what role, and the capabilities those processes support. This shows the business impact of changing the system. A long list against a low criticality rating is worth a second look.
+One system, every process that uses it grouped by its role, Primary or Supporting, and the capabilities those processes support: what changing the system would touch.
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}} }%%
@@ -24,14 +24,20 @@ flowchart LR
 
   subgraph grp_Process["Process"]
     direction LR
-    P_REWARDS_001[\"Accrue rewards earn"/]
-    P_PARTNERSHIPS_003[\"Calculate and settle<br/>partner revenue share"/]
-    P_SERVICING_015[\"Close account and settle<br/>final balance"/]
-    P_PRODUCT_005[\"Design rewards program and<br/>earn structure"/]
-    P_SERVICING_013[\"Process product change or<br/>upgrade"/]
-    P_REWARDS_002[\"Process rewards redemption"/]
-    P_REWARDS_003[\"Reconcile rewards<br/>liability"/]
-    P_REWARDS_004[\"Serve redemption catalog<br/>and fulfill orders"/]
+    subgraph grp_Process__Primary["Primary"]
+      direction LR
+      P_REWARDS_001[\"Accrue rewards earn"/]
+      P_PRODUCT_005[\"Design rewards program and<br/>earn structure"/]
+      P_REWARDS_002[\"Process rewards redemption"/]
+      P_REWARDS_003[\"Reconcile rewards<br/>liability"/]
+    end
+    subgraph grp_Process__Supporting["Supporting"]
+      direction LR
+      P_PARTNERSHIPS_003[\"Calculate and settle<br/>partner revenue share"/]
+      P_SERVICING_015[\"Close account and settle<br/>final balance"/]
+      P_SERVICING_013[\"Process product change or<br/>upgrade"/]
+      P_REWARDS_004[\"Serve redemption catalog<br/>and fulfill orders"/]
+    end
   end
 
   subgraph grp_System["System"]
@@ -39,14 +45,6 @@ flowchart LR
     SYS_REWARDS["Rewards ledger"]
   end
 
-  P_REWARDS_001 -->|"Primary"| SYS_REWARDS
-  P_REWARDS_002 -->|"Primary"| SYS_REWARDS
-  P_REWARDS_003 -->|"Primary"| SYS_REWARDS
-  P_SERVICING_013 -->|"Supporting"| SYS_REWARDS
-  P_SERVICING_015 -->|"Supporting"| SYS_REWARDS
-  P_REWARDS_004 -->|"Supporting"| SYS_REWARDS
-  P_PRODUCT_005 -->|"Primary"| SYS_REWARDS
-  P_PARTNERSHIPS_003 -->|"Supporting"| SYS_REWARDS
   P_REWARDS_001 -->|"supports"| CAP_BILL_04
   P_REWARDS_002 -->|"supports"| CAP_BILL_04
   P_REWARDS_003 -->|"supports"| CAP_BILL_04
@@ -68,8 +66,10 @@ flowchart LR
   class CAP_BILL_04,CAP_BILL_04_01,CAP_BILL_04_02,CAP_BILL_04_03,CAP_FIN_02,CAP_PART_05,CAP_PART_05_02,CAP_PROD_04,CAP_SERV_10,CAP_SERV_11 s_capabilities__capabilities;
   class P_PARTNERSHIPS_003,P_PRODUCT_005,P_REWARDS_001,P_REWARDS_002,P_REWARDS_003,P_REWARDS_004,P_SERVICING_013,P_SERVICING_015 s_processes__processes;
   class SYS_REWARDS s_systems__systems;
-  classDef boundary1 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
-  class grp_Capability,grp_Process,grp_System boundary1;
+  classDef boundary1 fill:#e7ebf6,stroke:#8f9bb5,color:#3b4a6b;
+  class grp_Process__Primary,grp_Process__Supporting boundary1;
+  classDef boundary2 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
+  class grp_Capability,grp_Process,grp_System boundary2;
 ```
 
 The same view as the app draws it, written beside the Mermaid by `terrane render`:
@@ -84,4 +84,4 @@ The same view as the app draws it, written beside the Mermaid by `terrane render
 | `#0369a1` | processes |
 | `#4338ca` | systems |
 
-19 entities, 22 relationships. Generated from the model; edit the model, not this file.
+19 entities, 14 relationships. Generated from the model; edit the model, not this file.

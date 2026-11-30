@@ -16,7 +16,7 @@ from .lifecycle import placed
 from .matrix import matrix_of
 from .assessment import DIMENSIONS
 from .palette import HEAT, Palette, boundary_label, boundary_style, legend_order, role_of, value_label
-from .query import ViewGraph, group_kinds
+from .query import ViewGraph, grid_title, group_kinds
 
 _SAFE_ID = re.compile(r"[^A-Za-z0-9_]")
 
@@ -228,7 +228,7 @@ def render(graph: ViewGraph, palette: Palette, model=None) -> str:
         kind, provider = kinds.get(path, ("", ""))
         lines.append(
             '%ssubgraph %s["%s"]'
-            % (indent, group_id(path), label(boundary_label(kind, path[-1], provider), 60))
+            % (indent, group_id(path), label(boundary_label(kind, grid_title(graph.view, path), provider), 60))
         )
         lines.append("%s  direction %s" % (indent, inner))
         for node in sorted(by_path.get(path, []), key=lambda n: n.sort_key):
@@ -258,7 +258,7 @@ def render(graph: ViewGraph, palette: Palette, model=None) -> str:
         if edge.label:
             lines.append(
                 "  %s %s|\"%s\"| %s"
-                % (node_id(edge.source), arrow, label(edge.label, 24), node_id(edge.target))
+                % (node_id(edge.source), arrow, wrap_label(edge.label, 24, 2, 56), node_id(edge.target))
             )
         else:
             lines.append("  %s %s %s" % (node_id(edge.source), arrow, node_id(edge.target)))
@@ -638,14 +638,26 @@ def render_table(graph: ViewGraph, picture: str = "") -> str:
         return "\n".join(parts)
 
     labeled = any(edge.label for edge in graph.edges)
-    header = "| From | | To |" + (" Detail |" if labeled else "")
+    # A Detail that only repeats the relationship, on every row, is no
+    # column (`table_of` in draw/table.py, the same rule).
+    details = {edge.label for edge in graph.edges}
+    kinds = {str(edge.kind or "").replace("_", " ") for edge in graph.edges}
+    if len(details) == 1 and len(kinds) == 1 and len(graph.edges) > 1 and \
+            " %s " % next(iter(details)) in " %s " % next(iter(kinds)):
+        labeled = False
+    from .draw.table import end_words
+    ends = end_words(graph)
+    header = "| %s | | %s |" % ends + (" Detail |" if labeled else "")
     parts.extend([header, "|---|---|---|" + ("---|" if labeled else "")])
 
     def side(key: str) -> str:
         node = by_key.get(key)
-        return "%s <br>`%s`" % (node.label, key) if node else "`%s`" % key
+        if node is None:
+            return "`%s`" % key
+        level = str(node.record.get("capability_level") or "") if node.entity_type == "capabilities" else ""
+        return "%s <br>`%s`%s" % (node.label, key, " %s" % level if level else "")
 
-    for edge in sorted(graph.edges, key=lambda e: (str(e.kind), side(e.source).lower())):
+    for edge in sorted(graph.edges, key=lambda e: (str(e.kind), side(e.source).lower(), side(e.target).lower())):
         row = "| %s | %s | %s |" % (side(edge.source), edge.kind.replace("_", " "),
                                     side(edge.target))
         if labeled:
@@ -674,7 +686,8 @@ def _matrix_markdown(graph: ViewGraph, grid, picture: str = "") -> str:
     if picture:
         parts.extend(["![%s](%s)" % (view.title.replace("]", ")"), picture), ""])
     columns = list(grid.columns)
-    parts.append("| | " + " | ".join(c.label for c in columns) + " | Placed |")
+    words = grid.words
+    parts.append("| %s | " % words["rows"] + " | ".join(c.label for c in columns) + " | %s |" % words["total"])
     parts.append("|---|" + "---|" * len(columns) + "---|")
     for group in grid.groups:
         if group.name:
@@ -688,20 +701,17 @@ def _matrix_markdown(graph: ViewGraph, grid, picture: str = "") -> str:
                     continue
                 cells.append(" · ".join(part for part in (cell.mark, str(cell.count) if cell.count else "") if part))
             parts.append("| %s | %s | %s |" % (row.label, " | ".join(cells), row.total or ""))
-    parts.append("| Placed in each | " + " | ".join(str(c.total or "") for c in columns) + " | |")
+    parts.append("| %s | " % words["foot"] + " | ".join(str(c.total or "") for c in columns) + " | |")
     if any(c.coverage for c in columns):
-        parts.append("| Of the framework | " + " | ".join(c.coverage for c in columns) + " | |")
-    parts.extend([
-        "",
-        "A word is how firmly the domain follows the framework (%s). A number is how many "
-        "capabilities under the domain are placed in it (%s)." % (grid.mark.replace("_", " "),
-                                                                    grid.count.replace("_", " ")),
-        "",
-    ])
+        parts.append("| %s | " % words["reach"] + " | ".join(c.coverage or words["no_outline"] for c in columns)
+                     + " | |")
+    parts.extend(["", words["key"] % {"mark": grid.mark.replace("_", " "),
+                                       "count": grid.count.replace("_", " ")}, ""])
     if any(c.coverage for c in columns):
         parts[-1:-1] = [
             "",
-            "The last row is how much of each framework the map reaches: the nodes of its outline, "
-            "at the level a capability answers to, with something placed in them.",
+            ("%s is how much of each framework the map reaches: the parts of its outline, at the level "
+             "a capability answers to, with something placed in them. %s" % (
+                 words["reach"], words["no_outline_why"] if any(not c.coverage for c in columns) else "")).strip(),
         ]
     return "\n".join(parts)

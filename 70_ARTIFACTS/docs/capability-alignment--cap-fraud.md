@@ -1,6 +1,6 @@
 # Fraud Management — Frameworks, Controls, Systems
 
-One capability domain and everything connected to it: its level-1 capabilities, the frameworks it aligns to, the controls that govern it, and the systems that realize it. Click any capability to continue from there.
+One capability domain and what it answers to and what does it: its level-1 capabilities, the frameworks it follows and is placed in, the controls that govern it, and the systems that realize it. Links to its level-2 capabilities are on their own drawings; a domain with no framework or control shows none. Click any capability to continue from there.
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}} }%%
@@ -32,23 +32,9 @@ flowchart LR
     FW_PCI_DSS["PCI DSS"]
   end
 
-  subgraph grp_Process["Process"]
-    direction LR
-    P_SERVICING_005[\"Authenticate cardholder"/]
-    P_FRAUD_007[\"Detect and act on<br/>first-party fraud and<br/>bust-out"/]
-    P_FRAUD_001[\"Detect and action<br/>transaction fraud alert"/]
-    P_FRAUD_002[\"Investigate and adjudicate<br/>fraud case"/]
-    P_FRAUD_008[\"Investigate synthetic<br/>identity"/]
-    P_FRAUD_006[\"Maintain fraud detection<br/>strategy"/]
-    P_FRAUD_004[\"Recover and write off<br/>fraud loss"/]
-    P_FRAUD_003[\"Respond to account<br/>takeover event"/]
-    P_FRAUD_005[\"Submit network fraud<br/>reporting"/]
-  end
-
   subgraph grp_System["System"]
     direction LR
     SYS_APPFRAUD["Application fraud<br/>screening"]
-    SYS_DISPUTES_GATEWAY["Dispute Management<br/>Platform Integration<br/>Gateway<br/>[AKS]"]
     SYS_IAM["Identity and access<br/>management"]
     SYS_DISPUTES_SAAS["Pega Smart Dispute<br/>[Pegasystems]"]
     SYS_FRAUD_DETECT["Transaction fraud<br/>detection"]
@@ -60,23 +46,14 @@ flowchart LR
   CAP_FRAUD_06 -->|"part of"| CAP_FRAUD
   CAP_FRAUD_07 -->|"part of"| CAP_FRAUD
   CAP_FRAUD_08 -->|"part of"| CAP_FRAUD
-  CAP_FRAUD -->|"Aligned to"| FW_BIAN
-  CAP_FRAUD -->|"Governed by"| FW_PCI_DSS
-  CAP_FRAUD_01 -->|"Operations and Executio…"| FW_BIAN
-  CAP_FRAUD_02 -->|"Operations and Executio…"| FW_BIAN
-  CAP_FRAUD_05 -->|"Risk and Compliance #gt…"| FW_BIAN
-  CAP_FRAUD_06 -->|"Risk and Compliance #gt…"| FW_BIAN
-  CAP_FRAUD_07 -->|"Operations and Executio…"| FW_BIAN
-  CAP_FRAUD_08 -->|"Operations and Executio…"| FW_BIAN
-  P_SERVICING_005 -->|"supported by"| CAP_FRAUD_06
-  P_FRAUD_001 -->|"supported by"| CAP_FRAUD_01
-  P_FRAUD_002 -->|"supported by"| CAP_FRAUD_02
-  P_FRAUD_003 -->|"supported by"| CAP_FRAUD_06
-  P_FRAUD_004 -->|"supported by"| CAP_FRAUD_05
-  P_FRAUD_005 -->|"supported by"| CAP_FRAUD_07
-  P_FRAUD_006 -->|"supported by"| CAP_FRAUD_01
-  P_FRAUD_007 -->|"supported by"| CAP_FRAUD_08
-  P_FRAUD_008 -->|"supported by"| CAP_FRAUD_08
+  CAP_FRAUD -->|"stance: Aligned to"| FW_BIAN
+  CAP_FRAUD -->|"stance: Governed by"| FW_PCI_DSS
+  CAP_FRAUD_01 -->|"Card Authorization"| FW_BIAN
+  CAP_FRAUD_02 -->|"Fraud Diagnosis"| FW_BIAN
+  CAP_FRAUD_05 -->|"Fraud Resolution"| FW_BIAN
+  CAP_FRAUD_06 -->|"Fraud Resolution"| FW_BIAN
+  CAP_FRAUD_07 -->|"Fraud Diagnosis"| FW_BIAN
+  CAP_FRAUD_08 -->|"Fraud Diagnosis"| FW_BIAN
   CAP_FRAUD -->|"governed by"| CTL_AUTH_POLICY
   CAP_FRAUD -->|"governed by"| CTL_FRAUD_SLA
   CAP_FRAUD -->|"governed by"| CTL_IR_PLAYBOOK
@@ -85,7 +62,6 @@ flowchart LR
   CAP_FRAUD_06 -->|"governed by"| CTL_AUTH_POLICY
   CAP_FRAUD_06 -->|"governed by"| CTL_IR_PLAYBOOK
   CAP_FRAUD_08 -->|"governed by"| CTL_FRAUD_SLA
-  SYS_DISPUTES_GATEWAY -->|"realizes"| CAP_FRAUD
   SYS_DISPUTES_SAAS -->|"realizes"| CAP_FRAUD
   SYS_APPFRAUD -->|"realizes"| CAP_FRAUD_08
   SYS_DISPUTES_SAAS -->|"realizes"| CAP_FRAUD_02
@@ -99,15 +75,13 @@ flowchart LR
   classDef s_capabilities__capabilities fill:#ddd6fe,stroke:#6d28d9,color:#0f172a,stroke-width:1.4px;
   classDef s_controls__controls fill:#fca5a5,stroke:#b91c1c,color:#0f172a,stroke-width:1.4px;
   classDef s_frameworks__frameworks fill:#d9f99d,stroke:#4d7c0f,color:#0f172a,stroke-width:1.4px;
-  classDef s_processes__processes fill:#bae6fd,stroke:#0369a1,color:#0f172a,stroke-width:1.4px;
   classDef s_systems__systems fill:#c7d6ff,stroke:#4338ca,color:#0f172a,stroke-width:1.4px;
   class CAP_FRAUD,CAP_FRAUD_01,CAP_FRAUD_02,CAP_FRAUD_05,CAP_FRAUD_06,CAP_FRAUD_07,CAP_FRAUD_08 s_capabilities__capabilities;
   class CTL_AUTH_POLICY,CTL_FRAUD_SLA,CTL_IR_PLAYBOOK s_controls__controls;
   class FW_BIAN,FW_PCI_DSS s_frameworks__frameworks;
-  class P_FRAUD_001,P_FRAUD_002,P_FRAUD_003,P_FRAUD_004,P_FRAUD_005,P_FRAUD_006,P_FRAUD_007,P_FRAUD_008,P_SERVICING_005 s_processes__processes;
-  class SYS_APPFRAUD,SYS_DISPUTES_GATEWAY,SYS_DISPUTES_SAAS,SYS_FRAUD_DETECT,SYS_IAM s_systems__systems;
+  class SYS_APPFRAUD,SYS_DISPUTES_SAAS,SYS_FRAUD_DETECT,SYS_IAM s_systems__systems;
   classDef boundary1 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
-  class grp_Capability,grp_Control,grp_Framework,grp_Process,grp_System boundary1;
+  class grp_Capability,grp_Control,grp_Framework,grp_System boundary1;
 ```
 
 The same view as the app draws it, written beside the Mermaid by `terrane render`:
@@ -121,7 +95,6 @@ The same view as the app draws it, written beside the Mermaid by `terrane render
 | `#6d28d9` | capabilities |
 | `#b91c1c` | controls |
 | `#4d7c0f` | frameworks |
-| `#0369a1` | processes |
 | `#4338ca` | systems |
 
-26 entities, 41 relationships. Generated from the model; edit the model, not this file.
+16 entities, 31 relationships. Generated from the model; edit the model, not this file.

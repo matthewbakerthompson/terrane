@@ -58,108 +58,64 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_TPRM_04: company_domain=""
 }
 Boundary(b_Process, "Process") {
-  System(P_TECH_013, "Assess and authorize a normal change", "Assess a proposed production change for risk, impact, test evidence, and back-out plan, then approve, reject, or reschedule it through the change advisory board or a delegated approver. Standard changes run on pre-approved models; anything that touches cardholder data, payments processing, or a freeze window needs the board's recorded decision.", $tags="processes")
-  ' aac P_TECH_013: company_domain=""
-  System(P_COMPLIANCE_001, "Assess and land regulatory change", "Detect a regulatory change, assess applicability and impact, and drive implementation. Starts at horizon scanning and ends when the change is implemented and evidenced in the affected processes; applicability calls are documented even when the answer is not applicable.", $tags="processes")
-  ' aac P_COMPLIANCE_001: company_domain=""
-  System(P_DATAENG_003, "Build and certify management reports and dashboards", "Take reporting requests from the business, build reports and dashboards on certified data sets in the enterprise data platform, and reconcile each one to its source before release. Every certified report has an owner and a refresh schedule, so a number quoted in a business review traces back to one governed definition.", $tags="processes")
-  ' aac P_DATAENG_003: company_domain=""
-  System(P_INFOSEC_017, "Commission penetration tests and track findings to closure", "Scope and commission internal and external penetration tests of the cardholder data environment, internet-facing applications and major changes, then log each finding as an issue with an owner and a due date set by severity. PCI DSS asks for these tests at least once a year and after significant change; a finding closes only when a retest confirms the fix.", $tags="processes")
-  ' aac P_INFOSEC_017: company_domain=""
-  System(P_TPS_001, "Configure client program", "Configure platform, product, treatment, and reporting for a new client program. Program configuration translates the client contract into platform, product, treatment, and reporting settings; every setting traces to a contract clause or a documented default.", $tags="processes")
-  ' aac P_TPS_001: company_domain=""
-  System(P_TECH_001, "Deliver software change", "Design, build, test, and release a software change into production. The umbrella delivery flow from approved demand to production release; the engineering-level decomposition lives in the P-APPDEV and P-QE processes it coordinates.", $tags="processes")
-  ' aac P_TECH_001: company_domain=""
-  System(P_PRODUCT_001, "Design and approve product change", "Define, price, and obtain approval for a change to a card product. A product change binds pricing, terms, and eligibility; approval spans product, credit, finance, legal, and compliance before configuration starts.", $tags="processes")
-  ' aac P_PRODUCT_001: company_domain=""
-  System(P_APPDEV_002, "Design and build a software increment", "Design, implement, and unit-test a work item to its acceptance criteria within the agreed architecture and standards.", $tags="processes")
-  ' aac P_APPDEV_002: company_domain=""
-  System(P_VENDORMGMT_003, "Execute supplier exit", "Execute the exit of a supplier, including data return and service transition. Exit executes the termination plan: service transition, data return or destruction with certificate, and access revocation, proving the exit clause was real.", $tags="processes")
-  ' aac P_VENDORMGMT_003: company_domain=""
-  System(P_TPS_008, "Intake and deliver client-directed change", "Receive, price, approve, and deliver a change requested by a servicing client. Client-directed changes are priced, approved, and delivered under the contract's change provisions; scope discipline here is what keeps serviced portfolios profitable.", $tags="processes")
-  ' aac P_TPS_008: company_domain=""
-  System(P_TECH_012, "Investigate root cause and track the permanent fix", "Open a problem record for each major incident and each recurring incident pattern, find the underlying cause, publish the known error and workaround to the service desk, and track the permanent fix through change. A problem closes on evidence that the incidents stopped, not on the day the fix ships.", $tags="processes")
-  ' aac P_TECH_012: company_domain=""
-  System(P_PRODUCT_003, "Launch product to market", "Configure, test, and release a product for origination across all affected systems. Launch is a coordinated configuration across origination, core, servicing, and statements, verified in test before the product opens to volume.", $tags="processes")
-  ' aac P_PRODUCT_003: company_domain=""
-  System(P_QE_006, "Manage defects to closure", "Triage, prioritize, assign, and verify defects found in test or production, and report defect trends by area.", $tags="processes")
-  ' aac P_QE_006: company_domain=""
-  System(P_RISK_001, "Manage issue and remediation to closure", "Track an identified issue through remediation to evidenced closure. Issues from any source (audit, compliance, self-identified, exam) run one lifecycle: owner, action plan, dates, and evidenced closure that survives challenge.", $tags="processes")
-  ' aac P_RISK_001: company_domain=""
-  System(P_APPDEV_006, "Manage technical debt", "Record, size, and prioritize technical debt, and reserve capacity in each increment to retire it. Debt items live in the same backlog as features so the trade-off is visible at prioritization, not discovered at incident time.", $tags="processes")
-  ' aac P_APPDEV_006: company_domain=""
-  System(P_VENDORMGMT_001, "Onboard and diligence supplier", "Assess, diligence, and contract a new supplier with required security and risk terms. Due diligence is risk-tiered per the TPRM policy; no supplier touches cardholder data before security review and contract terms land, which is the EX.DD control.", $tags="processes")
-  ' aac P_VENDORMGMT_001: company_domain=""
-  System(P_TECH_004, "Onboard and operate integration", "Design, register, and operate an interface between systems. Integration onboarding registers the interface, its data, and its owners before traffic flows; unregistered interfaces are how impact analysis goes blind.", $tags="processes")
-  ' aac P_TECH_004: company_domain=""
-  System(P_QE_001, "Plan the test strategy for a release", "Decide scope, risk-based depth, environments, data, and entry and exit criteria for a release before build starts.", $tags="processes")
-  ' aac P_QE_001: company_domain=""
-  System(P_APPDEV_001, "Refine and prioritize the product backlog", "Break approved demand into sized, ordered work items with acceptance criteria, and agree the next increment with the business owner.", $tags="processes")
-  ' aac P_APPDEV_001: company_domain=""
-  System(P_DATAGOV_005, "Review proposed data flows against domain standards and target state", "Check each proposed change that creates, moves or copies enterprise data against the data domain map, the authoritative-source rules and the target-state data architecture, and record the decision. Approved flows go into the architecture repository, so the lineage examiners ask about is drawn before the interface is built, not after.", $tags="processes")
-  ' aac P_DATAGOV_005: company_domain=""
-  System(P_EA_002, "Review solution architecture for an initiative", "Assess a proposed solution against standards, target state, and risk before funding and again before build; record the decision.", $tags="processes")
-  ' aac P_EA_002: company_domain=""
-  System(P_TECH_014, "Set the release calendar and freeze windows", "Group approved changes into scheduled releases, set the calendar around business events such as the holiday peak, statement cycles, and the card networks' twice-yearly mandate dates, and agree go and no-go criteria with the business. The calendar that leaves this process is published as the change calendar, so a change scheduled into a freeze is stopped at approval, and it tells operations, servicing, and marketing what changes when.", $tags="processes")
-  ' aac P_TECH_014: company_domain=""
-  System(P_APPDEV_011, "Threat-model a design before build", "Walk a new or materially changed design through a threat model with application security, and record the security requirements and abuse cases the build must meet. The requirements become acceptance criteria and test cases; a design that touches cardholder data, authentication, or secrets does not enter build without a reviewed model.", $tags="processes")
-  ' aac P_APPDEV_011: company_domain=""
-  System(P_APPDEV_010, "Upgrade application runtimes and frameworks", "Plan and carry out upgrades of the language runtimes, frameworks, and libraries an application depends on before vendor support ends. An application left on an unsupported runtime stops getting security fixes; the upgrade plan that leaves this process goes into the backlog and the lifecycle view EA keeps.", $tags="processes")
-  ' aac P_APPDEV_010: company_domain=""
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_TECH_001, "Deliver software change", "Design, build, test, and release a software change into production. The umbrella delivery flow from approved demand to production release; the engineering-level decomposition lives in the P-APPDEV and P-QE processes it coordinates.", $tags="processes")
+    ' aac P_TECH_001: company_domain=""
+    System(P_TPS_008, "Intake and deliver client-directed change", "Receive, price, approve, and deliver a change requested by a servicing client. Client-directed changes are priced, approved, and delivered under the contract's change provisions; scope discipline here is what keeps serviced portfolios profitable.", $tags="processes")
+    ' aac P_TPS_008: company_domain=""
+    System(P_QE_006, "Manage defects to closure", "Triage, prioritize, assign, and verify defects found in test or production, and report defect trends by area.", $tags="processes")
+    ' aac P_QE_006: company_domain=""
+    System(P_APPDEV_006, "Manage technical debt", "Record, size, and prioritize technical debt, and reserve capacity in each increment to retire it. Debt items live in the same backlog as features so the trade-off is visible at prioritization, not discovered at incident time.", $tags="processes")
+    ' aac P_APPDEV_006: company_domain=""
+    System(P_APPDEV_001, "Refine and prioritize the product backlog", "Break approved demand into sized, ordered work items with acceptance criteria, and agree the next increment with the business owner.", $tags="processes")
+    ' aac P_APPDEV_001: company_domain=""
+  }
+  Boundary(b_Process__Supporting, "Supporting") {
+    System(P_TECH_013, "Assess and authorize a normal change", "Assess a proposed production change for risk, impact, test evidence, and back-out plan, then approve, reject, or reschedule it through the change advisory board or a delegated approver. Standard changes run on pre-approved models; anything that touches cardholder data, payments processing, or a freeze window needs the board's recorded decision.", $tags="processes")
+    ' aac P_TECH_013: company_domain=""
+    System(P_COMPLIANCE_001, "Assess and land regulatory change", "Detect a regulatory change, assess applicability and impact, and drive implementation. Starts at horizon scanning and ends when the change is implemented and evidenced in the affected processes; applicability calls are documented even when the answer is not applicable.", $tags="processes")
+    ' aac P_COMPLIANCE_001: company_domain=""
+    System(P_DATAENG_003, "Build and certify management reports and dashboards", "Take reporting requests from the business, build reports and dashboards on certified data sets in the enterprise data platform, and reconcile each one to its source before release. Every certified report has an owner and a refresh schedule, so a number quoted in a business review traces back to one governed definition.", $tags="processes")
+    ' aac P_DATAENG_003: company_domain=""
+    System(P_INFOSEC_017, "Commission penetration tests and track findings to closure", "Scope and commission internal and external penetration tests of the cardholder data environment, internet-facing applications and major changes, then log each finding as an issue with an owner and a due date set by severity. PCI DSS asks for these tests at least once a year and after significant change; a finding closes only when a retest confirms the fix.", $tags="processes")
+    ' aac P_INFOSEC_017: company_domain=""
+    System(P_TPS_001, "Configure client program", "Configure platform, product, treatment, and reporting for a new client program. Program configuration translates the client contract into platform, product, treatment, and reporting settings; every setting traces to a contract clause or a documented default.", $tags="processes")
+    ' aac P_TPS_001: company_domain=""
+    System(P_PRODUCT_001, "Design and approve product change", "Define, price, and obtain approval for a change to a card product. A product change binds pricing, terms, and eligibility; approval spans product, credit, finance, legal, and compliance before configuration starts.", $tags="processes")
+    ' aac P_PRODUCT_001: company_domain=""
+    System(P_APPDEV_002, "Design and build a software increment", "Design, implement, and unit-test a work item to its acceptance criteria within the agreed architecture and standards.", $tags="processes")
+    ' aac P_APPDEV_002: company_domain=""
+    System(P_VENDORMGMT_003, "Execute supplier exit", "Execute the exit of a supplier, including data return and service transition. Exit executes the termination plan: service transition, data return or destruction with certificate, and access revocation, proving the exit clause was real.", $tags="processes")
+    ' aac P_VENDORMGMT_003: company_domain=""
+    System(P_TECH_012, "Investigate root cause and track the permanent fix", "Open a problem record for each major incident and each recurring incident pattern, find the underlying cause, publish the known error and workaround to the service desk, and track the permanent fix through change. A problem closes on evidence that the incidents stopped, not on the day the fix ships.", $tags="processes")
+    ' aac P_TECH_012: company_domain=""
+    System(P_PRODUCT_003, "Launch product to market", "Configure, test, and release a product for origination across all affected systems. Launch is a coordinated configuration across origination, core, servicing, and statements, verified in test before the product opens to volume.", $tags="processes")
+    ' aac P_PRODUCT_003: company_domain=""
+    System(P_RISK_001, "Manage issue and remediation to closure", "Track an identified issue through remediation to evidenced closure. Issues from any source (audit, compliance, self-identified, exam) run one lifecycle: owner, action plan, dates, and evidenced closure that survives challenge.", $tags="processes")
+    ' aac P_RISK_001: company_domain=""
+    System(P_VENDORMGMT_001, "Onboard and diligence supplier", "Assess, diligence, and contract a new supplier with required security and risk terms. Due diligence is risk-tiered per the TPRM policy; no supplier touches cardholder data before security review and contract terms land, which is the EX.DD control.", $tags="processes")
+    ' aac P_VENDORMGMT_001: company_domain=""
+    System(P_TECH_004, "Onboard and operate integration", "Design, register, and operate an interface between systems. Integration onboarding registers the interface, its data, and its owners before traffic flows; unregistered interfaces are how impact analysis goes blind.", $tags="processes")
+    ' aac P_TECH_004: company_domain=""
+    System(P_QE_001, "Plan the test strategy for a release", "Decide scope, risk-based depth, environments, data, and entry and exit criteria for a release before build starts.", $tags="processes")
+    ' aac P_QE_001: company_domain=""
+    System(P_DATAGOV_005, "Review proposed data flows against domain standards and target state", "Check each proposed change that creates, moves or copies enterprise data against the data domain map, the authoritative-source rules and the target-state data architecture, and record the decision. Approved flows go into the architecture repository, so the lineage examiners ask about is drawn before the interface is built, not after.", $tags="processes")
+    ' aac P_DATAGOV_005: company_domain=""
+    System(P_EA_002, "Review solution architecture for an initiative", "Assess a proposed solution against standards, target state, and risk before funding and again before build; record the decision.", $tags="processes")
+    ' aac P_EA_002: company_domain=""
+    System(P_TECH_014, "Set the release calendar and freeze windows", "Group approved changes into scheduled releases, set the calendar around business events such as the holiday peak, statement cycles, and the card networks' twice-yearly mandate dates, and agree go and no-go criteria with the business. The calendar that leaves this process is published as the change calendar, so a change scheduled into a freeze is stopped at approval, and it tells operations, servicing, and marketing what changes when.", $tags="processes")
+    ' aac P_TECH_014: company_domain=""
+    System(P_APPDEV_011, "Threat-model a design before build", "Walk a new or materially changed design through a threat model with application security, and record the security requirements and abuse cases the build must meet. The requirements become acceptance criteria and test cases; a design that touches cardholder data, authentication, or secrets does not enter build without a reviewed model.", $tags="processes")
+    ' aac P_APPDEV_011: company_domain=""
+    System(P_APPDEV_010, "Upgrade application runtimes and frameworks", "Plan and carry out upgrades of the language runtimes, frameworks, and libraries an application depends on before vendor support ends. An application left on an unsupported runtime stops getting security fixes; the upgrade plan that leaves this process goes into the backlog and the lifecycle view EA keeps.", $tags="processes")
+    ' aac P_APPDEV_010: company_domain=""
+  }
 }
 Boundary(b_System, "System") {
   System_Ext(SYS_WORKTRACK, "Work and change tracking", "Work item and change tracking. Built with SaaS.", $tags="systems")
   ' aac SYS_WORKTRACK: company_domain="Enterprise Platform"; hosting="SaaS"; technology="SaaS"
 }
 
-Rel(P_TPS_001, SYS_WORKTRACK, "Supporting")
-' aac rel: source="P_TPS_001"; target="SYS_WORKTRACK"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_TPS_008, SYS_WORKTRACK, "Primary")
-' aac rel: source="P_TPS_008"; target="SYS_WORKTRACK"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_COMPLIANCE_001, SYS_WORKTRACK, "Supporting")
-' aac rel: source="P_COMPLIANCE_001"; target="SYS_WORKTRACK"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_RISK_001, SYS_WORKTRACK, "Supporting")
-' aac rel: source="P_RISK_001"; target="SYS_WORKTRACK"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_TECH_001, SYS_WORKTRACK, "Primary")
-' aac rel: source="P_TECH_001"; target="SYS_WORKTRACK"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_TECH_004, SYS_WORKTRACK, "Supporting")
-' aac rel: source="P_TECH_004"; target="SYS_WORKTRACK"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_VENDORMGMT_001, SYS_WORKTRACK, "Supporting")
-' aac rel: source="P_VENDORMGMT_001"; target="SYS_WORKTRACK"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_VENDORMGMT_003, SYS_WORKTRACK, "Supporting")
-' aac rel: source="P_VENDORMGMT_003"; target="SYS_WORKTRACK"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_PRODUCT_001, SYS_WORKTRACK, "Supporting")
-' aac rel: source="P_PRODUCT_001"; target="SYS_WORKTRACK"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_PRODUCT_003, SYS_WORKTRACK, "Supporting")
-' aac rel: source="P_PRODUCT_003"; target="SYS_WORKTRACK"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_EA_002, SYS_WORKTRACK, "Supporting")
-' aac rel: source="P_EA_002"; target="SYS_WORKTRACK"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_QE_001, SYS_WORKTRACK, "Supporting")
-' aac rel: source="P_QE_001"; target="SYS_WORKTRACK"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_QE_006, SYS_WORKTRACK, "Primary")
-' aac rel: source="P_QE_006"; target="SYS_WORKTRACK"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_APPDEV_001, SYS_WORKTRACK, "Primary")
-' aac rel: source="P_APPDEV_001"; target="SYS_WORKTRACK"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_APPDEV_002, SYS_WORKTRACK, "Supporting")
-' aac rel: source="P_APPDEV_002"; target="SYS_WORKTRACK"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_APPDEV_006, SYS_WORKTRACK, "Primary")
-' aac rel: source="P_APPDEV_006"; target="SYS_WORKTRACK"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_APPDEV_010, SYS_WORKTRACK, "Supporting")
-' aac rel: source="P_APPDEV_010"; target="SYS_WORKTRACK"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_APPDEV_011, SYS_WORKTRACK, "Supporting")
-' aac rel: source="P_APPDEV_011"; target="SYS_WORKTRACK"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_DATAENG_003, SYS_WORKTRACK, "Supporting")
-' aac rel: source="P_DATAENG_003"; target="SYS_WORKTRACK"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_DATAGOV_005, SYS_WORKTRACK, "Supporting")
-' aac rel: source="P_DATAGOV_005"; target="SYS_WORKTRACK"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_INFOSEC_017, SYS_WORKTRACK, "Supporting")
-' aac rel: source="P_INFOSEC_017"; target="SYS_WORKTRACK"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_TECH_012, SYS_WORKTRACK, "Supporting")
-' aac rel: source="P_TECH_012"; target="SYS_WORKTRACK"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_TECH_013, SYS_WORKTRACK, "Supporting")
-' aac rel: source="P_TECH_013"; target="SYS_WORKTRACK"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_TECH_014, SYS_WORKTRACK, "Supporting")
-' aac rel: source="P_TECH_014"; target="SYS_WORKTRACK"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_TPS_001, CAP_TPS_01, "supports")
 ' aac rel: source="P_TPS_001"; target="CAP_TPS_01"; label="supports"; relation="process_supports_capability"
 Rel(P_TPS_008, CAP_TPS_06, "supports")

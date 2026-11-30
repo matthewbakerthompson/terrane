@@ -1,6 +1,6 @@
 # Backup and recovery — Processes and Capabilities
 
-One system, every process that uses it and in what role, and the capabilities those processes support. This shows the business impact of changing the system. A long list against a low criticality rating is worth a second look.
+One system, every process that uses it grouped by its role, Primary or Supporting, and the capabilities those processes support: what changing the system would touch.
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}} }%%
@@ -16,8 +16,11 @@ flowchart LR
 
   subgraph grp_Process["Process"]
     direction LR
-    P_TECH_007[\"Restore systems from clean<br/>backups after a cyber<br/>incident"/]
-    P_DATAENG_004[\"Test database restores<br/>against recovery<br/>objectives"/]
+    subgraph grp_Process__Primary["Primary"]
+      direction LR
+      P_TECH_007[\"Restore systems from clean<br/>backups after a cyber<br/>incident"/]
+      P_DATAENG_004[\"Test database restores<br/>against recovery<br/>objectives"/]
+    end
   end
 
   subgraph grp_System["System"]
@@ -25,8 +28,6 @@ flowchart LR
     SYS_BACKUP["Backup and recovery"]
   end
 
-  P_DATAENG_004 -->|"Primary"| SYS_BACKUP
-  P_TECH_007 -->|"Primary"| SYS_BACKUP
   P_DATAENG_004 -->|"supports"| CAP_DATA_11
   P_TECH_007 -->|"supports"| CAP_SEC_10
 
@@ -36,8 +37,10 @@ flowchart LR
   class CAP_DATA_11,CAP_SEC_10 s_capabilities__capabilities;
   class P_DATAENG_004,P_TECH_007 s_processes__processes;
   class SYS_BACKUP s_systems__systems;
-  classDef boundary1 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
-  class grp_Capability,grp_Process,grp_System boundary1;
+  classDef boundary1 fill:#e7ebf6,stroke:#8f9bb5,color:#3b4a6b;
+  class grp_Process__Primary boundary1;
+  classDef boundary2 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
+  class grp_Capability,grp_Process,grp_System boundary2;
 ```
 
 The same view as the app draws it, written beside the Mermaid by `terrane render`:
@@ -52,4 +55,4 @@ The same view as the app draws it, written beside the Mermaid by `terrane render
 | `#0369a1` | processes |
 | `#4338ca` | systems |
 
-5 entities, 4 relationships. Generated from the model; edit the model, not this file.
+5 entities, 2 relationships. Generated from the model; edit the model, not this file.

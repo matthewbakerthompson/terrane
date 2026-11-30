@@ -434,12 +434,13 @@ class TestTheGridsCoverage(unittest.TestCase):
         # categories; APQC's 1.0, 7.0, 9.0, 10.0, 12.0 and 13.0.
         self.assertEqual(self.by["FW-BIAN"].coverage, "76 of 341 service domains")
         self.assertEqual(self.by["FW-CRI"].coverage, "17 of 26 categories")
-        self.assertEqual(self.by["FW-ITIL"].coverage, "20 of 34 practices")
+        self.assertEqual(self.by["FW-ITIL"].coverage, "21 of 34 practices")
         self.assertEqual(self.by["FW-APQC"].coverage, "6 of 13 categories")
-        self.assertEqual(self.by["FW-DMBOK"].coverage, "10 of 11 knowledge areas")
+        self.assertEqual(self.by["FW-DMBOK"].coverage, "11 of 11 knowledge areas")
         self.assertEqual(self.by["FW-COBIT"].coverage, "0 of 40 objectives")
         # Followed, not placed in: no outline, nothing said.
         self.assertEqual((self.by["FW-PCI-DSS"].coverage, self.by["FW-BIZBOK"].coverage), ("", ""))
+        self.assertEqual(self.grid.words["no_outline"], "Not counted")
         self.assertEqual(self.by["FW-BIAN"].outline, "BIAN Service Landscape 14.0.0")
 
     def test_every_placement_counts_not_only_the_edge_drawn(self) -> None:
@@ -456,9 +457,16 @@ class TestTheGridsCoverage(unittest.TestCase):
 
     def test_the_markdown_and_the_drawing_say_it_too(self) -> None:
         markdown = render_table(self.graph)
-        self.assertIn("| Of the framework | 76 of 341 service domains | 17 of 26 categories |", markdown)
+        self.assertIn("| Framework covered | 76 of 341 service domains | 17 of 26 categories |", markdown)
+        self.assertIn("| Capabilities placed | 158 | 30 |", markdown)
+        # A framework with no outline says so, where it was left blank.
+        self.assertIn("| Not counted |", markdown)
+        self.assertIn("structure is not recorded here", markdown)
         svg = render_table_svg(self.graph)
-        self.assertIn(">Of the framework<", svg)
+        self.assertIn(">Framework covered<", svg)
+        # Over two lines, so neighbors do not run together, and explained.
+        self.assertIn(">counted<", svg)
+        self.assertIn("structure is not recorded", svg)
         self.assertIn(">76 of 341<", svg)
         # A noun too wide for its column wraps, as the header's names do.
         self.assertIn(">practices<", svg)

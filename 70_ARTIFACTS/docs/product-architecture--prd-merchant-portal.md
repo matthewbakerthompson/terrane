@@ -75,7 +75,7 @@ flowchart LR
   SYS_MERCHANT_API -->|"Write"| DA_MERCHANT
   SYS_MERCHANT_API -->|"Read"| DA_MERCH_SETTLE
   ACT_MERCHANT_ONBOARDING_ANALYST -->|"Reviews applications"| SYS_MERCHANT_API
-  ACT_ISO -->|"Submits merchant applic…"| SYS_MERCHANT_WEB
+  ACT_ISO -->|"Submits merchant<br/>applications"| SYS_MERCHANT_WEB
   OI_MERCHANT_API --- SYS_MERCHANT_API
 
   classDef s_actors__actors fill:#fde68a,stroke:#b45309,color:#0f172a,stroke-width:1.4px;

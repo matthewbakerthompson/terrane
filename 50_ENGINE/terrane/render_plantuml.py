@@ -28,7 +28,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 from .draw.shapes import edge_word
 from .palette import Palette, boundary_label
-from .query import View, ViewError, ViewGraph, bind, group_kinds, render_targets, resolve, subject_slug
+from .query import View, ViewError, ViewGraph, bind, grid_title, group_kinds, render_targets, resolve, subject_slug
 from .render_mermaid import technology_lines
 from .schema import ENTITY_TYPES, RELATION_TYPES
 
@@ -171,7 +171,7 @@ def render_plantuml(graph: ViewGraph, model=None, *, title: Optional[str] = None
         indent = "  " * depth
         kind, provider = kinds.get(path, ("", ""))
         lines.append("%sBoundary(%s, %s) {" % (indent, alias("b_" + "__".join(path)),
-                                              _quote(boundary_label(kind, path[-1], provider))))
+                                              _quote(boundary_label(kind, grid_title(graph.view, path), provider))))
         for node in sorted(by_path.get(path, []), key=lambda n: n.sort_key):
             lines.extend(element(node, indent + "  "))
         for child in children_of(path):

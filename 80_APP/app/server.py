@@ -50,6 +50,8 @@ from terrane.blocks import expand as block_expand  # noqa: E402
 from terrane.loader import ModelFileError, parse_data_text, read_data_file  # noqa: E402
 from terrane.model import ModelError, load  # noqa: E402
 from terrane import rollup as rollup_module  # noqa: E402
+from terrane import placements as placements_module  # noqa: E402
+from terrane import dictionary as dictionary_module  # noqa: E402
 from terrane.outlines import FRAMEWORKS_COLUMN, OutlineError, framework_cells, load_outlines, outline_of  # noqa: E402
 from terrane import assessment as assessment_module  # noqa: E402
 from terrane.schema import SCALE_BASIS, SCALE_EVIDENCE  # noqa: E402
@@ -345,6 +347,17 @@ def _graph_payload(model, view, palette) -> dict:
 # --------------------------------------------------------------------------
 
 
+def _grid_facts(graph) -> str:
+    from terrane.draw.tiles import plural
+    from terrane.matrix import matrix_of
+    grid = matrix_of(graph)
+    if grid is None:
+        return ""
+    one, other = grid.words["facts"]
+    rows = sum(len(group.rows) for group in grid.groups)
+    return "%d %s, %d %s" % (rows, plural(rows, one), len(grid.columns), plural(len(grid.columns), other))
+
+
 def _on_canvas(view) -> bool:
     """Whether a view is a drawing rather than a query: it places other views,
     or it is only the things pinned to it. Edit opens it on the canvas."""
@@ -391,6 +404,10 @@ def api_overview(query, _body) -> dict:
                     # What the boxes are, so a card can say "22 capabilities"
                     # rather than "22 nodes".
                     "types": dict(Counter(node.entity_type for node in graph.nodes)),
+                    # A grid's card counts its rows and columns as the sheet's
+                    # head does: it said "277 rows" for 29 (the review of
+                    # 2026-11-30).
+                    "facts": _grid_facts(graph),
                     "ok": True,
                 }
             )
@@ -585,7 +602,13 @@ def api_graph(query, _body) -> dict:
             "value": supplied.get(p.name, ""),
             # A field's values have no list of records to pick from; the
             # picker offers the values the view is drawn for.
-            "choices": levels_module.subject_choices(model, declared, p) if p.field else None,
+            # A field's picker, the values the view is drawn for, an empty
+            # list when none (never every record of the index); a record's,
+            # the records `render_for` draws it for when it says `picker`,
+            # the one drawn always among them, so a box's "About it" opens a
+            # picker that shows its subject rather than a blank.
+            "choices": _choices_with(levels_module.subject_choices(model, declared, p), supplied.get(p.name, ""))
+            if (p.field or (declared.render_for or {}).get("picker")) else None,
         }
         for p in declared.parameters
     ]
@@ -596,6 +619,15 @@ def api_graph(query, _body) -> dict:
     payload["across"] = levels_module.across(views, declared)
     _boundary_diagrams(model, views, payload)
     return payload
+
+
+def _choices_with(choices, drawn: str) -> list:
+    """A picker's choices with the subject drawn among them, first when
+    it was not there."""
+    out = list(choices or [])
+    if drawn and drawn not in out:
+        out.insert(0, drawn)
+    return out
 
 
 def _boundary_diagrams(model, views, payload) -> None:
@@ -2395,7 +2427,9 @@ def api_entity_source_save(_query, body) -> dict:
 
 
 #: Keys the loader adds that are not part of anyone's model.
-INTERNAL_KEYS = ("_source", "_source_file")
+# The loader's own marks on a record, never a column: `_type` showed in every
+# record table and its CSV until 2026-11-30, beside `_left` and `_right`.
+INTERNAL_KEYS = ("_source", "_source_file", "_type")
 
 
 def _cell(value) -> object:
@@ -2459,14 +2493,14 @@ def _entity_table(model, type_name: str) -> dict:
             }
         )
     columns.append(
-        {"name": "_file", "pk": False, "required": False, "ref": None,
-         "enum": None, "declared": False, "filled": len(records)}
+        {"name": SOURCE_FILE, "pk": False, "required": False, "ref": None,
+         "enum": None, "declared": False, "derived": True, "filled": len(records)}
     )
 
     rows = []
     for record in records:
         row = {name: _cell(record.get(name)) for name in ordered + extra}
-        row["_file"] = _where(record)
+        row[SOURCE_FILE] = _where(record)
         rows.append(row)
 
     if type_name == "capabilities":
@@ -2487,7 +2521,39 @@ def _entity_table(model, type_name: str) -> dict:
             columns.insert(offset, {"name": name, "pk": False, "required": False, "ref": None, "enum": None,
                                     "declared": False, "derived": True,
                                     "filled": sum(1 for row in rows if row[name])})
+        # The business domain each capability is in, its own or its
+        # parent's, and where an inherited one comes from; and the levels of
+        # its places in the framework the map opens on. The workbook writes
+        # the same (`terrane.placements`): the table showed 224 of the
+        # sample's 266 with no business domain (2026-11-30).
+        domains = placements_module.domain_cells(model)
+        for row in rows:
+            held, source = domains.get(str(row[entity_type.pk]), ("", ""))
+            row["company_domain"] = held
+            row[placements_module.DOMAIN_FROM] = source
+        for column in columns:
+            if column["name"] == "company_domain":
+                column["filled"] = sum(1 for row in rows if row["company_domain"])
+        at = next(i for i, column in enumerate(columns) if column["name"] == "company_domain") + 1
+        columns.insert(at, {"name": placements_module.DOMAIN_FROM, "pk": False, "required": False, "ref": None,
+                            "enum": None, "declared": False, "derived": True,
+                            "filled": sum(1 for row in rows if row[placements_module.DOMAIN_FROM])})
+        lens_columns, lens = placements_module.lens_cells(model, placements_module.lens_frameworks(model))
+        for row in rows:
+            row.update({c: "" for c in lens_columns})
+            row.update(lens.get(str(row[entity_type.pk]), {}))
+        at = 3 + len(assessment_module.COLUMNS)
+        for offset, name in enumerate(lens_columns):
+            columns.insert(at + offset, {"name": name, "pk": False, "required": False, "ref": None, "enum": None,
+                                         "declared": False, "derived": True,
+                                         "filled": sum(1 for row in rows if row[name])})
 
+    # What each column holds, for the heading's tooltip (terrane/dictionary.py).
+    for column in columns:
+        entry = dictionary_module.define_column(column["name"], type_name)
+        if column["name"] == SOURCE_FILE:
+            entry = dictionary_module.define(SOURCE_FILE, "relation tables") or entry
+        column["help"] = entry.definition if entry else ""
     return {
         "kind": "entity",
         "id": type_name,
@@ -2498,6 +2564,16 @@ def _entity_table(model, type_name: str) -> dict:
         "rows": rows,
         "count": len(rows),
     }
+
+
+#: The column a table names the file a record or a row is kept in.
+SOURCE_FILE = "source_file"
+
+
+def _name_column(id_column: str) -> str:
+    """The column beside an id that names what it points at:
+    `capability_id` is read by `capability_name`."""
+    return (id_column[:-3] if id_column.endswith("_id") else id_column) + "_name"
 
 
 def _relation_table(model, name: str) -> dict:
@@ -2519,25 +2595,29 @@ def _relation_table(model, name: str) -> dict:
         located = model.find(str(entity_id))
         return str(located[1].get("name") or entity_id) if located else str(entity_id)
 
+    # The ids are the record; the names are what makes it readable. Each is
+    # named for the end it reads, `capability_name` beside `capability_id`:
+    # until 2026-11-30 they were `_left` and `_right`, keys the table and its
+    # CSV showed as headers.
+    left_name, right_name = _name_column(spec.left_column), _name_column(spec.right_column)
     rows = []
     for row in rows_in:
         out = {name_: _cell(row.get(name_)) for name_ in ordered + extra}
-        # The ids are the record; the names are what makes it readable.
-        out["_left"] = label_of(row.get(spec.left_column))
-        out["_right"] = label_of(row.get(spec.right_column))
-        out["_file"] = _where(row)
+        out[left_name] = label_of(row.get(spec.left_column))
+        out[right_name] = label_of(row.get(spec.right_column))
+        out[SOURCE_FILE] = _where(row)
         rows.append(out)
-    rows.sort(key=lambda r: (str(r.get("_left") or "").lower(), str(r.get("_right") or "").lower()))
+    rows.sort(key=lambda r: (str(r.get(left_name) or "").lower(), str(r.get(right_name) or "").lower()))
 
     columns = [
         {"name": spec.left_column, "pk": True, "required": True, "ref": spec.left,
          "enum": None, "declared": True, "filled": len(rows)},
-        {"name": "_left", "pk": False, "required": False, "ref": None,
-         "enum": None, "declared": False, "filled": len(rows)},
+        {"name": left_name, "pk": False, "required": False, "ref": None,
+         "enum": None, "declared": False, "derived": True, "filled": len(rows)},
         {"name": spec.right_column, "pk": True, "required": True, "ref": spec.right,
          "enum": None, "declared": True, "filled": len(rows)},
-        {"name": "_right", "pk": False, "required": False, "ref": None,
-         "enum": None, "declared": False, "filled": len(rows)},
+        {"name": right_name, "pk": False, "required": False, "ref": None,
+         "enum": None, "declared": False, "derived": True, "filled": len(rows)},
     ]
     if spec.qualifier:
         columns.append(
@@ -2552,10 +2632,19 @@ def _relation_table(model, name: str) -> dict:
              "filled": sum(1 for r in rows if r.get(name_) not in (None, "", [], {}))}
         )
     columns.append(
-        {"name": "_file", "pk": False, "required": False, "ref": None,
-         "enum": None, "declared": False, "filled": len(rows)}
+        {"name": SOURCE_FILE, "pk": False, "required": False, "ref": None,
+         "enum": None, "declared": False, "derived": True, "filled": len(rows)}
     )
 
+    for column in columns:
+        if column["name"] in (spec.left_column, spec.right_column):
+            entry = dictionary_module.define("<id>", "relation tables")
+        elif column["name"] in (left_name, right_name):
+            entry = dictionary_module.define("<end>_name", "relation tables")
+        else:
+            entry = (dictionary_module.define(column["name"], name)
+                     or dictionary_module.define(column["name"], "relation tables"))
+        column["help"] = entry.definition if entry else ""
     return {
         "kind": "relation",
         "id": name,
@@ -4091,9 +4180,9 @@ def api_export_estate(query) -> Tuple[bytes, str, str]:
     slug = estate_slug(model.config.get("name") or "Architecture Model")
     content_type, file_name = ESTATE_DOWNLOADS[wanted]
     if wanted == "xlsx":
-        from terrane.render_excel import estate_sheets, workbook_bytes, estate_offers
+        from terrane.render_excel import estate_workbook
 
-        body = workbook_bytes(estate_sheets(model), estate_offers(model))
+        body = estate_workbook(model)
     else:
         # Under a folder named for the estate, so it unpacks beside the
         # other downloads rather than spilling forty-seven files into them.

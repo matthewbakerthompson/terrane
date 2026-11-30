@@ -68,9 +68,12 @@ class TestEstate(unittest.TestCase):
     def test_a_contents_sheet_then_the_systems_then_every_type_then_the_relations(self) -> None:
         names = [name for name, _ in self.sheets]
         self.assertEqual(names[:2], ["Contents", "systems"])
-        self.assertEqual(names[-1], "relations")
+        # The relations, then a sheet per framework in its own levels
+        # (terrane/placements.py), read-only and left alone on the way back.
+        at = names.index("relations")
+        self.assertEqual(names[at + 1:], ["BIAN 14", "APQC 7.4", "CRI 2.0", "DMBOK 2", "ITIL 4", "Columns"])
         present = [t for t in ENTITY_TYPES if self.model.all_of(t)]
-        self.assertEqual(set(names[1:-1]), set(present))
+        self.assertEqual(set(names[1:at]), set(present))
         by_name = dict(self.sheets)
         systems = by_name["systems"]
         self.assertEqual(systems[0][:2], ["system_id", "name"])
@@ -119,9 +122,11 @@ class TestEstate(unittest.TestCase):
         read = sheets(first)
         self.assertEqual(read[0][0], "Contents")
         doc, notes = sketch_from_excel(first, name="back")
-        # Every sheet but the contents page is in the method's own vocabulary, so the
-        # whole estate comes back: every system by id, every relation row.
-        self.assertTrue(notes[0].endswith("; left alone: 'Contents'"), notes[0])
+        # Every sheet but the contents page and the frameworks' own is in the
+        # method's own vocabulary, so the whole estate comes back: every system
+        # by id, every relation row.
+        self.assertTrue(notes[0].endswith("; left alone: 'Contents', 'BIAN 14', 'APQC 7.4', 'CRI 2.0', "
+                                          "'DMBOK 2', 'ITIL 4', 'Columns'"), notes[0])
         # The frameworks column is the export's own, passed by without a word;
         # the placements come back as the relations sheet's rows.
         self.assertFalse([n for n in notes if "no field for" in n and "frameworks" in n], notes)

@@ -419,7 +419,16 @@ Five formats take the estate to the tools other teams use, each rebuilt by
   capabilities sheet carries a `frameworks` column beside the name, each
   capability's placements written out for the person the workbook goes
   to (`ITIL 4: Incident Management`, `Aligned to BIAN`); read back, it is
-  passed by, since the placements are the relations sheet's rows.
+  passed by, since the placements are the relations sheet's rows. Beside it
+  the business domain each capability is in (`company_domain`, its own or
+  its parent's, `company_domain_from` saying whence) and the levels of its
+  places in the framework the map opens on (`bian.business_area` to
+  `bian.service_domain`); and after the relations, a sheet per framework in
+  its own levels and order, every node at its counted level listed, the
+  empty ones in gray (AAC-10). The workbook is set to be read: a dark header
+  frozen with each record's id and name, a filter on every sheet, the
+  read-only columns shaded and dropped when it comes back, a framework's
+  groups banded, and the contents sheet linking to every sheet.
 - The app's Model page saves the same workbook from **Export**, or the
   CSVs `terrane export csv` writes, zipped under a folder named for the
   estate (`architecture-model-csv/`), from `/api/export/estate?format=xlsx`

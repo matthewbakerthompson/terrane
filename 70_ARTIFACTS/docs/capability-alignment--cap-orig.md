@@ -1,6 +1,6 @@
 # Credit Application Management — Frameworks, Controls, Systems
 
-One capability domain and everything connected to it: its level-1 capabilities, the frameworks it aligns to, the controls that govern it, and the systems that realize it. Click any capability to continue from there.
+One capability domain and what it answers to and what does it: its level-1 capabilities, the frameworks it follows and is placed in, the controls that govern it, and the systems that realize it. Links to its level-2 capabilities are on their own drawings; a domain with no framework or control shows none. Click any capability to continue from there.
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}} }%%
@@ -31,17 +31,6 @@ flowchart LR
     FW_BIAN["BIAN"]
   end
 
-  subgraph grp_Process["Process"]
-    direction LR
-    P_ORIG_001[\"Capture card application"/]
-    P_ORIG_004[\"Execute credit decision"/]
-    P_CREDIT_004[\"Execute credit line<br/>decrease or account action"/]
-    P_ORIG_009[\"Handle application<br/>withdrawal and abandonment"/]
-    P_ORIG_005[\"Issue adverse action<br/>notice"/]
-    P_ORIG_003[\"Screen application for<br/>fraud"/]
-    P_ORIG_002[\"Verify applicant identity<br/>and satisfy CIP"/]
-  end
-
   subgraph grp_System["System"]
     direction LR
     SYS_APPFRAUD["Application fraud<br/>screening"]
@@ -56,19 +45,12 @@ flowchart LR
   CAP_ORIG_03 -->|"part of"| CAP_ORIG
   CAP_ORIG_04 -->|"part of"| CAP_ORIG
   CAP_ORIG_05 -->|"part of"| CAP_ORIG
-  CAP_ORIG -->|"Aligned to"| FW_BIAN
-  CAP_ORIG_01 -->|"Sales and Service #gt;…"| FW_BIAN
-  CAP_ORIG_02 -->|"Sales and Service #gt;…"| FW_BIAN
-  CAP_ORIG_03 -->|"Operations and Executio…"| FW_BIAN
-  CAP_ORIG_04 -->|"Sales and Service #gt;…"| FW_BIAN
-  CAP_ORIG_05 -->|"Risk and Compliance #gt…"| FW_BIAN
-  P_ORIG_001 -->|"supported by"| CAP_ORIG_01
-  P_ORIG_002 -->|"supported by"| CAP_ORIG_02
-  P_ORIG_003 -->|"supported by"| CAP_ORIG_03
-  P_ORIG_004 -->|"supported by"| CAP_ORIG_04
-  P_ORIG_005 -->|"supported by"| CAP_ORIG_05
-  P_ORIG_009 -->|"supported by"| CAP_ORIG_01
-  P_CREDIT_004 -->|"supported by"| CAP_ORIG_05
+  CAP_ORIG -->|"stance: Aligned to"| FW_BIAN
+  CAP_ORIG_01 -->|"Party Lifecycle<br/>Management"| FW_BIAN
+  CAP_ORIG_02 -->|"Party Authentication"| FW_BIAN
+  CAP_ORIG_03 -->|"Fraud Evaluation"| FW_BIAN
+  CAP_ORIG_04 -->|"Customer Offer"| FW_BIAN
+  CAP_ORIG_05 -->|"Regulatory Compliance"| FW_BIAN
   CAP_ORIG -->|"governed by"| CTL_ADVERSE_ACT
   CAP_ORIG -->|"governed by"| CTL_APP_INTAKE
   CAP_ORIG -->|"governed by"| CTL_SANCTIONS
@@ -89,15 +71,13 @@ flowchart LR
   classDef s_capabilities__capabilities fill:#ddd6fe,stroke:#6d28d9,color:#0f172a,stroke-width:1.4px;
   classDef s_controls__controls fill:#fca5a5,stroke:#b91c1c,color:#0f172a,stroke-width:1.4px;
   classDef s_frameworks__frameworks fill:#d9f99d,stroke:#4d7c0f,color:#0f172a,stroke-width:1.4px;
-  classDef s_processes__processes fill:#bae6fd,stroke:#0369a1,color:#0f172a,stroke-width:1.4px;
   classDef s_systems__systems fill:#c7d6ff,stroke:#4338ca,color:#0f172a,stroke-width:1.4px;
   class CAP_ORIG,CAP_ORIG_01,CAP_ORIG_02,CAP_ORIG_03,CAP_ORIG_04,CAP_ORIG_05 s_capabilities__capabilities;
   class CTL_ADVERSE_ACT,CTL_APP_INTAKE,CTL_SANCTIONS,CTL_SCRA_MLA s_controls__controls;
   class FW_BIAN s_frameworks__frameworks;
-  class P_CREDIT_004,P_ORIG_001,P_ORIG_002,P_ORIG_003,P_ORIG_004,P_ORIG_005,P_ORIG_009 s_processes__processes;
   class SYS_APPFRAUD,SYS_CORE_LEDGER,SYS_DOC,SYS_KYC,SYS_ORIG_DECISION s_systems__systems;
   classDef boundary1 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
-  class grp_Capability,grp_Control,grp_Framework,grp_Process,grp_System boundary1;
+  class grp_Capability,grp_Control,grp_Framework,grp_System boundary1;
 ```
 
 The same view as the app draws it, written beside the Mermaid by `terrane render`:
@@ -111,7 +91,6 @@ The same view as the app draws it, written beside the Mermaid by `terrane render
 | `#6d28d9` | capabilities |
 | `#b91c1c` | controls |
 | `#4d7c0f` | frameworks |
-| `#0369a1` | processes |
 | `#4338ca` | systems |
 
-23 entities, 34 relationships. Generated from the model; edit the model, not this file.
+16 entities, 27 relationships. Generated from the model; edit the model, not this file.

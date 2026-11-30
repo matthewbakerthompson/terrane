@@ -61,6 +61,8 @@ Boundary(b_Originations, "Originations") {
     ' aac CAP_CRED_04: company_domain=""
   }
 }
+Boundary(b_Card_Operations, "Card Operations") {
+}
 Boundary(b_Servicing, "Servicing") {
   Boundary(b_Servicing__Card_Account_Management, "Card Account Management") {
     System(CAP_SERV_11, "Account Closure", "Close an account and settle its final balance, rewards and notices.", $tags="capabilities")
@@ -149,7 +151,7 @@ Boundary(b_Collections, "Collections") {
   Boundary(b_Collections__Collection_Management, "Collection Management") {
     System(CAP_COLL_06, "Account Legal Status Management", "Handle accounts under legal protection or in estate.", $tags="capabilities")
     ' aac CAP_COLL_06: company_domain=""
-    System(CAP_COLL_04, "Charge-off Processing", "Execute charge-off on policy timing with the correct accounting effect.", $tags="capabilities")
+    System(CAP_COLL_04, "Charge-Off Processing", "Execute charge-off on policy timing with the correct accounting effect.", $tags="capabilities")
     ' aac CAP_COLL_04: company_domain=""
     System(CAP_COLL_05, "Charged-Off Debt Recovery", "Place, manage, and settle with agencies, and execute debt sales.", $tags="capabilities")
     ' aac CAP_COLL_05: company_domain=""

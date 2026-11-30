@@ -7,7 +7,6 @@ title Card Management — Frameworks, Controls, Systems
 
 AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
 AddElementTag("frameworks", $bgColor="#d9f99d", $borderColor="#4d7c0f", $fontColor="#0f172a", $legendText="framework")
-AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColor="#0f172a", $legendText="process")
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
@@ -28,14 +27,6 @@ Boundary(b_Framework, "Framework") {
   System(FW_PCI_DSS, "PCI DSS", "The card industry's data security standard. Not a framework anybody chose: it is a condition of processing card transactions, which is why it governs the payment and merchant domains whatever anyone thinks of it.", $tags="frameworks")
   ' aac FW_PCI_DSS: company_domain=""
 }
-Boundary(b_Process, "Process") {
-  System(P_ORIG_007, "Manage card production and fulfillment", "Oversee vendor-executed card personalization, production, and delivery, including inventory, service levels, and exception handling.", $tags="processes")
-  ' aac P_ORIG_007: company_domain=""
-  System(P_PAYMENTS_004, "Manage token and credential lifecycle", "Issue, update, suspend, and delete payment tokens and credentials. Token lifecycle events flow between networks, wallets, and the account of record; a stale token strands the cardholder's wallet, so lifecycle sync is monitored.", $tags="processes")
-  ' aac P_PAYMENTS_004: company_domain=""
-  System(P_ORIG_008, "Provision credential to digital wallet", "Provision the card credential into a digital wallet or tokenized environment. Wallet provisioning runs the network token flows with step-up verification where risk requires; weak provisioning is a known fraud vector the strategy watches.", $tags="processes")
-  ' aac P_ORIG_008: company_domain=""
-}
 Boundary(b_System, "System") {
   System_Ext(SYS_CARD_FULFILL, "Card production and fulfillment", "Card production, personalization, and fulfillment. Built with external.", $tags="systems")
   ' aac SYS_CARD_FULFILL: company_domain="Card Issuing"; hosting="External"; technology="external"
@@ -46,26 +37,18 @@ Boundary(b_System, "System") {
 Rel(CAP_ORIG_07, CAP_CARD, "part of")
 Rel(CAP_ORIG_08, CAP_CARD, "part of")
 Rel(CAP_PAY_07, CAP_CARD, "part of")
-Rel(CAP_CARD, FW_BIAN, "Aligned to")
-' aac rel: source="CAP_CARD"; target="FW_BIAN"; label="Aligned to"; relation="capability_aligns_to_framework"; alignment="Aligned to"
-Rel(CAP_CARD, FW_PCI_DSS, "Governed by")
-' aac rel: source="CAP_CARD"; target="FW_PCI_DSS"; label="Governed by"; relation="capability_aligns_to_framework"; alignment="Governed by"
-Rel(CAP_ORIG_07, FW_BIAN, "Operations and Execution > Operational Services > Issued Device Administration")
-' aac rel: source="CAP_ORIG_07"; target="FW_BIAN"; label="Operations and Execution > Operational Services > Issued Device Administration"; relation="capability_references_framework"; ref="Operations and Execution > Operational Services > Issued Device Administration"
-Rel(CAP_ORIG_08, FW_BIAN, "Operations and Execution > Operational Services > Issued Device Administration")
-' aac rel: source="CAP_ORIG_08"; target="FW_BIAN"; label="Operations and Execution > Operational Services > Issued Device Administration"; relation="capability_references_framework"; ref="Operations and Execution > Operational Services > Issued Device Administration"
-Rel(CAP_PAY_07, FW_BIAN, "Operations and Execution > Operational Services > Issued Device Administration")
-' aac rel: source="CAP_PAY_07"; target="FW_BIAN"; label="Operations and Execution > Operational Services > Issued Device Administration"; relation="capability_references_framework"; ref="Operations and Execution > Operational Services > Issued Device Administration"
-Rel(CAP_PAY_07, FW_CRI, "Protect > Data Security (PR.DS) > PR.DS-01")
-' aac rel: source="CAP_PAY_07"; target="FW_CRI"; label="Protect > Data Security (PR.DS) > PR.DS-01"; relation="capability_references_framework"; ref="Protect > Data Security (PR.DS) > PR.DS-01"
-Rel(P_ORIG_007, CAP_ORIG_07, "supported by")
-' aac rel: source="P_ORIG_007"; target="CAP_ORIG_07"; label="supported by"; relation="process_supports_capability"
-Rel(P_ORIG_008, CAP_ORIG_08, "supported by")
-' aac rel: source="P_ORIG_008"; target="CAP_ORIG_08"; label="supported by"; relation="process_supports_capability"
-Rel(P_ORIG_008, CAP_PAY_07, "supported by")
-' aac rel: source="P_ORIG_008"; target="CAP_PAY_07"; label="supported by"; relation="process_supports_capability"
-Rel(P_PAYMENTS_004, CAP_PAY_07, "supported by")
-' aac rel: source="P_PAYMENTS_004"; target="CAP_PAY_07"; label="supported by"; relation="process_supports_capability"
+Rel(CAP_CARD, FW_BIAN, "stance: Aligned to")
+' aac rel: source="CAP_CARD"; target="FW_BIAN"; label="stance: Aligned to"; relation="capability_aligns_to_framework"; alignment="Aligned to"
+Rel(CAP_CARD, FW_PCI_DSS, "stance: Governed by")
+' aac rel: source="CAP_CARD"; target="FW_PCI_DSS"; label="stance: Governed by"; relation="capability_aligns_to_framework"; alignment="Governed by"
+Rel(CAP_ORIG_07, FW_BIAN, "Issued Device Administration")
+' aac rel: source="CAP_ORIG_07"; target="FW_BIAN"; label="Issued Device Administration"; relation="capability_references_framework"; ref="Operations and Execution > Operational Services > Issued Device Administration"
+Rel(CAP_ORIG_08, FW_BIAN, "Issued Device Administration")
+' aac rel: source="CAP_ORIG_08"; target="FW_BIAN"; label="Issued Device Administration"; relation="capability_references_framework"; ref="Operations and Execution > Operational Services > Issued Device Administration"
+Rel(CAP_PAY_07, FW_BIAN, "Issued Device Administration")
+' aac rel: source="CAP_PAY_07"; target="FW_BIAN"; label="Issued Device Administration"; relation="capability_references_framework"; ref="Operations and Execution > Operational Services > Issued Device Administration"
+Rel(CAP_PAY_07, FW_CRI, "Data Security (PR.DS)")
+' aac rel: source="CAP_PAY_07"; target="FW_CRI"; label="Data Security (PR.DS)"; relation="capability_references_framework"; ref="Protect > Data Security (PR.DS) > PR.DS-01"
 Rel(SYS_CARD_FULFILL, CAP_ORIG_07, "realizes")
 ' aac rel: source="SYS_CARD_FULFILL"; target="CAP_ORIG_07"; label="realizes"; relation="system_realizes_capability"
 Rel(SYS_TOKEN, CAP_ORIG_08, "realizes")

@@ -34,52 +34,36 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_LEND_06: company_domain=""
 }
 Boundary(b_Process, "Process") {
-  System(P_LENDING_012, "Assign repossession and send required notices", "Assign a licensed repossession agent, confirm the recovery and the personal property found inside, and send the notices of redemption rights and intended sale each state requires. A repossession done or noticed outside state law voids the deficiency and invites a claim, so the notice timeline is controlled state by state.", $tags="processes")
-  ' aac P_LENDING_012: company_domain=""
-  System(P_LENDING_009, "Bill installment loan and post payments", "Send the monthly bill, take payments by ACH, debit card, check and automatic payment, and post them to interest, principal and fees in the order the contract says. Posting drives the delinquency that collections and bureau reporting read, so a misposted payment shows up as a wrong late fee, a wrong call and a wrong bureau line.", $tags="processes")
-  ' aac P_LENDING_009: company_domain=""
-  System(P_LENDING_006, "Board loan and fund dealer", "Create the loan on the servicing platform with its terms, payment schedule and collateral, pay the dealer the amount financed with its reserve, and post the entries. Boarding errors surface months later as wrong payment amounts or payoff quotes, and a funding paid twice or to the wrong dealer is cash out of the door.", $tags="processes")
-  ' aac P_LENDING_006: company_domain=""
-  System(P_LENDING_015, "Calculate and settle dealer reserve", "Calculate the dealer's participation on each funded loan, pay it, and charge back the unearned part when a loan pays off or defaults inside the chargeback window. Reserve is the dealer's pay for the rate it sets, so its calculation is also what the markup review reads.", $tags="processes")
-  ' aac P_LENDING_015: company_domain=""
-  System(P_LENDING_014, "Cancel ancillary products and refund unearned premium", "When a loan pays off early, is charged off, or its collateral is repossessed or destroyed, cancel the gap coverage, service contract and credit insurance sold with it and refund the unearned part. Missed refunds are a recurring supervisory finding in indirect lending, and they are owed whether or not the borrower asks.", $tags="processes")
-  ' aac P_LENDING_014: company_domain=""
-  System(P_LENDING_011, "Collect delinquent installment loan", "Work past-due installment loans through calls, letters and digital contact, take promises and arrangements, and decide when a loan goes to repossession. Recreation loans are secured and seasonal, so treatment weighs the collateral and the season as well as the days past due; the contact limits that apply to cards apply here too.", $tags="processes")
-  ' aac P_LENDING_011: company_domain=""
-  System(P_LENDING_007, "Perfect lien with titling state", "Record the bank as lienholder with the titling state, electronically where the state allows and on paper where it does not, and chase the title until it is in custody. An unperfected lien leaves the loan unsecured in a bankruptcy, so anything aging past the policy window is reported weekly by state and by dealer.", $tags="processes")
-  ' aac P_LENDING_007: company_domain=""
-  System(P_LENDING_008, "Quote payoff and release title", "Give the borrower or a refinancing lender a payoff quote, apply the payoff, and release the lien and send the title within the state's deadline. Late releases carry statutory penalties and complaints, and a release sent before the payoff funds clear is collateral given away.", $tags="processes")
-  ' aac P_LENDING_008: company_domain=""
-  System(P_LENDING_013, "Remarket recovered collateral and pursue deficiency", "Recondition and sell the recovered vehicle or boat at auction or retail, apply the proceeds, cancel the ancillary products for refund, and collect, place or sell the deficiency balance. The sale must be commercially reasonable and properly noticed, or the deficiency cannot be collected at all.", $tags="processes")
-  ' aac P_LENDING_013: company_domain=""
-  System(P_LENDING_010, "Service installment loan account requests", "Handle borrower requests on a loan: due-date changes, payment deferrals and extensions, insurance and address updates, and statements of account. A deferral changes the payment schedule and the interest earned, so it is approved to policy and recorded where collections and finance will see it.", $tags="processes")
-  ' aac P_LENDING_010: company_domain=""
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_LENDING_009, "Bill installment loan and post payments", "Send the monthly bill, take payments by ACH, debit card, check and automatic payment, and post them to interest, principal and fees in the order the contract says. Posting drives the delinquency that collections and bureau reporting read, so a misposted payment shows up as a wrong late fee, a wrong call and a wrong bureau line.", $tags="processes")
+    ' aac P_LENDING_009: company_domain=""
+    System(P_LENDING_006, "Board loan and fund dealer", "Create the loan on the servicing platform with its terms, payment schedule and collateral, pay the dealer the amount financed with its reserve, and post the entries. Boarding errors surface months later as wrong payment amounts or payoff quotes, and a funding paid twice or to the wrong dealer is cash out of the door.", $tags="processes")
+    ' aac P_LENDING_006: company_domain=""
+    System(P_LENDING_015, "Calculate and settle dealer reserve", "Calculate the dealer's participation on each funded loan, pay it, and charge back the unearned part when a loan pays off or defaults inside the chargeback window. Reserve is the dealer's pay for the rate it sets, so its calculation is also what the markup review reads.", $tags="processes")
+    ' aac P_LENDING_015: company_domain=""
+    System(P_LENDING_014, "Cancel ancillary products and refund unearned premium", "When a loan pays off early, is charged off, or its collateral is repossessed or destroyed, cancel the gap coverage, service contract and credit insurance sold with it and refund the unearned part. Missed refunds are a recurring supervisory finding in indirect lending, and they are owed whether or not the borrower asks.", $tags="processes")
+    ' aac P_LENDING_014: company_domain=""
+    System(P_LENDING_010, "Service installment loan account requests", "Handle borrower requests on a loan: due-date changes, payment deferrals and extensions, insurance and address updates, and statements of account. A deferral changes the payment schedule and the interest earned, so it is approved to policy and recorded where collections and finance will see it.", $tags="processes")
+    ' aac P_LENDING_010: company_domain=""
+  }
+  Boundary(b_Process__Supporting, "Supporting") {
+    System(P_LENDING_012, "Assign repossession and send required notices", "Assign a licensed repossession agent, confirm the recovery and the personal property found inside, and send the notices of redemption rights and intended sale each state requires. A repossession done or noticed outside state law voids the deficiency and invites a claim, so the notice timeline is controlled state by state.", $tags="processes")
+    ' aac P_LENDING_012: company_domain=""
+    System(P_LENDING_011, "Collect delinquent installment loan", "Work past-due installment loans through calls, letters and digital contact, take promises and arrangements, and decide when a loan goes to repossession. Recreation loans are secured and seasonal, so treatment weighs the collateral and the season as well as the days past due; the contact limits that apply to cards apply here too.", $tags="processes")
+    ' aac P_LENDING_011: company_domain=""
+    System(P_LENDING_007, "Perfect lien with titling state", "Record the bank as lienholder with the titling state, electronically where the state allows and on paper where it does not, and chase the title until it is in custody. An unperfected lien leaves the loan unsecured in a bankruptcy, so anything aging past the policy window is reported weekly by state and by dealer.", $tags="processes")
+    ' aac P_LENDING_007: company_domain=""
+    System(P_LENDING_008, "Quote payoff and release title", "Give the borrower or a refinancing lender a payoff quote, apply the payoff, and release the lien and send the title within the state's deadline. Late releases carry statutory penalties and complaints, and a release sent before the payoff funds clear is collateral given away.", $tags="processes")
+    ' aac P_LENDING_008: company_domain=""
+    System(P_LENDING_013, "Remarket recovered collateral and pursue deficiency", "Recondition and sell the recovered vehicle or boat at auction or retail, apply the proceeds, cancel the ancillary products for refund, and collect, place or sell the deficiency balance. The sale must be commercially reasonable and properly noticed, or the deficiency cannot be collected at all.", $tags="processes")
+    ' aac P_LENDING_013: company_domain=""
+  }
 }
 Boundary(b_System, "System") {
   System(SYS_LOAN_SVC, "Installment loan servicing platform", "System of record for installment loans: boarding, billing, payment posting, payoff quotes, deferrals and ancillary product refunds.", $tags="systems")
   ' aac SYS_LOAN_SVC: company_domain="Lending"
 }
 
-Rel(P_LENDING_006, SYS_LOAN_SVC, "Primary")
-' aac rel: source="P_LENDING_006"; target="SYS_LOAN_SVC"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_LENDING_007, SYS_LOAN_SVC, "Supporting")
-' aac rel: source="P_LENDING_007"; target="SYS_LOAN_SVC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_LENDING_008, SYS_LOAN_SVC, "Supporting")
-' aac rel: source="P_LENDING_008"; target="SYS_LOAN_SVC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_LENDING_009, SYS_LOAN_SVC, "Primary")
-' aac rel: source="P_LENDING_009"; target="SYS_LOAN_SVC"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_LENDING_010, SYS_LOAN_SVC, "Primary")
-' aac rel: source="P_LENDING_010"; target="SYS_LOAN_SVC"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_LENDING_011, SYS_LOAN_SVC, "Supporting")
-' aac rel: source="P_LENDING_011"; target="SYS_LOAN_SVC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_LENDING_012, SYS_LOAN_SVC, "Supporting")
-' aac rel: source="P_LENDING_012"; target="SYS_LOAN_SVC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_LENDING_013, SYS_LOAN_SVC, "Supporting")
-' aac rel: source="P_LENDING_013"; target="SYS_LOAN_SVC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_LENDING_014, SYS_LOAN_SVC, "Primary")
-' aac rel: source="P_LENDING_014"; target="SYS_LOAN_SVC"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_LENDING_015, SYS_LOAN_SVC, "Primary")
-' aac rel: source="P_LENDING_015"; target="SYS_LOAN_SVC"; label="Primary"; relation="process_uses_system"; role="Primary"
 Rel(P_LENDING_006, CAP_LEND_03, "supports")
 ' aac rel: source="P_LENDING_006"; target="CAP_LEND_03"; label="supports"; relation="process_supports_capability"
 Rel(P_LENDING_007, CAP_LEND_04_01, "supports")

@@ -1,6 +1,6 @@
 # Tokenization and credential management — Processes and Capabilities
 
-One system, every process that uses it and in what role, and the capabilities those processes support. This shows the business impact of changing the system. A long list against a low criticality rating is worth a second look.
+One system, every process that uses it grouped by its role, Primary or Supporting, and the capabilities those processes support: what changing the system would touch.
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}} }%%
@@ -17,9 +17,15 @@ flowchart LR
 
   subgraph grp_Process["Process"]
     direction LR
-    P_PAYMENTS_004[\"Manage token and<br/>credential lifecycle"/]
-    P_ORIG_008[\"Provision credential to<br/>digital wallet"/]
-    P_INFOSEC_012[\"Rotate and retire<br/>cardholder data encryption<br/>keys"/]
+    subgraph grp_Process__Primary["Primary"]
+      direction LR
+      P_PAYMENTS_004[\"Manage token and<br/>credential lifecycle"/]
+      P_ORIG_008[\"Provision credential to<br/>digital wallet"/]
+    end
+    subgraph grp_Process__Supporting["Supporting"]
+      direction LR
+      P_INFOSEC_012[\"Rotate and retire<br/>cardholder data encryption<br/>keys"/]
+    end
   end
 
   subgraph grp_System["System"]
@@ -27,9 +33,6 @@ flowchart LR
     SYS_TOKEN["Tokenization and<br/>credential management"]
   end
 
-  P_ORIG_008 -->|"Primary"| SYS_TOKEN
-  P_PAYMENTS_004 -->|"Primary"| SYS_TOKEN
-  P_INFOSEC_012 -->|"Supporting"| SYS_TOKEN
   P_ORIG_008 -->|"supports"| CAP_ORIG_08
   P_ORIG_008 -->|"supports"| CAP_PAY_07
   P_PAYMENTS_004 -->|"supports"| CAP_PAY_07
@@ -41,8 +44,10 @@ flowchart LR
   class CAP_ORIG_08,CAP_PAY_07,CAP_SEC_04_03 s_capabilities__capabilities;
   class P_INFOSEC_012,P_ORIG_008,P_PAYMENTS_004 s_processes__processes;
   class SYS_TOKEN s_systems__systems;
-  classDef boundary1 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
-  class grp_Capability,grp_Process,grp_System boundary1;
+  classDef boundary1 fill:#e7ebf6,stroke:#8f9bb5,color:#3b4a6b;
+  class grp_Process__Primary,grp_Process__Supporting boundary1;
+  classDef boundary2 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
+  class grp_Capability,grp_Process,grp_System boundary2;
 ```
 
 The same view as the app draws it, written beside the Mermaid by `terrane render`:
@@ -57,4 +62,4 @@ The same view as the app draws it, written beside the Mermaid by `terrane render
 | `#0369a1` | processes |
 | `#4338ca` | systems |
 
-7 entities, 7 relationships. Generated from the model; edit the model, not this file.
+7 entities, 4 relationships. Generated from the model; edit the model, not this file.

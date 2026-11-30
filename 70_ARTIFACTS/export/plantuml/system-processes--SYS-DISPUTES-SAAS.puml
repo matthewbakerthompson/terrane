@@ -1,0 +1,81 @@
+@startuml
+' Pega Smart Dispute — Processes and Capabilities
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Pega Smart Dispute — Processes and Capabilities
+
+AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
+AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColor="#0f172a", $legendText="process")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Capability, "Capability") {
+  System(CAP_FRAUD_06, "Account Takeover Response", "Respond to account takeover and identity theft events.", $tags="capabilities")
+  ' aac CAP_FRAUD_06: company_domain=""
+  System(CAP_FRAUD_04_02, "Chargeback Arbitration", "Pursue contested cases through the network's arbitration cycle.", $tags="capabilities")
+  ' aac CAP_FRAUD_04_02: company_domain=""
+  System(CAP_FRAUD_04, "Chargeback Management", "Execute network chargeback and representment cycles.", $tags="capabilities")
+  ' aac CAP_FRAUD_04: company_domain="Servicing"
+  System(CAP_FRAUD_04_01, "Chargeback Processing", "File and track network chargebacks within reason-code windows.", $tags="capabilities")
+  ' aac CAP_FRAUD_04_01: company_domain=""
+  System(CAP_SERV_04, "Correspondence Management", "Generate and deliver required and elective communications.", $tags="capabilities")
+  ' aac CAP_SERV_04: company_domain=""
+  System(CAP_FRAUD_03, "Dispute Intake", "Take dispute claims and apply provisional credit within regulatory timers.", $tags="capabilities")
+  ' aac CAP_FRAUD_03: company_domain="Servicing"
+  System(CAP_FRAUD_02, "Fraud Case Investigation", "Investigate and adjudicate fraud cases.", $tags="capabilities")
+  ' aac CAP_FRAUD_02: company_domain=""
+  System(CAP_FRAUD_05, "Fraud Loss Recovery", "Recover and account for fraud losses.", $tags="capabilities")
+  ' aac CAP_FRAUD_05: company_domain=""
+  System(CAP_FRAUD_07, "Network Fraud Reporting", "Meet network fraud reporting thresholds and obligations.", $tags="capabilities")
+  ' aac CAP_FRAUD_07: company_domain=""
+}
+Boundary(b_Process, "Process") {
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_DISPUTE_002, "Execute network chargeback", "Submit and track a chargeback through the network within the applicable filing window. Chargeback rights and filing windows differ by network and reason code; a missed window converts a recoverable dispute into an issuer loss.", $tags="processes")
+    ' aac P_DISPUTE_002: company_domain=""
+    System(P_DISPUTE_004, "Finalize dispute determination and notify", "Make the final dispute determination, adjust the account, and issue the compliant notice. The determination closes the Reg E or Reg Z clock: account adjustment, provisional credit disposition, and the written explanation must all land within the window.", $tags="processes")
+    ' aac P_DISPUTE_004: company_domain=""
+    System(P_FRAUD_002, "Investigate and adjudicate fraud case", "Investigate a suspected fraud case and reach a documented determination. The case determination separates true fraud from friendly fraud and abuse, drives the Reg E liability decision, and feeds the loss and strategy data.", $tags="processes")
+    ' aac P_FRAUD_002: company_domain=""
+    System(P_DISPUTE_001, "Process cardholder dispute claim", "Take a cardholder dispute claim, apply provisional credit, investigate, determine, and notify within regulatory timers.", $tags="processes")
+    ' aac P_DISPUTE_001: company_domain=""
+    System(P_DISPUTE_003, "Process representment and pre-arbitration", "Evaluate merchant representment and pursue pre-arbitration where warranted. Representment evidence is weighed against the reason code requirements; pre-arbitration is pursued only where the economics and the evidence support it.", $tags="processes")
+    ' aac P_DISPUTE_003: company_domain=""
+    System(P_FRAUD_004, "Recover and write off fraud loss", "Pursue recovery of fraud losses and write off the residual with correct accounting. Recovery pursues merchants, networks, and other issuers where rights exist; the residual writes off to the fraud loss line with the accounting evidenced.", $tags="processes")
+    ' aac P_FRAUD_004: company_domain=""
+    System(P_FRAUD_003, "Respond to account takeover event", "Contain, remediate, and communicate an account takeover or identity compromise event. Account takeover response contains first, then remediates credentials, reverses fraudulent activity, and communicates with the cardholder; speed limits the loss.", $tags="processes")
+    ' aac P_FRAUD_003: company_domain=""
+    System(P_FRAUD_005, "Submit network fraud reporting", "Compile and submit fraud reporting to the networks within required thresholds. Network fraud reporting (TC40, SAFE) has thresholds and deadlines; late or wrong reporting risks network compliance programs and fines.", $tags="processes")
+    ' aac P_FRAUD_005: company_domain=""
+  }
+}
+Boundary(b_System, "System") {
+  System_Ext(SYS_DISPUTES_SAAS, "Pega Smart Dispute", "Dispute Management Platform, provided by Pegasystems and running in the vendor tenancy. Built with Pegasystems.", $tags="systems")
+  ' aac SYS_DISPUTES_SAAS: company_domain="Servicing"; hosting="SaaS"; technology="Pegasystems"
+}
+
+Rel(P_FRAUD_002, CAP_FRAUD_02, "supports")
+' aac rel: source="P_FRAUD_002"; target="CAP_FRAUD_02"; label="supports"; relation="process_supports_capability"
+Rel(P_FRAUD_003, CAP_FRAUD_06, "supports")
+' aac rel: source="P_FRAUD_003"; target="CAP_FRAUD_06"; label="supports"; relation="process_supports_capability"
+Rel(P_FRAUD_004, CAP_FRAUD_05, "supports")
+' aac rel: source="P_FRAUD_004"; target="CAP_FRAUD_05"; label="supports"; relation="process_supports_capability"
+Rel(P_FRAUD_005, CAP_FRAUD_07, "supports")
+' aac rel: source="P_FRAUD_005"; target="CAP_FRAUD_07"; label="supports"; relation="process_supports_capability"
+Rel(P_DISPUTE_001, CAP_FRAUD_03, "supports")
+' aac rel: source="P_DISPUTE_001"; target="CAP_FRAUD_03"; label="supports"; relation="process_supports_capability"
+Rel(P_DISPUTE_002, CAP_FRAUD_04, "supports")
+' aac rel: source="P_DISPUTE_002"; target="CAP_FRAUD_04"; label="supports"; relation="process_supports_capability"
+Rel(P_DISPUTE_003, CAP_FRAUD_04, "supports")
+' aac rel: source="P_DISPUTE_003"; target="CAP_FRAUD_04"; label="supports"; relation="process_supports_capability"
+Rel(P_DISPUTE_004, CAP_FRAUD_03, "supports")
+' aac rel: source="P_DISPUTE_004"; target="CAP_FRAUD_03"; label="supports"; relation="process_supports_capability"
+Rel(P_DISPUTE_004, CAP_SERV_04, "supports")
+' aac rel: source="P_DISPUTE_004"; target="CAP_SERV_04"; label="supports"; relation="process_supports_capability"
+Rel(P_DISPUTE_002, CAP_FRAUD_04_01, "supports")
+' aac rel: source="P_DISPUTE_002"; target="CAP_FRAUD_04_01"; label="supports"; relation="process_supports_capability"
+Rel(P_DISPUTE_003, CAP_FRAUD_04_02, "supports")
+' aac rel: source="P_DISPUTE_003"; target="CAP_FRAUD_04_02"; label="supports"; relation="process_supports_capability"
+
+SHOW_LEGEND()
+@enduml

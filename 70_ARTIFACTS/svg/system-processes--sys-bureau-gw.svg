@@ -1,256 +1,199 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="1258.5" viewBox="0 0 1100 1258.5" font-family="Geist, system-ui, sans-serif" data-layout="elk">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="1067.4" viewBox="0 0 1100 1067.4" font-family="Geist, system-ui, sans-serif" data-layout="elk">
 <title>Credit bureau gateway — Processes and Capabilities</title>
 <rect width="100%" height="100%" fill="#ffffff"/>
 <g class="head"><text x="28" y="52" font-size="24" font-weight="600" fill="#101828">Credit bureau gateway — Processes and Capabilities</text>
-<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   18 nodes · 17 edges</text>
-<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One system, every process that uses it and in what role, and the capabilities those processes support. This shows the business impact of changing the system. A</text>
-<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">long list against a low criticality rating is worth a second look.</text>
+<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   18 nodes · 10 edges</text>
+<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One system, every process that uses it grouped by its role, Primary or Supporting, and the capabilities those processes support: what changing the system would</text>
+<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">touch.</text>
 <line x1="28" y1="112" x2="1072" y2="112" stroke="#d2dae5" stroke-width="1"/></g>
-<g class="drawing" transform="translate(136.82 110)">
+<g class="drawing" transform="translate(258.28 99.2)">
 <g class="boundary" data-id="grp::Capability">
-<rect x="329.72" y="172.3" width="212.57" height="751.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="371.72" y="189.71" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Capability</text>
+<rect x="362.72" y="24.3" width="212.57" height="751.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="404.72" y="41.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Capability</text>
 </g>
 <g class="boundary" data-id="grp::Process">
-<rect x="9.66" y="244.28" width="212.67" height="535.42" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="42.51" y="261.68" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Process</text>
+<rect x="8.16" y="71.78" width="263.67" height="648.42" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="41.01" y="89.18" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Process</text>
 </g>
 <g class="boundary" data-id="grp::System">
-<rect x="595.3" y="49.3" width="221.4" height="135.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="625.1" y="66.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
+<rect x="34.3" y="747.3" width="221.4" height="103.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="64.1" y="764.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
 </g>
-<g class="edge" data-id="e0::P-DISPUTE-001::SYS-BUREAU-GW">
-<title>Supporting</title>
-<path d="M196 359.33 L224.94 359 A10 10 0 0 1 225.06 359 L241 359 A10 10 0 0 0 251 349 L251 57 A10 10 0 0 1 261 47 L556 47 A10 10 0 0 1 566 57 L566 86 A10 10 0 0 0 576 96 L592 96 L617.48 96" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M621 96 L611.43 100.78 L611.43 91.22 Z" fill="#7b8798"/>
+<g class="boundary" data-id="grp::Process::Primary">
+<rect x="33.66" y="97.28" width="212.67" height="175.42" rx="8" fill="#e7ebf6" stroke="#8f9bb5" stroke-width="1"/>
+<text x="66.51" y="114.68" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Primary</text>
 </g>
-<g class="edge-label" data-edge="e0::P-DISPUTE-001::SYS-BUREAU-GW">
-<rect x="404.46" y="53.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="433.5" y="65.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
+<g class="boundary" data-id="grp::Process::Supporting">
+<rect x="33.66" y="303.28" width="212.67" height="391.42" rx="8" fill="#e7ebf6" stroke="#8f9bb5" stroke-width="1"/>
+<text x="75.66" y="320.68" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Supporting</text>
 </g>
-<g class="edge" data-id="e1::P-COLLECTIONS-005::SYS-BUREAU-GW">
-<title>Primary</title>
-<path d="M196 664.67 L224.94 665 A10 10 0 0 0 225.06 665 L251 665 A10 10 0 0 1 261 675 L261 965 A10 10 0 0 0 271 975 L556 975 A10 10 0 0 0 566 965 L566 148 A10 10 0 0 1 576 138 L592 138 L617.48 138" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M621 138 L611.43 142.78 L611.43 133.22 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e1::P-COLLECTIONS-005::SYS-BUREAU-GW">
-<rect x="412.32" y="981.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="433.5" y="993.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
-</g>
-<g class="edge" data-id="e2::P-COLLECTIONS-006::SYS-BUREAU-GW">
-<title>Primary</title>
-<path d="M196 448.67 L224.94 449 A10 10 0 0 0 225.06 449 L251 449 A10 10 0 0 0 261 439 L261 92 A10 10 0 0 1 271 82 L546 82 A10 10 0 0 1 556 92 L556 96.86 A10 10 0 0 0 566.14 106.86 L591.93 106.5 A10 10 0 0 1 592.07 106.5 L617.48 106.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M621 106.5 L611.43 111.28 L611.43 101.72 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e2::P-COLLECTIONS-006::SYS-BUREAU-GW">
-<rect x="412.32" y="88.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="433.5" y="100.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
-</g>
-<g class="edge" data-id="e3::P-LENDING-004::SYS-BUREAU-GW">
-<title>Supporting</title>
-<path d="M196 499 L225 499 L271 499 A10 10 0 0 0 281 489 L281 127 A10 10 0 0 1 291 117 L592 117 L617.48 117" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M621 117 L611.43 121.78 L611.43 112.22 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e3::P-LENDING-004::SYS-BUREAU-GW">
-<rect x="404.46" y="123.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="433.5" y="135.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e4::P-SERVICING-015::SYS-BUREAU-GW">
-<title>Supporting</title>
-<path d="M196 736.67 L224.94 737 A10 10 0 0 0 225.06 737 L233 737 A8 8 0 0 1 241 745 L241 1000 A10 10 0 0 0 251 1010 L566 1010 A10 10 0 0 0 576 1000 L576 157 A8.26 8.26 0 0 1 584 148.75 L591.84 148.5 A10 10 0 0 1 592.16 148.5 L617.48 148.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M621 148.5 L611.43 153.28 L611.43 143.72 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e4::P-SERVICING-015::SYS-BUREAU-GW">
-<rect x="404.46" y="1016.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="433.5" y="1028.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e5::P-COLLECTIONS-008::SYS-BUREAU-GW">
-<title>Supporting</title>
-<path d="M196 283 L225 283 L233 283 A8 8 0 0 0 241 275 L241 22 A10 10 0 0 1 251 12 L566 12 A10 10 0 0 1 576 22 L576 78 A7.76 7.76 0 0 0 584 85.75 L591.84 85.5 A10 10 0 0 1 592.16 85.5 L617.48 85.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M621 85.5 L611.43 90.28 L611.43 80.72 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e5::P-COLLECTIONS-008::SYS-BUREAU-GW">
-<rect x="404.46" y="18.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="433.5" y="30.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e6::P-COLLECTIONS-009::SYS-BUREAU-GW">
-<title>Supporting</title>
-<path d="M196 597 L225 597 L271 597 A10 10 0 0 1 281 607 L281 930 A10 10 0 0 0 291 940 L546 940 A10 10 0 0 0 556 930 L556 137.86 A10 10 0 0 1 565.86 127.86 L591.93 127.5 A10 10 0 0 1 592.07 127.5 L617.48 127.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M621 127.5 L611.43 132.28 L611.43 122.72 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e6::P-COLLECTIONS-009::SYS-BUREAU-GW">
-<rect x="404.46" y="946.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="433.5" y="958.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e7::P-DISPUTE-001::CAP-FRAUD-03">
+<g class="edge" data-id="e0::P-DISPUTE-001::CAP-FRAUD-03">
 <title>supports</title>
-<path d="M196 376.67 L224.94 377 A10 10 0 0 0 225.06 377 L286.5 377 A4.5 4.5 0 0 0 291 372.5 L291 372.5 A4.5 4.5 0 0 1 295.5 368 L327 368 L352.48 368" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M356 368 L346.43 372.79 L346.43 363.21 Z" fill="#7b8798"/>
+<path d="M220 499 L249 499 L278 499 L289.5 499 A4.5 4.5 0 0 1 294 503.5 L294 503.5 A4.5 4.5 0 0 0 298.5 508 L360 508 L385.48 508" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M389 508 L379.43 512.78 L379.43 503.21 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e8::P-COLLECTIONS-005::CAP-COLL-08">
+<g class="edge" data-id="e1::P-COLLECTIONS-005::CAP-COLL-08">
 <title>supports</title>
-<path d="M196 647.33 L224.94 647 A10 10 0 0 1 225.06 647 L261 647 A10 10 0 0 1 271 657 L271 790 A10 10 0 0 0 281 800 L327 800 L352.48 800" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M356 800 L346.43 804.78 L346.43 795.22 Z" fill="#7b8798"/>
+<path d="M220 149 L249 149 L278 149 L314 149 A10 10 0 0 1 324 159 L324 354 A10 10 0 0 0 334 364 L360 364 L385.48 364" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M389 364 L379.43 368.79 L379.43 359.21 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e9::P-COLLECTIONS-006::CAP-COLL-09">
+<g class="edge" data-id="e2::P-COLLECTIONS-006::CAP-COLL-09">
 <title>supports</title>
-<path d="M196 431.33 L224.94 431 A10 10 0 0 1 225.06 431 L286.5 431 A4.5 4.5 0 0 1 291 435.5 L291 435.5 A4.5 4.5 0 0 0 295.5 440 L327 440 L352.48 440" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M356 440 L346.43 444.79 L346.43 435.21 Z" fill="#7b8798"/>
+<path d="M220 221 L249 221 L278 221 L294 221 A10 10 0 0 1 304 231 L304 426 A10 10 0 0 0 314 436 L360 436 L385.48 436" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M389 436 L379.43 440.79 L379.43 431.21 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e10::P-LENDING-004::CAP-LEND-02-02">
+<g class="edge" data-id="e3::P-LENDING-004::CAP-LEND-02-02">
 <title>supports</title>
-<path d="M196 525 L225 525 L301 525 A10 10 0 0 1 311 535 L311 576 A8 8 0 0 0 319 584 L327 584 L352.48 584" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M356 584 L346.43 588.78 L346.43 579.22 Z" fill="#7b8798"/>
+<path d="M220 562.33 L248.94 562.33 A10 10 0 0 0 249.06 562.33 L277.94 562 A10 10 0 0 1 278.06 562 L294 562 A10 10 0 0 1 304 572 L304 642 A10 10 0 0 0 314 652 L360 652 L385.48 652" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M389 652 L379.43 656.78 L379.43 647.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e11::P-SERVICING-015::CAP-SERV-11">
+<g class="edge" data-id="e4::P-SERVICING-015::CAP-SERV-11">
 <title>supports</title>
-<path d="M196 719.33 L224.94 719 A10 10 0 0 1 225.06 719 L241 719 A10 10 0 0 1 251 729 L251 862 A10 10 0 0 0 261 872 L327 872 L352.48 872" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M356 872 L346.43 876.78 L346.43 867.22 Z" fill="#7b8798"/>
+<path d="M220 643 L249 643 L278 643 L286 643 A8 8 0 0 1 294 651 L294 714 A10 10 0 0 0 304 724 L360 724 L385.48 724" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M389 724 L379.43 728.78 L379.43 719.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e12::P-COLLECTIONS-008::CAP-COLL-03-02">
+<g class="edge" data-id="e5::P-COLLECTIONS-008::CAP-COLL-03-02">
 <title>supports</title>
-<path d="M196 296 L225 296 L261 296 A10 10 0 0 0 271 286 L271 234 A10 10 0 0 1 281 224 L327 224 L352.48 224" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M356 224 L346.43 228.78 L346.43 219.22 Z" fill="#7b8798"/>
+<path d="M220 346.33 L248.94 346.33 A10 10 0 0 0 249.06 346.33 L277.94 346 A10 10 0 0 1 278.06 346 L334 346 A10 10 0 0 0 344 336 L344 300 A8 8 0 0 1 352 292 L360 292 L385.48 292" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M389 292 L379.43 296.79 L379.43 287.21 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e13::P-COLLECTIONS-009::CAP-COLL-02-01">
+<g class="edge" data-id="e6::P-COLLECTIONS-009::CAP-COLL-02-01">
 <title>supports</title>
-<path d="M196 571 L225 571 L291 571 A10 10 0 0 1 301 581 L301 646 A10 10 0 0 0 311 656 L327 656 L352.48 656" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M356 656 L346.43 660.78 L346.43 651.22 Z" fill="#7b8798"/>
+<path d="M220 418.33 L248.94 418.33 A10 10 0 0 0 249.06 418.33 L277.94 418 A10 10 0 0 1 278.06 418 L324 418 A10 10 0 0 0 334 408 L334 158 A10 10 0 0 1 344 148 L360 148 L385.48 148" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M389 148 L379.43 152.78 L379.43 143.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e14::P-COLLECTIONS-008::CAP-COLL-03">
+<g class="edge" data-id="e7::P-COLLECTIONS-008::CAP-COLL-03">
 <title>supports</title>
-<path d="M196 309 L225 309 L284.5 309 A6.5 6.5 0 0 0 291 302.5 L291 302.5 A6.5 6.5 0 0 1 297.5 296 L327 296 L352.48 296" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M356 296 L346.43 300.79 L346.43 291.21 Z" fill="#7b8798"/>
+<path d="M220 363.67 L248.94 363.67 A10 10 0 0 1 249.06 363.67 L277.94 364 A10 10 0 0 0 278.06 364 L304 364 A10 10 0 0 0 314 354 L314 230 A10 10 0 0 1 324 220 L360 220 L385.48 220" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M389 220 L379.43 224.78 L379.43 215.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e15::P-COLLECTIONS-009::CAP-COLL-02">
+<g class="edge" data-id="e8::P-COLLECTIONS-009::CAP-COLL-02">
 <title>supports</title>
-<path d="M196 584 L225 584 L281 584 A10 10 0 0 1 291 594 L291 718 A10 10 0 0 0 301 728 L327 728 L352.48 728" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M356 728 L346.43 732.78 L346.43 723.22 Z" fill="#7b8798"/>
+<path d="M220 435.67 L248.94 435.67 A10 10 0 0 1 249.06 435.67 L277.94 436 A10 10 0 0 0 278.06 436 L286 436 A8 8 0 0 0 294 428 L294 86 A10 10 0 0 1 304 76 L360 76 L385.48 76" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M389 76 L379.43 80.78 L379.43 71.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e16::P-LENDING-004::CAP-LEND-02">
+<g class="edge" data-id="e9::P-LENDING-004::CAP-LEND-02">
 <title>supports</title>
-<path d="M196 512 L225 512 L327 512 L352.48 512" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M356 512 L346.43 516.78 L346.43 507.21 Z" fill="#7b8798"/>
+<path d="M220 579.67 L248.94 579.67 A10 10 0 0 1 249.06 579.67 L277.94 580 A10 10 0 0 0 278.06 580 L360 580 L385.48 580" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M389 580 L379.43 584.78 L379.43 575.22 Z" fill="#7b8798"/>
 </g>
 <g class="node" data-id="CAP-COLL-02" data-type="capabilities">
 <title>Outbound Contact Operations</title>
-<path d="M396 702 L356 728 L396 754 L476 754 L516 728 L476 702 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="436" y="726.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Outbound Contact</text>
-<text x="436" y="738.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Operations</text>
+<path d="M429 50 L389 76 L429 102 L509 102 L549 76 L509 50 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="469" y="74.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Outbound Contact</text>
+<text x="469" y="86.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Operations</text>
 </g>
 <g class="node" data-id="CAP-COLL-02-01" data-type="capabilities">
 <title>Owned-Portfolio Collections Contact</title>
-<path d="M396 630 L356 656 L396 682 L476 682 L516 656 L476 630 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="436" y="654.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Owned-Portfolio</text>
-<text x="436" y="666.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Collections Contact</text>
+<path d="M429 122 L389 148 L429 174 L509 174 L549 148 L509 122 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="469" y="146.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Owned-Portfolio</text>
+<text x="469" y="158.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Collections Contact</text>
 </g>
 <g class="node" data-id="CAP-COLL-03" data-type="capabilities">
 <title>Debt Resolution Management</title>
-<path d="M396 270 L356 296 L396 322 L476 322 L516 296 L476 270 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="436" y="294.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Debt Resolution</text>
-<text x="436" y="306.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
+<path d="M429 194 L389 220 L429 246 L509 246 L549 220 L509 194 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="469" y="218.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Debt Resolution</text>
+<text x="469" y="230.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
 </g>
 <g class="node" data-id="CAP-COLL-03-02" data-type="capabilities">
 <title>Settlement Offers</title>
-<path d="M396 198 L356 224 L396 250 L476 250 L516 224 L476 198 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="436" y="228.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Settlement Offers</text>
+<path d="M429 266 L389 292 L429 318 L509 318 L549 292 L509 266 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="469" y="296.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Settlement Offers</text>
 </g>
 <g class="node" data-id="CAP-COLL-08" data-type="capabilities">
 <title>Credit Bureau Reporting</title>
-<path d="M396 774 L356 800 L396 826 L476 826 L516 800 L476 774 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="436" y="798.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Credit Bureau</text>
-<text x="436" y="810.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Reporting</text>
+<path d="M429 338 L389 364 L429 390 L509 390 L549 364 L509 338 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="469" y="362.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Credit Bureau</text>
+<text x="469" y="374.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Reporting</text>
 </g>
 <g class="node" data-id="CAP-COLL-09" data-type="capabilities">
 <title>Credit Report Dispute Resolution</title>
-<path d="M396 414 L356 440 L396 466 L476 466 L516 440 L476 414 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="436" y="438.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Credit Report Dispute</text>
-<text x="436" y="450.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Resolution</text>
+<path d="M429 410 L389 436 L429 462 L509 462 L549 436 L509 410 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="469" y="434.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Credit Report Dispute</text>
+<text x="469" y="446.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Resolution</text>
 </g>
 <g class="node" data-id="CAP-FRAUD-03" data-type="capabilities">
 <title>Dispute Intake</title>
-<path d="M396 342 L356 368 L396 394 L476 394 L516 368 L476 342 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="436" y="372.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Dispute Intake</text>
+<path d="M429 482 L389 508 L429 534 L509 534 L549 508 L509 482 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="469" y="512.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Dispute Intake</text>
 </g>
 <g class="node" data-id="CAP-LEND-02" data-type="capabilities">
 <title>Indirect Loan Origination</title>
-<path d="M396 486 L356 512 L396 538 L476 538 L516 512 L476 486 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="436" y="510.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Indirect Loan</text>
-<text x="436" y="522.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Origination</text>
+<path d="M429 554 L389 580 L429 606 L509 606 L549 580 L509 554 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="469" y="578.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Indirect Loan</text>
+<text x="469" y="590.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Origination</text>
 </g>
 <g class="node" data-id="CAP-LEND-02-02" data-type="capabilities">
 <title>Indirect Credit Decision</title>
-<path d="M396 558 L356 584 L396 610 L476 610 L516 584 L476 558 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="436" y="582.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Indirect Credit</text>
-<text x="436" y="594.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Decision</text>
+<path d="M429 626 L389 652 L429 678 L509 678 L549 652 L509 626 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="469" y="650.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Indirect Credit</text>
+<text x="469" y="662.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Decision</text>
 </g>
 <g class="node" data-id="CAP-SERV-11" data-type="capabilities">
 <title>Account Closure</title>
-<path d="M396 846 L356 872 L396 898 L476 898 L516 872 L476 846 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="436" y="876.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Account Closure</text>
+<path d="M429 698 L389 724 L429 750 L509 750 L549 724 L509 698 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="469" y="728.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Account Closure</text>
 </g>
 <g class="node" data-id="P-COLLECTIONS-005" data-type="processes">
 <title>Furnish credit bureau data</title>
-<path d="M116 630 L36 649.86 L66.56 682 L165.44 682 L196 649.86 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="654.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Furnish credit bureau</text>
-<text x="116" y="666.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">data</text>
+<path d="M140 123 L60 142.86 L90.56 175 L189.44 175 L220 142.86 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="147.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Furnish credit bureau</text>
+<text x="140" y="159.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">data</text>
 </g>
 <g class="node" data-id="P-COLLECTIONS-006" data-type="processes">
 <title>Handle credit reporting dispute</title>
-<path d="M116 414 L36 433.86 L66.56 466 L165.44 466 L196 433.86 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="438.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Handle credit</text>
-<text x="116" y="450.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">reporting dispute</text>
+<path d="M140 195 L60 214.86 L90.56 247 L189.44 247 L220 214.86 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="219.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Handle credit</text>
+<text x="140" y="231.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">reporting dispute</text>
 </g>
 <g class="node" data-id="P-COLLECTIONS-008" data-type="processes">
 <title>Negotiate settlement offer</title>
-<path d="M116 270 L36 289.86 L66.56 322 L165.44 322 L196 289.86 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="294.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Negotiate settlement</text>
-<text x="116" y="306.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">offer</text>
+<path d="M140 329 L60 348.86 L90.56 381 L189.44 381 L220 348.86 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="353.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Negotiate settlement</text>
+<text x="140" y="365.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">offer</text>
 </g>
 <g class="node" data-id="P-COLLECTIONS-009" data-type="processes">
 <title>Locate unreachable borrower</title>
-<path d="M116 558 L36 577.86 L66.56 610 L165.44 610 L196 577.86 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="582.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Locate unreachable</text>
-<text x="116" y="594.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">borrower</text>
+<path d="M140 401 L60 420.86 L90.56 453 L189.44 453 L220 420.86 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="425.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Locate unreachable</text>
+<text x="140" y="437.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">borrower</text>
 </g>
 <g class="node" data-id="P-DISPUTE-001" data-type="processes">
 <title>Process cardholder dispute claim</title>
-<path d="M116 342 L36 361.86 L66.56 394 L165.44 394 L196 361.86 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="366.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Process cardholder</text>
-<text x="116" y="378.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">dispute claim</text>
+<path d="M140 473 L60 492.86 L90.56 525 L189.44 525 L220 492.86 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="497.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Process cardholder</text>
+<text x="140" y="509.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">dispute claim</text>
 </g>
 <g class="node" data-id="P-LENDING-004" data-type="processes">
 <title>Decide indirect loan and return terms</title>
-<path d="M116 486 L36 505.86 L66.56 538 L165.44 538 L196 505.86 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="510.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Decide indirect loan</text>
-<text x="116" y="522.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">and return terms</text>
+<path d="M140 545 L60 564.86 L90.56 597 L189.44 597 L220 564.86 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="569.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Decide indirect loan</text>
+<text x="140" y="581.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">and return terms</text>
 </g>
 <g class="node" data-id="P-SERVICING-015" data-type="processes">
 <title>Close account and settle final balance</title>
-<path d="M116 702 L36 721.86 L66.56 754 L165.44 754 L196 721.86 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="726.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Close account and</text>
-<text x="116" y="738.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">settle final balance</text>
+<path d="M140 617 L60 636.86 L90.56 669 L189.44 669 L220 636.86 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="641.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Close account and</text>
+<text x="140" y="653.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">settle final balance</text>
 </g>
 <g class="node" data-id="SYS-BUREAU-GW" data-type="systems">
 <title>Credit bureau gateway</title>
-<rect x="621" y="75" width="170" height="84" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
-<text x="702" y="115.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Credit bureau</text>
-<text x="702" y="127.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">gateway</text>
-<svg x="773" y="80" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
+<rect x="60" y="773" width="170" height="52" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
+<text x="141" y="797.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Credit bureau</text>
+<text x="141" y="809.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">gateway</text>
+<svg x="212" y="778" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
 </g>
 </g>
-<g class="foot"><line x1="28" y1="1156.5" x2="1072" y2="1156.5" stroke="#d2dae5" stroke-width="1"/>
-<text x="28" y="1180.5" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">TYPE</text>
-<g transform="translate(67.2 1169.5)" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"><path d="M5 1h10l4 6-4 6H5L1 7z"/></g>
-<text x="93.2" y="1180.5" font-size="12" font-weight="400" fill="#343d50">capability · 10</text>
-<g transform="translate(185.34 1169.5)" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"><path d="M10 1l9 5.5-3.5 6.5h-11L1 6.5z"/></g>
-<text x="211.34" y="1180.5" font-size="12" font-weight="400" fill="#343d50">process · 7</text>
-<g transform="translate(287.28 1169.5)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
-<text x="313.28" y="1180.5" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
-<text x="28" y="1202.5" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">LINES</text>
-<g transform="translate(73.5 1191.5)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
-<text x="99.5" y="1202.5" font-size="12" font-weight="400" fill="#343d50">supports</text>
-<g transform="translate(166.02 1191.5)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
-<text x="192.02" y="1202.5" font-size="12" font-weight="400" fill="#343d50">uses</text>
-<text x="28" y="1236.5" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-processes--sys-bureau-gw · edit the model, not the picture</text></g>
+<g class="foot"><line x1="28" y1="965.4" x2="1072" y2="965.4" stroke="#d2dae5" stroke-width="1"/>
+<text x="28" y="989.4" font-size="11" font-weight="600" fill="#6b7489">Type</text>
+<g transform="translate(67.26 978.4)" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"><path d="M5 1h10l4 6-4 6H5L1 7z"/></g>
+<text x="93.26" y="989.4" font-size="12" font-weight="400" fill="#343d50">capability · 10</text>
+<g transform="translate(185.39 978.4)" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"><path d="M10 1l9 5.5-3.5 6.5h-11L1 6.5z"/></g>
+<text x="211.39" y="989.4" font-size="12" font-weight="400" fill="#343d50">process · 7</text>
+<g transform="translate(287.34 978.4)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
+<text x="313.34" y="989.4" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
+<text x="28" y="1011.4" font-size="11" font-weight="600" fill="#6b7489">Lines</text>
+<g transform="translate(70 1000.4)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="96" y="1011.4" font-size="12" font-weight="400" fill="#343d50">supports</text>
+<text x="28" y="1045.4" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-processes--sys-bureau-gw · edit the model, not the picture</text></g>
 </svg>

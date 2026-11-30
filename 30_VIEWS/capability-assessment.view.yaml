@@ -5,23 +5,26 @@ section: Capability assessment
 kind: map
 up: capability-map
 description: >
-  Each capability placed by its strategic importance read against its
-  maturity, the grid BA-03 section 4.3 draws guidance from:
-  Invest and Protect for what the business competes on, Remediate and
-  Sustain for what it must do well, Buy or outsource and Rationalize for
-  what must simply work. The two axes are never merged into one score. A
-  capability is Not rated until its owner rates its maturity; its importance
-  is a straw man until leadership confirms it.
+  Each capability on two axes kept apart: its strategic importance down the
+  side, its maturity across, low for a rating of 0 to 2 and high for 3 to 5.
+  Each cell says the guidance for what sits in it: Invest or Protect for what
+  the business competes on, Remediate or Sustain for what it must do well,
+  Buy or outsource or Rationalize for what must simply work. A capability
+  sits below the cells until its owner rates its maturity.
 layout: TB
 node_label: name
 renderers: [mermaid]
 
-# The guidance as the bands, in the grid's reading order, and the domains
-# inside each. Colored by the importance word recorded, which for the two
-# words from other methods (Advantage, Parity) is not the grid's own row.
-group_by: [assessment, parent_capability_id]
+# A real grid: importance as the rows, maturity's low and high as the cells,
+# the advice in each cell. It drew the advice words as seven rows, which
+# merged the two axes its own description keeps apart (the audit of
+# 2026-11-30). The rows are importance read as BA-03's row, so Advantage
+# sits with Differentiating and Parity with Essential; a capability with no
+# importance gets a band of its own, drawn only when one has none.
+group_by: [importance_row, maturity_band]
 lanes:
-  assessment: [Invest, Protect, Remediate, Sustain, Buy or outsource, Rationalize, Not rated]
+  importance_row: [Differentiating, Essential, Commodity, Importance not set]
+  maturity_band: [Low maturity (0-2), High maturity (3-5)]
 
 scope:
   include:
@@ -32,7 +35,11 @@ scope:
 edges: []
 
 style:
-  color_by: strategic_importance
+  # Colored by the rating itself, so a cell shows how low or how high.
+  color_by: maturity_level
+  # All six cells, the empty ones saying their guidance, so the grid's shape
+  # shows before a capability is rated.
+  empty_lanes: true
 
 limits:
   max_nodes: 200

@@ -1,0 +1,39 @@
+@startuml
+' Lending Portfolio Performance Semantic Layer — Processes and Capabilities
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Lending Portfolio Performance Semantic Layer — Processes and Capabilities
+
+AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
+AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColor="#0f172a", $legendText="process")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Capability, "Capability") {
+  System(CAP_LEND_01, "Dealer Program Management", "Recruit, contract, monitor, and manage the dealer network that originates recreation loans, including program terms and dealer performance.", $tags="capabilities")
+  ' aac CAP_LEND_01: company_domain=""
+  System(CAP_LEND_05, "Installment Loan Servicing", "Bill, post, and service fixed-term installment loans: payments, payoffs, extensions, and customer contact.", $tags="capabilities")
+  ' aac CAP_LEND_05: company_domain=""
+}
+Boundary(b_Process, "Process") {
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_LENDING_002, "Monitor dealer performance and program compliance", "Review each dealer's volume, early payment defaults, funding exceptions, complaints and rate markup against program limits, and put dealers on watch, retrain or end them. Dealer markup is where indirect lending meets fair lending exposure, so the review evidences the markup cap as well as credit quality.", $tags="processes")
+    ' aac P_LENDING_002: company_domain=""
+  }
+  Boundary(b_Process__Supporting, "Supporting") {
+    System(P_LENDING_017, "Service point-of-sale installment loan", "Collect the scheduled installments on point-of-sale loans, handle early settlement and missed payments, and keep the shopper informed by message and statement. These loans repay over months rather than years and are serviced on the installment lending platform, not on the recreation loan system.", $tags="processes")
+    ' aac P_LENDING_017: company_domain=""
+  }
+}
+Boundary(b_System, "System") {
+  System(SYS_LENDPERF_SEMANTIC, "Lending Portfolio Performance Semantic Layer", "Governed models and metrics exposed to analysts for Lending Portfolio Performance, served from BigQuery through Looker. Built with BigQuery · Looker.", $tags="systems")
+  ' aac SYS_LENDPERF_SEMANTIC: company_domain="Lending"; hosting="GCP"; technology="BigQuery · Looker"
+}
+
+Rel(P_LENDING_002, CAP_LEND_01, "supports")
+' aac rel: source="P_LENDING_002"; target="CAP_LEND_01"; label="supports"; relation="process_supports_capability"
+Rel(P_LENDING_017, CAP_LEND_05, "supports")
+' aac rel: source="P_LENDING_017"; target="CAP_LEND_05"; label="supports"; relation="process_supports_capability"
+
+SHOW_LEGEND()
+@enduml

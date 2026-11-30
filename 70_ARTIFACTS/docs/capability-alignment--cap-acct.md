@@ -1,6 +1,6 @@
 # Card Account Management — Frameworks, Controls, Systems
 
-One capability domain and everything connected to it: its level-1 capabilities, the frameworks it aligns to, the controls that govern it, and the systems that realize it. Click any capability to continue from there.
+One capability domain and what it answers to and what does it: its level-1 capabilities, the frameworks it follows and is placed in, the controls that govern it, and the systems that realize it. Links to its level-2 capabilities are on their own drawings; a domain with no framework or control shows none. Click any capability to continue from there.
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}} }%%
@@ -31,18 +31,6 @@ flowchart LR
     FW_BIAN["BIAN"]
   end
 
-  subgraph grp_Process["Process"]
-    direction LR
-    P_SERVICING_011[\"Administer secured card<br/>deposit lifecycle"/]
-    P_SERVICING_012[\"Apply servicemember and<br/>military lending<br/>protections"/]
-    P_SERVICING_015[\"Close account and settle<br/>final balance"/]
-    P_SERVICING_008[\"Enroll account in hardship<br/>or assistance program"/]
-    P_ORIG_006[\"Establish account and<br/>issue credentials"/]
-    P_SERVICING_004[\"Execute account<br/>maintenance request"/]
-    P_CUST_INQ_001[\"Handle cardholder inquiry"/]
-    P_SERVICING_013[\"Process product change or<br/>upgrade"/]
-  end
-
   subgraph grp_System["System"]
     direction LR
     SYS_CARDSVC_API["Card Servicing Service<br/>[AKS · Card Servicing Cache]"]
@@ -56,20 +44,12 @@ flowchart LR
   CAP_SERV_07 -->|"part of"| CAP_ACCT
   CAP_SERV_10 -->|"part of"| CAP_ACCT
   CAP_SERV_11 -->|"part of"| CAP_ACCT
-  CAP_ACCT -->|"Aligned to"| FW_BIAN
-  CAP_ORIG_06 -->|"Operations and Executio…"| FW_BIAN
-  CAP_SERV_02 -->|"Sales and Service #gt;…"| FW_BIAN
-  CAP_SERV_07 -->|"Operations and Executio…"| FW_BIAN
-  CAP_SERV_10 -->|"Sales and Service #gt;…"| FW_BIAN
-  CAP_SERV_11 -->|"Sales and Service #gt;…"| FW_BIAN
-  P_ORIG_006 -->|"supported by"| CAP_ORIG_06
-  P_CUST_INQ_001 -->|"supported by"| CAP_SERV_02
-  P_SERVICING_004 -->|"supported by"| CAP_SERV_02
-  P_SERVICING_008 -->|"supported by"| CAP_SERV_07
-  P_SERVICING_011 -->|"supported by"| CAP_SERV_02
-  P_SERVICING_012 -->|"supported by"| CAP_SERV_02
-  P_SERVICING_013 -->|"supported by"| CAP_SERV_10
-  P_SERVICING_015 -->|"supported by"| CAP_SERV_11
+  CAP_ACCT -->|"stance: Aligned to"| FW_BIAN
+  CAP_ORIG_06 -->|"Credit Card"| FW_BIAN
+  CAP_SERV_02 -->|"Customer Workbench"| FW_BIAN
+  CAP_SERV_07 -->|"Delinquent Account<br/>Handling"| FW_BIAN
+  CAP_SERV_10 -->|"Customer Product And<br/>Service Eligibility"| FW_BIAN
+  CAP_SERV_11 -->|"Customer Agreement"| FW_BIAN
   CAP_ACCT -->|"governed by"| CTL_AUTH_POLICY
   CAP_ACCT -->|"governed by"| CTL_BUREAU_ACC
   CAP_ACCT -->|"governed by"| CTL_NOTICE_CONTENT
@@ -88,15 +68,13 @@ flowchart LR
   classDef s_capabilities__capabilities fill:#ddd6fe,stroke:#6d28d9,color:#0f172a,stroke-width:1.4px;
   classDef s_controls__controls fill:#fca5a5,stroke:#b91c1c,color:#0f172a,stroke-width:1.4px;
   classDef s_frameworks__frameworks fill:#d9f99d,stroke:#4d7c0f,color:#0f172a,stroke-width:1.4px;
-  classDef s_processes__processes fill:#bae6fd,stroke:#0369a1,color:#0f172a,stroke-width:1.4px;
   classDef s_systems__systems fill:#c7d6ff,stroke:#4338ca,color:#0f172a,stroke-width:1.4px;
   class CAP_ACCT,CAP_ORIG_06,CAP_SERV_02,CAP_SERV_07,CAP_SERV_10,CAP_SERV_11 s_capabilities__capabilities;
   class CTL_AUTH_POLICY,CTL_BUREAU_ACC,CTL_NOTICE_CONTENT,CTL_SCRA_MLA s_controls__controls;
   class FW_BIAN s_frameworks__frameworks;
-  class P_CUST_INQ_001,P_ORIG_006,P_SERVICING_004,P_SERVICING_008,P_SERVICING_011,P_SERVICING_012,P_SERVICING_013,P_SERVICING_015 s_processes__processes;
   class SYS_CARDSVC_API,SYS_COLLECT_API,SYS_CONTACT,SYS_CORE_LEDGER s_systems__systems;
   classDef boundary1 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
-  class grp_Capability,grp_Control,grp_Framework,grp_Process,grp_System boundary1;
+  class grp_Capability,grp_Control,grp_Framework,grp_System boundary1;
 ```
 
 The same view as the app draws it, written beside the Mermaid by `terrane render`:
@@ -110,7 +88,6 @@ The same view as the app draws it, written beside the Mermaid by `terrane render
 | `#6d28d9` | capabilities |
 | `#b91c1c` | controls |
 | `#4d7c0f` | frameworks |
-| `#0369a1` | processes |
 | `#4338ca` | systems |
 
-23 entities, 33 relationships. Generated from the model; edit the model, not this file.
+15 entities, 25 relationships. Generated from the model; edit the model, not this file.

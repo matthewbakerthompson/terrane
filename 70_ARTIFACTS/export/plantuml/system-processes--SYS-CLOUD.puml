@@ -22,32 +22,26 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_TECH_14: company_domain=""
 }
 Boundary(b_Process, "Process") {
-  System(P_TECH_023, "Allocate technology cost to business lines", "Gather technology spend from the general ledger, cloud bills, and vendor contracts, map it to services and applications, and allocate it to the business lines that consume them under the agreed chargeback model. The monthly allocation feeds product profitability and the next year's technology budget; every dollar traces to a service and an owner.", $tags="processes")
-  ' aac P_TECH_023: company_domain=""
-  System(P_TECH_009, "Forecast capacity for peak transaction periods", "Project authorization, posting, and digital traffic for the holiday peak and other known surges from observed trends and business volume forecasts, and size each critical service to meet its performance targets with headroom. The capacity plan that leaves this process drives the scaling, purchasing, and change-freeze decisions made before the peak arrives.", $tags="processes")
-  ' aac P_TECH_009: company_domain=""
-  System(P_TECH_008, "Provision a hosting environment from standard patterns", "Build the compute, storage, network, and managed platform services a new workload needs from approved infrastructure-as-code patterns, with tagging, backup, and logging in place before handover. An environment that leaves this process is registered, monitored, and owned; hand-built infrastructure is where configuration drift and orphaned cost begin.", $tags="processes")
-  ' aac P_TECH_008: company_domain=""
-  System(P_TECH_016, "Reconcile the asset register against discovery and entitlements", "Compare the hardware and software asset register with what discovery finds on the network and in the cloud and with purchase and license entitlements, then resolve missing, unowned, and over-deployed assets. The reconciled register is what license true-ups, refresh budgets, and the certified disposal of end-of-life equipment are worked from.", $tags="processes")
-  ' aac P_TECH_016: company_domain=""
-  System(P_TECH_015, "Roll out a release to production in stages", "Move an approved release into production during its change window through a canary or staged rollout, watching health signals at each stage and rolling back when an agreed threshold is breached. The deployment record that leaves this process ties what is running in production to the change that authorized it.", $tags="processes")
-  ' aac P_TECH_015: company_domain=""
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_TECH_008, "Provision a hosting environment from standard patterns", "Build the compute, storage, network, and managed platform services a new workload needs from approved infrastructure-as-code patterns, with tagging, backup, and logging in place before handover. An environment that leaves this process is registered, monitored, and owned; hand-built infrastructure is where configuration drift and orphaned cost begin.", $tags="processes")
+    ' aac P_TECH_008: company_domain=""
+  }
+  Boundary(b_Process__Supporting, "Supporting") {
+    System(P_TECH_023, "Allocate technology cost to business lines", "Gather technology spend from the general ledger, cloud bills, and vendor contracts, map it to services and applications, and allocate it to the business lines that consume them under the agreed chargeback model. The monthly allocation feeds product profitability and the next year's technology budget; every dollar traces to a service and an owner.", $tags="processes")
+    ' aac P_TECH_023: company_domain=""
+    System(P_TECH_009, "Forecast capacity for peak transaction periods", "Project authorization, posting, and digital traffic for the holiday peak and other known surges from observed trends and business volume forecasts, and size each critical service to meet its performance targets with headroom. The capacity plan that leaves this process drives the scaling, purchasing, and change-freeze decisions made before the peak arrives.", $tags="processes")
+    ' aac P_TECH_009: company_domain=""
+    System(P_TECH_016, "Reconcile the asset register against discovery and entitlements", "Compare the hardware and software asset register with what discovery finds on the network and in the cloud and with purchase and license entitlements, then resolve missing, unowned, and over-deployed assets. The reconciled register is what license true-ups, refresh budgets, and the certified disposal of end-of-life equipment are worked from.", $tags="processes")
+    ' aac P_TECH_016: company_domain=""
+    System(P_TECH_015, "Roll out a release to production in stages", "Move an approved release into production during its change window through a canary or staged rollout, watching health signals at each stage and rolling back when an agreed threshold is breached. The deployment record that leaves this process ties what is running in production to the change that authorized it.", $tags="processes")
+    ' aac P_TECH_015: company_domain=""
+  }
 }
 Boundary(b_System, "System") {
   System(SYS_CLOUD, "Cloud landing zone", "Cloud landing zone: the accounts, networks and guardrails the issuer's workloads are deployed into, provisioned from infrastructure-as-code with tagging, backup and logging in place.", $tags="systems")
   ' aac SYS_CLOUD: company_domain="Enterprise Platform"
 }
 
-Rel(P_TECH_008, SYS_CLOUD, "Primary")
-' aac rel: source="P_TECH_008"; target="SYS_CLOUD"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_TECH_009, SYS_CLOUD, "Supporting")
-' aac rel: source="P_TECH_009"; target="SYS_CLOUD"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_TECH_015, SYS_CLOUD, "Supporting")
-' aac rel: source="P_TECH_015"; target="SYS_CLOUD"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_TECH_016, SYS_CLOUD, "Supporting")
-' aac rel: source="P_TECH_016"; target="SYS_CLOUD"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_TECH_023, SYS_CLOUD, "Supporting")
-' aac rel: source="P_TECH_023"; target="SYS_CLOUD"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_TECH_008, CAP_TECH_02_01, "supports")
 ' aac rel: source="P_TECH_008"; target="CAP_TECH_02_01"; label="supports"; relation="process_supports_capability"
 Rel(P_TECH_009, CAP_TECH_02_02, "supports")

@@ -21,7 +21,7 @@ import io
 import re
 import zipfile
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, FrozenSet, List, NamedTuple, Optional, Sequence, Tuple
 from xml.sax.saxutils import escape
 
 from .compose import COMPOSE_KEY
@@ -118,33 +118,122 @@ def estate_offers(model) -> Dict[str, Dict[str, List[str]]]:
     return {"capabilities": {"company_domain": names}} if names else {}
 
 
+class Look(NamedTuple):
+    """How one sheet is set, beyond its header row: the columns that are
+    read-only, shaded so a reviewer does not type into what the reader
+    drops; the leading columns frozen with the header; the column whose
+    change of value alternates the rows' shade, so a framework's groups
+    read as groups; the rows that say nothing is placed, in gray; and, on
+    the contents page, the rows that link to a sheet."""
+    readonly: FrozenSet[str] = frozenset()
+    freeze: int = 0
+    band: int = -1
+    gaps: FrozenSet[int] = frozenset()
+    links: Optional[Dict[int, str]] = None
+    filter: bool = True
+    #: The widest a column is set, in characters: the contents page's
+    #: descriptions are read whole, a record's long text is cut.
+    widest: int = 60
+
+
+#: The cell styles `styles.xml` declares, by index: the header, a read-only
+#: column's header and cells, a banded row, a row saying nothing is placed,
+#: and a link.
+NORMAL, HEADER, HEADER_RO, READONLY, BAND, GAP, LINK, READONLY_BAND = range(8)
+STYLES = (
+    '<styleSheet xmlns="%s">'
+    '<fonts count="6"><font><sz val="11"/><name val="Calibri"/></font>'
+    '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>'
+    '<font><b/><sz val="11"/><color rgb="FF1E293B"/><name val="Calibri"/></font>'
+    '<font><sz val="11"/><color rgb="FF475569"/><name val="Calibri"/></font>'
+    '<font><i/><sz val="11"/><color rgb="FF94A3B8"/><name val="Calibri"/></font>'
+    '<font><u/><sz val="11"/><color rgb="FF1D4ED8"/><name val="Calibri"/></font></fonts>'
+    '<fills count="6"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'
+    '<fill><patternFill patternType="solid"><fgColor rgb="FF1E293B"/><bgColor indexed="64"/></patternFill></fill>'
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFCBD5E1"/><bgColor indexed="64"/></patternFill></fill>'
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFF1F5F9"/><bgColor indexed="64"/></patternFill></fill>'
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFF8FAFC"/><bgColor indexed="64"/></patternFill></fill></fills>'
+    '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>'
+    '<border><left/><right/><top/><bottom style="thin"><color rgb="FF94A3B8"/></bottom><diagonal/></border></borders>'
+    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+    '<cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+    '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>'
+    '<xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>'
+    '<xf numFmtId="0" fontId="3" fillId="4" borderId="0" xfId="0" applyFont="1" applyFill="1"/>'
+    '<xf numFmtId="0" fontId="0" fillId="5" borderId="0" xfId="0" applyFill="1"/>'
+    '<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
+    '<xf numFmtId="0" fontId="5" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
+    '<xf numFmtId="0" fontId="3" fillId="4" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs>'
+    '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>')
+
+
+def _filter_ref(rows: Sequence[Sequence[str]]) -> str:
+    width = max((len(r) for r in rows), default=0)
+    return "A1:%s%d" % (_column(max(width, 1) - 1), max(len(rows), 1))
+
+
 def _sheet_xml(rows: Sequence[Sequence[str]], strings: _Strings,
-               choices: Optional[Dict[int, List[str]]] = None) -> str:
+               choices: Optional[Dict[int, List[str]]] = None, look: Optional[Look] = None,
+               links: Optional[Dict[int, str]] = None) -> str:
+    look = look or Look()
+    header = list(rows[0]) if rows else []
+    readonly = {i for i, name in enumerate(header) if name in look.readonly}
     widths: List[int] = []
     for row in rows:
         for i, text in enumerate(row):
             while len(widths) <= i:
                 widths.append(0)
-            widths[i] = max(widths[i], min(60, max(len(line) for line in str(text).split("\n")) if text else 0))
+            widths[i] = max(widths[i], min(look.widest, max(len(line) for line in str(text).split("\n")) if text else 0))
     out = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
-           '<worksheet xmlns="%s" xmlns:r="%s">' % (NS, RNS),
-           '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" '
-           'state="frozen"/></sheetView></sheetViews>']
+           '<worksheet xmlns="%s" xmlns:r="%s">' % (NS, RNS)]
+    # The header always, and the leading columns a look names: a capability's
+    # id and name stay in view while its fields scroll past.
+    if look.freeze:
+        out.append('<sheetViews><sheetView workbookViewId="0"><pane xSplit="%d" ySplit="1" topLeftCell="%s2" '
+                   'activePane="bottomRight" state="frozen"/></sheetView></sheetViews>'
+                   % (look.freeze, _column(look.freeze)))
+    else:
+        out.append('<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" '
+                   'state="frozen"/></sheetView></sheetViews>')
     if widths:
         out.append("<cols>%s</cols>" % "".join(
             '<col min="%d" max="%d" width="%s" customWidth="1"/>' % (i + 1, i + 1, "%.1f" % (max(8, w) + 2))
             for i, w in enumerate(widths)))
     out.append("<sheetData>")
+    banded = False
+    last = None
     for r, row in enumerate(rows, 1):
+        if r > 1 and look.band >= 0:
+            key = row[look.band] if look.band < len(row) else ""
+            if last is not None and key != last:
+                banded = not banded
+            last = key
         cells = []
         for c, text in enumerate(row):
             text = str(text or "")
-            if not text:
+            if r == 1:
+                style = HEADER_RO if c in readonly else HEADER
+            elif c in readonly:
+                style = READONLY_BAND if banded else READONLY
+            elif r in look.gaps:
+                style = GAP
+            elif links and r in links and c == 0:
+                style = LINK
+            elif banded:
+                style = BAND
+            else:
+                style = NORMAL
+            if not text and style in (NORMAL, GAP, LINK):
                 continue
-            style = ' s="1"' if r == 1 else ""
-            cells.append('<c r="%s%d" t="s"%s><v>%d</v></c>' % (_column(c), r, style, strings(text)))
+            attr = ' s="%d"' % style if style else ""
+            if text:
+                cells.append('<c r="%s%d" t="s"%s><v>%d</v></c>' % (_column(c), r, attr, strings(text)))
+            else:
+                cells.append('<c r="%s%d"%s/>' % (_column(c), r, attr))
         out.append('<row r="%d">%s</row>' % (r, "".join(cells)))
     out.append("</sheetData>")
+    if look.filter and len(rows) > 1:
+        out.append('<autoFilter ref="%s"/>' % _filter_ref(rows))
     if choices:
         # A warning, not a stop, when a typed value is off the list: a
         # reviewer's "3 - Defined" still comes back, and validate says what
@@ -156,23 +245,44 @@ def _sheet_xml(rows: Sequence[Sequence[str]], strings: _Strings,
                        'sqref="%s2:%s1048576"><formula1>%s</formula1></dataValidation>'
                        % (letter, letter, escape('"%s"' % ",".join(choices[index]), {'"': "&quot;"})))
         out.append("</dataValidations>")
+    if links:
+        out.append("<hyperlinks>%s</hyperlinks>" % "".join(
+            '<hyperlink ref="A%d" location="%s" display="%s"/>'
+            % (r, escape("'%s'!A1" % target.replace("'", "''"), {'"': "&quot;"}), escape(target, {'"': "&quot;"}))
+            for r, target in sorted(links.items())))
     out.append("</worksheet>")
     return "".join(out)
 
 
-def workbook_bytes(sheets: Sequence[Sheet], offers: Optional[Dict[str, Dict[str, List[str]]]] = None) -> bytes:
+def workbook_bytes(sheets: Sequence[Sheet], offers: Optional[Dict[str, Dict[str, List[str]]]] = None,
+                   looks: Optional[Dict[str, Look]] = None) -> bytes:
     """A workbook of the sheets given, each a name and its rows of text;
-    `offers` is the lists a sheet's columns offer beyond the schema's."""
+    `offers` is the lists a sheet's columns offer beyond the schema's, and
+    `looks` how a sheet is set beyond its header (`Look`), by name."""
     strings = _Strings()
     names: List[str] = []
-    parts: List[Tuple[str, str]] = []
-    for n, (name, rows) in enumerate(sheets, 1):
+    for n, (name, _rows) in enumerate(sheets, 1):
         clean = sheet_name(name)
         while clean in names:
             clean = sheet_name(clean[:28] + " %d" % n)
         names.append(clean)
+    by_name = {name: names[n] for n, (name, _rows) in enumerate(sheets)}
+    parts: List[Tuple[str, str]] = []
+    filters: List[str] = []
+    for n, (name, rows) in enumerate(sheets, 1):
+        look = (looks or {}).get(name)
         offered = _choices(name, rows[0], (offers or {}).get(name)) if rows else {}
-        parts.append(("xl/worksheets/sheet%d.xml" % n, _sheet_xml(rows, strings, offered)))
+        links = {r: by_name[target] for r, target in ((look.links or {}).items() if look else ()) if target in by_name}
+        parts.append(("xl/worksheets/sheet%d.xml" % n, _sheet_xml(rows, strings, offered, look, links)))
+        if (look or Look()).filter and len(rows) > 1:
+            # The name Excel keeps a sheet's filter under; without it a
+            # filter opens but is lost on the first save in some versions.
+            ref = _filter_ref(rows)
+            first, last = ref.split(":")
+            filters.append('<definedName name="_xlnm._FilterDatabase" localSheetId="%d" hidden="1">%s</definedName>'
+                           % (n - 1, escape("'%s'!$%s$%s:$%s$%s" % (
+                               names[n - 1].replace("'", "''"), re.sub(r"\d", "", first), re.sub(r"\D", "", first),
+                               re.sub(r"\d", "", last), re.sub(r"\D", "", last)))))
     workbook = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
                 '<workbook xmlns="%s" xmlns:r="%s"><sheets>' % (NS, RNS)]
     rels = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
@@ -192,7 +302,10 @@ def workbook_bytes(sheets: Sequence[Sheet], offers: Optional[Dict[str, Dict[str,
         rels.append('<Relationship Id="rId%d" Type="%s/worksheet" Target="worksheets/sheet%d.xml"/>' % (n, RNS, n))
         types.append('<Override PartName="/xl/worksheets/sheet%d.xml" ContentType="application/vnd.openxmlformats-'
                      'officedocument.spreadsheetml.worksheet+xml"/>' % n)
-    workbook.append("</sheets></workbook>")
+    workbook.append("</sheets>")
+    if filters:
+        workbook.append("<definedNames>%s</definedNames>" % "".join(filters))
+    workbook.append("</workbook>")
     rels.append('<Relationship Id="rId%d" Type="%s/styles" Target="styles.xml"/>' % (len(names) + 1, RNS))
     rels.append('<Relationship Id="rId%d" Type="%s/sharedStrings" Target="sharedStrings.xml"/>' % (len(names) + 2, RNS))
     rels.append("</Relationships>")
@@ -204,15 +317,7 @@ def workbook_bytes(sheets: Sequence[Sheet], offers: Optional[Dict[str, Dict[str,
         space = ' xml:space="preserve"' if text != text.strip() else ""
         shared.append("<si><t%s>%s</t></si>" % (space, escape(text)))
     shared.append("</sst>")
-    styles = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-              '<styleSheet xmlns="%s"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font>'
-              '<font><b/><sz val="11"/><name val="Calibri"/></font></fonts>'
-              '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/>'
-              '</fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
-              '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-              '<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
-              '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>'
-              '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>' % NS)
+    styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' + STYLES % NS
     root_rels = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
                  '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
                  '<Relationship Id="rId1" Type="%s/officeDocument" Target="xl/workbook.xml"/></Relationships>' % RNS)
@@ -232,10 +337,25 @@ def workbook_bytes(sheets: Sequence[Sheet], offers: Optional[Dict[str, Dict[str,
     return buffer.getvalue()
 
 
-def estate_sheets(model: Model) -> List[Sheet]:
+def estate_sheets(model: Model, views=None) -> List[Sheet]:
     """The workbook's sheets: a contents page, the systems, every other
-    type that has records, and the relations."""
+    type that has records, the relations, and a sheet per framework."""
+    return estate_book(model, views)[0]
+
+
+def estate_workbook(model: Model, views=None) -> bytes:
+    """The estate as the workbook a person is sent: its sheets, the lists
+    its columns offer, and each sheet set to be read (`Look`)."""
+    sheets, looks = estate_book(model, views)
+    return workbook_bytes(sheets, estate_offers(model), looks)
+
+
+def estate_book(model: Model, views=None) -> Tuple[List[Sheet], Dict[str, Look]]:
+    """The workbook's sheets and how each is set."""
+    from .placements import DOMAIN_FROM, domain_cells, framework_sheets, lens_cells, lens_frameworks
+
     name = str(model.config.get("name") or "Architecture Model")
+    looks: Dict[str, Look] = {}
     typed: List[Sheet] = []
     kinds = _kinds(model.root)
     order = ["systems"] + [t for t in ENTITY_TYPES if t != "systems"]
@@ -264,6 +384,18 @@ def estate_sheets(model: Model) -> List[Sheet]:
             derived = assessment_cells(model)
             for offset, column in enumerate(DERIVED_COLUMNS, 3):
                 columns.insert(offset, column)
+            # The business domain each capability is in, its own or its
+            # parent's, with where an inherited one comes from beside it:
+            # written out its own only, 224 of the sample's 266 read blank
+            # (2026-11-30). And the levels of its places in the framework
+            # the map opens on, after the derived columns.
+            domains = domain_cells(model)
+            columns.insert(columns.index("company_domain") + 1, DOMAIN_FROM)
+            lens_columns, lens = lens_cells(model, lens_frameworks(model, views))
+            at = 3 + len(DERIVED_COLUMNS)
+            columns[at:at] = lens_columns
+            looks[type_name] = Look(frozenset([FRAMEWORKS_COLUMN, DOMAIN_FROM] + list(DERIVED_COLUMNS)
+                                              + lens_columns), freeze=2)
         rows: List[List[str]] = [list(columns)]
         for record in sorted(records, key=lambda r: str(r[entity_type.pk])):
             clean = _clean(record)
@@ -272,6 +404,10 @@ def estate_sheets(model: Model) -> List[Sheet]:
                 # nothing in a framework still has coverage and risk.
                 clean[FRAMEWORKS_COLUMN] = cells.get(str(record[entity_type.pk]), "")
                 clean.update(derived.get(str(record[entity_type.pk]), {}))
+                held, source = domains.get(str(record[entity_type.pk]), ("", ""))
+                clean["company_domain"] = held
+                clean[DOMAIN_FROM] = source
+                clean.update(lens.get(str(record[entity_type.pk]), {}))
             for column in SCALED_FIELDS:
                 if clean.get(column) not in (None, ""):
                     clean[column] = rating_text(clean[column])
@@ -279,6 +415,7 @@ def estate_sheets(model: Model) -> List[Sheet]:
                 clean["kind"] = kind_of(record, kinds) or ""
             rows.append([_flatten(clean.get(c)) for c in columns])
         typed.append((type_name, rows))
+        looks.setdefault(type_name, Look(freeze=2 if "name" in columns[:2] else 1))
     relation_rows: List[List[str]] = [["relation", "from", "to", "qualifier", "value"]]
     for relation, spec in RELATION_TYPES.items():
         for row in sorted(model.relation_rows(relation), key=lambda r: (str(r[spec.left_column]), str(r[spec.right_column]))):
@@ -290,7 +427,53 @@ def estate_sheets(model: Model) -> List[Sheet]:
         contents.append([type_name, ENTITY_TYPES[type_name].label, str(len(rows) - 1)])
     contents.append(["relations", "every row of every relation: the relation, its two ends, and the qualifier where it has one",
                      str(len(relation_rows) - 1)])
-    return [("Contents", contents)] + typed + [("relations", relation_rows)]
+    # Each framework in its own terms, read-only: what the auditor reads.
+    shaped = framework_sheets(model, views)
+    for sheet in shaped:
+        contents.append([sheet.name, "%s in its own levels and order: every %s, each capability placed in it, "
+                                     "the ones with nothing placed said so (read-only)"
+                         % (sheet.name, sheet.rows[0][sheet.frozen - 1].lower()), str(len(sheet.rows) - 1)])
+        # Banded on the level above the counted one, BIAN's business domain,
+        # so a group of service domains reads as a group.
+        looks[sheet.name] = Look(frozenset(), freeze=sheet.frozen, band=max(sheet.frozen - 2, 0),
+                                 gaps=frozenset(sheet.gaps))
+    # What every column of every sheet holds (terrane/dictionary.py).
+    columns_sheet = column_rows(([("Contents", contents)] + typed + [("relations", relation_rows)]
+                                 + [(sheet.name, sheet.rows) for sheet in shaped]), looks,
+                                {sheet.name: sheet.levels for sheet in shaped})
+    contents.append(["Columns", "what every column of every sheet holds, and which are read-only",
+                     str(len(columns_sheet) - 1)])
+    looks["Columns"] = Look(freeze=2, band=0, widest=110)
+    contents.append(["", "Gray columns are read-only: worked out from the model, and dropped when the workbook "
+                         "is read back.", ""])
+    looks["Contents"] = Look(freeze=0, filter=False, widest=130,
+                             links={r: row[0] for r, row in enumerate(contents, 1) if r > 2 and row[0]})
+    return ([("Contents", contents)] + typed + [("relations", relation_rows)]
+            + [(sheet.name, sheet.rows) for sheet in shaped] + [("Columns", columns_sheet)]), looks
+
+
+def column_rows(sheets: Sequence[Sheet], looks: Dict[str, Look], levels: Dict[str, int]) -> List[List[str]]:
+    """The Columns sheet: every column of every sheet given, with what it
+    holds, its values and whether it is read-only. A framework sheet's first
+    columns are its outline's levels; the relations sheet's are its own."""
+    from .dictionary import define, define_column
+
+    rows: List[List[str]] = [["Sheet", "Column", "What it holds", "Values", "Read-only"]]
+    for name, sheet_rows in sheets:
+        if not sheet_rows:
+            continue
+        look = looks.get(name) or Look()
+        for i, column in enumerate(sheet_rows[0]):
+            if name in levels:
+                entry = define("<level>" if i < levels[name] else column, "framework sheets")
+                readonly = True
+            else:
+                where = "workbook relations sheet" if name == "relations" else name
+                entry = define_column(column, where)
+                readonly = column in look.readonly
+            rows.append([name, column, entry.definition if entry else "", entry.values if entry else "",
+                         "Yes" if readonly else ""])
+    return rows
 
 
 #: What `compose` may say in a cell: the provider, the parts and a title.
@@ -570,5 +753,5 @@ def export_excel(model: Model, out_path: Path) -> Path:
     """Write the estate as one workbook at `out_path`."""
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_bytes(workbook_bytes(estate_sheets(model), estate_offers(model)))
+    out_path.write_bytes(estate_workbook(model))
     return out_path

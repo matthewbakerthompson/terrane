@@ -14,16 +14,16 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_CORP_02: company_domain=""
 }
 Boundary(b_Process, "Process") {
-  System(P_COMPLIANCE_009, "Assign and track required training", "Assign annual and role-based required training (BSA/AML, fair lending, UDAAP, privacy, information security) to each employee and contractor, track completions and role certifications, and escalate what is overdue to managers and then Compliance. Completion records are the evidence examiners and auditors sample, so a course nobody can show was taken counts as not taken.", $tags="processes")
-  ' aac P_COMPLIANCE_009: company_domain=""
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_COMPLIANCE_009, "Assign and track required training", "Assign annual and role-based required training (BSA/AML, fair lending, UDAAP, privacy, information security) to each employee and contractor, track completions and role certifications, and escalate what is overdue to managers and then Compliance. Completion records are the evidence examiners and auditors sample, so a course nobody can show was taken counts as not taken.", $tags="processes")
+    ' aac P_COMPLIANCE_009: company_domain=""
+  }
 }
 Boundary(b_System, "System") {
   System(SYS_LMS, "Learning management system", "Learning management system: assigns required and role-based courses by role, delivers and tracks them, and holds completion and certification records for audit and examination.", $tags="systems")
   ' aac SYS_LMS: company_domain="Enterprise Platform"
 }
 
-Rel(P_COMPLIANCE_009, SYS_LMS, "Primary")
-' aac rel: source="P_COMPLIANCE_009"; target="SYS_LMS"; label="Primary"; relation="process_uses_system"; role="Primary"
 Rel(P_COMPLIANCE_009, CAP_CORP_02, "supports")
 ' aac rel: source="P_COMPLIANCE_009"; target="CAP_CORP_02"; label="supports"; relation="process_supports_capability"
 

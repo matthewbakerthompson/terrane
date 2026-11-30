@@ -123,28 +123,31 @@ class TestTables(unittest.TestCase):
                         self.assertIsInstance(value, (str, int, float, bool, type(None)))
 
     def test_a_relation_row_carries_both_ends_by_name(self) -> None:
-        """The ids are the record; the names are what makes it readable."""
+        """The ids are the record; the names are what makes it readable,
+        each in a column named for the end it reads: `capability_name`
+        beside `capability_id`, never `_left` and `_right`, which the table
+        and its CSV showed as headers until 2026-11-30."""
         for name, spec in RELATION_TYPES.items():
             table = self.server.api_table({"relation": [name]}, None)
+            left, right = self.server._name_column(spec.left_column), self.server._name_column(spec.right_column)
+            names = [c["name"] for c in table["columns"]]
+            self.assertFalse([n for n in names if n.startswith("_")], name)
             for row in table["rows"]:
                 with self.subTest(relation=name):
-                    self.assertTrue(row["_left"])
-                    self.assertTrue(row["_right"])
+                    self.assertTrue(row[left])
+                    self.assertTrue(row[right])
                     located = self.model.find(str(row[spec.left_column]))
                     if located:
-                        self.assertEqual(
-                            row["_left"],
-                            located[1].get("name") or row[spec.left_column],
-                        )
+                        self.assertEqual(row[left], located[1].get("name") or row[spec.left_column])
 
     def test_the_file_column_points_at_something_that_exists(self) -> None:
         root = seeded_root()
         for type_name in ENTITY_TYPES:
             for row in self.server.api_table({"type": [type_name]}, None)["rows"]:
-                if not row["_file"]:
+                if not row["source_file"]:
                     continue
-                with self.subTest(file=row["_file"]):
-                    self.assertTrue((root / row["_file"]).exists(), row["_file"])
+                with self.subTest(file=row["source_file"]):
+                    self.assertTrue((root / row["source_file"]).exists(), row["source_file"])
 
     def test_the_primary_key_is_the_first_column(self) -> None:
         for type_name, entity_type in ENTITY_TYPES.items():

@@ -8,7 +8,6 @@ title Client Program Management — Frameworks, Controls, Systems
 AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
 AddElementTag("controls", $bgColor="#fca5a5", $borderColor="#b91c1c", $fontColor="#0f172a", $legendText="control")
 AddElementTag("frameworks", $bgColor="#d9f99d", $borderColor="#4d7c0f", $fontColor="#0f172a", $legendText="framework")
-AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColor="#0f172a", $legendText="process")
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
@@ -41,24 +40,6 @@ Boundary(b_Framework, "Framework") {
   System(FW_ITIL, "ITIL 4", "Service management practice: incident, change, problem, service level. The frame technology operations is actually run and audited against, and the vocabulary a service management tool already speaks.", $tags="frameworks")
   ' aac FW_ITIL: company_domain=""
 }
-Boundary(b_Process, "Process") {
-  System(P_TPS_006, "Bill client servicing fees", "Calculate and invoice servicing fees per the contract and recognize the revenue. Fee billing calculates from contracted schedules against actual volumes; invoices carry the detail clients audit, and revenue recognition follows the contract.", $tags="processes")
-  ' aac P_TPS_006: company_domain=""
-  System(P_TPS_001, "Configure client program", "Configure platform, product, treatment, and reporting for a new client program. Program configuration translates the client contract into platform, product, treatment, and reporting settings; every setting traces to a contract clause or a documented default.", $tags="processes")
-  ' aac P_TPS_001: company_domain=""
-  System(P_TPS_002, "Convert client portfolio", "Migrate a client portfolio onto the servicing platform with reconciled balances and no cardholder disruption.", $tags="processes")
-  ' aac P_TPS_002: company_domain=""
-  System(P_TPS_003, "Deconvert client portfolio", "Migrate a client portfolio off the servicing platform and hand over records. Deconversion hands a portfolio off with data, documents, and cutover timing per contract; the obligation to do it well survives the relationship ending.", $tags="processes")
-  ' aac P_TPS_003: company_domain=""
-  System(P_TPS_005, "Exchange client data feed", "Send and receive contracted data feeds with the client on schedule. Data feeds run both directions on contracted schedules with schema and quality checks at the boundary; feed failures page, because clients reconcile against them.", $tags="processes")
-  ' aac P_TPS_005: company_domain=""
-  System(P_TPS_008, "Intake and deliver client-directed change", "Receive, price, approve, and deliver a change requested by a servicing client. Client-directed changes are priced, approved, and delivered under the contract's change provisions; scope discipline here is what keeps serviced portfolios profitable.", $tags="processes")
-  ' aac P_TPS_008: company_domain=""
-  System(P_TPS_004, "Produce contracted client reporting", "Produce and deliver reporting to the schedule and specification in the client contract. Contracted reporting ships to specification and schedule; late or wrong reporting is an SLA breach with credits, so production is monitored like any critical batch.", $tags="processes")
-  ' aac P_TPS_004: company_domain=""
-  System(P_TPS_007, "Support client audit or examination", "Assemble evidence and respond to client and client-regulator oversight requests. Client audits and client-regulator exams get coordinated evidence with the same discipline as the bank's own exams; commitments made in responses are tracked.", $tags="processes")
-  ' aac P_TPS_007: company_domain=""
-}
 Boundary(b_System, "System") {
   System(SYS_CORE_LEDGER, "Core Card Ledger", "The mainframe card ledger holding balances, limits, postings and interest. Everything else in the estate is downstream of this.", $tags="systems")
   ' aac SYS_CORE_LEDGER: company_domain="Card Issuing"; hosting="On-prem"
@@ -78,36 +59,20 @@ Rel(CAP_TPS_03, CAP_TPS, "part of")
 Rel(CAP_TPS_04, CAP_TPS, "part of")
 Rel(CAP_TPS_05, CAP_TPS, "part of")
 Rel(CAP_TPS_06, CAP_TPS, "part of")
-Rel(CAP_TPS, FW_BIAN, "Informed by")
-' aac rel: source="CAP_TPS"; target="FW_BIAN"; label="Informed by"; relation="capability_aligns_to_framework"; alignment="Informed by"
-Rel(CAP_TPS_01, FW_BIAN, "Reference Data > Product Management > Product Deployment")
-' aac rel: source="CAP_TPS_01"; target="FW_BIAN"; label="Reference Data > Product Management > Product Deployment"; relation="capability_references_framework"; ref="Reference Data > Product Management > Product Deployment"
-Rel(CAP_TPS_02, FW_BIAN, "Reference Data > Product Management > Product Deployment")
-' aac rel: source="CAP_TPS_02"; target="FW_BIAN"; label="Reference Data > Product Management > Product Deployment"; relation="capability_references_framework"; ref="Reference Data > Product Management > Product Deployment"
+Rel(CAP_TPS, FW_BIAN, "stance: Informed by")
+' aac rel: source="CAP_TPS"; target="FW_BIAN"; label="stance: Informed by"; relation="capability_aligns_to_framework"; alignment="Informed by"
+Rel(CAP_TPS_01, FW_BIAN, "Product Deployment")
+' aac rel: source="CAP_TPS_01"; target="FW_BIAN"; label="Product Deployment"; relation="capability_references_framework"; ref="Reference Data > Product Management > Product Deployment"
+Rel(CAP_TPS_02, FW_BIAN, "Product Deployment")
+' aac rel: source="CAP_TPS_02"; target="FW_BIAN"; label="Product Deployment"; relation="capability_references_framework"; ref="Reference Data > Product Management > Product Deployment"
 Rel(CAP_TPS_03, FW_DMBOK, "Data Integration and Interoperability")
 ' aac rel: source="CAP_TPS_03"; target="FW_DMBOK"; label="Data Integration and Interoperability"; relation="capability_references_framework"; ref="Data Integration and Interoperability"
-Rel(CAP_TPS_04, FW_BIAN, "Operations and Execution > Account Management > Accounts Receivable")
-' aac rel: source="CAP_TPS_04"; target="FW_BIAN"; label="Operations and Execution > Account Management > Accounts Receivable"; relation="capability_references_framework"; ref="Operations and Execution > Account Management > Accounts Receivable"
-Rel(CAP_TPS_05, FW_BIAN, "Risk and Compliance > Regulations and Compliance > Regulatory Compliance")
-' aac rel: source="CAP_TPS_05"; target="FW_BIAN"; label="Risk and Compliance > Regulations and Compliance > Regulatory Compliance"; relation="capability_references_framework"; ref="Risk and Compliance > Regulations and Compliance > Regulatory Compliance"
-Rel(CAP_TPS_06, FW_ITIL, "Service management > Change Enablement")
-' aac rel: source="CAP_TPS_06"; target="FW_ITIL"; label="Service management > Change Enablement"; relation="capability_references_framework"; ref="Service management > Change Enablement"
-Rel(P_TPS_001, CAP_TPS_01, "supported by")
-' aac rel: source="P_TPS_001"; target="CAP_TPS_01"; label="supported by"; relation="process_supports_capability"
-Rel(P_TPS_002, CAP_TPS_02, "supported by")
-' aac rel: source="P_TPS_002"; target="CAP_TPS_02"; label="supported by"; relation="process_supports_capability"
-Rel(P_TPS_003, CAP_TPS_02, "supported by")
-' aac rel: source="P_TPS_003"; target="CAP_TPS_02"; label="supported by"; relation="process_supports_capability"
-Rel(P_TPS_004, CAP_TPS_03, "supported by")
-' aac rel: source="P_TPS_004"; target="CAP_TPS_03"; label="supported by"; relation="process_supports_capability"
-Rel(P_TPS_005, CAP_TPS_03, "supported by")
-' aac rel: source="P_TPS_005"; target="CAP_TPS_03"; label="supported by"; relation="process_supports_capability"
-Rel(P_TPS_006, CAP_TPS_04, "supported by")
-' aac rel: source="P_TPS_006"; target="CAP_TPS_04"; label="supported by"; relation="process_supports_capability"
-Rel(P_TPS_007, CAP_TPS_05, "supported by")
-' aac rel: source="P_TPS_007"; target="CAP_TPS_05"; label="supported by"; relation="process_supports_capability"
-Rel(P_TPS_008, CAP_TPS_06, "supported by")
-' aac rel: source="P_TPS_008"; target="CAP_TPS_06"; label="supported by"; relation="process_supports_capability"
+Rel(CAP_TPS_04, FW_BIAN, "Accounts Receivable")
+' aac rel: source="CAP_TPS_04"; target="FW_BIAN"; label="Accounts Receivable"; relation="capability_references_framework"; ref="Operations and Execution > Account Management > Accounts Receivable"
+Rel(CAP_TPS_05, FW_BIAN, "Regulatory Compliance")
+' aac rel: source="CAP_TPS_05"; target="FW_BIAN"; label="Regulatory Compliance"; relation="capability_references_framework"; ref="Risk and Compliance > Regulations and Compliance > Regulatory Compliance"
+Rel(CAP_TPS_06, FW_ITIL, "Change Enablement")
+' aac rel: source="CAP_TPS_06"; target="FW_ITIL"; label="Change Enablement"; relation="capability_references_framework"; ref="Service management > Change Enablement"
 Rel(CAP_TPS, CTL_CLIENT_SLA, "governed by")
 ' aac rel: source="CAP_TPS"; target="CTL_CLIENT_SLA"; label="governed by"; relation="capability_governed_by_control"; basis="Descendant"
 Rel(CAP_TPS, CTL_CONV_VERIFY, "governed by")

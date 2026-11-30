@@ -559,6 +559,15 @@ def render_drawio(pages: Sequence[Tuple[str, str, Scene]], kinds: Optional[Dict[
     return "\n".join(out) + "\n"
 
 
+def _said(d: dict) -> str:
+    """A band's or card's name, and the line the sheet draws under it
+    (`cover`): a grid cell's advice, why a listed band is empty. The page
+    drew the name alone, so the grid lost its advice here (the second
+    review, 2026-11-30)."""
+    name, cover = str(d.get("label") or ""), str(d.get("cover") or "")
+    return "%s · %s" % (name, cover) if cover else name
+
+
 def tile_scene(payload: dict, lay) -> Scene:
     """A map with nothing connected as a scene: the bands and cards the
     tile layout stacks as boundaries, the tiles as boxes where it put
@@ -569,12 +578,12 @@ def tile_scene(payload: dict, lay) -> Scene:
         d = band.data
         boundaries.append(SceneBoundary(band.id, (band.x, band.y, band.x + band.w, band.y + band.h),
                                         d.get("bfill") or "#f3f5fb", d.get("bstroke") or "#8f9bb5", 1.0, "solid",
-                                        [str(d.get("label") or "")], d.get("bink") or "#3b4a6b", 1, d.get("parent")))
+                                        [_said(d)], d.get("bink") or "#3b4a6b", 1, d.get("parent")))
     for card in lay.all_cards():
         d = card.data
         boundaries.append(SceneBoundary(card.id, (card.x, card.y, card.x + card.w, card.y + card.h),
                                         d.get("bfill") or "#ffffff", d.get("bstroke") or "#cdd5e1", 1.0, "solid",
-                                        [str(d.get("label") or "")], d.get("bink") or "#3b4a6b", 2, d.get("parent")))
+                                        [_said(d)], d.get("bink") or "#3b4a6b", 2, d.get("parent")))
     nodes: List[SceneNode] = []
     for tile in lay.all_tiles():
         d = tile.data

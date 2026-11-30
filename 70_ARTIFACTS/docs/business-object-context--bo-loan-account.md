@@ -75,7 +75,7 @@ flowchart LR
 
   classDef s_business_objects__restricted fill:#8cd8bb,stroke:#059669,color:#0f172a,stroke-width:2.6px;
   classDef s_capabilities__default fill:#ddd6fe,stroke:#6d28d9,color:#0f172a,stroke-width:1.1px;
-  classDef s_data_assets__confidential fill:#8addba,stroke:#047857,color:#0f172a,stroke-width:1.9px;
+  classDef s_data_assets__confidential fill:#95e5c2,stroke:#047857,color:#0f172a,stroke-width:1.9px;
   classDef s_data_assets__restricted fill:#70c9a7,stroke:#047857,color:#0f172a,stroke-width:2.6px;
   classDef s_systems__default fill:#c7d6ff,stroke:#4338ca,color:#0f172a,stroke-width:1.1px;
   class BO_ACCOUNT,BO_LOAN_ACCOUNT s_business_objects__restricted;

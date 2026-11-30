@@ -6,10 +6,11 @@ kind: map
 up: capability-map
 description: >
   The capability map colored by whether the processes that support each
-  capability name a system: Full when every one does, Partial when some do,
-  Manual when the only one is SYS-MANUAL (an estate without it cannot show
-  manual work), None when none does, gray Unmodeled when no process supports
-  it. Full says a system is present, not that it serves well.
+  capability and the capabilities beneath it name a system they use: Full
+  when every one does, Partial when some do, Manual when the only system
+  named is the one that stands for work done by hand, None when none names a
+  system, and Unmodeled when no process supports it. Full says a system is
+  present, not that it serves well.
 layout: TB
 node_label: name
 renderers: [mermaid]

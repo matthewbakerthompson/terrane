@@ -175,8 +175,12 @@ company_domains:
   - Fulfillment
 ```
 
-With the list, Capability Map by Business Domain reads in that order, the
-form and the workbook offer the names rather than take one typed, and two
+With the list, Capability Map by Business Domain reads in that order, and
+the capability map and its heat maps put their domains in that order too,
+by the business domain each one carries and then by name, so related domains
+sit together; the order is the only change, the map drawing no business-domain
+headings as Capability Map by Business Domain does, and without the list the
+domains go by name. The form and the workbook offer the names rather than take one typed, and two
 warnings say what a remap left behind: `company_domain.unknown`, a
 capability naming a domain the list lacks, and
 `capability.no_company_domain`, a level-1 capability in none, by its own
@@ -215,11 +219,17 @@ and `capability.maturity_no_basis` (AAC-02).
 
 **The other axes are facts the model already holds**, worked out each time a
 view or workbook asks (AAC-04): system coverage through the processes that
-support a capability (BA-05 section 2.1; Full says a system is present, not
+support a capability (BA-05 section 2.1; a process whose only system is
+SYS-MANUAL is done by hand and reads Manual; Full says a system is present, not
 that it serves well, which is fit and is assessed), process risk, duplication
 (how many systems realize it; BA-05 section 5.2 warns that two systems serving
 different clients under contract are a boundary, not a duplicate) and
-investment (open work packages changing a system that realizes it). On the
+investment (open work packages building or changing a system that realizes
+it). Each counts upward: a capability reads what it and the capabilities
+beneath it hold, and a domain at the top of the map is drawn as a heading, not
+a tile, so a system's link to a whole domain, with nothing beneath it in that
+domain, counts on none of these maps; `capability.realized_at_domain` (AAC-02)
+says so, and asks for the capabilities it realizes instead. On the
 card issuer coverage reads Full on every level-1 capability, because every
 process the business repository imports names the system that performs it;
 the view says so rather than claiming the business is covered.
@@ -230,12 +240,34 @@ Sustain for what it must do well, Buy or outsource and Rationalize for what
 must simply work, low maturity being 0 to 2 and high 3 to 5. Importance's two
 values from other methods read as the nearer row, Advantage as
 Differentiating and Parity as Essential. A capability is Not rated until both
-axes are.
+axes are. The view draws it as a grid, importance as the rows and maturity's
+low and high as the cells, every cell drawn and saying its guidance when
+nothing sits in it; a capability whose maturity is not yet rated sits below
+the cells of its row.
 
 The workbook `terrane export excel` writes and the one `terrane pack --excel`
 sends carry the rating and its basis as columns to fill, the rating offered as
 a list of the six levels, and the worked-out axes beside each capability's
 frameworks, read-only and dropped when the workbook comes back.
+
+The estate workbook and the Model page's table also say what the map says of
+each capability. `company_domain` is the business domain it is in, its own or
+its parent's, with `company_domain_from` beside it naming the capability an
+inherited one comes from; read back, a cell that says what the capability
+already inherits is no change, so a domain remapped in Excel carries its
+capabilities instead of pinning them. For the framework the capability map
+opens on, the levels of each capability's places down to the level the
+framework is counted at are columns: `bian.business_area`,
+`bian.business_domain`, `bian.service_domain`, one per placement in the same
+order in each, said once where all share a level. And each framework with an
+outline and something placed in it has a sheet of its own in its own levels
+and order (`BIAN 14`, `CRI 2.0`, `ITIL 4` and the rest): every service
+domain, category or practice once per capability placed in it with the
+capability's map domain and business domain, and once alone, in gray, when
+nothing is, so the gaps show (`50_ENGINE/terrane/placements.py`). Written out
+its own values only, the workbook had shown 224 of the sample's 266
+capabilities with no business domain, and BIAN as one cell with nothing
+above the service domain.
 
 ## The views
 
@@ -246,13 +278,13 @@ frameworks, read-only and dropped when the workbook comes back.
 | `frameworks` | Every framework against every domain: how firmly each domain follows it, and how many of its capabilities are placed in it |
 | `value-streams` | The nine streams and their stages, in order, each with its exit criterion |
 | `value-stream-capabilities` | One stream, its stages, and what each stage depends on |
-| `capability-realization` | Which systems realize which capabilities — drawn from the systems outward, so only realized capabilities appear |
+| `capability-realization` | Which systems realize which capabilities, every system but a retired one — drawn from the systems outward, so only realized capabilities appear; one no system realizes reads None on Capability Duplication |
 | `capability-maturity` | The map colored by maturity, gray while unrated |
 | `capability-coverage` | The map colored by system coverage |
 | `capability-risk` | The map colored by the highest risk of each capability's processes |
 | `capability-duplication` | The map colored by how many systems realize each capability |
 | `capability-investment` | The map colored by the open work packages reaching each capability |
-| `capability-assessment` | Each capability in its band of the importance-against-maturity grid |
+| `capability-assessment` | Each capability in its cell of the importance-against-maturity grid, all six cells drawn, the empty ones saying their guidance; the unrated below the cells of their row |
 
 A capability map has no arrows on it. The nesting is the structure, and
 dependencies between capabilities belong in a process model rather than on

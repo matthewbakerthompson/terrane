@@ -68,11 +68,23 @@ def boundaries(graph) -> Dict[Tuple[str, ...], Boundary]:
             if value in (None, "") or not isinstance(value, (str, int, float, bool)):
                 continue
             seen.setdefault(path, {})[repr(value)] = value
-    return {
+    found = {
         path: Boundary(kinds[path][0], next(iter(values.values())))
         for path, values in seen.items()
         if len(values) == 1
     }
+    # A lane drawn empty (`style.empty_lanes`) takes a drop too: the
+    # business domain nothing sits in yet is where a capability may go.
+    outer = fields[0] if fields else ""
+    drawn_types = {n.entity_type for n in graph.nodes}
+    # Only a field the drawn things hold: the grid's bands are a worked-out
+    # value no drop can set, and offered one, the chooser could only refuse.
+    holds = bool(drawn_types) and all(
+        outer in {f.name for f in ENTITY_TYPES[t].fields} for t in drawn_types if t in ENTITY_TYPES)
+    for path in (getattr(graph, "covers", None) or {}):
+        if len(path) == 1 and path not in found and settable(outer) and holds:
+            found[path] = Boundary(outer, path[0])
+    return found
 
 
 class Change(NamedTuple):

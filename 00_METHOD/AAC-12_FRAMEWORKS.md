@@ -152,8 +152,8 @@ counted as placed nowhere rather than called wrong.
 
 ## How much of a framework the map reaches
 
-The grid's count says how much of the map a framework reaches; its last row
-says how much of the framework the map reaches. Each outline names the level
+The grid's count says how much of the map a framework reaches; its bottom
+row, Framework covered, says how much of the framework the map reaches. Each outline names the level
 a capability answers to, its `counted` level: BIAN's service domain, CRI's
 category, ITIL's practice. A node there is covered when something is placed
 at it or below it. On the card issuer's map, November 2026:
@@ -162,9 +162,9 @@ at it or below it. On the card issuer's map, November 2026:
 |---|---|
 | BIAN | 76 of 341 service domains |
 | CRI Profile | 17 of 26 categories |
-| ITIL 4 | 20 of 34 practices |
+| ITIL 4 | 21 of 34 practices |
 | APQC PCF | 6 of 13 categories |
-| DAMA-DMBOK | 10 of 11 knowledge areas |
+| DAMA-DMBOK | 11 of 11 knowledge areas |
 | COBIT 2019 | 0 of 40 objectives |
 
 Every placement counts, not one per capability: a capability placed in two
@@ -177,10 +177,10 @@ placed in it.
 
 | View | What it answers |
 |---|---|
-| `capability-map` | The whole map on one page: the 169 level-1 capabilities in their 29 domains. It opens on BIAN: the 112 placed in it say their service domains under their names, and the 57 that are not are faded. Choose another framework above it and the tiles say where they sit in that one |
+| `capability-map` | The whole map on one page: the 169 level-1 capabilities in their 29 domains. It opens on BIAN: the 112 placed in it say their service domains under their names, and the 57 that are not keep their shade with no line. Choose another framework above it and the tiles say where they sit in that one |
 | `frameworks` | Every framework against every domain, in one grid: a ring for how firmly the domain follows it, a number for how many of its capabilities are placed in it, and under each framework with an outline how much of it the map reaches |
 | `framework-landscape` | One framework's own shape, with the capabilities placed in it and its gaps. Drawn for every framework something is placed in, an organization's own included |
-| `capability-alignment` | One domain: what it follows, where its capabilities are placed, and the controls, processes and systems around it |
+| `capability-alignment` | One domain: what it follows, where its capabilities are placed, and the controls and systems around it |
 
 The first three replace nine: a landscape per framework, five of them; a
 domains map beside the top-level map; and three views that each showed part

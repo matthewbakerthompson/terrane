@@ -33,7 +33,7 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_PAY_08: company_domain=""
   System(CAP_PAY_03, "Cardholder Payment Management", "Accept and apply cardholder payments across all channels.", $tags="capabilities")
   ' aac CAP_PAY_03: company_domain=""
-  System(CAP_COLL_04, "Charge-off Processing", "Execute charge-off on policy timing with the correct accounting effect.", $tags="capabilities")
+  System(CAP_COLL_04, "Charge-Off Processing", "Execute charge-off on policy timing with the correct accounting effect.", $tags="capabilities")
   ' aac CAP_COLL_04: company_domain=""
   System(CAP_TPS_01, "Client Program Setup", "Configure platform, product, and treatment for a client program.", $tags="capabilities")
   ' aac CAP_TPS_01: company_domain=""
@@ -49,8 +49,6 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_CRED_03_01: company_domain=""
   System(CAP_CRED_03, "Credit Line Management", "Set initial lines and manage increases, decreases, and reallocation.", $tags="capabilities")
   ' aac CAP_CRED_03: company_domain=""
-  System(CAP_SERV, "Customer Management", "The ability to know the customer and serve them in every channel: contact, self-service, correspondence, complaints and retention.", $tags="capabilities")
-  ' aac CAP_SERV: company_domain="Servicing"
   System(CAP_DATA_02, "Data Integration", "Acquire and integrate internal and third-party data.", $tags="capabilities")
   ' aac CAP_DATA_02: company_domain=""
   System(CAP_COLL_01, "Delinquency Treatment Strategy", "Decide which accounts are contacted, how, and when.", $tags="capabilities")
@@ -69,6 +67,8 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_PAY_03_02: company_domain=""
   System(CAP_CRED_07, "Periodic Account Review", "Perform periodic account-level risk review and reissue decisions.", $tags="capabilities")
   ' aac CAP_CRED_07: company_domain=""
+  System(CAP_TPS_02, "Portfolio Conversion", "Convert client portfolios onto and off the servicing platform.", $tags="capabilities")
+  ' aac CAP_TPS_02: company_domain=""
   System(CAP_PROD_01, "Product Design", "Define product features, eligibility, and operating parameters.", $tags="capabilities")
   ' aac CAP_PROD_01: company_domain=""
   System(CAP_PROD_05, "Product Lifecycle Management", "Launch, amend, sunset, and migrate products through their lifecycle.", $tags="capabilities")
@@ -93,8 +93,6 @@ Boundary(b_System, "System") {
   ' aac SYS_CORE_LEDGER: company_domain="Card Issuing"; hosting="On-prem"
 }
 
-Rel(SYS_CORE_LEDGER, CAP_SERV, "realizes")
-' aac rel: source="SYS_CORE_LEDGER"; target="CAP_SERV"; label="realizes"; relation="system_realizes_capability"
 Rel(SYS_CORE_LEDGER, CAP_ORIG_06, "realizes")
 ' aac rel: source="SYS_CORE_LEDGER"; target="CAP_ORIG_06"; label="realizes"; relation="system_realizes_capability"
 Rel(SYS_CORE_LEDGER, CAP_BILL_01, "realizes")
@@ -171,6 +169,8 @@ Rel(SYS_CORE_LEDGER, CAP_SERV_11, "realizes")
 ' aac rel: source="SYS_CORE_LEDGER"; target="CAP_SERV_11"; label="realizes"; relation="system_realizes_capability"
 Rel(SYS_CORE_LEDGER, CAP_TPS_01, "realizes")
 ' aac rel: source="SYS_CORE_LEDGER"; target="CAP_TPS_01"; label="realizes"; relation="system_realizes_capability"
+Rel(SYS_CORE_LEDGER, CAP_TPS_02, "realizes")
+' aac rel: source="SYS_CORE_LEDGER"; target="CAP_TPS_02"; label="realizes"; relation="system_realizes_capability"
 
 SHOW_LEGEND()
 @enduml

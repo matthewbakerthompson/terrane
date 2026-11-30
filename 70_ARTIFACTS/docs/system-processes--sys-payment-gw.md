@@ -1,6 +1,6 @@
 # Payment capture gateway — Processes and Capabilities
 
-One system, every process that uses it and in what role, and the capabilities those processes support. This shows the business impact of changing the system. A long list against a low criticality rating is worth a second look.
+One system, every process that uses it grouped by its role, Primary or Supporting, and the capabilities those processes support: what changing the system would touch.
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}} }%%
@@ -27,18 +27,24 @@ flowchart LR
 
   subgraph grp_Process["Process"]
     direction LR
-    P_SERVICING_011[\"Administer secured card<br/>deposit lifecycle"/]
-    P_PAYMENTS_010[\"Allocate payment across<br/>balances"/]
-    P_LENDING_009[\"Bill installment loan and<br/>post payments"/]
-    P_CARD_PMT_001[\"Capture and apply<br/>cardholder payment"/]
-    P_PAYMENTS_008[\"Enroll and run automatic<br/>payments"/]
-    P_DEPOSITS_002[\"Open and fund direct<br/>deposit account"/]
-    P_DEPOSITS_007[\"Process CD maturity,<br/>renewal, and early<br/>withdrawal"/]
-    P_PAYMENTS_009[\"Process lockbox and check<br/>payments"/]
-    P_PAYMENTS_003[\"Process returned payment<br/>and assess NSF"/]
-    P_LENDING_008[\"Quote payoff and release<br/>title"/]
-    P_SERVICING_016[\"Refund credit balance and<br/>report unclaimed property"/]
-    P_LENDING_017[\"Service point-of-sale<br/>installment loan"/]
+    subgraph grp_Process__Primary["Primary"]
+      direction LR
+      P_CARD_PMT_001[\"Capture and apply<br/>cardholder payment"/]
+      P_PAYMENTS_008[\"Enroll and run automatic<br/>payments"/]
+      P_PAYMENTS_009[\"Process lockbox and check<br/>payments"/]
+      P_PAYMENTS_003[\"Process returned payment<br/>and assess NSF"/]
+    end
+    subgraph grp_Process__Supporting["Supporting"]
+      direction LR
+      P_SERVICING_011[\"Administer secured card<br/>deposit lifecycle"/]
+      P_PAYMENTS_010[\"Allocate payment across<br/>balances"/]
+      P_LENDING_009[\"Bill installment loan and<br/>post payments"/]
+      P_DEPOSITS_002[\"Open and fund direct<br/>deposit account"/]
+      P_DEPOSITS_007[\"Process CD maturity,<br/>renewal, and early<br/>withdrawal"/]
+      P_LENDING_008[\"Quote payoff and release<br/>title"/]
+      P_SERVICING_016[\"Refund credit balance and<br/>report unclaimed property"/]
+      P_LENDING_017[\"Service point-of-sale<br/>installment loan"/]
+    end
   end
 
   subgraph grp_System["System"]
@@ -46,18 +52,6 @@ flowchart LR
     SYS_PAYMENT_GW["Payment capture gateway"]
   end
 
-  P_CARD_PMT_001 -->|"Primary"| SYS_PAYMENT_GW
-  P_PAYMENTS_003 -->|"Primary"| SYS_PAYMENT_GW
-  P_SERVICING_011 -->|"Supporting"| SYS_PAYMENT_GW
-  P_LENDING_008 -->|"Supporting"| SYS_PAYMENT_GW
-  P_LENDING_009 -->|"Supporting"| SYS_PAYMENT_GW
-  P_LENDING_017 -->|"Supporting"| SYS_PAYMENT_GW
-  P_DEPOSITS_002 -->|"Supporting"| SYS_PAYMENT_GW
-  P_DEPOSITS_007 -->|"Supporting"| SYS_PAYMENT_GW
-  P_SERVICING_016 -->|"Supporting"| SYS_PAYMENT_GW
-  P_PAYMENTS_008 -->|"Primary"| SYS_PAYMENT_GW
-  P_PAYMENTS_009 -->|"Primary"| SYS_PAYMENT_GW
-  P_PAYMENTS_010 -->|"Supporting"| SYS_PAYMENT_GW
   P_CARD_PMT_001 -->|"supports"| CAP_PAY_03
   P_PAYMENTS_003 -->|"supports"| CAP_PAY_04
   P_SERVICING_011 -->|"supports"| CAP_SERV_02
@@ -84,8 +78,10 @@ flowchart LR
   class CAP_BILL_06,CAP_DEP_02,CAP_DEP_04,CAP_DEP_04_02,CAP_LEND_04,CAP_LEND_04_02,CAP_LEND_05,CAP_PAY_03,CAP_PAY_03_01,CAP_PAY_03_02,CAP_PAY_04,CAP_SERV_02,CAP_SERV_02_03 s_capabilities__capabilities;
   class P_CARD_PMT_001,P_DEPOSITS_002,P_DEPOSITS_007,P_LENDING_008,P_LENDING_009,P_LENDING_017,P_PAYMENTS_003,P_PAYMENTS_008,P_PAYMENTS_009,P_PAYMENTS_010,P_SERVICING_011,P_SERVICING_016 s_processes__processes;
   class SYS_PAYMENT_GW s_systems__systems;
-  classDef boundary1 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
-  class grp_Capability,grp_Process,grp_System boundary1;
+  classDef boundary1 fill:#e7ebf6,stroke:#8f9bb5,color:#3b4a6b;
+  class grp_Process__Primary,grp_Process__Supporting boundary1;
+  classDef boundary2 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
+  class grp_Capability,grp_Process,grp_System boundary2;
 ```
 
 The same view as the app draws it, written beside the Mermaid by `terrane render`:
@@ -100,4 +96,4 @@ The same view as the app draws it, written beside the Mermaid by `terrane render
 | `#0369a1` | processes |
 | `#4338ca` | systems |
 
-26 entities, 31 relationships. Generated from the model; edit the model, not this file.
+26 entities, 19 relationships. Generated from the model; edit the model, not this file.

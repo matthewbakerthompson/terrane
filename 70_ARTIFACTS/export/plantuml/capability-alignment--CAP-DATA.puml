@@ -8,7 +8,6 @@ title Data Management — Frameworks, Controls, Systems
 AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
 AddElementTag("controls", $bgColor="#fca5a5", $borderColor="#b91c1c", $fontColor="#0f172a", $legendText="control")
 AddElementTag("frameworks", $bgColor="#d9f99d", $borderColor="#4d7c0f", $fontColor="#0f172a", $legendText="framework")
-AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColor="#0f172a", $legendText="process")
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
@@ -55,38 +54,6 @@ Boundary(b_Framework, "Framework") {
   System(FW_DMBOK, "DAMA-DMBOK", "The data management body of knowledge: governance, quality, architecture, metadata, master data, security. The only one of these with a defensible account of what a data function is responsible for.", $tags="frameworks")
   ' aac FW_DMBOK: company_domain=""
 }
-Boundary(b_Process, "Process") {
-  System(P_DATAENG_003, "Build and certify management reports and dashboards", "Take reporting requests from the business, build reports and dashboards on certified data sets in the enterprise data platform, and reconcile each one to its source before release. Every certified report has an owner and a refresh schedule, so a number quoted in a business review traces back to one governed definition.", $tags="processes")
-  ' aac P_DATAENG_003: company_domain=""
-  System(P_TPS_002, "Convert client portfolio", "Migrate a client portfolio onto the servicing platform with reconciled balances and no cardholder disruption.", $tags="processes")
-  ' aac P_TPS_002: company_domain=""
-  System(P_APPDEV_009, "Decommission an application", "Retire an application: migrate or archive its data to the retention schedule, remove interfaces and access, and update the inventory.", $tags="processes")
-  ' aac P_APPDEV_009: company_domain=""
-  System(P_DATAENG_002, "Deploy and monitor production model", "Deploy an approved model to production and monitor its ongoing performance. Deployment follows model risk approval; monitoring covers drift, stability, and performance against the validation baseline, with retirement triggers agreed up front.", $tags="processes")
-  ' aac P_DATAENG_002: company_domain=""
-  System(P_TPS_005, "Exchange client data feed", "Send and receive contracted data feeds with the client on schedule. Data feeds run both directions on contracted schedules with schema and quality checks at the boundary; feed failures page, because clients reconcile against them.", $tags="processes")
-  ' aac P_TPS_005: company_domain=""
-  System(P_DATAGOV_004, "Execute records retention and disposition", "Apply the retention schedule and execute defensible disposition of records. Disposition is defensible destruction: eligibility verified against holds, execution evidenced by certificate, and the retention schedule is the single authority.", $tags="processes")
-  ' aac P_DATAGOV_004: company_domain=""
-  System(P_DATAGOV_006, "Extend and approve logical data model changes", "Extend the conceptual and logical models when a new product, source or regulatory requirement brings in data the enterprise does not model yet, and approve the physical design that implements it. The approved model is kept in the architecture repository and its business definitions are published to the catalog, so new tables arrive with names and meanings that already agree with the rest of the estate.", $tags="processes")
-  ' aac P_DATAGOV_006: company_domain=""
-  System(P_DATAENG_001, "Ingest and integrate source data", "Acquire, integrate, and land source data into the enterprise data platform. Ingestion lands source extracts into the platform with schema validation, lineage capture, and quality checks at the gate rather than downstream.", $tags="processes")
-  ' aac P_DATAENG_001: company_domain=""
-  System(P_DATAGOV_007, "Match and steward party master records", "Match incoming customer, merchant and dealer records from the card, deposit, merchant acquiring and dealer lending systems to a single golden party record, and send suspected duplicates and conflicting attributes to data stewards to resolve. The golden record and its cross-reference are what downstream systems, reports and regulatory filings use to count one customer once.", $tags="processes")
-  ' aac P_DATAGOV_007: company_domain=""
-  System(P_DATAGOV_002, "Measure and remediate data quality", "Measure data quality against defined expectations and drive remediation. Quality rules run against critical data elements with published thresholds; breaches create remediation work with the data owner, not just a dashboard entry.", $tags="processes")
-  ' aac P_DATAGOV_002: company_domain=""
-  System(P_DATAGOV_001, "Onboard and classify data asset", "Register a data asset, assign ownership, and classify it for handling. Onboarding assigns owner, steward, classification, and retention up front; the Collibra registration is the system of record this model's stub points at.", $tags="processes")
-  ' aac P_DATAGOV_001: company_domain=""
-  System(P_REG_DATA_PREP_001, "Prepare regulatory reporting data", "Assemble, validate, and certify the data supporting regulatory reporting submissions. Report data is assembled from governed sources with reconciliation to the ledger and prior submissions; certification is a named officer's sign-off, not a batch job.", $tags="processes")
-  ' aac P_REG_DATA_PREP_001: company_domain=""
-  System(P_DATAGOV_003, "Publish metadata and lineage to catalog", "Publish metadata, lineage, and ownership into the governance catalog. The catalog is where consumers discover data and its lineage; publication is part of change delivery, not an afterthought, so the catalog stays current by construction.", $tags="processes")
-  ' aac P_DATAGOV_003: company_domain=""
-  System(P_DATAGOV_005, "Review proposed data flows against domain standards and target state", "Check each proposed change that creates, moves or copies enterprise data against the data domain map, the authoritative-source rules and the target-state data architecture, and record the decision. Approved flows go into the architecture repository, so the lineage examiners ask about is drawn before the interface is built, not after.", $tags="processes")
-  ' aac P_DATAGOV_005: company_domain=""
-  System(P_DATAENG_004, "Test database restores against recovery objectives", "Each month, restore a rotating sample of production database backups into an isolated environment, check them against the source for completeness, and record the recovery time achieved. A backup that has never been restored is only an assumption; the restore record from this process is the evidence behind the recovery objectives quoted to auditors and examiners.", $tags="processes")
-  ' aac P_DATAENG_004: company_domain=""
-}
 Boundary(b_System, "System") {
   System_Ext(SYS_ARCHREPO, "Architecture repository", "Architecture models, standards, decisions, and the application inventory. Built with SaaS.", $tags="systems")
   ' aac SYS_ARCHREPO: company_domain="Enterprise Platform"; hosting="SaaS"; technology="SaaS"
@@ -123,8 +90,8 @@ Rel(CAP_DATA_08, CAP_DATA, "part of")
 Rel(CAP_DATA_09, CAP_DATA, "part of")
 Rel(CAP_DATA_10, CAP_DATA, "part of")
 Rel(CAP_DATA_11, CAP_DATA, "part of")
-Rel(CAP_DATA, FW_DMBOK, "Aligned to")
-' aac rel: source="CAP_DATA"; target="FW_DMBOK"; label="Aligned to"; relation="capability_aligns_to_framework"; alignment="Aligned to"
+Rel(CAP_DATA, FW_DMBOK, "stance: Aligned to")
+' aac rel: source="CAP_DATA"; target="FW_DMBOK"; label="stance: Aligned to"; relation="capability_aligns_to_framework"; alignment="Aligned to"
 Rel(CAP_DATA_01, FW_DMBOK, "Data Governance")
 ' aac rel: source="CAP_DATA_01"; target="FW_DMBOK"; label="Data Governance"; relation="capability_references_framework"; ref="Data Governance"
 Rel(CAP_DATA_02, FW_DMBOK, "Data Integration and Interoperability")
@@ -135,10 +102,10 @@ Rel(CAP_DATA_04, FW_DMBOK, "Data Warehousing and Business Intelligence")
 ' aac rel: source="CAP_DATA_04"; target="FW_DMBOK"; label="Data Warehousing and Business Intelligence"; relation="capability_references_framework"; ref="Data Warehousing and Business Intelligence"
 Rel(CAP_DATA_05, FW_DMBOK, "Metadata Management")
 ' aac rel: source="CAP_DATA_05"; target="FW_DMBOK"; label="Metadata Management"; relation="capability_references_framework"; ref="Metadata Management"
-Rel(CAP_DATA_06, FW_BIAN, "Risk and Compliance > Models > Credit Risk Models")
-' aac rel: source="CAP_DATA_06"; target="FW_BIAN"; label="Risk and Compliance > Models > Credit Risk Models"; relation="capability_references_framework"; ref="Risk and Compliance > Models > Credit Risk Models"
-Rel(CAP_DATA_07, FW_BIAN, "Business Support > Document Management and Archive > Document Services")
-' aac rel: source="CAP_DATA_07"; target="FW_BIAN"; label="Business Support > Document Management and Archive > Document Services"; relation="capability_references_framework"; ref="Business Support > Document Management and Archive > Document Services"
+Rel(CAP_DATA_06, FW_BIAN, "Credit Risk Models")
+' aac rel: source="CAP_DATA_06"; target="FW_BIAN"; label="Credit Risk Models"; relation="capability_references_framework"; ref="Risk and Compliance > Models > Credit Risk Models"
+Rel(CAP_DATA_07, FW_BIAN, "Document Services")
+' aac rel: source="CAP_DATA_07"; target="FW_BIAN"; label="Document Services"; relation="capability_references_framework"; ref="Business Support > Document Management and Archive > Document Services"
 Rel(CAP_DATA_07, FW_DMBOK, "Document and Content Management")
 ' aac rel: source="CAP_DATA_07"; target="FW_DMBOK"; label="Document and Content Management"; relation="capability_references_framework"; ref="Document and Content Management"
 Rel(CAP_DATA_08, FW_DMBOK, "Data Architecture")
@@ -149,36 +116,6 @@ Rel(CAP_DATA_10, FW_DMBOK, "Reference and Master Data")
 ' aac rel: source="CAP_DATA_10"; target="FW_DMBOK"; label="Reference and Master Data"; relation="capability_references_framework"; ref="Reference and Master Data"
 Rel(CAP_DATA_11, FW_DMBOK, "Data Storage and Operations")
 ' aac rel: source="CAP_DATA_11"; target="FW_DMBOK"; label="Data Storage and Operations"; relation="capability_references_framework"; ref="Data Storage and Operations"
-Rel(P_TPS_002, CAP_DATA_02, "supported by")
-' aac rel: source="P_TPS_002"; target="CAP_DATA_02"; label="supported by"; relation="process_supports_capability"
-Rel(P_TPS_005, CAP_DATA_02, "supported by")
-' aac rel: source="P_TPS_005"; target="CAP_DATA_02"; label="supported by"; relation="process_supports_capability"
-Rel(P_REG_DATA_PREP_001, CAP_DATA_03, "supported by")
-' aac rel: source="P_REG_DATA_PREP_001"; target="CAP_DATA_03"; label="supported by"; relation="process_supports_capability"
-Rel(P_DATAGOV_001, CAP_DATA_01, "supported by")
-' aac rel: source="P_DATAGOV_001"; target="CAP_DATA_01"; label="supported by"; relation="process_supports_capability"
-Rel(P_DATAGOV_002, CAP_DATA_03, "supported by")
-' aac rel: source="P_DATAGOV_002"; target="CAP_DATA_03"; label="supported by"; relation="process_supports_capability"
-Rel(P_DATAGOV_003, CAP_DATA_05, "supported by")
-' aac rel: source="P_DATAGOV_003"; target="CAP_DATA_05"; label="supported by"; relation="process_supports_capability"
-Rel(P_DATAGOV_004, CAP_DATA_07, "supported by")
-' aac rel: source="P_DATAGOV_004"; target="CAP_DATA_07"; label="supported by"; relation="process_supports_capability"
-Rel(P_DATAENG_001, CAP_DATA_02, "supported by")
-' aac rel: source="P_DATAENG_001"; target="CAP_DATA_02"; label="supported by"; relation="process_supports_capability"
-Rel(P_DATAENG_002, CAP_DATA_06, "supported by")
-' aac rel: source="P_DATAENG_002"; target="CAP_DATA_06"; label="supported by"; relation="process_supports_capability"
-Rel(P_APPDEV_009, CAP_DATA_07, "supported by")
-' aac rel: source="P_APPDEV_009"; target="CAP_DATA_07"; label="supported by"; relation="process_supports_capability"
-Rel(P_DATAENG_003, CAP_DATA_04, "supported by")
-' aac rel: source="P_DATAENG_003"; target="CAP_DATA_04"; label="supported by"; relation="process_supports_capability"
-Rel(P_DATAENG_004, CAP_DATA_11, "supported by")
-' aac rel: source="P_DATAENG_004"; target="CAP_DATA_11"; label="supported by"; relation="process_supports_capability"
-Rel(P_DATAGOV_005, CAP_DATA_08, "supported by")
-' aac rel: source="P_DATAGOV_005"; target="CAP_DATA_08"; label="supported by"; relation="process_supports_capability"
-Rel(P_DATAGOV_006, CAP_DATA_09, "supported by")
-' aac rel: source="P_DATAGOV_006"; target="CAP_DATA_09"; label="supported by"; relation="process_supports_capability"
-Rel(P_DATAGOV_007, CAP_DATA_10, "supported by")
-' aac rel: source="P_DATAGOV_007"; target="CAP_DATA_10"; label="supported by"; relation="process_supports_capability"
 Rel(CAP_DATA, CTL_CLIENT_SLA, "governed by")
 ' aac rel: source="CAP_DATA"; target="CTL_CLIENT_SLA"; label="governed by"; relation="capability_governed_by_control"; basis="Descendant"
 Rel(CAP_DATA, CTL_CONV_VERIFY, "governed by")

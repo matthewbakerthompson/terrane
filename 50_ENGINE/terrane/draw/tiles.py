@@ -463,9 +463,24 @@ def tile_meta(payload: dict) -> str:
     # reaches; its boxes, gaps among them, are not what is worth counting.
     if payload.get("coverage"):
         text += " · %s" % payload["coverage"]
+    elif t.roots and len({str(r.data.get("kind") or "") for r in t.roots}) == 1 and \
+            str(t.roots[0].data.get("kind") or "") in GROUP_WORDS:
+        # The outer boxes by their own word, "29 domains": "29 groups" was the
+        # tool's vocabulary, and on the business-domain map it counted
+        # repeated boxes nobody could count back (the audit, 2026-11-30).
+        word = GROUP_WORDS[str(t.roots[0].data.get("kind"))]
+        # The band of capabilities with no importance is not a level.
+        counted = [r for r in t.roots if str(r.data.get("label")) != "Importance not set"]
+        text += " · %d %s" % (len(counted), plural(len(counted), word))
     elif leaves:
         text += " · %d %s" % (leaves, plural(leaves, "group"))
     return text
+
+
+#: What an outer box is called in a tile map's head, by the field it is a
+#: value of (`GROUP_WORDS` in app.js).
+GROUP_WORDS = {"parent_capability_id": "domain", "company_domain": "business domain",
+               "strategic_importance": "importance level", "importance_row": "importance level"}
 
 
 # ---- the layout ------------------------------------------------------------
@@ -651,8 +666,9 @@ def place_line(d: dict, lens: str) -> str:
 def through_lens(payload: dict) -> dict:
     """The payload as the app shows it on opening: under the lens a map
     opens on, a tile placed in that framework says where in place of its
-    technology line (`place`), and a tile not placed in it is faded
-    (`lensOff`). A map with no lens is handed back as it came."""
+    technology line (`place`), and a tile not placed in it is marked
+    `lensOff`, for the legend's count; it keeps its shade. A map with no
+    lens is handed back as it came."""
     lens = lens_of(payload)
     if not lens:
         return payload

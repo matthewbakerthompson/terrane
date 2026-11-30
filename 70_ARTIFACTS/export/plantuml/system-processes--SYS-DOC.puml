@@ -114,124 +114,100 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_RGOV_07_03: company_domain=""
 }
 Boundary(b_Process, "Process") {
-  System(P_DEPOSITS_008, "Administer deposit insurance records and escheatment", "Keep the ownership categories and records the deposit insurer needs to determine coverage, answer depositors' coverage questions, and report and remit dormant balances to the states. In a failure, coverage is determined from these records, so a record that cannot be read is a depositor who cannot be paid on time.", $tags="processes")
-  ' aac P_DEPOSITS_008: company_domain=""
-  System(P_LENDING_012, "Assign repossession and send required notices", "Assign a licensed repossession agent, confirm the recovery and the personal property found inside, and send the notices of redemption rights and intended sale each state requires. A repossession done or noticed outside state law voids the deficiency and invites a claim, so the notice timeline is controlled state by state.", $tags="processes")
-  ' aac P_LENDING_012: company_domain=""
-  System(P_PRODUCT_002, "Author and version disclosure", "Author, review, approve, and version cardholder agreements and disclosures. Agreements and disclosures are versioned with effective dates; every account references the version it was disclosed under, which is what makes remediation tractable.", $tags="processes")
-  ' aac P_PRODUCT_002: company_domain=""
-  System(P_MERCHANT_002, "Capture merchant application", "Take a merchant's application, sent by an ISO or made directly in the merchant portal, with its owners, processing history, business model and bank account, and check it is complete before underwriting. Beneficial ownership is collected here because sanctions screening and the network's terminated-merchant check both read it.", $tags="processes")
-  ' aac P_MERCHANT_002: company_domain=""
-  System(P_APPDEV_009, "Decommission an application", "Retire an application: migrate or archive its data to the retention schedule, remove interfaces and access, and update the inventory.", $tags="processes")
-  ' aac P_APPDEV_009: company_domain=""
-  System(P_CLIENTMGMT_003, "Draft and negotiate client servicing agreement", "Draft the servicing agreement from the bank's template, negotiate the client's changes to liability, data use, audit rights and regulatory provisions, and approve or escalate each deviation from the standard terms. The executed agreement is what every later stage configures, reports and bills against, so a term Legal concedes here becomes an obligation Operations carries for the life of the program.", $tags="processes")
-  ' aac P_CLIENTMGMT_003: company_domain=""
-  System(P_CREDIT_004, "Execute credit line decrease or account action", "Apply risk-driven line decreases or account actions, with required notice. Adverse action obligations apply to decreases and closures just as they do to declines; the notice must state the principal reasons and bureau information used.", $tags="processes")
-  ' aac P_CREDIT_004: company_domain=""
-  System(P_DATAGOV_004, "Execute records retention and disposition", "Apply the retention schedule and execute defensible disposition of records. Disposition is defensible destruction: eligibility verified against holds, execution evidenced by certificate, and the retention schedule is the single authority.", $tags="processes")
-  ' aac P_DATAGOV_004: company_domain=""
-  System(P_DISPUTE_004, "Finalize dispute determination and notify", "Make the final dispute determination, adjust the account, and issue the compliant notice. The determination closes the Reg E or Reg Z clock: account adjustment, provisional credit disposition, and the written explanation must all land within the window.", $tags="processes")
-  ' aac P_DISPUTE_004: company_domain=""
-  System(P_PARTNERSHIPS_001, "Fulfill issuing bank oversight obligations", "Produce contracted reporting, respond to oversight requests, and manage obligations under the issuing bank agreement.", $tags="processes")
-  ' aac P_PARTNERSHIPS_001: company_domain=""
-  System(P_RECOVERY_003, "Handle bankruptcy notification", "Receive, verify, and action a bankruptcy notification with required account treatment. The automatic stay stops collection on notice; verification, claim filing, and account treatment follow bankruptcy chapter rules with dates that are court deadlines.", $tags="processes")
-  ' aac P_RECOVERY_003: company_domain=""
-  System(P_PAYMENTS_005, "Implement network mandate release", "Assess and implement network mandate and release changes by the required date. Network mandates carry hard effective dates and fines for misses; assessment, build, and attestation are tracked per mandate from bulletin to production.", $tags="processes")
-  ' aac P_PAYMENTS_005: company_domain=""
-  System(P_COMPLIANCE_004, "Investigate and file suspicious activity report", "Investigate an alert and, where warranted, prepare and file the regulatory report. The SAR decision and filing run on the BSA clock from alert qualification; the investigation file must stand on its own for examiner review, and filing is confidential by law.", $tags="processes")
-  ' aac P_COMPLIANCE_004: company_domain=""
-  System(P_ORIG_005, "Issue adverse action notice", "Generate and deliver a compliant adverse action or counter-offer notice within the required period. ECOA and FCRA set the notice content and the clock; the principal reasons must match the actual decision factors, which is exactly what fair-lending testing checks.", $tags="processes")
-  ' aac P_ORIG_005: company_domain=""
-  System(P_COLLECTIONS_007, "Issue debt validation notice", "Generate and deliver the required validation notice within the prescribed period. The validation notice is a statutory precondition to continued collection on affected accounts; timing and content mistakes surface directly as regulatory findings.", $tags="processes")
-  ' aac P_COLLECTIONS_007: company_domain=""
-  System(P_PARTNERSHIPS_002, "Manage co-brand program agreement", "Negotiate and amend a co-brand or affinity agreement, track the partner's obligations on marketing, data sharing and approval of card terms, and hold the quarterly program review. The partner's brand is on the card but the bank is the lender, so marketing and terms the partner proposes still pass the bank's compliance review.", $tags="processes")
-  ' aac P_PARTNERSHIPS_002: company_domain=""
-  System(P_COLLECTIONS_008, "Negotiate settlement offer", "Offer a reduced lump-sum or short-term settlement within the approved matrix, put the terms in writing before payment, and on completion close the account and update the bureaus as settled. A settlement outside the matrix, or without written terms, is the account a regulator samples first.", $tags="processes")
-  ' aac P_COLLECTIONS_008: company_domain=""
-  System(P_MERCHANT_001, "Onboard and oversee ISO or agent", "Diligence and contract an independent sales organization or agent, register it with the networks, and review its portfolio quality, complaints and residuals each month. The bank sponsors the ISO's merchants into the networks and carries their liability, so an ISO's underwriting shortcuts become the bank's chargeback losses.", $tags="processes")
-  ' aac P_MERCHANT_001: company_domain=""
-  System(P_MERCHANT_008, "Process acquiring chargeback", "Receive chargebacks from the networks against merchants, debit the merchant or its reserve, collect the merchant's evidence and represent within the reason code's window, and absorb the loss when the merchant cannot pay. Chargebacks a merchant cannot cover fall on the bank as its sponsor.", $tags="processes")
-  ' aac P_MERCHANT_008: company_domain=""
-  System(P_DISPUTE_001, "Process cardholder dispute claim", "Take a cardholder dispute claim, apply provisional credit, investigate, determine, and notify within regulatory timers.", $tags="processes")
-  ' aac P_DISPUTE_001: company_domain=""
-  System(P_DEPOSITS_007, "Process CD maturity, renewal, and early withdrawal", "Send maturity notices ahead of the date, take the depositor's instruction, renew at the current rate or pay out at maturity, and calculate the penalty on an early withdrawal. A CD that renews without the required notice, or pays out to an unverified account, is both a complaint and a fraud exposure.", $tags="processes")
-  ' aac P_DEPOSITS_007: company_domain=""
-  System(P_DEPOSITS_006, "Produce deposit tax reporting", "Produce and deliver year-end interest statements to depositors and file the information returns, with corrections and backup withholding where a taxpayer id is missing or wrong. The filing deadlines are fixed, and missing or wrong forms carry penalties by the form.", $tags="processes")
-  ' aac P_DEPOSITS_006: company_domain=""
-  System(P_CLIENTMGMT_001, "Qualify, price, and contract servicing client", "Qualify a lender that wants its card portfolio serviced, price the work from the portfolio's size and the services chosen, answer the client's own diligence of the bank, and sign the servicing agreement and service levels. The agreement sets the reporting, service levels and change process every later step is held to.", $tags="processes")
-  ' aac P_CLIENTMGMT_001: company_domain=""
-  System(P_LENDING_001, "Recruit, vet, and contract dealer", "Recruit a dealer, check its licensing, ownership and complaint history, and sign the dealer agreement and program terms. A dealer takes credit applications in the bank's name, so diligence before the first application is the control that matters; an unvetted dealer is a fair lending and fraud exposure on every loan it sends.", $tags="processes")
-  ' aac P_LENDING_001: company_domain=""
-  System(P_PRODUCT_004, "Retire or migrate product", "Sunset a product and migrate affected accounts with required notice. Retirement manages the migration and notices for live accounts; terms changes ride the change-in-terms rules, and the product stays resolvable for history.", $tags="processes")
-  ' aac P_PRODUCT_004: company_domain=""
-  System(P_LENDING_005, "Review contract package and clear stipulations", "Check the signed retail installment contract, the title application and the proofs of income, insurance and identity the approval was conditioned on, and send back what is missing or wrong. A contract funded with an open stipulation is a loan the bank may not be able to enforce or perfect, which is why funding waits on this review.", $tags="processes")
-  ' aac P_LENDING_005: company_domain=""
-  System(P_MARKETING_004, "Review marketing creative for compliance", "Review creative, disclosures, and claims for regulatory adequacy before release. Review covers claims, disclosures, and UDAAP risk across every asset and channel; nothing ships without the documented sign-off this process exists to produce.", $tags="processes")
-  ' aac P_MARKETING_004: company_domain=""
-  System(P_DEPOSITS_001, "Set deposit rates and product terms", "Set the rate sheet for CDs and savings against funding needs and the market, approve term and early withdrawal penalty changes, and publish the disclosures that must match. Rates are the funding cost of every loan the bank makes, and a published rate that differs from the booked one is a disclosure error.", $tags="processes")
-  ' aac P_DEPOSITS_001: company_domain=""
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_PRODUCT_002, "Author and version disclosure", "Author, review, approve, and version cardholder agreements and disclosures. Agreements and disclosures are versioned with effective dates; every account references the version it was disclosed under, which is what makes remediation tractable.", $tags="processes")
+    ' aac P_PRODUCT_002: company_domain=""
+    System(P_CLIENTMGMT_003, "Draft and negotiate client servicing agreement", "Draft the servicing agreement from the bank's template, negotiate the client's changes to liability, data use, audit rights and regulatory provisions, and approve or escalate each deviation from the standard terms. The executed agreement is what every later stage configures, reports and bills against, so a term Legal concedes here becomes an obligation Operations carries for the life of the program.", $tags="processes")
+    ' aac P_CLIENTMGMT_003: company_domain=""
+    System(P_DATAGOV_004, "Execute records retention and disposition", "Apply the retention schedule and execute defensible disposition of records. Disposition is defensible destruction: eligibility verified against holds, execution evidenced by certificate, and the retention schedule is the single authority.", $tags="processes")
+    ' aac P_DATAGOV_004: company_domain=""
+    System(P_SERVICING_007, "Generate and deliver required notice", "Generate and deliver a regulatory or contractual notice to the cardholder. Notice generation is driven by account events with content owned by legal and compliance; proof of delivery and version are retained per notice.", $tags="processes")
+    ' aac P_SERVICING_007: company_domain=""
+    System(P_ORIG_005, "Issue adverse action notice", "Generate and deliver a compliant adverse action or counter-offer notice within the required period. ECOA and FCRA set the notice content and the clock; the principal reasons must match the actual decision factors, which is exactly what fair-lending testing checks.", $tags="processes")
+    ' aac P_ORIG_005: company_domain=""
+    System(P_COLLECTIONS_007, "Issue debt validation notice", "Generate and deliver the required validation notice within the prescribed period. The validation notice is a statutory precondition to continued collection on affected accounts; timing and content mistakes surface directly as regulatory findings.", $tags="processes")
+    ' aac P_COLLECTIONS_007: company_domain=""
+  }
+  Boundary(b_Process__Supporting, "Supporting") {
+    System(P_DEPOSITS_008, "Administer deposit insurance records and escheatment", "Keep the ownership categories and records the deposit insurer needs to determine coverage, answer depositors' coverage questions, and report and remit dormant balances to the states. In a failure, coverage is determined from these records, so a record that cannot be read is a depositor who cannot be paid on time.", $tags="processes")
+    ' aac P_DEPOSITS_008: company_domain=""
+    System(P_SERVICING_011, "Administer secured card deposit lifecycle", "Collect, hold, apply, and refund security deposits for secured card accounts, including graduation and charge-off application, with correct accounting and disclosure treatment.", $tags="processes")
+    ' aac P_SERVICING_011: company_domain=""
+    System(P_SERVICING_012, "Apply servicemember and military lending protections", "Identify covered borrowers, apply the required rate and fee protections, and evidence compliance for servicemember accounts.", $tags="processes")
+    ' aac P_SERVICING_012: company_domain=""
+    System(P_LENDING_012, "Assign repossession and send required notices", "Assign a licensed repossession agent, confirm the recovery and the personal property found inside, and send the notices of redemption rights and intended sale each state requires. A repossession done or noticed outside state law voids the deficiency and invites a claim, so the notice timeline is controlled state by state.", $tags="processes")
+    ' aac P_LENDING_012: company_domain=""
+    System(P_MERCHANT_002, "Capture merchant application", "Take a merchant's application, sent by an ISO or made directly in the merchant portal, with its owners, processing history, business model and bank account, and check it is complete before underwriting. Beneficial ownership is collected here because sanctions screening and the network's terminated-merchant check both read it.", $tags="processes")
+    ' aac P_MERCHANT_002: company_domain=""
+    System(P_SERVICING_015, "Close account and settle final balance", "Close the account at the cardholder's or the bank's request, stop new charges while recurring payments and pending items clear, forfeit or pay out rewards per the terms, report the closure to the bureaus correctly, and confirm it in writing. A closed account still has a balance to bill and a bureau line to keep accurate.", $tags="processes")
+    ' aac P_SERVICING_015: company_domain=""
+    System(P_RISK_003, "Coordinate regulatory examination", "Coordinate the response to a regulatory examination, including evidence and findings. Exam coordination controls the single flow of requests, evidence, and meetings; every submission is logged and consistent with what other responses have said.", $tags="processes")
+    ' aac P_RISK_003: company_domain=""
+    System(P_APPDEV_009, "Decommission an application", "Retire an application: migrate or archive its data to the retention schedule, remove interfaces and access, and update the inventory.", $tags="processes")
+    ' aac P_APPDEV_009: company_domain=""
+    System(P_TPS_003, "Deconvert client portfolio", "Migrate a client portfolio off the servicing platform and hand over records. Deconversion hands a portfolio off with data, documents, and cutover timing per contract; the obligation to do it well survives the relationship ending.", $tags="processes")
+    ' aac P_TPS_003: company_domain=""
+    System(P_SERVICING_002, "Deliver and archive statement", "Deliver the statement by the cardholder's elected channel and retain it for retrieval. Delivery honors the e-consent election and postal fallback; the archived statement is the legal record retrieved for disputes and subpoenas.", $tags="processes")
+    ' aac P_SERVICING_002: company_domain=""
+    System(P_CREDIT_004, "Execute credit line decrease or account action", "Apply risk-driven line decreases or account actions, with required notice. Adverse action obligations apply to decreases and closures just as they do to declines; the notice must state the principal reasons and bureau information used.", $tags="processes")
+    ' aac P_CREDIT_004: company_domain=""
+    System(P_DISPUTE_004, "Finalize dispute determination and notify", "Make the final dispute determination, adjust the account, and issue the compliant notice. The determination closes the Reg E or Reg Z clock: account adjustment, provisional credit disposition, and the written explanation must all land within the window.", $tags="processes")
+    ' aac P_DISPUTE_004: company_domain=""
+    System(P_PARTNERSHIPS_001, "Fulfill issuing bank oversight obligations", "Produce contracted reporting, respond to oversight requests, and manage obligations under the issuing bank agreement.", $tags="processes")
+    ' aac P_PARTNERSHIPS_001: company_domain=""
+    System(P_RECOVERY_003, "Handle bankruptcy notification", "Receive, verify, and action a bankruptcy notification with required account treatment. The automatic stay stops collection on notice; verification, claim filing, and account treatment follow bankruptcy chapter rules with dates that are court deadlines.", $tags="processes")
+    ' aac P_RECOVERY_003: company_domain=""
+    System(P_RECOVERY_004, "Handle deceased cardholder and estate", "Verify a deceased notification and manage the account through estate resolution. Estate handling balances recovery with conduct: verified notification stops collection contact, and the claim proceeds through the estate at the estate's pace.", $tags="processes")
+    ' aac P_RECOVERY_004: company_domain=""
+    System(P_PAYMENTS_005, "Implement network mandate release", "Assess and implement network mandate and release changes by the required date. Network mandates carry hard effective dates and fines for misses; assessment, build, and attestation are tracked per mandate from bulletin to production.", $tags="processes")
+    ' aac P_PAYMENTS_005: company_domain=""
+    System(P_COMPLIANCE_004, "Investigate and file suspicious activity report", "Investigate an alert and, where warranted, prepare and file the regulatory report. The SAR decision and filing run on the BSA clock from alert qualification; the investigation file must stand on its own for examiner review, and filing is confidential by law.", $tags="processes")
+    ' aac P_COMPLIANCE_004: company_domain=""
+    System(P_SERVICING_009, "Maintain servicing knowledge content", "Author, review, and publish agent-facing knowledge and guidance. Knowledge content is the agent's authority in the moment; review cadence and ownership keep it aligned with policy, because stale guidance becomes wrong answers at scale.", $tags="processes")
+    ' aac P_SERVICING_009: company_domain=""
+    System(P_PARTNERSHIPS_002, "Manage co-brand program agreement", "Negotiate and amend a co-brand or affinity agreement, track the partner's obligations on marketing, data sharing and approval of card terms, and hold the quarterly program review. The partner's brand is on the card but the bank is the lender, so marketing and terms the partner proposes still pass the bank's compliance review.", $tags="processes")
+    ' aac P_PARTNERSHIPS_002: company_domain=""
+    System(P_COLLECTIONS_008, "Negotiate settlement offer", "Offer a reduced lump-sum or short-term settlement within the approved matrix, put the terms in writing before payment, and on completion close the account and update the bureaus as settled. A settlement outside the matrix, or without written terms, is the account a regulator samples first.", $tags="processes")
+    ' aac P_COLLECTIONS_008: company_domain=""
+    System(P_MERCHANT_001, "Onboard and oversee ISO or agent", "Diligence and contract an independent sales organization or agent, register it with the networks, and review its portfolio quality, complaints and residuals each month. The bank sponsors the ISO's merchants into the networks and carries their liability, so an ISO's underwriting shortcuts become the bank's chargeback losses.", $tags="processes")
+    ' aac P_MERCHANT_001: company_domain=""
+    System(P_RISK_004, "Open, staff and reserve litigation matters", "Open a matter for each lawsuit or arbitration demand brought against the bank, issue the legal hold, assign outside counsel, and track filings through to judgment or settlement. Exposure on each matter is reassessed quarterly with Finance, and the reserve that leaves this process is what the bank books and discloses.", $tags="processes")
+    ' aac P_RISK_004: company_domain=""
+    System(P_RISK_006, "Plan and execute risk-based audit engagements", "Build the annual risk-based audit plan, test how controls are designed and whether they operate in each engagement, and track management's remediation of findings. Issued audit reports and the status of open issues go to the audit committee each quarter, independent of the first and second lines.", $tags="processes")
+    ' aac P_RISK_006: company_domain=""
+    System(P_MERCHANT_008, "Process acquiring chargeback", "Receive chargebacks from the networks against merchants, debit the merchant or its reserve, collect the merchant's evidence and represent within the reason code's window, and absorb the loss when the merchant cannot pay. Chargebacks a merchant cannot cover fall on the bank as its sponsor.", $tags="processes")
+    ' aac P_MERCHANT_008: company_domain=""
+    System(P_DISPUTE_001, "Process cardholder dispute claim", "Take a cardholder dispute claim, apply provisional credit, investigate, determine, and notify within regulatory timers.", $tags="processes")
+    ' aac P_DISPUTE_001: company_domain=""
+    System(P_DEPOSITS_007, "Process CD maturity, renewal, and early withdrawal", "Send maturity notices ahead of the date, take the depositor's instruction, renew at the current rate or pay out at maturity, and calculate the penalty on an early withdrawal. A CD that renews without the required notice, or pays out to an unverified account, is both a complaint and a fraud exposure.", $tags="processes")
+    ' aac P_DEPOSITS_007: company_domain=""
+    System(P_DEPOSITS_006, "Produce deposit tax reporting", "Produce and deliver year-end interest statements to depositors and file the information returns, with corrections and backup withholding where a taxpayer id is missing or wrong. The filing deadlines are fixed, and missing or wrong forms carry penalties by the form.", $tags="processes")
+    ' aac P_DEPOSITS_006: company_domain=""
+    System(P_CLIENTMGMT_001, "Qualify, price, and contract servicing client", "Qualify a lender that wants its card portfolio serviced, price the work from the portfolio's size and the services chosen, answer the client's own diligence of the bank, and sign the servicing agreement and service levels. The agreement sets the reporting, service levels and change process every later step is held to.", $tags="processes")
+    ' aac P_CLIENTMGMT_001: company_domain=""
+    System(P_LENDING_001, "Recruit, vet, and contract dealer", "Recruit a dealer, check its licensing, ownership and complaint history, and sign the dealer agreement and program terms. A dealer takes credit applications in the bank's name, so diligence before the first application is the control that matters; an unvetted dealer is a fair lending and fraud exposure on every loan it sends.", $tags="processes")
+    ' aac P_LENDING_001: company_domain=""
+    System(P_RECOVERY_006, "Refer account to legal and manage litigation", "Choose accounts for suit under the legal placement strategy, place them with outside counsel, track filings, judgments and garnishments, and post the recoveries. Every account sued needs the documents to prove the debt, and a suit on a time-barred or disputed account is a conduct finding.", $tags="processes")
+    ' aac P_RECOVERY_006: company_domain=""
+    System(P_PRODUCT_004, "Retire or migrate product", "Sunset a product and migrate affected accounts with required notice. Retirement manages the migration and notices for live accounts; terms changes ride the change-in-terms rules, and the product stays resolvable for history.", $tags="processes")
+    ' aac P_PRODUCT_004: company_domain=""
+    System(P_LENDING_005, "Review contract package and clear stipulations", "Check the signed retail installment contract, the title application and the proofs of income, insurance and identity the approval was conditioned on, and send back what is missing or wrong. A contract funded with an open stipulation is a loan the bank may not be able to enforce or perfect, which is why funding waits on this review.", $tags="processes")
+    ' aac P_LENDING_005: company_domain=""
+    System(P_MARKETING_004, "Review marketing creative for compliance", "Review creative, disclosures, and claims for regulatory adequacy before release. Review covers claims, disclosures, and UDAAP risk across every asset and channel; nothing ships without the documented sign-off this process exists to produce.", $tags="processes")
+    ' aac P_MARKETING_004: company_domain=""
+    System(P_RISK_007, "Run the annual policy review and attestation cycle", "Route each enterprise policy through owner review, legal and compliance comment, and committee approval when its review date comes up, then publish the approved version and collect employee attestations. The versioned policy and the attestation record are the first things examiners ask for.", $tags="processes")
+    ' aac P_RISK_007: company_domain=""
+    System(P_DEPOSITS_001, "Set deposit rates and product terms", "Set the rate sheet for CDs and savings against funding needs and the market, approve term and early withdrawal penalty changes, and publish the disclosures that must match. Rates are the funding cost of every loan the bank makes, and a published rate that differs from the booked one is a disclosure error.", $tags="processes")
+    ' aac P_DEPOSITS_001: company_domain=""
+    System(P_TPS_007, "Support client audit or examination", "Assemble evidence and respond to client and client-regulator oversight requests. Client audits and client-regulator exams get coordinated evidence with the same discipline as the bank's own exams; commitments made in responses are tracked.", $tags="processes")
+    ' aac P_TPS_007: company_domain=""
+  }
 }
 Boundary(b_System, "System") {
   System(SYS_DOC, "Document management and archive", "Document generation, management, and archive.", $tags="systems")
   ' aac SYS_DOC: company_domain="Enterprise Platform"
 }
 
-Rel(P_MARKETING_004, SYS_DOC, "Supporting")
-' aac rel: source="P_MARKETING_004"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_ORIG_005, SYS_DOC, "Primary")
-' aac rel: source="P_ORIG_005"; target="SYS_DOC"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_CREDIT_004, SYS_DOC, "Supporting")
-' aac rel: source="P_CREDIT_004"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_PAYMENTS_005, SYS_DOC, "Supporting")
-' aac rel: source="P_PAYMENTS_005"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_DISPUTE_001, SYS_DOC, "Supporting")
-' aac rel: source="P_DISPUTE_001"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_DISPUTE_004, SYS_DOC, "Supporting")
-' aac rel: source="P_DISPUTE_004"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_COLLECTIONS_007, SYS_DOC, "Primary")
-' aac rel: source="P_COLLECTIONS_007"; target="SYS_DOC"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_RECOVERY_003, SYS_DOC, "Supporting")
-' aac rel: source="P_RECOVERY_003"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_COMPLIANCE_004, SYS_DOC, "Supporting")
-' aac rel: source="P_COMPLIANCE_004"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_DATAGOV_004, SYS_DOC, "Primary")
-' aac rel: source="P_DATAGOV_004"; target="SYS_DOC"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_PRODUCT_002, SYS_DOC, "Primary")
-' aac rel: source="P_PRODUCT_002"; target="SYS_DOC"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_PRODUCT_004, SYS_DOC, "Supporting")
-' aac rel: source="P_PRODUCT_004"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_PARTNERSHIPS_001, SYS_DOC, "Supporting")
-' aac rel: source="P_PARTNERSHIPS_001"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_APPDEV_009, SYS_DOC, "Supporting")
-' aac rel: source="P_APPDEV_009"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_LENDING_001, SYS_DOC, "Supporting")
-' aac rel: source="P_LENDING_001"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_LENDING_005, SYS_DOC, "Supporting")
-' aac rel: source="P_LENDING_005"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_LENDING_012, SYS_DOC, "Supporting")
-' aac rel: source="P_LENDING_012"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_MERCHANT_001, SYS_DOC, "Supporting")
-' aac rel: source="P_MERCHANT_001"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_MERCHANT_002, SYS_DOC, "Supporting")
-' aac rel: source="P_MERCHANT_002"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_MERCHANT_008, SYS_DOC, "Supporting")
-' aac rel: source="P_MERCHANT_008"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_DEPOSITS_001, SYS_DOC, "Supporting")
-' aac rel: source="P_DEPOSITS_001"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_DEPOSITS_006, SYS_DOC, "Supporting")
-' aac rel: source="P_DEPOSITS_006"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_DEPOSITS_007, SYS_DOC, "Supporting")
-' aac rel: source="P_DEPOSITS_007"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_DEPOSITS_008, SYS_DOC, "Supporting")
-' aac rel: source="P_DEPOSITS_008"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_COLLECTIONS_008, SYS_DOC, "Supporting")
-' aac rel: source="P_COLLECTIONS_008"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_PARTNERSHIPS_002, SYS_DOC, "Supporting")
-' aac rel: source="P_PARTNERSHIPS_002"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_CLIENTMGMT_001, SYS_DOC, "Supporting")
-' aac rel: source="P_CLIENTMGMT_001"; target="SYS_DOC"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_CLIENTMGMT_003, SYS_DOC, "Primary")
-' aac rel: source="P_CLIENTMGMT_003"; target="SYS_DOC"; label="Primary"; relation="process_uses_system"; role="Primary"
 Rel(P_MARKETING_004, CAP_ACQ_04, "supports")
 ' aac rel: source="P_MARKETING_004"; target="CAP_ACQ_04"; label="supports"; relation="process_supports_capability"
 Rel(P_ORIG_005, CAP_ORIG_05, "supports")
@@ -242,6 +218,12 @@ Rel(P_CREDIT_004, CAP_ORIG_05, "supports")
 ' aac rel: source="P_CREDIT_004"; target="CAP_ORIG_05"; label="supports"; relation="process_supports_capability"
 Rel(P_PAYMENTS_005, CAP_PART_02, "supports")
 ' aac rel: source="P_PAYMENTS_005"; target="CAP_PART_02"; label="supports"; relation="process_supports_capability"
+Rel(P_SERVICING_002, CAP_BILL_03, "supports")
+' aac rel: source="P_SERVICING_002"; target="CAP_BILL_03"; label="supports"; relation="process_supports_capability"
+Rel(P_SERVICING_007, CAP_SERV_04, "supports")
+' aac rel: source="P_SERVICING_007"; target="CAP_SERV_04"; label="supports"; relation="process_supports_capability"
+Rel(P_SERVICING_009, CAP_SERV_06, "supports")
+' aac rel: source="P_SERVICING_009"; target="CAP_SERV_06"; label="supports"; relation="process_supports_capability"
 Rel(P_DISPUTE_001, CAP_FRAUD_03, "supports")
 ' aac rel: source="P_DISPUTE_001"; target="CAP_FRAUD_03"; label="supports"; relation="process_supports_capability"
 Rel(P_DISPUTE_004, CAP_FRAUD_03, "supports")
@@ -252,14 +234,26 @@ Rel(P_COLLECTIONS_007, CAP_COLL_07, "supports")
 ' aac rel: source="P_COLLECTIONS_007"; target="CAP_COLL_07"; label="supports"; relation="process_supports_capability"
 Rel(P_RECOVERY_003, CAP_COLL_06, "supports")
 ' aac rel: source="P_RECOVERY_003"; target="CAP_COLL_06"; label="supports"; relation="process_supports_capability"
+Rel(P_RECOVERY_004, CAP_COLL_06, "supports")
+' aac rel: source="P_RECOVERY_004"; target="CAP_COLL_06"; label="supports"; relation="process_supports_capability"
+Rel(P_TPS_003, CAP_TPS_02, "supports")
+' aac rel: source="P_TPS_003"; target="CAP_TPS_02"; label="supports"; relation="process_supports_capability"
+Rel(P_TPS_007, CAP_TPS_05, "supports")
+' aac rel: source="P_TPS_007"; target="CAP_TPS_05"; label="supports"; relation="process_supports_capability"
 Rel(P_COMPLIANCE_004, CAP_RGOV_07, "supports")
 ' aac rel: source="P_COMPLIANCE_004"; target="CAP_RGOV_07"; label="supports"; relation="process_supports_capability"
+Rel(P_RISK_003, CAP_RGOV_05, "supports")
+' aac rel: source="P_RISK_003"; target="CAP_RGOV_05"; label="supports"; relation="process_supports_capability"
 Rel(P_DATAGOV_004, CAP_DATA_07, "supports")
 ' aac rel: source="P_DATAGOV_004"; target="CAP_DATA_07"; label="supports"; relation="process_supports_capability"
 Rel(P_PRODUCT_002, CAP_PROD_03, "supports")
 ' aac rel: source="P_PRODUCT_002"; target="CAP_PROD_03"; label="supports"; relation="process_supports_capability"
 Rel(P_PRODUCT_004, CAP_PROD_05, "supports")
 ' aac rel: source="P_PRODUCT_004"; target="CAP_PROD_05"; label="supports"; relation="process_supports_capability"
+Rel(P_SERVICING_011, CAP_SERV_02, "supports")
+' aac rel: source="P_SERVICING_011"; target="CAP_SERV_02"; label="supports"; relation="process_supports_capability"
+Rel(P_SERVICING_012, CAP_SERV_02, "supports")
+' aac rel: source="P_SERVICING_012"; target="CAP_SERV_02"; label="supports"; relation="process_supports_capability"
 Rel(P_PARTNERSHIPS_001, CAP_PART_01, "supports")
 ' aac rel: source="P_PARTNERSHIPS_001"; target="CAP_PART_01"; label="supports"; relation="process_supports_capability"
 Rel(P_APPDEV_009, CAP_TECH_01, "supports")
@@ -288,20 +282,32 @@ Rel(P_DEPOSITS_007, CAP_DEP_04_02, "supports")
 ' aac rel: source="P_DEPOSITS_007"; target="CAP_DEP_04_02"; label="supports"; relation="process_supports_capability"
 Rel(P_DEPOSITS_008, CAP_DEP_05, "supports")
 ' aac rel: source="P_DEPOSITS_008"; target="CAP_DEP_05"; label="supports"; relation="process_supports_capability"
+Rel(P_SERVICING_015, CAP_SERV_11, "supports")
+' aac rel: source="P_SERVICING_015"; target="CAP_SERV_11"; label="supports"; relation="process_supports_capability"
 Rel(P_COLLECTIONS_008, CAP_COLL_03_02, "supports")
 ' aac rel: source="P_COLLECTIONS_008"; target="CAP_COLL_03_02"; label="supports"; relation="process_supports_capability"
+Rel(P_RECOVERY_006, CAP_COLL_06_03, "supports")
+' aac rel: source="P_RECOVERY_006"; target="CAP_COLL_06_03"; label="supports"; relation="process_supports_capability"
 Rel(P_PARTNERSHIPS_002, CAP_PART_05_01, "supports")
 ' aac rel: source="P_PARTNERSHIPS_002"; target="CAP_PART_05_01"; label="supports"; relation="process_supports_capability"
 Rel(P_CLIENTMGMT_001, CAP_PART_03, "supports")
 ' aac rel: source="P_CLIENTMGMT_001"; target="CAP_PART_03"; label="supports"; relation="process_supports_capability"
 Rel(P_RECOVERY_003, CAP_COLL_06_01, "supports")
 ' aac rel: source="P_RECOVERY_003"; target="CAP_COLL_06_01"; label="supports"; relation="process_supports_capability"
+Rel(P_RECOVERY_004, CAP_COLL_06_02, "supports")
+' aac rel: source="P_RECOVERY_004"; target="CAP_COLL_06_02"; label="supports"; relation="process_supports_capability"
 Rel(P_COMPLIANCE_004, CAP_RGOV_07_03, "supports")
 ' aac rel: source="P_COMPLIANCE_004"; target="CAP_RGOV_07_03"; label="supports"; relation="process_supports_capability"
 Rel(P_CREDIT_004, CAP_CRED_03_02, "supports")
 ' aac rel: source="P_CREDIT_004"; target="CAP_CRED_03_02"; label="supports"; relation="process_supports_capability"
+Rel(P_SERVICING_012, CAP_SERV_02_02, "supports")
+' aac rel: source="P_SERVICING_012"; target="CAP_SERV_02_02"; label="supports"; relation="process_supports_capability"
+Rel(P_SERVICING_011, CAP_SERV_02_03, "supports")
+' aac rel: source="P_SERVICING_011"; target="CAP_SERV_02_03"; label="supports"; relation="process_supports_capability"
 Rel(P_COLLECTIONS_008, CAP_COLL_03, "supports")
 ' aac rel: source="P_COLLECTIONS_008"; target="CAP_COLL_03"; label="supports"; relation="process_supports_capability"
+Rel(P_RECOVERY_006, CAP_COLL_06, "supports")
+' aac rel: source="P_RECOVERY_006"; target="CAP_COLL_06"; label="supports"; relation="process_supports_capability"
 Rel(P_PARTNERSHIPS_002, CAP_PART_05, "supports")
 ' aac rel: source="P_PARTNERSHIPS_002"; target="CAP_PART_05"; label="supports"; relation="process_supports_capability"
 Rel(P_LENDING_012, CAP_LEND_06, "supports")
@@ -314,6 +320,12 @@ Rel(P_DEPOSITS_007, CAP_DEP_04, "supports")
 ' aac rel: source="P_DEPOSITS_007"; target="CAP_DEP_04"; label="supports"; relation="process_supports_capability"
 Rel(P_CLIENTMGMT_003, CAP_CORP_03, "supports")
 ' aac rel: source="P_CLIENTMGMT_003"; target="CAP_CORP_03"; label="supports"; relation="process_supports_capability"
+Rel(P_RISK_004, CAP_LEGAL_01, "supports")
+' aac rel: source="P_RISK_004"; target="CAP_LEGAL_01"; label="supports"; relation="process_supports_capability"
+Rel(P_RISK_006, CAP_RGOV_10, "supports")
+' aac rel: source="P_RISK_006"; target="CAP_RGOV_10"; label="supports"; relation="process_supports_capability"
+Rel(P_RISK_007, CAP_RGOV_11, "supports")
+' aac rel: source="P_RISK_007"; target="CAP_RGOV_11"; label="supports"; relation="process_supports_capability"
 
 SHOW_LEGEND()
 @enduml

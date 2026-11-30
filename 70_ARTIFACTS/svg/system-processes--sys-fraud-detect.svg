@@ -1,273 +1,216 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="1258.5" viewBox="0 0 1100 1258.5" font-family="Geist, system-ui, sans-serif" data-layout="elk">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="1156.4" viewBox="0 0 1100 1156.4" font-family="Geist, system-ui, sans-serif" data-layout="elk">
 <title>Transaction fraud detection — Processes and Capabilities</title>
 <rect width="100%" height="100%" fill="#ffffff"/>
 <g class="head"><text x="28" y="52" font-size="24" font-weight="600" fill="#101828">Transaction fraud detection — Processes and Capabilities</text>
-<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   18 nodes · 20 edges</text>
-<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One system, every process that uses it and in what role, and the capabilities those processes support. This shows the business impact of changing the system. A</text>
-<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">long list against a low criticality rating is worth a second look.</text>
+<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   18 nodes · 13 edges</text>
+<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One system, every process that uses it grouped by its role, Primary or Supporting, and the capabilities those processes support: what changing the system would</text>
+<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">touch.</text>
 <line x1="28" y1="112" x2="1072" y2="112" stroke="#d2dae5" stroke-width="1"/></g>
-<g class="drawing" transform="translate(111.72 110)">
+<g class="drawing" transform="translate(258.17 99.2)">
 <g class="boundary" data-id="grp::Capability">
-<rect x="379.72" y="172.3" width="212.57" height="751.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="421.72" y="189.71" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Capability</text>
+<rect x="362.72" y="24.3" width="212.57" height="751.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="404.72" y="41.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Capability</text>
 </g>
 <g class="boundary" data-id="grp::Process">
-<rect x="9.87" y="180.26" width="212.27" height="663.44" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="42.72" y="197.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Process</text>
+<rect x="8.37" y="44.76" width="263.27" height="764.44" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="41.22" y="62.17" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Process</text>
 </g>
 <g class="boundary" data-id="grp::System">
-<rect x="645.3" y="49.3" width="221.4" height="135.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="675.1" y="66.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
+<rect x="34.3" y="836.3" width="221.4" height="103.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="64.1" y="853.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
 </g>
-<g class="edge" data-id="e0::P-CREDIT-007::SYS-FRAUD-DETECT">
-<title>Supporting</title>
-<path d="M196 316.67 L224.94 317 A10 10 0 0 0 225.06 317 L241 317 A10 10 0 0 0 251 307 L251 57 A10 10 0 0 1 261 47 L606 47 A10 10 0 0 1 616 57 L616 86 A10 10 0 0 0 626 96 L642 96 L667.48 96" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M671 96 L661.43 100.78 L661.43 91.22 Z" fill="#7b8798"/>
+<g class="boundary" data-id="grp::Process::Primary">
+<rect x="33.87" y="488.26" width="212.27" height="295.44" rx="8" fill="#e7ebf6" stroke="#8f9bb5" stroke-width="1"/>
+<text x="66.72" y="505.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Primary</text>
 </g>
-<g class="edge-label" data-edge="e0::P-CREDIT-007::SYS-FRAUD-DETECT">
-<rect x="439.46" y="53.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="468.5" y="65.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
+<g class="boundary" data-id="grp::Process::Supporting">
+<rect x="33.87" y="70.26" width="212.27" height="387.44" rx="8" fill="#e7ebf6" stroke="#8f9bb5" stroke-width="1"/>
+<text x="75.87" y="87.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Supporting</text>
 </g>
-<g class="edge" data-id="e1::P-PAYMENTS-001::SYS-FRAUD-DETECT">
-<title>Supporting</title>
-<path d="M196 480.5 L224.91 481 A10 10 0 0 0 225.09 481 L271 481 A10 10 0 0 0 281 471 L281 127 A10 10 0 0 1 291 117 L642 117 L667.48 117" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M671 117 L661.43 121.78 L661.43 112.22 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e1::P-PAYMENTS-001::SYS-FRAUD-DETECT">
-<rect x="439.46" y="123.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="468.5" y="135.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e2::P-FRAUD-001::SYS-FRAUD-DETECT">
-<title>Primary</title>
-<path d="M196 591 L225 591 L291 591 A10 10 0 0 1 301 601 L301 930 A10 10 0 0 0 311 940 L596 940 A10 10 0 0 0 606 930 L606 137.86 A10 10 0 0 1 615.86 127.86 L641.93 127.5 A10 10 0 0 1 642.07 127.5 L667.48 127.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M671 127.5 L661.43 132.28 L661.43 122.72 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e2::P-FRAUD-001::SYS-FRAUD-DETECT">
-<rect x="447.32" y="946.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="468.5" y="958.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
-</g>
-<g class="edge" data-id="e3::P-FRAUD-002::SYS-FRAUD-DETECT">
-<title>Supporting</title>
-<path d="M196 228.67 L224.94 229 A10 10 0 0 0 225.06 229 L233 229 A8 8 0 0 0 241 221 L241 22 A10 10 0 0 1 251 12 L616 12 A10 10 0 0 1 626 22 L626 78 A7.76 7.76 0 0 0 634 85.75 L641.84 85.5 A10 10 0 0 1 642.16 85.5 L667.48 85.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M671 85.5 L661.43 90.28 L661.43 80.72 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e3::P-FRAUD-002::SYS-FRAUD-DETECT">
-<rect x="439.46" y="18.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="468.5" y="30.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e4::P-FRAUD-006::SYS-FRAUD-DETECT">
-<title>Primary</title>
-<path d="M196 684.67 L224.94 685 A10 10 0 0 0 225.06 685 L261 685 A10 10 0 0 1 271 695 L271 965 A10 10 0 0 0 281 975 L606 975 A10 10 0 0 0 616 965 L616 148 A10 10 0 0 1 626 138 L642 138 L667.48 138" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M671 138 L661.43 142.78 L661.43 133.22 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e4::P-FRAUD-006::SYS-FRAUD-DETECT">
-<rect x="447.32" y="981.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="468.5" y="993.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
-</g>
-<g class="edge" data-id="e5::P-MERCHANT-009::SYS-FRAUD-DETECT">
-<title>Supporting</title>
-<path d="M196 404.67 L224.94 405 A10 10 0 0 0 225.06 405 L251 405 A10 10 0 0 0 261 395 L261 92 A10 10 0 0 1 271 82 L596 82 A10 10 0 0 1 606 92 L606 96.86 A10 10 0 0 0 616.14 106.86 L641.93 106.5 A10 10 0 0 1 642.07 106.5 L667.48 106.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M671 106.5 L661.43 111.28 L661.43 101.72 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e5::P-MERCHANT-009::SYS-FRAUD-DETECT">
-<rect x="439.46" y="88.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="468.5" y="100.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e6::P-FRAUD-007::SYS-FRAUD-DETECT">
-<title>Primary</title>
-<path d="M196 772.67 L224.94 773 A10 10 0 0 0 225.06 773 L233 773 A8 8 0 0 1 241 781 L241 1000 A10 10 0 0 0 251 1010 L616 1010 A10 10 0 0 0 626 1000 L626 157 A8.26 8.26 0 0 1 634 148.75 L641.84 148.5 A10 10 0 0 1 642.16 148.5 L667.48 148.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M671 148.5 L661.43 153.28 L661.43 143.72 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e6::P-FRAUD-007::SYS-FRAUD-DETECT">
-<rect x="447.32" y="1016.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="468.5" y="1028.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
-</g>
-<g class="edge" data-id="e7::P-CREDIT-007::CAP-CRED-06">
+<g class="edge" data-id="e0::P-CREDIT-007::CAP-CRED-06">
 <title>supports</title>
-<path d="M196 339.33 L224.94 339 A10 10 0 0 1 225.06 339 L261 339 A10 10 0 0 0 271 329 L271 296 A10 10 0 0 1 281 286 L347 286 L386 286 A10 10 0 0 1 396 296 L396 356.09 A3.24 3.24 0 0 0 399.24 359.33 L402.48 359.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M406 359.33 L396.43 364.12 L396.43 354.55 Z" fill="#7b8798"/>
+<path d="M220 218 L249 218 L278 218 L286 218 A8 8 0 0 0 294 210 L294 149.07 A10 10 0 0 1 304.07 139.07 L339.96 139.33 A10 10 0 0 0 340.04 139.33 L385.48 139.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M389 139.33 L379.43 144.12 L379.43 134.55 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e8::P-PAYMENTS-001::CAP-PAY-01">
+<g class="edge" data-id="e1::P-PAYMENTS-001::CAP-PAY-01">
 <title>supports</title>
-<path d="M196 491 L225 491 L291 491 A10 10 0 0 0 301 481 L301 316 A10 10 0 0 1 311 306 L347 306 L376 306 A10 10 0 0 1 386 316 L386 431.76 A8.24 8.24 0 0 0 394.24 440 L402.48 440" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M406 440 L396.43 444.79 L396.43 435.21 Z" fill="#7b8798"/>
+<path d="M220 292.57 L248.93 292.57 A10 10 0 0 1 249.07 292.57 L277.93 293 A10 10 0 0 0 278.07 293 L304 293 A10 10 0 0 0 314 283 L314 230 A10 10 0 0 1 324 220 L340 220 L385.48 220" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M389 220 L379.43 224.78 L379.43 215.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e9::P-PAYMENTS-001::CAP-CRED-06">
+<g class="edge" data-id="e2::P-PAYMENTS-001::CAP-CRED-06">
 <title>supports</title>
-<path d="M196 501.5 L224.91 502 A10 10 0 0 0 225.09 502 L301 502 A10 10 0 0 0 311 492 L311 386.91 A10 10 0 0 1 320.91 376.91 L346.95 376.67 A10 10 0 0 1 347.05 376.67 L402.48 376.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M406 376.67 L396.43 381.45 L396.43 371.88 Z" fill="#7b8798"/>
+<path d="M220 282.29 L248.95 282.29 A10 10 0 0 0 249.05 282.29 L277.95 282 A10 10 0 0 1 278.05 282 L294 282 A10 10 0 0 0 304 272 L304 166.91 A10 10 0 0 1 313.91 156.91 L339.95 156.67 A10 10 0 0 1 340.05 156.67 L385.48 156.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M389 156.67 L379.43 161.45 L379.43 151.88 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e10::P-FRAUD-001::CAP-FRAUD-01">
+<g class="edge" data-id="e3::P-FRAUD-001::CAP-FRAUD-01">
 <title>supports</title>
-<path d="M196 608 L225 608 L281 608 A10 10 0 0 1 291 618 L291 716.94 A10 10 0 0 0 301.06 726.94 L346.97 726.67 A10 10 0 0 1 347.03 726.67 L376 726.67 A10 10 0 0 1 386 736.67 L386 783.09 A8.24 8.24 0 0 0 394.24 791.33 L402.48 791.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M406 791.33 L396.43 796.12 L396.43 786.55 Z" fill="#7b8798"/>
+<path d="M220 647.33 L248.94 647.33 A10 10 0 0 0 249.06 647.33 L277.94 647 A10 10 0 0 1 278.06 647 L287 647 A7 7 0 0 1 294 654 L294 654 A6.95 6.95 0 0 0 301 660.95 L339.96 660.67 A10 10 0 0 1 340.04 660.67 L385.48 660.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M389 660.67 L379.43 665.45 L379.43 655.88 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e11::P-FRAUD-002::CAP-FRAUD-02">
+<g class="edge" data-id="e4::P-FRAUD-002::CAP-FRAUD-02">
 <title>supports</title>
-<path d="M196 251.33 L224.94 251 A10 10 0 0 1 225.06 251 L281 251 A10 10 0 0 0 291 241 L291 234 A10 10 0 0 1 301 224 L347 224 L402.48 224" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M406 224 L396.43 228.78 L396.43 219.22 Z" fill="#7b8798"/>
+<path d="M220 130 L249 130 L278 130 L286 130 A8 8 0 0 0 294 122 L294 86 A10 10 0 0 1 304 76 L340 76 L385.48 76" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M389 76 L379.43 80.78 L379.43 71.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e12::P-FRAUD-006::CAP-FRAUD-01">
+<g class="edge" data-id="e5::P-FRAUD-006::CAP-FRAUD-01">
 <title>supports</title>
-<path d="M196 707.33 L224.94 707 A10 10 0 0 1 225.06 707 L251 707 A10 10 0 0 1 261 717 L261 798.96 A10 10 0 0 0 271.04 808.96 L346.98 808.67 A10 10 0 0 1 347.02 808.67 L402.48 808.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M406 808.67 L396.43 813.45 L396.43 803.88 Z" fill="#7b8798"/>
+<path d="M220 548 L249 548 L278 548 L286 548 A8 8 0 0 1 294 556 L294 568.93 A10 10 0 0 0 304.07 578.93 L339.96 578.67 A10 10 0 0 1 340.04 578.67 L369 578.67 A10 10 0 0 1 379 588.67 L379 640.09 A3.24 3.24 0 0 0 382.24 643.33 L385.48 643.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M389 643.33 L379.43 648.12 L379.43 638.55 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e13::P-MERCHANT-009::CAP-MERCH-06">
+<g class="edge" data-id="e6::P-MERCHANT-009::CAP-MERCH-06">
 <title>supports</title>
-<path d="M196 427.33 L224.94 427 A10 10 0 0 1 225.06 427 L281 427 A10 10 0 0 0 291 417 L291 306 A10 10 0 0 1 301 296 L347 296 L402.48 296" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M406 296 L396.43 300.79 L396.43 291.21 Z" fill="#7b8798"/>
+<path d="M220 398 L249 398 L278 398 L286 398 A8 8 0 0 1 294 406 L294 498 A10 10 0 0 0 304 508 L340 508 L385.48 508" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M389 508 L379.43 512.78 L379.43 503.21 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e14::P-FRAUD-007::CAP-FRAUD-08">
+<g class="edge" data-id="e7::P-FRAUD-007::CAP-FRAUD-08">
 <title>supports</title>
-<path d="M196 795.33 L224.94 795 A10 10 0 0 1 225.06 795 L241 795 A10 10 0 0 1 251 805 L251 862 A10 10 0 0 0 261 872 L347 872 L402.48 872" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M406 872 L396.43 876.78 L396.43 867.22 Z" fill="#7b8798"/>
+<path d="M220 724 L249 724 L278 724 L340 724 L385.48 724" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M389 724 L379.43 728.78 L379.43 719.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e15::P-PAYMENTS-001::CAP-PAY-01-01">
+<g class="edge" data-id="e8::P-PAYMENTS-001::CAP-PAY-01-01">
 <title>supports</title>
-<path d="M196 512 L225 512 L347 512 L402.48 512" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M406 512 L396.43 516.78 L396.43 507.21 Z" fill="#7b8798"/>
+<path d="M220 302.86 L248.98 302.86 A10 10 0 0 1 249.02 302.86 L277.98 303 A10 10 0 0 0 278.02 303 L318.5 303 A5.5 5.5 0 0 0 324 297.5 L324 297.5 A5.5 5.5 0 0 1 329.5 292 L340 292 L385.48 292" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M389 292 L379.43 296.79 L379.43 287.21 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e16::P-PAYMENTS-001::CAP-PAY-01-02">
+<g class="edge" data-id="e9::P-PAYMENTS-001::CAP-PAY-01-02">
 <title>supports</title>
-<path d="M196 522.5 L224.91 523 A10 10 0 0 0 225.09 523 L321 523 A10 10 0 0 1 331 533 L331 566 A8 8 0 0 0 339 574 L347 574 L376 574 A10 10 0 0 1 386 584 L386 711.09 A8.24 8.24 0 0 0 394.24 719.33 L402.48 719.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M406 719.33 L396.43 724.12 L396.43 714.55 Z" fill="#7b8798"/>
+<path d="M220 333.71 L248.95 333.71 A10 10 0 0 1 249.05 333.71 L277.95 334 A10 10 0 0 0 278.05 334 L294 334 A10 10 0 0 1 304 344 L304 488 A10 10 0 0 0 314 498 L340 498 L369 498 A10 10 0 0 1 379 508 L379 568.09 A3.24 3.24 0 0 0 382.24 571.33 L385.48 571.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M389 571.33 L379.43 576.12 L379.43 566.55 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e17::P-PAYMENTS-001::CAP-PAY-01-03">
+<g class="edge" data-id="e10::P-PAYMENTS-001::CAP-PAY-01-03">
 <title>supports</title>
-<path d="M196 533 L225 533 L311 533 A10 10 0 0 1 321 543 L321 574 A10 10 0 0 0 331 584 L347 584 L402.48 584" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M406 584 L396.43 588.78 L396.43 579.22 Z" fill="#7b8798"/>
+<path d="M220 323.43 L248.93 323.43 A10 10 0 0 0 249.07 323.43 L277.93 323 A10 10 0 0 1 278.07 323 L304 323 A10 10 0 0 1 314 333 L314 426 A10 10 0 0 0 324 436 L340 436 L385.48 436" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M389 436 L379.43 440.79 L379.43 431.21 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e18::P-PAYMENTS-001::CAP-PAY-01-05">
+<g class="edge" data-id="e11::P-PAYMENTS-001::CAP-PAY-01-05">
 <title>supports</title>
-<path d="M196 543.5 L224.91 544 A10 10 0 0 0 225.09 544 L301 544 A10 10 0 0 1 311 554 L311 646 A10 10 0 0 0 321 656 L347 656 L402.48 656" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M406 656 L396.43 660.78 L396.43 651.22 Z" fill="#7b8798"/>
+<path d="M220 313.14 L248.98 313.14 A10 10 0 0 0 249.02 313.14 L277.98 313 A10 10 0 0 1 278.02 313 L314 313 A10 10 0 0 1 324 323 L324 356 A8 8 0 0 0 332 364 L340 364 L385.48 364" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M389 364 L379.43 368.79 L379.43 359.21 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e19::P-FRAUD-001::CAP-PAY-01-02">
+<g class="edge" data-id="e12::P-FRAUD-001::CAP-PAY-01-02">
 <title>supports</title>
-<path d="M196 625 L225 625 L271 625 A10 10 0 0 1 281 635 L281 726.95 A10 10 0 0 0 291.05 736.95 L346.97 736.67 A10 10 0 0 1 347.03 736.67 L402.48 736.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M406 736.67 L396.43 741.45 L396.43 731.88 Z" fill="#7b8798"/>
+<path d="M220 624.67 L248.94 624.67 A10 10 0 0 1 249.06 624.67 L277.94 625 A10 10 0 0 0 278.06 625 L286 625 A8 8 0 0 0 294 617 L294 598.93 A10 10 0 0 1 303.93 588.93 L339.96 588.67 A10 10 0 0 1 340.04 588.67 L385.48 588.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M389 588.67 L379.43 593.45 L379.43 583.88 Z" fill="#7b8798"/>
 </g>
 <g class="node" data-id="CAP-CRED-06" data-type="capabilities">
 <title>Authorization Strategy Management</title>
-<path d="M446 342 L406 368 L446 394 L526 394 L566 368 L526 342 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="486" y="366.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Authorization Strategy</text>
-<text x="486" y="378.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
+<path d="M429 122 L389 148 L429 174 L509 174 L549 148 L509 122 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="469" y="146.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Authorization Strategy</text>
+<text x="469" y="158.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
 </g>
 <g class="node" data-id="CAP-FRAUD-01" data-type="capabilities">
 <title>Transaction Fraud Detection</title>
-<path d="M446 774 L406 800 L446 826 L526 826 L566 800 L526 774 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="486" y="798.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Transaction Fraud</text>
-<text x="486" y="810.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Detection</text>
+<path d="M429 626 L389 652 L429 678 L509 678 L549 652 L509 626 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="469" y="650.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Transaction Fraud</text>
+<text x="469" y="662.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Detection</text>
 </g>
 <g class="node" data-id="CAP-FRAUD-02" data-type="capabilities">
 <title>Fraud Case Investigation</title>
-<path d="M446 198 L406 224 L446 250 L526 250 L566 224 L526 198 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="486" y="222.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Fraud Case</text>
-<text x="486" y="234.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Investigation</text>
+<path d="M429 50 L389 76 L429 102 L509 102 L549 76 L509 50 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="469" y="74.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Fraud Case</text>
+<text x="469" y="86.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Investigation</text>
 </g>
 <g class="node" data-id="CAP-FRAUD-08" data-type="capabilities">
 <title>First-Party Fraud Management</title>
-<path d="M446 846 L406 872 L446 898 L526 898 L566 872 L526 846 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="486" y="870.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">First-Party Fraud</text>
-<text x="486" y="882.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
+<path d="M429 698 L389 724 L429 750 L509 750 L549 724 L509 698 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="469" y="722.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">First-Party Fraud</text>
+<text x="469" y="734.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
 </g>
 <g class="node" data-id="CAP-MERCH-06" data-type="capabilities">
 <title>Merchant Exposure Monitoring</title>
-<path d="M446 270 L406 296 L446 322 L526 322 L566 296 L526 270 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="486" y="294.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Merchant Exposure</text>
-<text x="486" y="306.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Monitoring</text>
+<path d="M429 482 L389 508 L429 534 L509 534 L549 508 L509 482 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="469" y="506.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Merchant Exposure</text>
+<text x="469" y="518.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Monitoring</text>
 </g>
 <g class="node" data-id="CAP-PAY-01" data-type="capabilities">
 <title>Authorization Processing</title>
-<path d="M446 414 L406 440 L446 466 L526 466 L566 440 L526 414 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="486" y="438.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Authorization</text>
-<text x="486" y="450.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Processing</text>
+<path d="M429 194 L389 220 L429 246 L509 246 L549 220 L509 194 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="469" y="218.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Authorization</text>
+<text x="469" y="230.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Processing</text>
 </g>
 <g class="node" data-id="CAP-PAY-01-01" data-type="capabilities">
 <title>Credential Authentication</title>
-<path d="M446 486 L406 512 L446 538 L526 538 L566 512 L526 486 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="486" y="510.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Credential</text>
-<text x="486" y="522.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Authentication</text>
+<path d="M429 266 L389 292 L429 318 L509 318 L549 292 L509 266 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="469" y="290.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Credential</text>
+<text x="469" y="302.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Authentication</text>
 </g>
 <g class="node" data-id="CAP-PAY-01-02" data-type="capabilities">
 <title>Authorization Fraud Screening</title>
-<path d="M446 702 L406 728 L446 754 L526 754 L566 728 L526 702 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="486" y="726.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Authorization Fraud</text>
-<text x="486" y="738.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Screening</text>
+<path d="M429 554 L389 580 L429 606 L509 606 L549 580 L509 554 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="469" y="578.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Authorization Fraud</text>
+<text x="469" y="590.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Screening</text>
 </g>
 <g class="node" data-id="CAP-PAY-01-03" data-type="capabilities">
 <title>Credit Limit Check</title>
-<path d="M446 558 L406 584 L446 610 L526 610 L566 584 L526 558 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="486" y="588.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Credit Limit Check</text>
+<path d="M429 410 L389 436 L429 462 L509 462 L549 436 L509 410 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="469" y="440.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Credit Limit Check</text>
 </g>
 <g class="node" data-id="CAP-PAY-01-05" data-type="capabilities">
 <title>Transaction Switching</title>
-<path d="M446 630 L406 656 L446 682 L526 682 L566 656 L526 630 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="486" y="660.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Transaction Switching</text>
+<path d="M429 338 L389 364 L429 390 L509 390 L549 364 L509 338 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="469" y="368.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Transaction Switching</text>
 </g>
 <g class="node" data-id="P-CREDIT-007" data-type="processes">
 <title>Maintain authorization strategy</title>
-<path d="M116 294 L36 319.97 L66.56 362 L165.44 362 L196 319.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="326.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Maintain authorization</text>
-<text x="116" y="338.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">strategy</text>
+<path d="M140 184 L60 209.97 L90.56 252 L189.44 252 L220 209.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="216.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Maintain authorization</text>
+<text x="140" y="228.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">strategy</text>
 </g>
 <g class="node" data-id="P-FRAUD-001" data-type="processes">
 <title>Detect and action transaction fraud alert</title>
-<path d="M116 574 L36 599.97 L66.56 642 L165.44 642 L196 599.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="606.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Detect and action</text>
-<text x="116" y="618.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">transaction fraud alert</text>
+<path d="M140 602 L60 627.97 L90.56 670 L189.44 670 L220 627.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="634.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Detect and action</text>
+<text x="140" y="646.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">transaction fraud alert</text>
 </g>
 <g class="node" data-id="P-FRAUD-002" data-type="processes">
 <title>Investigate and adjudicate fraud case</title>
-<path d="M116 206 L36 231.97 L66.56 274 L165.44 274 L196 231.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="238.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Investigate and</text>
-<text x="116" y="250.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">adjudicate fraud case</text>
+<path d="M140 96 L60 121.97 L90.56 164 L189.44 164 L220 121.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="128.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Investigate and</text>
+<text x="140" y="140.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">adjudicate fraud case</text>
 </g>
 <g class="node" data-id="P-FRAUD-006" data-type="processes">
 <title>Maintain fraud detection strategy</title>
-<path d="M116 662 L36 687.97 L66.56 730 L165.44 730 L196 687.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="694.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Maintain fraud</text>
-<text x="116" y="706.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">detection strategy</text>
+<path d="M140 514 L60 539.97 L90.56 582 L189.44 582 L220 539.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="546.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Maintain fraud</text>
+<text x="140" y="558.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">detection strategy</text>
 </g>
 <g class="node" data-id="P-FRAUD-007" data-type="processes">
 <title>Detect and act on first-party fraud and bust-out</title>
-<path d="M116 750 L36 775.97 L66.56 818 L165.44 818 L196 775.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="776.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Detect and act on</text>
-<text x="116" y="788.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">first-party fraud and</text>
-<text x="116" y="800.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">bust-out</text>
+<path d="M140 690 L60 715.97 L90.56 758 L189.44 758 L220 715.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="716.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Detect and act on</text>
+<text x="140" y="728.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">first-party fraud and</text>
+<text x="140" y="740.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">bust-out</text>
 </g>
 <g class="node" data-id="P-MERCHANT-009" data-type="processes">
 <title>Monitor merchant exposure and activity</title>
-<path d="M116 382 L36 407.97 L66.56 450 L165.44 450 L196 407.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="414.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Monitor merchant</text>
-<text x="116" y="426.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">exposure and activity</text>
+<path d="M140 364 L60 389.97 L90.56 432 L189.44 432 L220 389.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="396.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Monitor merchant</text>
+<text x="140" y="408.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">exposure and activity</text>
 </g>
 <g class="node" data-id="P-PAYMENTS-001" data-type="processes">
 <title>Process authorization request</title>
-<path d="M116 470 L36 502.09 L66.56 554 L165.44 554 L196 502.09 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="510.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Process authorization</text>
-<text x="116" y="522.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">request</text>
+<path d="M140 272 L60 299.5 L90.56 344 L189.44 344 L220 299.5 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="306.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Process authorization</text>
+<text x="140" y="318.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">request</text>
 </g>
 <g class="node" data-id="SYS-FRAUD-DETECT" data-type="systems">
 <title>Transaction fraud detection</title>
-<rect x="671" y="75" width="170" height="84" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
-<text x="752" y="115.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Transaction fraud</text>
-<text x="752" y="127.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">detection</text>
-<svg x="823" y="80" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
+<rect x="60" y="862" width="170" height="52" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
+<text x="141" y="886.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Transaction fraud</text>
+<text x="141" y="898.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">detection</text>
+<svg x="212" y="867" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
 </g>
 </g>
-<g class="foot"><line x1="28" y1="1156.5" x2="1072" y2="1156.5" stroke="#d2dae5" stroke-width="1"/>
-<text x="28" y="1180.5" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">TYPE</text>
-<g transform="translate(67.2 1169.5)" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"><path d="M5 1h10l4 6-4 6H5L1 7z"/></g>
-<text x="93.2" y="1180.5" font-size="12" font-weight="400" fill="#343d50">capability · 10</text>
-<g transform="translate(185.34 1169.5)" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"><path d="M10 1l9 5.5-3.5 6.5h-11L1 6.5z"/></g>
-<text x="211.34" y="1180.5" font-size="12" font-weight="400" fill="#343d50">process · 7</text>
-<g transform="translate(287.28 1169.5)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
-<text x="313.28" y="1180.5" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
-<text x="28" y="1202.5" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">LINES</text>
-<g transform="translate(73.5 1191.5)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
-<text x="99.5" y="1202.5" font-size="12" font-weight="400" fill="#343d50">supports</text>
-<g transform="translate(166.02 1191.5)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
-<text x="192.02" y="1202.5" font-size="12" font-weight="400" fill="#343d50">uses</text>
-<text x="28" y="1236.5" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-processes--sys-fraud-detect · edit the model, not the picture</text></g>
+<g class="foot"><line x1="28" y1="1054.4" x2="1072" y2="1054.4" stroke="#d2dae5" stroke-width="1"/>
+<text x="28" y="1078.4" font-size="11" font-weight="600" fill="#6b7489">Type</text>
+<g transform="translate(67.26 1067.4)" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"><path d="M5 1h10l4 6-4 6H5L1 7z"/></g>
+<text x="93.26" y="1078.4" font-size="12" font-weight="400" fill="#343d50">capability · 10</text>
+<g transform="translate(185.39 1067.4)" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"><path d="M10 1l9 5.5-3.5 6.5h-11L1 6.5z"/></g>
+<text x="211.39" y="1078.4" font-size="12" font-weight="400" fill="#343d50">process · 7</text>
+<g transform="translate(287.34 1067.4)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
+<text x="313.34" y="1078.4" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
+<text x="28" y="1100.4" font-size="11" font-weight="600" fill="#6b7489">Lines</text>
+<g transform="translate(70 1089.4)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="96" y="1100.4" font-size="12" font-weight="400" fill="#343d50">supports</text>
+<text x="28" y="1134.4" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-processes--sys-fraud-detect · edit the model, not the picture</text></g>
 </svg>

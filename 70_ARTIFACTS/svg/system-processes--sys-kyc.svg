@@ -1,238 +1,190 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="1151.5" viewBox="0 0 1100 1151.5" font-family="Geist, system-ui, sans-serif" data-layout="elk">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="1043.94" viewBox="0 0 1100 1043.94" font-family="Geist, system-ui, sans-serif" data-layout="elk">
 <title>Identity verification — Processes and Capabilities</title>
 <rect width="100%" height="100%" fill="#ffffff"/>
 <g class="head"><text x="28" y="52" font-size="24" font-weight="600" fill="#101828">Identity verification — Processes and Capabilities</text>
-<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   16 nodes · 16 edges</text>
-<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One system, every process that uses it and in what role, and the capabilities those processes support. This shows the business impact of changing the system. A</text>
-<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">long list against a low criticality rating is worth a second look.</text>
+<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   16 nodes · 10 edges</text>
+<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One system, every process that uses it grouped by its role, Primary or Supporting, and the capabilities those processes support: what changing the system would</text>
+<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">touch.</text>
 <line x1="28" y1="112" x2="1072" y2="112" stroke="#d2dae5" stroke-width="1"/></g>
-<g class="drawing" transform="translate(141.72 110)">
+<g class="drawing" transform="translate(267.17 86.74)">
 <g class="boundary" data-id="grp::Capability">
-<rect x="319.72" y="172.3" width="212.57" height="679.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="361.72" y="189.71" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Capability</text>
+<rect x="344.72" y="103.3" width="212.57" height="679.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="386.72" y="120.71" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Capability</text>
 </g>
 <g class="boundary" data-id="grp::Process">
-<rect x="9.87" y="193.26" width="212.27" height="559.44" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="42.72" y="210.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Process</text>
+<rect x="8.37" y="36.76" width="263.27" height="672.44" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="41.22" y="54.17" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Process</text>
 </g>
 <g class="boundary" data-id="grp::System">
-<rect x="585.3" y="25.3" width="221.4" height="123.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="615.1" y="42.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
+<rect x="34.3" y="736.3" width="221.4" height="103.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="64.1" y="753.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
 </g>
-<g class="edge" data-id="e0::P-ORIG-002::SYS-KYC">
-<title>Primary</title>
-<path d="M196 710 L225 710 L233 710 A8 8 0 0 1 241 718 L241 893 A10 10 0 0 0 251 903 L556 903 A10 10 0 0 0 566 893 L566 121 A8.15 8.15 0 0 1 574 112.86 L581.91 112.72 A10 10 0 0 1 582.09 112.71 L607.48 112.71" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M611 112.71 L601.43 117.5 L601.43 107.93 Z" fill="#7b8798"/>
+<g class="boundary" data-id="grp::Process::Primary">
+<rect x="33.87" y="62.26" width="212.27" height="119.44" rx="8" fill="#e7ebf6" stroke="#8f9bb5" stroke-width="1"/>
+<text x="66.72" y="79.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Primary</text>
 </g>
-<g class="edge-label" data-edge="e0::P-ORIG-002::SYS-KYC">
-<rect x="392.32" y="909.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="413.5" y="921.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
+<g class="boundary" data-id="grp::Process::Supporting">
+<rect x="33.87" y="212.26" width="212.27" height="471.44" rx="8" fill="#e7ebf6" stroke="#8f9bb5" stroke-width="1"/>
+<text x="75.87" y="229.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Supporting</text>
 </g>
-<g class="edge" data-id="e1::P-COMPLIANCE-003::SYS-KYC">
-<title>Supporting</title>
-<path d="M196 622 L225 622 L241 622 A10 10 0 0 1 251 632 L251 882 A10 10 0 0 0 261 892 L546 892 A10 10 0 0 0 556 882 L556 112.17 A10 10 0 0 1 566.16 102.17 L581.92 102.43 A10 10 0 0 0 582.08 102.43 L607.48 102.43" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M611 102.43 L601.43 107.21 L601.43 97.64 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e1::P-COMPLIANCE-003::SYS-KYC">
-<rect x="384.46" y="869.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="413.5" y="881.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e2::P-SERVICING-012::SYS-KYC">
-<title>Supporting</title>
-<path d="M196 500 L225 500 L261 500 A10 10 0 0 0 271 490 L271 127 A10 10 0 0 1 281 117 L536 117 A10 10 0 0 0 546 107 L546 102.04 A10 10 0 0 1 556.04 92.04 L581.98 92.14 A10 10 0 0 0 582.02 92.14 L607.48 92.14" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M611 92.14 L601.43 96.93 L601.43 87.36 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e2::P-SERVICING-012::SYS-KYC">
-<rect x="384.46" y="123.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="413.5" y="135.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e3::P-LENDING-003::SYS-KYC">
-<title>Supporting</title>
-<path d="M196 236 L225 236 L233 236 A8 8 0 0 0 241 228 L241 22 A10 10 0 0 1 251 12 L546 12 A10 10 0 0 1 556 22 L556 51.11 A10 10 0 0 0 565.89 61.11 L581.95 61.29 A10 10 0 0 0 582.05 61.29 L607.48 61.29" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M611 61.29 L601.43 66.07 L601.43 56.5 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e3::P-LENDING-003::SYS-KYC">
-<rect x="384.46" y="18.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="413.5" y="30.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e4::P-DEPOSITS-002::SYS-KYC">
-<title>Supporting</title>
-<path d="M196 417.67 L224.94 418 A10 10 0 0 0 225.06 418 L251 418 A10 10 0 0 0 261 408 L261 92 A10 10 0 0 1 271 82 L582 81.86 A10 10 0 0 1 582 81.86 L607.48 81.86" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M611 81.86 L601.43 86.64 L601.43 77.07 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e4::P-DEPOSITS-002::SYS-KYC">
-<rect x="384.46" y="88.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="413.5" y="100.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e5::P-FRAUD-008::SYS-KYC">
-<title>Supporting</title>
-<path d="M196 329.67 L224.94 330 A10 10 0 0 0 225.06 330 L241 330 A10 10 0 0 0 251 320 L251 57 A10 10 0 0 1 261 47 L536 47 A10 10 0 0 1 546 57 L546 61.88 A10 10 0 0 0 556.12 71.88 L581.94 71.57 A10 10 0 0 1 582.06 71.57 L607.48 71.57" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M611 71.57 L601.43 76.36 L601.43 66.79 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e5::P-FRAUD-008::SYS-KYC">
-<rect x="384.46" y="53.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="413.5" y="65.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e6::P-ORIG-002::CAP-ORIG-02">
+<g class="edge" data-id="e0::P-ORIG-002::CAP-ORIG-02">
 <title>supports</title>
-<path d="M196 693 L225 693 L251 693 A10 10 0 0 1 261 703 L261 790 A10 10 0 0 0 271 800 L297 800 L342.48 800" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M346 800 L336.43 804.78 L336.43 795.22 Z" fill="#7b8798"/>
+<path d="M220 110.67 L248.94 110.67 A10 10 0 0 1 249.06 110.67 L277.94 111 A10 10 0 0 0 278.06 111 L294 111 A10 10 0 0 1 304 121 L304 146 A9 9 0 0 0 313 155 L322 155 L367.48 155" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M371 155 L361.43 159.78 L361.43 150.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e7::P-ORIG-002::CAP-RGOV-07">
+<g class="edge" data-id="e1::P-ORIG-002::CAP-RGOV-07">
 <title>supports</title>
-<path d="M196 676 L225 676 L261 676 A10 10 0 0 1 271 686 L271 726.87 A10 10 0 0 0 281.13 736.87 L296.94 736.67 A10 10 0 0 1 297.06 736.67 L342.48 736.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M346 736.67 L336.43 741.45 L336.43 731.88 Z" fill="#7b8798"/>
+<path d="M220 133.33 L248.94 133.33 A10 10 0 0 0 249.06 133.33 L277.94 133 A10 10 0 0 1 278.06 133 L286 133 A8 8 0 0 1 294 141 L294 207 A10 10 0 0 0 304 217 L322 217 L351 217 A10 10 0 0 1 361 227 L361 287.09 A3.24 3.24 0 0 0 364.24 290.33 L367.48 290.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M371 290.33 L361.43 295.12 L361.43 285.55 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e8::P-COMPLIANCE-003::CAP-RGOV-07">
+<g class="edge" data-id="e2::P-COMPLIANCE-003::CAP-RGOV-07">
 <title>supports</title>
-<path d="M196 588 L225 588 L261 588 A10 10 0 0 1 271 598 L271 636 A10 10 0 0 0 281 646 L297 646 L326 646 A10 10 0 0 1 336 656 L336 716.09 A3.24 3.24 0 0 0 339.24 719.33 L342.48 719.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M346 719.33 L336.43 724.12 L336.43 714.55 Z" fill="#7b8798"/>
+<path d="M220 348.67 L248.94 348.67 A10 10 0 0 1 249.06 348.67 L277.94 349 A10 10 0 0 0 278.06 349 L286 349 A8 8 0 0 0 294 341 L294 317.88 A10 10 0 0 1 303.88 307.88 L321.94 307.67 A10 10 0 0 1 322.06 307.67 L367.48 307.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M371 307.67 L361.43 312.45 L361.43 302.88 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e9::P-SERVICING-012::CAP-SERV-02">
+<g class="edge" data-id="e3::P-SERVICING-012::CAP-SERV-02">
 <title>supports</title>
-<path d="M196 534 L225 534 L271 534 A10 10 0 0 1 281 544 L281 576 A8 8 0 0 0 289 584 L297 584 L342.48 584" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M346 584 L336.43 588.78 L336.43 579.22 Z" fill="#7b8798"/>
+<path d="M220 612.67 L248.94 612.67 A10 10 0 0 1 249.06 612.67 L277.94 613 A10 10 0 0 0 278.06 613 L294 613 A10 10 0 0 1 304 623 L304 650 A9 9 0 0 0 313 659 L322 659 L367.48 659" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M371 659 L361.43 663.78 L361.43 654.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e10::P-LENDING-003::CAP-LEND-02-01">
+<g class="edge" data-id="e4::P-LENDING-003::CAP-LEND-02-01">
 <title>supports</title>
-<path d="M196 270 L225 270 L271 270 A10 10 0 0 1 281 280 L281 288 A8 8 0 0 0 289 296 L297 296 L342.48 296" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M346 296 L336.43 300.79 L336.43 291.21 Z" fill="#7b8798"/>
+<path d="M220 524.67 L248.94 524.67 A10 10 0 0 1 249.06 524.67 L277.94 525 A10 10 0 0 0 278.06 525 L289 525 A5 5 0 0 0 294 520 L294 520 A5 5 0 0 1 299 515 L322 515 L367.48 515" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M371 515 L361.43 519.78 L361.43 510.21 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e11::P-DEPOSITS-002::CAP-DEP-02">
+<g class="edge" data-id="e5::P-DEPOSITS-002::CAP-DEP-02">
 <title>supports</title>
-<path d="M196 440.33 L224.94 440 A10 10 0 0 1 225.06 440 L297 440 L342.48 440" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M346 440 L336.43 444.79 L336.43 435.21 Z" fill="#7b8798"/>
+<path d="M220 448 L249 448 L278 448 L291.5 448 A2.5 2.5 0 0 0 294 445.5 L294 445.5 A2.5 2.5 0 0 1 296.5 443 L322 443 L367.48 443" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M371 443 L361.43 447.79 L361.43 438.21 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e12::P-FRAUD-008::CAP-FRAUD-08">
+<g class="edge" data-id="e6::P-FRAUD-008::CAP-FRAUD-08">
 <title>supports</title>
-<path d="M196 352.33 L224.94 352 A10 10 0 0 1 225.06 352 L273 352 A8 8 0 0 1 281 360 L281 360 A8 8 0 0 0 289 368 L297 368 L342.48 368" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M346 368 L336.43 372.79 L336.43 363.21 Z" fill="#7b8798"/>
+<path d="M220 272 L249 272 L278 272 L286 272 A8 8 0 0 0 294 264 L294 237 A10 10 0 0 1 304 227 L322 227 L367.48 227" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M371 227 L361.43 231.78 L361.43 222.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e13::P-COMPLIANCE-003::CAP-RGOV-07-01">
+<g class="edge" data-id="e7::P-COMPLIANCE-003::CAP-RGOV-07-01">
 <title>supports</title>
-<path d="M196 605 L225 605 L251 605 A10 10 0 0 1 261 615 L261 646 A10 10 0 0 0 271 656 L297 656 L342.48 656" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M346 656 L336.43 660.78 L336.43 651.22 Z" fill="#7b8798"/>
+<path d="M220 371.33 L248.94 371.33 A10 10 0 0 0 249.06 371.33 L277.94 371 A10 10 0 0 1 278.06 371 L322 371 L367.48 371" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M371 371 L361.43 375.79 L361.43 366.21 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e14::P-SERVICING-012::CAP-SERV-02-02">
+<g class="edge" data-id="e8::P-SERVICING-012::CAP-SERV-02-02">
 <title>supports</title>
-<path d="M196 517 L225 517 L238.5 517 A2.5 2.5 0 0 0 241 514.5 L241 514.5 A2.5 2.5 0 0 1 243.5 512 L297 512 L342.48 512" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M346 512 L336.43 516.78 L336.43 507.21 Z" fill="#7b8798"/>
+<path d="M220 635.33 L248.94 635.33 A10 10 0 0 0 249.06 635.33 L277.94 635 A10 10 0 0 1 278.06 635 L286 635 A8 8 0 0 1 294 643 L294 721 A10 10 0 0 0 304 731 L322 731 L367.48 731" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M371 731 L361.43 735.78 L361.43 726.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e15::P-LENDING-003::CAP-LEND-02">
+<g class="edge" data-id="e9::P-LENDING-003::CAP-LEND-02">
 <title>supports</title>
-<path d="M196 253 L225 253 L271 253 A10 10 0 0 0 281 243 L281 232 A8 8 0 0 1 289 224 L297 224 L342.48 224" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M346 224 L336.43 228.78 L336.43 219.22 Z" fill="#7b8798"/>
+<path d="M220 547.33 L248.94 547.33 A10 10 0 0 0 249.06 547.33 L277.94 547 A10 10 0 0 1 278.06 547 L286 547 A8 8 0 0 1 294 555 L294 577 A10 10 0 0 0 304 587 L322 587 L367.48 587" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M371 587 L361.43 591.78 L361.43 582.22 Z" fill="#7b8798"/>
 </g>
 <g class="node" data-id="CAP-DEP-02" data-type="capabilities">
 <title>Deposit Account Opening</title>
-<path d="M386 414 L346 440 L386 466 L466 466 L506 440 L466 414 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="426" y="438.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Deposit Account</text>
-<text x="426" y="450.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Opening</text>
+<path d="M411 417 L371 443 L411 469 L491 469 L531 443 L491 417 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="451" y="441.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Deposit Account</text>
+<text x="451" y="453.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Opening</text>
 </g>
 <g class="node" data-id="CAP-FRAUD-08" data-type="capabilities">
 <title>First-Party Fraud Management</title>
-<path d="M386 342 L346 368 L386 394 L466 394 L506 368 L466 342 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="426" y="366.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">First-Party Fraud</text>
-<text x="426" y="378.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
+<path d="M411 201 L371 227 L411 253 L491 253 L531 227 L491 201 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="451" y="225.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">First-Party Fraud</text>
+<text x="451" y="237.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
 </g>
 <g class="node" data-id="CAP-LEND-02" data-type="capabilities">
 <title>Indirect Loan Origination</title>
-<path d="M386 198 L346 224 L386 250 L466 250 L506 224 L466 198 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="426" y="222.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Indirect Loan</text>
-<text x="426" y="234.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Origination</text>
+<path d="M411 561 L371 587 L411 613 L491 613 L531 587 L491 561 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="451" y="585.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Indirect Loan</text>
+<text x="451" y="597.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Origination</text>
 </g>
 <g class="node" data-id="CAP-LEND-02-01" data-type="capabilities">
 <title>Dealer Application Intake</title>
-<path d="M386 270 L346 296 L386 322 L466 322 L506 296 L466 270 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="426" y="294.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Dealer Application</text>
-<text x="426" y="306.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Intake</text>
+<path d="M411 489 L371 515 L411 541 L491 541 L531 515 L491 489 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="451" y="513.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Dealer Application</text>
+<text x="451" y="525.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Intake</text>
 </g>
 <g class="node" data-id="CAP-ORIG-02" data-type="capabilities">
 <title>Applicant Identity Verification</title>
-<path d="M386 774 L346 800 L386 826 L466 826 L506 800 L466 774 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="426" y="798.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Applicant Identity</text>
-<text x="426" y="810.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Verification</text>
+<path d="M411 129 L371 155 L411 181 L491 181 L531 155 L491 129 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="451" y="153.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Applicant Identity</text>
+<text x="451" y="165.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Verification</text>
 </g>
 <g class="node" data-id="CAP-RGOV-07" data-type="capabilities">
 <title>Financial Crime Compliance</title>
-<path d="M386 702 L346 728 L386 754 L466 754 L506 728 L466 702 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="426" y="726.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Financial Crime</text>
-<text x="426" y="738.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Compliance</text>
+<path d="M411 273 L371 299 L411 325 L491 325 L531 299 L491 273 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="451" y="297.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Financial Crime</text>
+<text x="451" y="309.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Compliance</text>
 </g>
 <g class="node" data-id="CAP-RGOV-07-01" data-type="capabilities">
 <title>Sanctions Screening</title>
-<path d="M386 630 L346 656 L386 682 L466 682 L506 656 L466 630 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="426" y="660.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Sanctions Screening</text>
+<path d="M411 345 L371 371 L411 397 L491 397 L531 371 L491 345 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="451" y="375.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Sanctions Screening</text>
 </g>
 <g class="node" data-id="CAP-SERV-02" data-type="capabilities">
 <title>Account Maintenance</title>
-<path d="M386 558 L346 584 L386 610 L466 610 L506 584 L466 558 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="426" y="588.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Account Maintenance</text>
+<path d="M411 633 L371 659 L411 685 L491 685 L531 659 L491 633 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="451" y="663.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Account Maintenance</text>
 </g>
 <g class="node" data-id="CAP-SERV-02-02" data-type="capabilities">
 <title>Servicemember Protections</title>
-<path d="M386 486 L346 512 L386 538 L466 538 L506 512 L466 486 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="426" y="510.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Servicemember</text>
-<text x="426" y="522.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Protections</text>
+<path d="M411 705 L371 731 L411 757 L491 757 L531 731 L491 705 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="451" y="729.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Servicemember</text>
+<text x="451" y="741.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Protections</text>
 </g>
 <g class="node" data-id="P-COMPLIANCE-003" data-type="processes">
 <title>Screen for sanctions and watchlists</title>
-<path d="M116 571 L36 596.97 L66.56 639 L165.44 639 L196 596.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="603.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Screen for sanctions</text>
-<text x="116" y="615.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">and watchlists</text>
+<path d="M140 326 L60 351.97 L90.56 394 L189.44 394 L220 351.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="358.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Screen for sanctions</text>
+<text x="140" y="370.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">and watchlists</text>
 </g>
 <g class="node" data-id="P-DEPOSITS-002" data-type="processes">
 <title>Open and fund direct deposit account</title>
-<path d="M116 395 L36 420.97 L66.56 463 L165.44 463 L196 420.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="427.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Open and fund direct</text>
-<text x="116" y="439.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">deposit account</text>
+<path d="M140 414 L60 439.97 L90.56 482 L189.44 482 L220 439.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="446.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Open and fund direct</text>
+<text x="140" y="458.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">deposit account</text>
 </g>
 <g class="node" data-id="P-FRAUD-008" data-type="processes">
 <title>Investigate synthetic identity</title>
-<path d="M116 307 L36 332.97 L66.56 375 L165.44 375 L196 332.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="339.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Investigate synthetic</text>
-<text x="116" y="351.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">identity</text>
+<path d="M140 238 L60 263.97 L90.56 306 L189.44 306 L220 263.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="270.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Investigate synthetic</text>
+<text x="140" y="282.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">identity</text>
 </g>
 <g class="node" data-id="P-LENDING-003" data-type="processes">
 <title>Receive and validate dealer-submitted application</title>
-<path d="M116 219 L36 244.97 L66.56 287 L165.44 287 L196 244.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="245.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Receive and validate</text>
-<text x="116" y="257.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">dealer-submitted</text>
-<text x="116" y="269.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">application</text>
+<path d="M140 502 L60 527.97 L90.56 570 L189.44 570 L220 527.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="528.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Receive and validate</text>
+<text x="140" y="540.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">dealer-submitted</text>
+<text x="140" y="552.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">application</text>
 </g>
 <g class="node" data-id="P-ORIG-002" data-type="processes">
 <title>Verify applicant identity and satisfy CIP</title>
-<path d="M116 659 L36 684.97 L66.56 727 L165.44 727 L196 684.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="685.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Verify applicant</text>
-<text x="116" y="697.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">identity and satisfy</text>
-<text x="116" y="709.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">CIP</text>
+<path d="M140 88 L60 113.97 L90.56 156 L189.44 156 L220 113.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="114.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Verify applicant</text>
+<text x="140" y="126.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">identity and satisfy</text>
+<text x="140" y="138.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">CIP</text>
 </g>
 <g class="node" data-id="P-SERVICING-012" data-type="processes">
 <title>Apply servicemember and military lending protections</title>
-<path d="M116 483 L36 508.97 L66.56 551 L165.44 551 L196 508.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="509.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Apply servicemember</text>
-<text x="116" y="521.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">and military lending</text>
-<text x="116" y="533.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">protections</text>
+<path d="M140 590 L60 615.97 L90.56 658 L189.44 658 L220 615.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="616.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Apply servicemember</text>
+<text x="140" y="628.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">and military lending</text>
+<text x="140" y="640.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">protections</text>
 </g>
 <g class="node" data-id="SYS-KYC" data-type="systems">
 <title>Identity verification</title>
-<rect x="611" y="51" width="170" height="72" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
-<text x="692" y="91.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Identity verification</text>
-<svg x="763" y="56" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
+<rect x="60" y="762" width="170" height="52" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
+<text x="141" y="792.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Identity verification</text>
+<svg x="212" y="767" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
 </g>
 </g>
-<g class="foot"><line x1="28" y1="1049.5" x2="1072" y2="1049.5" stroke="#d2dae5" stroke-width="1"/>
-<text x="28" y="1073.5" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">TYPE</text>
-<g transform="translate(67.2 1062.5)" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"><path d="M5 1h10l4 6-4 6H5L1 7z"/></g>
-<text x="93.2" y="1073.5" font-size="12" font-weight="400" fill="#343d50">capability · 9</text>
-<g transform="translate(180.01 1062.5)" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"><path d="M10 1l9 5.5-3.5 6.5h-11L1 6.5z"/></g>
-<text x="206.01" y="1073.5" font-size="12" font-weight="400" fill="#343d50">process · 6</text>
-<g transform="translate(282.78 1062.5)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
-<text x="308.78" y="1073.5" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
-<text x="28" y="1095.5" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">LINES</text>
-<g transform="translate(73.5 1084.5)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
-<text x="99.5" y="1095.5" font-size="12" font-weight="400" fill="#343d50">supports</text>
-<g transform="translate(166.02 1084.5)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
-<text x="192.02" y="1095.5" font-size="12" font-weight="400" fill="#343d50">uses</text>
-<text x="28" y="1129.5" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-processes--sys-kyc · edit the model, not the picture</text></g>
+<g class="foot"><line x1="28" y1="941.94" x2="1072" y2="941.94" stroke="#d2dae5" stroke-width="1"/>
+<text x="28" y="965.94" font-size="11" font-weight="600" fill="#6b7489">Type</text>
+<g transform="translate(67.26 954.94)" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"><path d="M5 1h10l4 6-4 6H5L1 7z"/></g>
+<text x="93.26" y="965.94" font-size="12" font-weight="400" fill="#343d50">capability · 9</text>
+<g transform="translate(180.06 954.94)" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"><path d="M10 1l9 5.5-3.5 6.5h-11L1 6.5z"/></g>
+<text x="206.06" y="965.94" font-size="12" font-weight="400" fill="#343d50">process · 6</text>
+<g transform="translate(282.84 954.94)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
+<text x="308.84" y="965.94" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
+<text x="28" y="987.94" font-size="11" font-weight="600" fill="#6b7489">Lines</text>
+<g transform="translate(70 976.94)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="96" y="987.94" font-size="12" font-weight="400" fill="#343d50">supports</text>
+<text x="28" y="1021.94" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-processes--sys-kyc · edit the model, not the picture</text></g>
 </svg>

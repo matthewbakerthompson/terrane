@@ -11,11 +11,11 @@ Each policy, the controls that implement it, and the systems and data it applies
 | Card transaction history <br>`DA-TRANSACTION` | data subject to policy | Records Retention & Disposition Policy <br>`POL-RECORDS` | binds |
 | Customer 360 curated dataset <br>`DA-CUST360-CURATED` | data subject to policy | Consumer Privacy & Data Handling Policy <br>`POL-PRIVACY` | binds |
 | Customer profile <br>`DA-CUSTOMER-PROFILE` | data subject to policy | Consumer Privacy & Data Handling Policy <br>`POL-PRIVACY` | binds |
-| Dispute Management Platform vendor feed <br>`DA-DISPUTES-VENDOR-FEED` | data subject to policy | Records Retention & Disposition Policy <br>`POL-RECORDS` | binds |
 | Dispute Management Platform vendor feed <br>`DA-DISPUTES-VENDOR-FEED` | data subject to policy | Consumer Privacy & Data Handling Policy <br>`POL-PRIVACY` | binds |
+| Dispute Management Platform vendor feed <br>`DA-DISPUTES-VENDOR-FEED` | data subject to policy | Records Retention & Disposition Policy <br>`POL-RECORDS` | binds |
 | Dispute Management Platform vendor feed <br>`DA-DISPUTES-VENDOR-FEED` | data subject to policy | Third-Party Risk Management Policy <br>`POL-TPRM` | binds |
-| NICE Actimize Screening outcomes <br>`DA-SCREENING-OUTCOMES` | data subject to policy | Records Retention & Disposition Policy <br>`POL-RECORDS` | binds |
 | NICE Actimize Screening outcomes <br>`DA-SCREENING-OUTCOMES` | data subject to policy | Consumer Privacy & Data Handling Policy <br>`POL-PRIVACY` | binds |
+| NICE Actimize Screening outcomes <br>`DA-SCREENING-OUTCOMES` | data subject to policy | Records Retention & Disposition Policy <br>`POL-RECORDS` | binds |
 | Adverse action notice completeness <br>`CTL-ADVERSE-ACT` | policy id | Fair Lending & Credit Decision Policy <br>`POL-FAIR-LEND` | gives effect to |
 | Ancillary product refund on early termination <br>`CTL-ANCILLARY-REFUND` | policy id | Marketing Review & UDAAP Policy <br>`POL-MKT-UDAAP` | gives effect to |
 | Application completeness and disclosure <br>`CTL-APP-INTAKE` | policy id | Fair Lending & Credit Decision Policy <br>`POL-FAIR-LEND` | gives effect to |
@@ -73,25 +73,25 @@ Each policy, the controls that implement it, and the systems and data it applies
 | Authorization Switch <br>`SYS-AUTH-SWITCH` | system subject to policy | Technology Change Management Policy <br>`POL-CHANGE` | binds |
 | Collections Workspace Service <br>`SYS-COLLECT-API` | system subject to policy | Collections Conduct Policy <br>`POL-COLLECT` | binds |
 | Core Card Ledger <br>`SYS-CORE-LEDGER` | system subject to policy | Information Security Policy <br>`POL-INFOSEC` | binds |
-| Core Card Ledger <br>`SYS-CORE-LEDGER` | system subject to policy | Technology Change Management Policy <br>`POL-CHANGE` | binds |
 | Core Card Ledger <br>`SYS-CORE-LEDGER` | system subject to policy | Records Retention & Disposition Policy <br>`POL-RECORDS` | binds |
+| Core Card Ledger <br>`SYS-CORE-LEDGER` | system subject to policy | Technology Change Management Policy <br>`POL-CHANGE` | binds |
 | Customer 360 Pipeline <br>`SYS-CUST360-PIPELINE` | system subject to policy | Consumer Privacy & Data Handling Policy <br>`POL-PRIVACY` | binds |
 | Customer 360 Pipeline <br>`SYS-CUST360-PIPELINE` | system subject to policy | Records Retention & Disposition Policy <br>`POL-RECORDS` | binds |
 | Customer Identity Service <br>`SYS-IDENTITY-SVC` | system subject to policy | Information Security Policy <br>`POL-INFOSEC` | binds |
 | Dynamics 365 Customer Service <br>`SYS-CRM` | system subject to policy | Consumer Privacy & Data Handling Policy <br>`POL-PRIVACY` | binds |
 | Experian Credit Bureau <br>`SYS-CREDIT-BUREAU` | system subject to policy | Fair Lending & Credit Decision Policy <br>`POL-FAIR-LEND` | binds |
 | Experian Credit Bureau <br>`SYS-CREDIT-BUREAU` | system subject to policy | Third-Party Risk Management Policy <br>`POL-TPRM` | binds |
-| Identity Document Verification <br>`SYS-IDV-VENDOR` | system subject to policy | Third-Party Risk Management Policy <br>`POL-TPRM` | binds |
 | Identity Document Verification <br>`SYS-IDV-VENDOR` | system subject to policy | BSA/AML & Sanctions Policy <br>`POL-BSA-AML` | binds |
+| Identity Document Verification <br>`SYS-IDV-VENDOR` | system subject to policy | Third-Party Risk Management Policy <br>`POL-TPRM` | binds |
 | Installment Lending Integration Hub <br>`SYS-LENDING-HUB` | system subject to policy | Technology Change Management Policy <br>`POL-CHANGE` | binds |
-| NICE Actimize Screening <br>`SYS-SCREENING-VENDOR` | system subject to policy | Third-Party Risk Management Policy <br>`POL-TPRM` | binds |
 | NICE Actimize Screening <br>`SYS-SCREENING-VENDOR` | system subject to policy | BSA/AML & Sanctions Policy <br>`POL-BSA-AML` | binds |
+| NICE Actimize Screening <br>`SYS-SCREENING-VENDOR` | system subject to policy | Third-Party Risk Management Policy <br>`POL-TPRM` | binds |
 | NICE Actimize Screening Identity Federation <br>`SYS-SCREENING-FEDERATION` | system subject to policy | Information Security Policy <br>`POL-INFOSEC` | binds |
-| Open Banking Affordability <br>`SYS-OBAFF-VENDOR` | system subject to policy | Third-Party Risk Management Policy <br>`POL-TPRM` | binds |
 | Open Banking Affordability <br>`SYS-OBAFF-VENDOR` | system subject to policy | Consumer Privacy & Data Handling Policy <br>`POL-PRIVACY` | binds |
 | Open Banking Affordability <br>`SYS-OBAFF-VENDOR` | system subject to policy | Fair Lending & Credit Decision Policy <br>`POL-FAIR-LEND` | binds |
-| Pega Smart Dispute <br>`SYS-DISPUTES-SAAS` | system subject to policy | Third-Party Risk Management Policy <br>`POL-TPRM` | binds |
+| Open Banking Affordability <br>`SYS-OBAFF-VENDOR` | system subject to policy | Third-Party Risk Management Policy <br>`POL-TPRM` | binds |
 | Pega Smart Dispute <br>`SYS-DISPUTES-SAAS` | system subject to policy | Error Resolution & Billing Dispute Policy <br>`POL-ERROR-RES` | binds |
+| Pega Smart Dispute <br>`SYS-DISPUTES-SAAS` | system subject to policy | Third-Party Risk Management Policy <br>`POL-TPRM` | binds |
 | Security Monitoring <br>`SYS-SIEM` | system subject to policy | Information Security Policy <br>`POL-INFOSEC` | binds |
 | Security Monitoring <br>`SYS-SIEM` | system subject to policy | Records Retention & Disposition Policy <br>`POL-RECORDS` | binds |
 

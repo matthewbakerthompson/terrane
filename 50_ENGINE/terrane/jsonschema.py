@@ -425,6 +425,16 @@ def _view_schema_of_a_page() -> dict:
                                        "rather than once per record.",
                     },
                     "limit": {"type": "integer"},
+                    "picker": {
+                        "type": "boolean",
+                        "description": "The app's subject picker offers only the subjects this selects, for a "
+                                       "view that draws nothing useful for the others.",
+                    },
+                    "prefer": {
+                        "type": "array", "items": {"type": "string"},
+                        "description": "Subjects drawn first, and the one a picker opens on: the framework the "
+                                       "capability map reads through.",
+                    },
                 },
                 "required": ["type"],
             },
@@ -564,10 +574,15 @@ def _view_schema_of_a_page() -> dict:
                         "description": "A relation whose other ends each node carries, for the app to show "
                                        "one at a time: the frameworks a capability is placed in.",
                     },
+                    "empty_lanes": {
+                        "type": "boolean",
+                        "description": "Draw every value of the outer group's reading order, the ones nothing "
+                                       "drawn is in as empty boxes that say why.",
+                    },
                     "lens": {
                         "type": "string",
                         "description": "The one of the marks the map opens on, by id (FW-BIAN): each thing "
-                                       "placed in it says where under its name, and the rest are faded. "
+                                       "placed in it says where under its name, the rest with no line. "
                                        "A map with nothing placed in it opens on all of them.",
                     },
                     "matrix": {

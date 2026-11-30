@@ -8,7 +8,6 @@ title Transaction Management — Frameworks, Controls, Systems
 AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
 AddElementTag("controls", $bgColor="#fca5a5", $borderColor="#b91c1c", $fontColor="#0f172a", $legendText="control")
 AddElementTag("frameworks", $bgColor="#d9f99d", $borderColor="#4d7c0f", $fontColor="#0f172a", $legendText="framework")
-AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColor="#0f172a", $legendText="process")
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
@@ -49,36 +48,6 @@ Boundary(b_Framework, "Framework") {
   System(FW_PCI_DSS, "PCI DSS", "The card industry's data security standard. Not a framework anybody chose: it is a condition of processing card transactions, which is why it governs the payment and merchant domains whatever anyone thinks of it.", $tags="frameworks")
   ' aac FW_PCI_DSS: company_domain=""
 }
-Boundary(b_Process, "Process") {
-  System(P_PAYMENTS_010, "Allocate payment across balances", "Apply each payment above the minimum to the balance with the highest rate first, as the card rules require, and treat promotional, deferred-interest and disputed balances correctly. Allocation errors overcharge interest on every account with more than one balance, which makes them a remediation, not a correction.", $tags="processes")
-  ' aac P_PAYMENTS_010: company_domain=""
-  System(P_CARD_PMT_001, "Capture and apply cardholder payment", "Accept a cardholder payment through any channel and apply it to the account on the correct effective date.", $tags="processes")
-  ' aac P_CARD_PMT_001: company_domain=""
-  System(P_PAYMENTS_008, "Enroll and run automatic payments", "Enroll a cardholder's bank account for recurring payments of the minimum, the statement balance or a fixed amount, verify the account, and originate the debits on schedule under the authorization the cardholder gave. Each debit needs a valid authorization, and a debit taken after it was revoked is an error claim.", $tags="processes")
-  ' aac P_PAYMENTS_008: company_domain=""
-  System(P_SETTLEMENT_001, "Fund daily network settlement position", "Determine and fund the daily settlement position with the networks. The settlement position must fund by the network deadline in the settlement currency; a miss is a network compliance event, so the process carries same-day escalation.", $tags="processes")
-  ' aac P_SETTLEMENT_001: company_domain=""
-  System(P_PAYMENTS_002, "Ingest clearing file and post transactions", "Receive network clearing files and post transactions to cardholder accounts. Clearing ingestion matches presentments to authorizations, posts to accounts, and routes exceptions; the file must balance to network totals before posting completes.", $tags="processes")
-  ' aac P_PAYMENTS_002: company_domain=""
-  System(P_SETTLEMENT_003, "Investigate and clear settlement exception", "Investigate settlement breaks and exceptions and drive them to resolution. Settlement exceptions are worked to root cause across network reports, the gateway, and the ledger; recurring breaks feed a fix, not a workaround.", $tags="processes")
-  ' aac P_SETTLEMENT_003: company_domain=""
-  System(P_PAYMENTS_007, "Maintain authorization routing and network connectivity", "Maintain the switch's routing tables, network keys and message specifications, apply the networks' release changes, and test connectivity with each network. A routing or key error declines every transaction on that path until it is fixed.", $tags="processes")
-  ' aac P_PAYMENTS_007: company_domain=""
-  System(P_SETTLEMENT_004, "Monitor and optimize interchange qualification", "Monitor interchange qualification rates, identify downgrades, and drive corrections in processing configuration.", $tags="processes")
-  ' aac P_SETTLEMENT_004: company_domain=""
-  System(P_PAYMENTS_006, "Operate stand-in authorization during a host outage", "When the authorization host is slow or down, switch to stand-in so the switch or the network approves within set limits, then replay the stand-in decisions to the ledger when the host returns. Stand-in limits trade lost sales against unsecured exposure, and every stand-in approval must post or it is a balance nobody owes.", $tags="processes")
-  ' aac P_PAYMENTS_006: company_domain=""
-  System(P_INTERCHANGE_POST_001, "Post interchange and settlement entries", "Calculate and post interchange and settlement accounting entries to the ledger. Interchange entries reconcile to network reports before posting; unexplained variances stop the post rather than flowing into revenue.", $tags="processes")
-  ' aac P_INTERCHANGE_POST_001: company_domain=""
-  System(P_PAYMENTS_001, "Process authorization request", "Receive, decision, and respond to a real-time authorization request within the network response window.", $tags="processes")
-  ' aac P_PAYMENTS_001: company_domain=""
-  System(P_PAYMENTS_009, "Process lockbox and check payments", "Receive mailed checks through the lockbox, match each to an account by coupon or by research, post it the day it arrives, and work the exceptions. A payment received by the cutoff must be credited that day, so unmatched items are researched before they age.", $tags="processes")
-  ' aac P_PAYMENTS_009: company_domain=""
-  System(P_PAYMENTS_003, "Process returned payment and assess NSF", "Handle returned and reversed payments and assess the associated fees. Return handling reverses the payment application, restores the balance, assesses any permitted fee, and feeds NSF patterns to risk; Reg E error claims can start here.", $tags="processes")
-  ' aac P_PAYMENTS_003: company_domain=""
-  System(P_NETWORK_RECON_001, "Reconcile network settlement", "Reconcile network settlement files against internal transaction and ledger positions and resolve breaks.", $tags="processes")
-  ' aac P_NETWORK_RECON_001: company_domain=""
-}
 Boundary(b_System, "System") {
   System(SYS_AUTH_SWITCH, "Authorization Switch", "Real-time card authorization switch connected to the scheme networks.", $tags="systems")
   ' aac SYS_AUTH_SWITCH: company_domain="Payments"; hosting="On-prem"
@@ -99,54 +68,24 @@ Rel(CAP_PAY_04, CAP_PAY, "part of")
 Rel(CAP_PAY_05, CAP_PAY, "part of")
 Rel(CAP_PAY_06, CAP_PAY, "part of")
 Rel(CAP_PAY_08, CAP_PAY, "part of")
-Rel(CAP_PAY, FW_BIAN, "Aligned to")
-' aac rel: source="CAP_PAY"; target="FW_BIAN"; label="Aligned to"; relation="capability_aligns_to_framework"; alignment="Aligned to"
-Rel(CAP_PAY, FW_PCI_DSS, "Governed by")
-' aac rel: source="CAP_PAY"; target="FW_PCI_DSS"; label="Governed by"; relation="capability_aligns_to_framework"; alignment="Governed by"
-Rel(CAP_PAY_01, FW_BIAN, "Operations and Execution > Cards > Card Authorization")
-' aac rel: source="CAP_PAY_01"; target="FW_BIAN"; label="Operations and Execution > Cards > Card Authorization"; relation="capability_references_framework"; ref="Operations and Execution > Cards > Card Authorization"
-Rel(CAP_PAY_02, FW_BIAN, "Operations and Execution > Payments > Card Clearing")
-' aac rel: source="CAP_PAY_02"; target="FW_BIAN"; label="Operations and Execution > Payments > Card Clearing"; relation="capability_references_framework"; ref="Operations and Execution > Payments > Card Clearing"
-Rel(CAP_PAY_08, FW_BIAN, "Operations and Execution > Cards > Card Transaction Capture")
-' aac rel: source="CAP_PAY_08"; target="FW_BIAN"; label="Operations and Execution > Cards > Card Transaction Capture"; relation="capability_references_framework"; ref="Operations and Execution > Cards > Card Transaction Capture"
-Rel(CAP_PAY_03, FW_BIAN, "Operations and Execution > Cards > Credit Card / Card Payment")
-' aac rel: source="CAP_PAY_03"; target="FW_BIAN"; label="Operations and Execution > Cards > Credit Card / Card Payment"; relation="capability_references_framework"; ref="Operations and Execution > Cards > Credit Card / Card Payment"
-Rel(CAP_PAY_04, FW_BIAN, "Sales and Service > Servicing > Payment Order Initiation")
-' aac rel: source="CAP_PAY_04"; target="FW_BIAN"; label="Sales and Service > Servicing > Payment Order Initiation"; relation="capability_references_framework"; ref="Sales and Service > Servicing > Payment Order Initiation"
-Rel(CAP_PAY_05, FW_BIAN, "Operations and Execution > Payments > Card Financial Settlement")
-' aac rel: source="CAP_PAY_05"; target="FW_BIAN"; label="Operations and Execution > Payments > Card Financial Settlement"; relation="capability_references_framework"; ref="Operations and Execution > Payments > Card Financial Settlement"
-Rel(CAP_PAY_06, FW_BIAN, "Operations and Execution > Account Management > Account Reconciliation")
-' aac rel: source="CAP_PAY_06"; target="FW_BIAN"; label="Operations and Execution > Account Management > Account Reconciliation"; relation="capability_references_framework"; ref="Operations and Execution > Account Management > Account Reconciliation"
-Rel(P_PAYMENTS_001, CAP_PAY_01, "supported by")
-' aac rel: source="P_PAYMENTS_001"; target="CAP_PAY_01"; label="supported by"; relation="process_supports_capability"
-Rel(P_PAYMENTS_002, CAP_PAY_02, "supported by")
-' aac rel: source="P_PAYMENTS_002"; target="CAP_PAY_02"; label="supported by"; relation="process_supports_capability"
-Rel(P_PAYMENTS_002, CAP_PAY_08, "supported by")
-' aac rel: source="P_PAYMENTS_002"; target="CAP_PAY_08"; label="supported by"; relation="process_supports_capability"
-Rel(P_CARD_PMT_001, CAP_PAY_03, "supported by")
-' aac rel: source="P_CARD_PMT_001"; target="CAP_PAY_03"; label="supported by"; relation="process_supports_capability"
-Rel(P_PAYMENTS_003, CAP_PAY_04, "supported by")
-' aac rel: source="P_PAYMENTS_003"; target="CAP_PAY_04"; label="supported by"; relation="process_supports_capability"
-Rel(P_NETWORK_RECON_001, CAP_PAY_06, "supported by")
-' aac rel: source="P_NETWORK_RECON_001"; target="CAP_PAY_06"; label="supported by"; relation="process_supports_capability"
-Rel(P_INTERCHANGE_POST_001, CAP_PAY_05, "supported by")
-' aac rel: source="P_INTERCHANGE_POST_001"; target="CAP_PAY_05"; label="supported by"; relation="process_supports_capability"
-Rel(P_SETTLEMENT_001, CAP_PAY_05, "supported by")
-' aac rel: source="P_SETTLEMENT_001"; target="CAP_PAY_05"; label="supported by"; relation="process_supports_capability"
-Rel(P_SETTLEMENT_003, CAP_PAY_06, "supported by")
-' aac rel: source="P_SETTLEMENT_003"; target="CAP_PAY_06"; label="supported by"; relation="process_supports_capability"
-Rel(P_SETTLEMENT_004, CAP_PAY_05, "supported by")
-' aac rel: source="P_SETTLEMENT_004"; target="CAP_PAY_05"; label="supported by"; relation="process_supports_capability"
-Rel(P_PAYMENTS_006, CAP_PAY_01, "supported by")
-' aac rel: source="P_PAYMENTS_006"; target="CAP_PAY_01"; label="supported by"; relation="process_supports_capability"
-Rel(P_PAYMENTS_007, CAP_PAY_01, "supported by")
-' aac rel: source="P_PAYMENTS_007"; target="CAP_PAY_01"; label="supported by"; relation="process_supports_capability"
-Rel(P_PAYMENTS_008, CAP_PAY_03, "supported by")
-' aac rel: source="P_PAYMENTS_008"; target="CAP_PAY_03"; label="supported by"; relation="process_supports_capability"
-Rel(P_PAYMENTS_009, CAP_PAY_03, "supported by")
-' aac rel: source="P_PAYMENTS_009"; target="CAP_PAY_03"; label="supported by"; relation="process_supports_capability"
-Rel(P_PAYMENTS_010, CAP_PAY_03, "supported by")
-' aac rel: source="P_PAYMENTS_010"; target="CAP_PAY_03"; label="supported by"; relation="process_supports_capability"
+Rel(CAP_PAY, FW_BIAN, "stance: Aligned to")
+' aac rel: source="CAP_PAY"; target="FW_BIAN"; label="stance: Aligned to"; relation="capability_aligns_to_framework"; alignment="Aligned to"
+Rel(CAP_PAY, FW_PCI_DSS, "stance: Governed by")
+' aac rel: source="CAP_PAY"; target="FW_PCI_DSS"; label="stance: Governed by"; relation="capability_aligns_to_framework"; alignment="Governed by"
+Rel(CAP_PAY_01, FW_BIAN, "Card Authorization")
+' aac rel: source="CAP_PAY_01"; target="FW_BIAN"; label="Card Authorization"; relation="capability_references_framework"; ref="Operations and Execution > Cards > Card Authorization"
+Rel(CAP_PAY_02, FW_BIAN, "Card Clearing")
+' aac rel: source="CAP_PAY_02"; target="FW_BIAN"; label="Card Clearing"; relation="capability_references_framework"; ref="Operations and Execution > Payments > Card Clearing"
+Rel(CAP_PAY_08, FW_BIAN, "Card Transaction Capture")
+' aac rel: source="CAP_PAY_08"; target="FW_BIAN"; label="Card Transaction Capture"; relation="capability_references_framework"; ref="Operations and Execution > Cards > Card Transaction Capture"
+Rel(CAP_PAY_03, FW_BIAN, "Credit Card")
+' aac rel: source="CAP_PAY_03"; target="FW_BIAN"; label="Credit Card"; relation="capability_references_framework"; ref="Operations and Execution > Cards > Credit Card / Card Payment"
+Rel(CAP_PAY_04, FW_BIAN, "Payment Order Initiation")
+' aac rel: source="CAP_PAY_04"; target="FW_BIAN"; label="Payment Order Initiation"; relation="capability_references_framework"; ref="Sales and Service > Servicing > Payment Order Initiation"
+Rel(CAP_PAY_05, FW_BIAN, "Card Financial Settlement")
+' aac rel: source="CAP_PAY_05"; target="FW_BIAN"; label="Card Financial Settlement"; relation="capability_references_framework"; ref="Operations and Execution > Payments > Card Financial Settlement"
+Rel(CAP_PAY_06, FW_BIAN, "Account Reconciliation")
+' aac rel: source="CAP_PAY_06"; target="FW_BIAN"; label="Account Reconciliation"; relation="capability_references_framework"; ref="Operations and Execution > Account Management > Account Reconciliation"
 Rel(CAP_PAY, CTL_AUTH_AVAIL, "governed by")
 ' aac rel: source="CAP_PAY"; target="CTL_AUTH_AVAIL"; label="governed by"; relation="capability_governed_by_control"; basis="Descendant"
 Rel(CAP_PAY, CTL_CHG_APPROVAL, "governed by")

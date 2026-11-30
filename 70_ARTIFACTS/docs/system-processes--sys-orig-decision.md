@@ -1,6 +1,6 @@
 # Originations decision engine — Processes and Capabilities
 
-One system, every process that uses it and in what role, and the capabilities those processes support. This shows the business impact of changing the system. A long list against a low criticality rating is worth a second look.
+One system, every process that uses it grouped by its role, Primary or Supporting, and the capabilities those processes support: what changing the system would touch.
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}} }%%
@@ -25,16 +25,22 @@ flowchart LR
 
   subgraph grp_Process["Process"]
     direction LR
-    P_ORIG_001[\"Capture card application"/]
-    P_ORIG_006[\"Establish account and<br/>issue credentials"/]
-    P_ORIG_004[\"Execute credit decision"/]
-    P_CREDIT_003[\"Execute credit line<br/>increase program"/]
-    P_ORIG_009[\"Handle application<br/>withdrawal and abandonment"/]
-    P_ORIG_005[\"Issue adverse action<br/>notice"/]
-    P_PRODUCT_003[\"Launch product to market"/]
-    P_ORIG_003[\"Screen application for<br/>fraud"/]
-    P_CREDIT_001[\"Set and deploy credit<br/>decision strategy"/]
-    P_ORIG_002[\"Verify applicant identity<br/>and satisfy CIP"/]
+    subgraph grp_Process__Primary["Primary"]
+      direction LR
+      P_ORIG_001[\"Capture card application"/]
+      P_ORIG_004[\"Execute credit decision"/]
+      P_ORIG_009[\"Handle application<br/>withdrawal and abandonment"/]
+      P_CREDIT_001[\"Set and deploy credit<br/>decision strategy"/]
+    end
+    subgraph grp_Process__Supporting["Supporting"]
+      direction LR
+      P_ORIG_006[\"Establish account and<br/>issue credentials"/]
+      P_CREDIT_003[\"Execute credit line<br/>increase program"/]
+      P_ORIG_005[\"Issue adverse action<br/>notice"/]
+      P_PRODUCT_003[\"Launch product to market"/]
+      P_ORIG_003[\"Screen application for<br/>fraud"/]
+      P_ORIG_002[\"Verify applicant identity<br/>and satisfy CIP"/]
+    end
   end
 
   subgraph grp_System["System"]
@@ -42,16 +48,6 @@ flowchart LR
     SYS_ORIG_DECISION["Originations decision<br/>engine"]
   end
 
-  P_ORIG_001 -->|"Primary"| SYS_ORIG_DECISION
-  P_ORIG_002 -->|"Supporting"| SYS_ORIG_DECISION
-  P_ORIG_003 -->|"Supporting"| SYS_ORIG_DECISION
-  P_ORIG_004 -->|"Primary"| SYS_ORIG_DECISION
-  P_ORIG_005 -->|"Supporting"| SYS_ORIG_DECISION
-  P_ORIG_006 -->|"Supporting"| SYS_ORIG_DECISION
-  P_ORIG_009 -->|"Primary"| SYS_ORIG_DECISION
-  P_CREDIT_001 -->|"Primary"| SYS_ORIG_DECISION
-  P_CREDIT_003 -->|"Supporting"| SYS_ORIG_DECISION
-  P_PRODUCT_003 -->|"Supporting"| SYS_ORIG_DECISION
   P_ORIG_001 -->|"supports"| CAP_ORIG_01
   P_ORIG_002 -->|"supports"| CAP_ORIG_02
   P_ORIG_002 -->|"supports"| CAP_RGOV_07
@@ -73,8 +69,10 @@ flowchart LR
   class CAP_CRED_01,CAP_CRED_03,CAP_CRED_03_01,CAP_ORIG_01,CAP_ORIG_02,CAP_ORIG_03,CAP_ORIG_04,CAP_ORIG_05,CAP_ORIG_06,CAP_PROD_05,CAP_RGOV_07 s_capabilities__capabilities;
   class P_CREDIT_001,P_CREDIT_003,P_ORIG_001,P_ORIG_002,P_ORIG_003,P_ORIG_004,P_ORIG_005,P_ORIG_006,P_ORIG_009,P_PRODUCT_003 s_processes__processes;
   class SYS_ORIG_DECISION s_systems__systems;
-  classDef boundary1 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
-  class grp_Capability,grp_Process,grp_System boundary1;
+  classDef boundary1 fill:#e7ebf6,stroke:#8f9bb5,color:#3b4a6b;
+  class grp_Process__Primary,grp_Process__Supporting boundary1;
+  classDef boundary2 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
+  class grp_Capability,grp_Process,grp_System boundary2;
 ```
 
 The same view as the app draws it, written beside the Mermaid by `terrane render`:
@@ -89,4 +87,4 @@ The same view as the app draws it, written beside the Mermaid by `terrane render
 | `#0369a1` | processes |
 | `#4338ca` | systems |
 
-22 entities, 24 relationships. Generated from the model; edit the model, not this file.
+22 entities, 14 relationships. Generated from the model; edit the model, not this file.

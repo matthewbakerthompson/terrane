@@ -176,8 +176,8 @@ extra:
 
 `CAP-SERV-03` is Digital Self-Service, under Customer Servicing & Care. Validate reads
 2,125 relationships and `needs` reads 41 of 59. Re-render, and the domain's own
-drawing, `capability-alignment--cap-serv`, reads 37 nodes and 55 edges, from 35 and
-53: the two systems that realize it.
+drawing, `capability-alignment--cap-serv`, gains two nodes and two lines: the two
+systems that realize it.
 
 ## Step 5 — the departures
 

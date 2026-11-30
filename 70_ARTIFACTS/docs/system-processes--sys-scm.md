@@ -1,6 +1,6 @@
 # Source control and CI/CD pipeline — Processes and Capabilities
 
-One system, every process that uses it and in what role, and the capabilities those processes support. This shows the business impact of changing the system. A long list against a low criticality rating is worth a second look.
+One system, every process that uses it grouped by its role, Primary or Supporting, and the capabilities those processes support: what changing the system would touch.
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}} }%%
@@ -25,19 +25,25 @@ flowchart LR
 
   subgraph grp_Process["Process"]
     direction LR
-    P_QE_002[\"Build and maintain the<br/>automated regression suite"/]
-    P_APPDEV_002[\"Design and build a<br/>software increment"/]
-    P_QE_003[\"Execute functional and<br/>regression testing"/]
-    P_DATAGOV_006[\"Extend and approve logical<br/>data model changes"/]
-    P_APPDEV_007[\"Manage application<br/>configuration and feature<br/>flags"/]
-    P_TECH_008[\"Provision a hosting<br/>environment from standard<br/>patterns"/]
-    P_QE_007[\"Provision test<br/>environments and masked<br/>data"/]
-    P_APPDEV_003[\"Review and merge code"/]
-    P_TECH_015[\"Roll out a release to<br/>production in stages"/]
-    P_APPDEV_004[\"Run the build and<br/>deployment pipeline"/]
-    P_APPDEV_005[\"Scan code and dependencies<br/>for security defects"/]
-    P_APPDEV_008[\"Support a production<br/>application"/]
-    P_APPDEV_010[\"Upgrade application<br/>runtimes and frameworks"/]
+    subgraph grp_Process__Primary["Primary"]
+      direction LR
+      P_APPDEV_002[\"Design and build a<br/>software increment"/]
+      P_APPDEV_007[\"Manage application<br/>configuration and feature<br/>flags"/]
+      P_APPDEV_003[\"Review and merge code"/]
+      P_TECH_015[\"Roll out a release to<br/>production in stages"/]
+      P_APPDEV_004[\"Run the build and<br/>deployment pipeline"/]
+      P_APPDEV_005[\"Scan code and dependencies<br/>for security defects"/]
+      P_APPDEV_010[\"Upgrade application<br/>runtimes and frameworks"/]
+    end
+    subgraph grp_Process__Supporting["Supporting"]
+      direction LR
+      P_QE_002[\"Build and maintain the<br/>automated regression suite"/]
+      P_QE_003[\"Execute functional and<br/>regression testing"/]
+      P_DATAGOV_006[\"Extend and approve logical<br/>data model changes"/]
+      P_TECH_008[\"Provision a hosting<br/>environment from standard<br/>patterns"/]
+      P_QE_007[\"Provision test<br/>environments and masked<br/>data"/]
+      P_APPDEV_008[\"Support a production<br/>application"/]
+    end
   end
 
   subgraph grp_System["System"]
@@ -45,19 +51,6 @@ flowchart LR
     SYS_SCM["Source control and CI/CD<br/>pipeline<br/>[SaaS]"]
   end
 
-  P_QE_002 -->|"Supporting"| SYS_SCM
-  P_QE_003 -->|"Supporting"| SYS_SCM
-  P_QE_007 -->|"Supporting"| SYS_SCM
-  P_APPDEV_002 -->|"Primary"| SYS_SCM
-  P_APPDEV_003 -->|"Primary"| SYS_SCM
-  P_APPDEV_004 -->|"Primary"| SYS_SCM
-  P_APPDEV_005 -->|"Primary"| SYS_SCM
-  P_APPDEV_007 -->|"Primary"| SYS_SCM
-  P_APPDEV_008 -->|"Supporting"| SYS_SCM
-  P_APPDEV_010 -->|"Primary"| SYS_SCM
-  P_DATAGOV_006 -->|"Supporting"| SYS_SCM
-  P_TECH_008 -->|"Supporting"| SYS_SCM
-  P_TECH_015 -->|"Primary"| SYS_SCM
   P_QE_002 -->|"supports"| CAP_TECH_08
   P_QE_003 -->|"supports"| CAP_TECH_08
   P_QE_007 -->|"supports"| CAP_TECH_08
@@ -84,8 +77,10 @@ flowchart LR
   class CAP_DATA_09,CAP_SEC_03,CAP_SEC_04,CAP_TECH_01,CAP_TECH_01_01,CAP_TECH_02,CAP_TECH_02_01,CAP_TECH_03,CAP_TECH_04,CAP_TECH_04_03,CAP_TECH_08 s_capabilities__capabilities;
   class P_APPDEV_002,P_APPDEV_003,P_APPDEV_004,P_APPDEV_005,P_APPDEV_007,P_APPDEV_008,P_APPDEV_010,P_DATAGOV_006,P_QE_002,P_QE_003,P_QE_007,P_TECH_008,P_TECH_015 s_processes__processes;
   class SYS_SCM s_systems__systems;
-  classDef boundary1 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
-  class grp_Capability,grp_Process,grp_System boundary1;
+  classDef boundary1 fill:#e7ebf6,stroke:#8f9bb5,color:#3b4a6b;
+  class grp_Process__Primary,grp_Process__Supporting boundary1;
+  classDef boundary2 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
+  class grp_Capability,grp_Process,grp_System boundary2;
 ```
 
 The same view as the app draws it, written beside the Mermaid by `terrane render`:
@@ -100,4 +95,4 @@ The same view as the app draws it, written beside the Mermaid by `terrane render
 | `#0369a1` | processes |
 | `#4338ca` | systems |
 
-25 entities, 32 relationships. Generated from the model; edit the model, not this file.
+25 entities, 19 relationships. Generated from the model; edit the model, not this file.

@@ -24,6 +24,7 @@ from typing import Any, Dict, List, NamedTuple, Optional, Tuple
 
 from . import validate as validate_module
 from .correct import CorrectError, revise, revise_override, revise_row, text_of, typed_like
+from .rollup import INHERITED, inherited
 from .loader import read_data_file
 from .match import Candidate, Matcher
 from .model import load
@@ -335,6 +336,14 @@ def join_estate(doc: dict, root: Path, *, owner: Optional[str] = None, source_na
                 # "Card ledger", its domain the drawing's default).
                 if correct and entity_id not in joined:
                     diffs = corrections(existing, given_by_type.get(type_name, {}).get(entity_id) or {}, entity_type.pk)
+                    # The workbook writes a capability's business domain as
+                    # it is drawn, its parent's where it names none: that
+                    # cell back is no change, and written as its own it
+                    # would pin the capability against a remap of its parent.
+                    for field in INHERITED.get(type_name, {}):
+                        if (field in diffs and existing.get(field) in (None, "")
+                                and text_of(diffs[field][1]) == inherited(model, type_name, existing, field)[0]):
+                            diffs.pop(field)
                     if diffs and existing.get("archetype_instance"):
                         # Made by a shape: the record has no file of its
                         # own, and the method keeps what reality says

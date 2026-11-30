@@ -8,7 +8,6 @@ title Dispute Management — Frameworks, Controls, Systems
 AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
 AddElementTag("controls", $bgColor="#fca5a5", $borderColor="#b91c1c", $fontColor="#0f172a", $legendText="control")
 AddElementTag("frameworks", $bgColor="#d9f99d", $borderColor="#4d7c0f", $fontColor="#0f172a", $legendText="framework")
-AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColor="#0f172a", $legendText="process")
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
@@ -31,37 +30,21 @@ Boundary(b_Framework, "Framework") {
   System(FW_BIAN, "BIAN", "The Banking Industry Architecture Network's service landscape. A reference model of banking service domains, organized into business areas. Strong on what a bank does and deliberately silent on how it is run.", $tags="frameworks")
   ' aac FW_BIAN: company_domain=""
 }
-Boundary(b_Process, "Process") {
-  System(P_DISPUTE_002, "Execute network chargeback", "Submit and track a chargeback through the network within the applicable filing window. Chargeback rights and filing windows differ by network and reason code; a missed window converts a recoverable dispute into an issuer loss.", $tags="processes")
-  ' aac P_DISPUTE_002: company_domain=""
-  System(P_DISPUTE_004, "Finalize dispute determination and notify", "Make the final dispute determination, adjust the account, and issue the compliant notice. The determination closes the Reg E or Reg Z clock: account adjustment, provisional credit disposition, and the written explanation must all land within the window.", $tags="processes")
-  ' aac P_DISPUTE_004: company_domain=""
-  System(P_DISPUTE_001, "Process cardholder dispute claim", "Take a cardholder dispute claim, apply provisional credit, investigate, determine, and notify within regulatory timers.", $tags="processes")
-  ' aac P_DISPUTE_001: company_domain=""
-  System(P_DISPUTE_003, "Process representment and pre-arbitration", "Evaluate merchant representment and pursue pre-arbitration where warranted. Representment evidence is weighed against the reason code requirements; pre-arbitration is pursued only where the economics and the evidence support it.", $tags="processes")
-  ' aac P_DISPUTE_003: company_domain=""
-}
 Boundary(b_System, "System") {
+  System(SYS_DISPUTES_GATEWAY, "Dispute Management Platform Integration Gateway", "Our side of the Pegasystems integration: mapping, retry and audit. Built with AKS.", $tags="systems")
+  ' aac SYS_DISPUTES_GATEWAY: company_domain="Servicing"; hosting="Azure"; technology="AKS"
   System_Ext(SYS_DISPUTES_SAAS, "Pega Smart Dispute", "Dispute Management Platform, provided by Pegasystems and running in the vendor tenancy. Built with Pegasystems.", $tags="systems")
   ' aac SYS_DISPUTES_SAAS: company_domain="Servicing"; hosting="SaaS"; technology="Pegasystems"
 }
 
 Rel(CAP_FRAUD_03, CAP_DISPUTE, "part of")
 Rel(CAP_FRAUD_04, CAP_DISPUTE, "part of")
-Rel(CAP_DISPUTE, FW_BIAN, "Aligned to")
-' aac rel: source="CAP_DISPUTE"; target="FW_BIAN"; label="Aligned to"; relation="capability_aligns_to_framework"; alignment="Aligned to"
-Rel(CAP_FRAUD_03, FW_BIAN, "Sales and Service > Servicing > Card Case")
-' aac rel: source="CAP_FRAUD_03"; target="FW_BIAN"; label="Sales and Service > Servicing > Card Case"; relation="capability_references_framework"; ref="Sales and Service > Servicing > Card Case"
-Rel(CAP_FRAUD_04, FW_BIAN, "Sales and Service > Servicing > Card Case")
-' aac rel: source="CAP_FRAUD_04"; target="FW_BIAN"; label="Sales and Service > Servicing > Card Case"; relation="capability_references_framework"; ref="Sales and Service > Servicing > Card Case"
-Rel(P_DISPUTE_001, CAP_FRAUD_03, "supported by")
-' aac rel: source="P_DISPUTE_001"; target="CAP_FRAUD_03"; label="supported by"; relation="process_supports_capability"
-Rel(P_DISPUTE_002, CAP_FRAUD_04, "supported by")
-' aac rel: source="P_DISPUTE_002"; target="CAP_FRAUD_04"; label="supported by"; relation="process_supports_capability"
-Rel(P_DISPUTE_003, CAP_FRAUD_04, "supported by")
-' aac rel: source="P_DISPUTE_003"; target="CAP_FRAUD_04"; label="supported by"; relation="process_supports_capability"
-Rel(P_DISPUTE_004, CAP_FRAUD_03, "supported by")
-' aac rel: source="P_DISPUTE_004"; target="CAP_FRAUD_03"; label="supported by"; relation="process_supports_capability"
+Rel(CAP_DISPUTE, FW_BIAN, "stance: Aligned to")
+' aac rel: source="CAP_DISPUTE"; target="FW_BIAN"; label="stance: Aligned to"; relation="capability_aligns_to_framework"; alignment="Aligned to"
+Rel(CAP_FRAUD_03, FW_BIAN, "Card Case")
+' aac rel: source="CAP_FRAUD_03"; target="FW_BIAN"; label="Card Case"; relation="capability_references_framework"; ref="Sales and Service > Servicing > Card Case"
+Rel(CAP_FRAUD_04, FW_BIAN, "Card Case")
+' aac rel: source="CAP_FRAUD_04"; target="FW_BIAN"; label="Card Case"; relation="capability_references_framework"; ref="Sales and Service > Servicing > Card Case"
 Rel(CAP_DISPUTE, CTL_REGE_ACK, "governed by")
 ' aac rel: source="CAP_DISPUTE"; target="CTL_REGE_ACK"; label="governed by"; relation="capability_governed_by_control"; basis="Descendant"
 Rel(CAP_DISPUTE, CTL_REGE_DETERM, "governed by")
@@ -76,6 +59,8 @@ Rel(CAP_FRAUD_03, CTL_REGE_PROVCR, "governed by")
 ' aac rel: source="CAP_FRAUD_03"; target="CTL_REGE_PROVCR"; label="governed by"; relation="capability_governed_by_control"; basis="Process"
 Rel(CAP_FRAUD_04, CTL_REGE_DETERM, "governed by")
 ' aac rel: source="CAP_FRAUD_04"; target="CTL_REGE_DETERM"; label="governed by"; relation="capability_governed_by_control"; basis="Process"
+Rel(SYS_DISPUTES_GATEWAY, CAP_FRAUD_03, "realizes")
+' aac rel: source="SYS_DISPUTES_GATEWAY"; target="CAP_FRAUD_03"; label="realizes"; relation="system_realizes_capability"
 Rel(SYS_DISPUTES_SAAS, CAP_FRAUD_03, "realizes")
 ' aac rel: source="SYS_DISPUTES_SAAS"; target="CAP_FRAUD_03"; label="realizes"; relation="system_realizes_capability"
 Rel(SYS_DISPUTES_SAAS, CAP_FRAUD_04, "realizes")

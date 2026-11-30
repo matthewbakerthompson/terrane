@@ -14,16 +14,16 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_SEC_07: company_domain=""
 }
 Boundary(b_Process, "Process") {
-  System(P_INFOSEC_014, "Run phishing simulations and assign follow-up training", "Send simulated phishing emails to the workforce each month, credit the people who report them, and enroll those who click or enter credentials in short follow-up training. Click and report rates by team are the evidence the annual training holds, and they go to the cyber risk report and to the managers of repeat clickers.", $tags="processes")
-  ' aac P_INFOSEC_014: company_domain=""
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_INFOSEC_014, "Run phishing simulations and assign follow-up training", "Send simulated phishing emails to the workforce each month, credit the people who report them, and enroll those who click or enter credentials in short follow-up training. Click and report rates by team are the evidence the annual training holds, and they go to the cyber risk report and to the managers of repeat clickers.", $tags="processes")
+    ' aac P_INFOSEC_014: company_domain=""
+  }
 }
 Boundary(b_System, "System") {
   System(SYS_AWARENESS, "Security awareness and phishing simulation", "Security awareness platform: delivers annual and role-based security training, runs simulated phishing campaigns, and reports completion, click and report rates by person and team.", $tags="systems")
   ' aac SYS_AWARENESS: company_domain="Enterprise Platform"
 }
 
-Rel(P_INFOSEC_014, SYS_AWARENESS, "Primary")
-' aac rel: source="P_INFOSEC_014"; target="SYS_AWARENESS"; label="Primary"; relation="process_uses_system"; role="Primary"
 Rel(P_INFOSEC_014, CAP_SEC_07, "supports")
 ' aac rel: source="P_INFOSEC_014"; target="CAP_SEC_07"; label="supports"; relation="process_supports_capability"
 

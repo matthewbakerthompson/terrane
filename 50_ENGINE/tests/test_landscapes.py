@@ -326,7 +326,8 @@ class TestTheGrid(unittest.TestCase):
     def test_the_markdown_and_the_drawing_are_the_same_grid(self) -> None:
         rows = [r for g in self.grid.groups for r in g.rows]
         markdown = render_table(self.graph)
-        head = "| | " + " | ".join(c.label for c in self.grid.columns) + " | Placed |"
+        head = "| Capability domain (capabilities) | " + " | ".join(c.label for c in self.grid.columns) \
+            + " | Placements |"
         self.assertIn(head, markdown)
         for row in rows:
             self.assertEqual(sum(1 for line in markdown.splitlines() if line.startswith("| %s |" % row.label)), 1)

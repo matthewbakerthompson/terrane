@@ -8,7 +8,6 @@ title Credit Application Management — Frameworks, Controls, Systems
 AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
 AddElementTag("controls", $bgColor="#fca5a5", $borderColor="#b91c1c", $fontColor="#0f172a", $legendText="control")
 AddElementTag("frameworks", $bgColor="#d9f99d", $borderColor="#4d7c0f", $fontColor="#0f172a", $legendText="framework")
-AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColor="#0f172a", $legendText="process")
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
@@ -39,22 +38,6 @@ Boundary(b_Framework, "Framework") {
   System(FW_BIAN, "BIAN", "The Banking Industry Architecture Network's service landscape. A reference model of banking service domains, organized into business areas. Strong on what a bank does and deliberately silent on how it is run.", $tags="frameworks")
   ' aac FW_BIAN: company_domain=""
 }
-Boundary(b_Process, "Process") {
-  System(P_ORIG_001, "Capture card application", "Accept and validate a complete card application from any origination channel. Capture is complete when the application has every field decisioning needs and the applicant has the required disclosures; incomplete applications route to cure, not decline.", $tags="processes")
-  ' aac P_ORIG_001: company_domain=""
-  System(P_ORIG_004, "Execute credit decision", "Apply the approved credit strategy to render an approve, decline, or counter-offer decision with a line assignment.", $tags="processes")
-  ' aac P_ORIG_004: company_domain=""
-  System(P_CREDIT_004, "Execute credit line decrease or account action", "Apply risk-driven line decreases or account actions, with required notice. Adverse action obligations apply to decreases and closures just as they do to declines; the notice must state the principal reasons and bureau information used.", $tags="processes")
-  ' aac P_CREDIT_004: company_domain=""
-  System(P_ORIG_009, "Handle application withdrawal and abandonment", "Manage applications withdrawn by the applicant or abandoned before completion. Withdrawn and abandoned applications still carry notice, retention, and bureau obligations; this process closes them compliantly instead of letting them age.", $tags="processes")
-  ' aac P_ORIG_009: company_domain=""
-  System(P_ORIG_005, "Issue adverse action notice", "Generate and deliver a compliant adverse action or counter-offer notice within the required period. ECOA and FCRA set the notice content and the clock; the principal reasons must match the actual decision factors, which is exactly what fair-lending testing checks.", $tags="processes")
-  ' aac P_ORIG_005: company_domain=""
-  System(P_ORIG_003, "Screen application for fraud", "Score and adjudicate the application for synthetic, stolen, and first-party fraud risk. Fraud screening runs before credit decisioning so stolen and synthetic identities never consume a bureau pull; referred applications go to manual review with an SLA.", $tags="processes")
-  ' aac P_ORIG_003: company_domain=""
-  System(P_ORIG_002, "Verify applicant identity and satisfy CIP", "Verify the applicant's identity and record evidence satisfying customer identification obligations. CIP evidence is retained per BSA requirements; verification failures route to document request rather than automatic decline, and synthetic identity signals feed fraud screening.", $tags="processes")
-  ' aac P_ORIG_002: company_domain=""
-}
 Boundary(b_System, "System") {
   System(SYS_APPFRAUD, "Application fraud screening", "Application fraud and identity risk screening.", $tags="systems")
   ' aac SYS_APPFRAUD: company_domain="Risk and Compliance"
@@ -73,32 +56,18 @@ Rel(CAP_ORIG_02, CAP_ORIG, "part of")
 Rel(CAP_ORIG_03, CAP_ORIG, "part of")
 Rel(CAP_ORIG_04, CAP_ORIG, "part of")
 Rel(CAP_ORIG_05, CAP_ORIG, "part of")
-Rel(CAP_ORIG, FW_BIAN, "Aligned to")
-' aac rel: source="CAP_ORIG"; target="FW_BIAN"; label="Aligned to"; relation="capability_aligns_to_framework"; alignment="Aligned to"
-Rel(CAP_ORIG_01, FW_BIAN, "Sales and Service > Sales > Party Lifecycle Management")
-' aac rel: source="CAP_ORIG_01"; target="FW_BIAN"; label="Sales and Service > Sales > Party Lifecycle Management"; relation="capability_references_framework"; ref="Sales and Service > Sales > Party Lifecycle Management"
-Rel(CAP_ORIG_02, FW_BIAN, "Sales and Service > Cross Channel > Party Authentication")
-' aac rel: source="CAP_ORIG_02"; target="FW_BIAN"; label="Sales and Service > Cross Channel > Party Authentication"; relation="capability_references_framework"; ref="Sales and Service > Cross Channel > Party Authentication"
-Rel(CAP_ORIG_03, FW_BIAN, "Operations and Execution > Account Management > Fraud Evaluation")
-' aac rel: source="CAP_ORIG_03"; target="FW_BIAN"; label="Operations and Execution > Account Management > Fraud Evaluation"; relation="capability_references_framework"; ref="Operations and Execution > Account Management > Fraud Evaluation"
-Rel(CAP_ORIG_04, FW_BIAN, "Sales and Service > Sales > Underwriting")
-' aac rel: source="CAP_ORIG_04"; target="FW_BIAN"; label="Sales and Service > Sales > Underwriting"; relation="capability_references_framework"; ref="Sales and Service > Sales > Underwriting"
-Rel(CAP_ORIG_05, FW_BIAN, "Risk and Compliance > Regulations and Compliance > Regulatory Compliance")
-' aac rel: source="CAP_ORIG_05"; target="FW_BIAN"; label="Risk and Compliance > Regulations and Compliance > Regulatory Compliance"; relation="capability_references_framework"; ref="Risk and Compliance > Regulations and Compliance > Regulatory Compliance"
-Rel(P_ORIG_001, CAP_ORIG_01, "supported by")
-' aac rel: source="P_ORIG_001"; target="CAP_ORIG_01"; label="supported by"; relation="process_supports_capability"
-Rel(P_ORIG_002, CAP_ORIG_02, "supported by")
-' aac rel: source="P_ORIG_002"; target="CAP_ORIG_02"; label="supported by"; relation="process_supports_capability"
-Rel(P_ORIG_003, CAP_ORIG_03, "supported by")
-' aac rel: source="P_ORIG_003"; target="CAP_ORIG_03"; label="supported by"; relation="process_supports_capability"
-Rel(P_ORIG_004, CAP_ORIG_04, "supported by")
-' aac rel: source="P_ORIG_004"; target="CAP_ORIG_04"; label="supported by"; relation="process_supports_capability"
-Rel(P_ORIG_005, CAP_ORIG_05, "supported by")
-' aac rel: source="P_ORIG_005"; target="CAP_ORIG_05"; label="supported by"; relation="process_supports_capability"
-Rel(P_ORIG_009, CAP_ORIG_01, "supported by")
-' aac rel: source="P_ORIG_009"; target="CAP_ORIG_01"; label="supported by"; relation="process_supports_capability"
-Rel(P_CREDIT_004, CAP_ORIG_05, "supported by")
-' aac rel: source="P_CREDIT_004"; target="CAP_ORIG_05"; label="supported by"; relation="process_supports_capability"
+Rel(CAP_ORIG, FW_BIAN, "stance: Aligned to")
+' aac rel: source="CAP_ORIG"; target="FW_BIAN"; label="stance: Aligned to"; relation="capability_aligns_to_framework"; alignment="Aligned to"
+Rel(CAP_ORIG_01, FW_BIAN, "Party Lifecycle Management")
+' aac rel: source="CAP_ORIG_01"; target="FW_BIAN"; label="Party Lifecycle Management"; relation="capability_references_framework"; ref="Sales and Service > Sales > Party Lifecycle Management"
+Rel(CAP_ORIG_02, FW_BIAN, "Party Authentication")
+' aac rel: source="CAP_ORIG_02"; target="FW_BIAN"; label="Party Authentication"; relation="capability_references_framework"; ref="Sales and Service > Cross Channel > Party Authentication"
+Rel(CAP_ORIG_03, FW_BIAN, "Fraud Evaluation")
+' aac rel: source="CAP_ORIG_03"; target="FW_BIAN"; label="Fraud Evaluation"; relation="capability_references_framework"; ref="Operations and Execution > Account Management > Fraud Evaluation"
+Rel(CAP_ORIG_04, FW_BIAN, "Customer Offer")
+' aac rel: source="CAP_ORIG_04"; target="FW_BIAN"; label="Customer Offer"; relation="capability_references_framework"; ref="Sales and Service > Sales > Underwriting"
+Rel(CAP_ORIG_05, FW_BIAN, "Regulatory Compliance")
+' aac rel: source="CAP_ORIG_05"; target="FW_BIAN"; label="Regulatory Compliance"; relation="capability_references_framework"; ref="Risk and Compliance > Regulations and Compliance > Regulatory Compliance"
 Rel(CAP_ORIG, CTL_ADVERSE_ACT, "governed by")
 ' aac rel: source="CAP_ORIG"; target="CTL_ADVERSE_ACT"; label="governed by"; relation="capability_governed_by_control"; basis="Descendant"
 Rel(CAP_ORIG, CTL_APP_INTAKE, "governed by")

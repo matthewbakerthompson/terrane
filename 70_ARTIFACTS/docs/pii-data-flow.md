@@ -4,7 +4,7 @@ Every data asset flagged as personal data, its system of record, and the systems
 
 ![Personal Data and the Systems That Hold It](../svg/pii-data-flow.svg)
 
-| From | | To | Detail |
+| System | | Data asset | Detail |
 |---|---|---|---|
 | Authorization Switch <br>`SYS-AUTH-SWITCH` | sot | Card transaction history <br>`DA-TRANSACTION` | system of record |
 | Card Servicing Datastore <br>`SYS-CARDSVC-STORE` | sot | Card Servicing operational data <br>`DA-CARDSVC-OPERATIONAL` | system of record |
@@ -17,22 +17,22 @@ Every data asset flagged as personal data, its system of record, and the systems
 | Authorization Switch <br>`SYS-AUTH-SWITCH` | system reads writes | Card transaction history <br>`DA-TRANSACTION` | ReadWrite |
 | Card production and fulfillment <br>`SYS-CARD-FULFILL` | system reads writes | Card account master <br>`DA-CARD-ACCOUNT` | Read |
 | Card Servicing Datastore <br>`SYS-CARDSVC-STORE` | system reads writes | Card Servicing operational data <br>`DA-CARDSVC-OPERATIONAL` | ReadWrite |
-| Card Servicing Service <br>`SYS-CARDSVC-API` | system reads writes | Card Servicing operational data <br>`DA-CARDSVC-OPERATIONAL` | ReadWrite |
 | Card Servicing Service <br>`SYS-CARDSVC-API` | system reads writes | Card account master <br>`DA-CARD-ACCOUNT` | Read |
+| Card Servicing Service <br>`SYS-CARDSVC-API` | system reads writes | Card Servicing operational data <br>`DA-CARDSVC-OPERATIONAL` | ReadWrite |
 | Card Servicing Service <br>`SYS-CARDSVC-API` | system reads writes | Card transaction history <br>`DA-TRANSACTION` | Read |
 | Cardholder mobile application <br>`SYS-MOBILE` | system reads writes | Card account master <br>`DA-CARD-ACCOUNT` | Read |
 | Cardholder mobile application <br>`SYS-MOBILE` | system reads writes | Card transaction history <br>`DA-TRANSACTION` | Read |
 | Collections Workspace Datastore <br>`SYS-COLLECT-STORE` | system reads writes | Collections Workspace operational data <br>`DA-COLLECT-OPERATIONAL` | ReadWrite |
-| Collections Workspace Service <br>`SYS-COLLECT-API` | system reads writes | Collections Workspace operational data <br>`DA-COLLECT-OPERATIONAL` | ReadWrite |
 | Collections Workspace Service <br>`SYS-COLLECT-API` | system reads writes | Card account master <br>`DA-CARD-ACCOUNT` | Read |
+| Collections Workspace Service <br>`SYS-COLLECT-API` | system reads writes | Collections Workspace operational data <br>`DA-COLLECT-OPERATIONAL` | ReadWrite |
 | Contact center platform <br>`SYS-CONTACT` | system reads writes | Customer profile <br>`DA-CUSTOMER-PROFILE` | Read |
 | Core Card Ledger <br>`SYS-CORE-LEDGER` | system reads writes | Card account master <br>`DA-CARD-ACCOUNT` | ReadWrite |
 | Credit data and decisioning environment <br>`SYS-CREDIT-DATA` | system reads writes | Card account master <br>`DA-CARD-ACCOUNT` | Read |
 | Credit data and decisioning environment <br>`SYS-CREDIT-DATA` | system reads writes | Card transaction history <br>`DA-TRANSACTION` | Read |
-| Customer 360 Pipeline <br>`SYS-CUST360-PIPELINE` | system reads writes | Customer 360 curated dataset <br>`DA-CUST360-CURATED` | Write |
 | Customer 360 Pipeline <br>`SYS-CUST360-PIPELINE` | system reads writes | Card account master <br>`DA-CARD-ACCOUNT` | Read |
-| Customer 360 Pipeline <br>`SYS-CUST360-PIPELINE` | system reads writes | Customer profile <br>`DA-CUSTOMER-PROFILE` | Read |
 | Customer 360 Pipeline <br>`SYS-CUST360-PIPELINE` | system reads writes | Card transaction history <br>`DA-TRANSACTION` | Read |
+| Customer 360 Pipeline <br>`SYS-CUST360-PIPELINE` | system reads writes | Customer 360 curated dataset <br>`DA-CUST360-CURATED` | Write |
+| Customer 360 Pipeline <br>`SYS-CUST360-PIPELINE` | system reads writes | Customer profile <br>`DA-CUSTOMER-PROFILE` | Read |
 | Customer 360 Semantic Layer <br>`SYS-CUST360-SEMANTIC` | system reads writes | Customer 360 curated dataset <br>`DA-CUST360-CURATED` | Read |
 | Dynamics 365 Customer Service <br>`SYS-CRM` | system reads writes | Customer profile <br>`DA-CUSTOMER-PROFILE` | ReadWrite |
 | Enterprise Data Ingestion Hub <br>`SYS-DATA-INGEST` | system reads writes | Dispute Management Platform vendor feed <br>`DA-DISPUTES-VENDOR-FEED` | Read |

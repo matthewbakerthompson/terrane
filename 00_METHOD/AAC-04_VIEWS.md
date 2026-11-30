@@ -89,13 +89,31 @@ in is a pill. Under one framework the tiles placed in it say where under
 their name, in a few words: the place at the level the framework is counted
 at, written as its outline writes it (a BIAN service domain, never a
 qualifier of one, a CRI category, an ITIL practice), and the tiles not
-placed in it are faded. `style.lens` names the one the map opens on:
+placed in it keep their shade with no line: until 2026-11-30 they were
+faded, which hid the importance shading of 57 capabilities, all of
+Technology and Security among them. `style.lens` names the one the map
+opens on:
 
 ```yaml
 style:
   marks: capability_references_framework
   lens: FW-BIAN
 ```
+
+Two more keys of a view's style and its `render_for` came out of an audit of
+the capability diagrams (2026-11-30). `style.empty_lanes` draws every value
+of the outer group's reading order, one nothing drawn is in as an empty box
+that says why: the business-domain map draws Card Operations, its four
+domains' capabilities all assigned elsewhere, and the
+importance-against-maturity grid draws all six of its cells before anything
+is rated, each saying its guidance. `render_for.picker` narrows the app's subject picker to the subjects
+the view is drawn for, where the others draw nothing (the framework
+landscape offers the five frameworks something is placed in), and
+`render_for.prefer` names the subject it opens on (BIAN). A heat map whose
+every tile reads one value says why on the picture, and its legend shows the
+whole scale, a step nothing reads at 0; a note a reader needs, that a view
+was cut at its limit or reads one value, is printed on the committed
+drawing as the app prints it beside the drawing.
 
 A lens the map cannot carry, because nothing on it is placed there, opens
 the map on all of them; the `view.lens` warning says so when the estate
@@ -218,6 +236,15 @@ edges:
 
 `via` takes any relation name, plus two pseudo-relations: `interfaces` and
 `source_of_truth`, which are modeled as fields rather than relation rows.
+On a relation's edge, `{label}` in `text` is the row's own value, its
+qualifier or the `label:` field: Capability Alignment says `stance: {label}`,
+so a framework's "Governed by" is not read as a control's. A row with no
+value draws no text; the pseudo-relations draw `text` as written.
+`{place}` is a placement in a framework said the way a tile says it, at
+the level the framework is counted at: Capability Alignment's lines to BIAN
+name the service domain, where they had repeated the whole path. It is for
+a relation that places something in a framework; on any other, the view is
+refused with the reason.
 
 An edge is only drawn when both endpoints are in scope. That is why a view can render
 nodes and no edges — the `view.no_edges` warning — and it usually means the `edges`
@@ -316,7 +343,7 @@ file as anything made by hand; the sketch only fills in what it knows.
 | `product-architecture` | One product drawn whole: every system its shape produced, what each runs on, and everything one hop away. Takes a subject |
 | `product-parts` | The same product cut by the part each thing came from: a boundary per part of the library, what sits outside it written by hand or shared. Takes a subject |
 | `parts-in-use` | Every system a part of the library made, grouped by the part: which parts the estate leans on, and which products share them |
-| `capability-realization` | Which systems realize which capabilities. Thin coverage is the finding |
+| `capability-realization` | Which systems realize which capabilities: every system but a retired one, the rule Capability Duplication counts by. A capability no system realizes reads None there |
 | `pii-data-flow` | What holds personal data, who masters it, who reads it. The privacy assessment view |
 | `platform-dependencies` | What breaks if we touch this platform service |
 | `target-state-change` | What is planned, what it connects to today, and the work package delivering it |
@@ -348,10 +375,10 @@ file as anything made by hand; the sketch only fills in what it knows.
 | `data-asset-context` | One data asset: the system that masters it, who reads or writes it, and the processes, controls and policies on it. Takes a subject |
 | `frameworks` | Every framework against every capability domain, in one grid: how firmly the domain follows it, and how many of its capabilities are placed in it |
 | `framework-landscape` | One framework's own shape, with the capabilities placed in it; drawn from the framework's outline when it has one, in its order and with what nothing is placed in shown as gaps. Takes a subject, one per framework something is placed in |
-| `capability-alignment` | One domain: its children, frameworks and references, controls, processes, and the systems that realize it. Takes a subject |
+| `capability-alignment` | One domain: its children, frameworks and references, controls, and the systems that realize it; a framework's line says its stance ("stance: Governed by"). Takes a subject |
 | `process-landscape` | Every process under the value stream it serves, tinted by criticality |
 | `process-systems` | One process: the systems it uses and in what role, the data, the controls. Takes a subject |
-| `system-processes` | One system: every process that uses it and the capabilities they support. Its reach. Takes a subject |
+| `system-processes` | One system: every process that uses it, in a box for its role (Primary, Supporting), and the capabilities they support. Its reach. Drawn for every system a process uses. Takes a subject |
 | `hub-and-spoke` | One hub and its spokes, drawn as a wheel. Takes a subject |
 | `system-architecture` | One system, what it talks to, and what it runs on. Takes a subject |
 | `control-coverage` | Every control, and what the estate says enforces it |
@@ -758,7 +785,7 @@ holds in the app and in every committed artifact, because both draw from
 | `status` | Border style: solid for Active, dashed for Planned, dotted for Proposed, faded for Deprecated and Retired |
 | Anything nominal the view also groups by — `network_zone`, `actor_kind`, `parent_capability_id` on the map | Nothing extra. The boundary already says it, and the legend says that the boundary says it |
 | `type` | Nothing extra; hue and shape already are the type |
-| A heat map's dimension: `maturity_level` and the five the model works out about a capability (below) | A fill for every step, from the deepest tint of the type's hue the names stay readable on to its plain fill, and gray for nothing to read (not rated, unmodeled). The ordered channel spread five tints over however many values a dimension had, so a rating's 2 and 3 came out one fill, and a tile draws its border at one pixel |
+| A heat map's dimension: `maturity_level` and the five the model works out about a capability (below) | A fill for every step, from the deepest tint of the type's hue the names stay readable on, through its plain fill, to a paler step for the weakest, and gray for nothing to read (not rated, unmodeled). The ordered channel spread five tints over however many values a dimension had, so a rating's 2 and 3 came out one fill, and a tile draws its border at one pixel |
 
 A view can also color and group by what the model works out about each
 capability, never stored on it (`50_ENGINE/terrane/assessment.py`):
@@ -766,8 +793,12 @@ capability, never stored on it (`50_ENGINE/terrane/assessment.py`):
 Partial, Manual, None, or Unmodeled when none supports it), `process_risk` (the
 highest risk level of those processes), `duplication` (how many systems realize
 it), `investment` (how many open work packages change a system that realizes
-it) and `assessment` (strategic importance read against maturity: Invest,
-Protect, Remediate, Sustain, Buy or outsource, Rationalize, or Not rated). They
+it), `assessment` (strategic importance read against maturity: Invest,
+Protect, Remediate, Sustain, Buy or outsource, Rationalize, or Not rated) and
+`maturity_band` (Low maturity (0-2) or High maturity (3-5), blank until
+rated) and `importance_row` (Differentiating, Essential or Commodity, Advantage
+read as Differentiating and Parity as Essential, Importance not set when none
+is recorded), the grid's two axes. They
 are worked out each time a view is drawn, for the whole table, so they are never
 a second copy of the processes, systems and work packages they come from; they
 cannot be filtered on with `where:`. A rating is said with its word, `3 Defined`,

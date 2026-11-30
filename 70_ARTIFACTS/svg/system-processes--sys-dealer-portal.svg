@@ -1,238 +1,181 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="1042.5" viewBox="0 0 1100 1042.5" font-family="Geist, system-ui, sans-serif" data-layout="elk">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="1140.9" viewBox="0 0 1100 1140.9" font-family="Geist, system-ui, sans-serif" data-layout="elk">
 <title>Dealer portal — Processes and Capabilities</title>
 <rect width="100%" height="100%" fill="#ffffff"/>
 <g class="head"><text x="28" y="52" font-size="24" font-weight="600" fill="#101828">Dealer portal — Processes and Capabilities</text>
-<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   15 nodes · 16 edges</text>
-<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One system, every process that uses it and in what role, and the capabilities those processes support. This shows the business impact of changing the system. A</text>
-<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">long list against a low criticality rating is worth a second look.</text>
+<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   15 nodes · 9 edges</text>
+<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One system, every process that uses it grouped by its role, Primary or Supporting, and the capabilities those processes support: what changing the system would</text>
+<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">touch.</text>
 <line x1="28" y1="112" x2="1072" y2="112" stroke="#d2dae5" stroke-width="1"/></g>
-<g class="drawing" transform="translate(153.72 110)">
+<g class="drawing" transform="translate(277.17 99.2)">
 <g class="boundary" data-id="grp::Capability">
-<rect x="339.72" y="172.3" width="212.57" height="535.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="381.72" y="189.71" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Capability</text>
+<rect x="324.72" y="296.3" width="212.57" height="535.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="366.72" y="313.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Capability</text>
 </g>
 <g class="boundary" data-id="grp::Process">
-<rect x="9.87" y="29.26" width="212.27" height="647.44" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="42.72" y="46.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Process</text>
+<rect x="8.37" y="163.76" width="263.27" height="760.44" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="41.22" y="181.17" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Process</text>
 </g>
 <g class="boundary" data-id="grp::System">
-<rect x="605.3" y="49.3" width="177.4" height="135.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="635.1" y="66.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
+<rect x="56.3" y="24.3" width="177.4" height="98.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="86.1" y="41.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
 </g>
-<g class="edge" data-id="e0::P-LENDING-001::SYS-DEALER-PORTAL">
-<title>Primary</title>
-<path d="M196 100.33 L224.94 100 A10 10 0 0 1 225.06 100 L233 100 A8 8 0 0 0 241 92 L241 22 A10 10 0 0 1 251 12 L576 12 A10 10 0 0 1 586 22 L586 78 A7.76 7.76 0 0 0 594 85.75 L601.84 85.5 A10 10 0 0 1 602.16 85.5 L627.48 85.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M631 85.5 L621.43 90.28 L621.43 80.72 Z" fill="#7b8798"/>
+<g class="boundary" data-id="grp::Process::Primary">
+<rect x="33.87" y="189.26" width="212.27" height="119.44" rx="8" fill="#e7ebf6" stroke="#8f9bb5" stroke-width="1"/>
+<text x="66.72" y="206.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Primary</text>
 </g>
-<g class="edge-label" data-edge="e0::P-LENDING-001::SYS-DEALER-PORTAL">
-<rect x="412.32" y="18.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="433.5" y="30.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
+<g class="boundary" data-id="grp::Process::Supporting">
+<rect x="33.87" y="339.26" width="212.27" height="559.44" rx="8" fill="#e7ebf6" stroke="#8f9bb5" stroke-width="1"/>
+<text x="75.87" y="356.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Supporting</text>
 </g>
-<g class="edge" data-id="e1::P-LENDING-002::SYS-DEALER-PORTAL">
-<title>Supporting</title>
-<path d="M196 276.33 L224.94 276 A10 10 0 0 1 225.06 276 L271 276 A10 10 0 0 0 281 266 L281 92 A10 10 0 0 1 291 82 L556 82 A10 10 0 0 1 566 92 L566 96.86 A10 10 0 0 0 576.14 106.86 L601.93 106.5 A10 10 0 0 1 602.07 106.5 L627.48 106.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M631 106.5 L621.43 111.28 L621.43 101.72 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e1::P-LENDING-002::SYS-DEALER-PORTAL">
-<rect x="404.46" y="88.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="433.5" y="100.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e2::P-LENDING-003::SYS-DEALER-PORTAL">
-<title>Supporting</title>
-<path d="M196 546 L225 546 L241 546 A10 10 0 0 1 251 556 L251 749 A10 10 0 0 0 261 759 L566 759 A10 10 0 0 0 576 749 L576 148 A10 10 0 0 1 586 138 L602 138 L627.48 138" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M631 138 L621.43 142.78 L621.43 133.22 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e2::P-LENDING-003::SYS-DEALER-PORTAL">
-<rect x="404.46" y="765.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="433.5" y="777.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e3::P-LENDING-005::SYS-DEALER-PORTAL">
-<title>Supporting</title>
-<path d="M196 628.33 L224.94 628 A10 10 0 0 1 225.06 628 L233 628 A8 8 0 0 1 241 636 L241 784 A10 10 0 0 0 251 794 L576 794 A10 10 0 0 0 586 784 L586 157 A8.26 8.26 0 0 1 594 148.75 L601.84 148.5 A10 10 0 0 1 602.16 148.5 L627.48 148.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M631 148.5 L621.43 153.28 L621.43 143.72 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e3::P-LENDING-005::SYS-DEALER-PORTAL">
-<rect x="404.46" y="800.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="433.5" y="812.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e4::P-LENDING-007::SYS-DEALER-PORTAL">
-<title>Supporting</title>
-<path d="M196 458 L225 458 L261 458 A10 10 0 0 1 271 468 L271 714 A10 10 0 0 0 281 724 L556 724 A10 10 0 0 0 566 714 L566 137.86 A10 10 0 0 1 575.86 127.86 L601.93 127.5 A10 10 0 0 1 602.07 127.5 L627.48 127.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M631 127.5 L621.43 132.28 L621.43 122.72 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e4::P-LENDING-007::SYS-DEALER-PORTAL">
-<rect x="404.46" y="730.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="433.5" y="742.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e5::P-LENDING-014::SYS-DEALER-PORTAL">
-<title>Supporting</title>
-<path d="M196 188.33 L224.94 188 A10 10 0 0 1 225.06 188 L251 188 A10 10 0 0 0 261 178 L261 57 A10 10 0 0 1 271 47 L566 47 A10 10 0 0 1 576 57 L576 86 A10 10 0 0 0 586 96 L602 96 L627.48 96" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M631 96 L621.43 100.78 L621.43 91.22 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e5::P-LENDING-014::SYS-DEALER-PORTAL">
-<rect x="404.46" y="53.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="433.5" y="65.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e6::P-LENDING-015::SYS-DEALER-PORTAL">
-<title>Supporting</title>
-<path d="M196 364.33 L224.94 364 A10 10 0 0 1 225.06 364 L281 364 A10 10 0 0 0 291 354 L291 127 A10 10 0 0 1 301 117 L602 117 L627.48 117" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M631 117 L621.43 121.78 L621.43 112.22 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e6::P-LENDING-015::SYS-DEALER-PORTAL">
-<rect x="404.46" y="123.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="433.5" y="135.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e7::P-LENDING-001::CAP-LEND-01">
+<g class="edge" data-id="e0::P-LENDING-001::CAP-LEND-01">
 <title>supports</title>
-<path d="M196 77.67 L224.94 78 A10 10 0 0 0 225.06 78 L261 78 A10 10 0 0 1 271 88 L271 205.07 A10 10 0 0 0 280.93 215.07 L316.96 215.33 A10 10 0 0 0 317.04 215.33 L362.48 215.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M366 215.33 L356.43 220.12 L356.43 210.55 Z" fill="#7b8798"/>
+<path d="M220 249 L249 249 L278 249 L286 249 A8 8 0 0 1 294 257 L294 329.12 A10 10 0 0 0 303.88 339.12 L321.94 339.33 A10 10 0 0 0 322.06 339.33 L347.48 339.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M351 339.33 L341.43 344.12 L341.43 334.55 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e8::P-LENDING-002::CAP-LEND-01">
+<g class="edge" data-id="e1::P-LENDING-002::CAP-LEND-01">
 <title>supports</title>
-<path d="M196 253.67 L224.94 254 A10 10 0 0 0 225.06 254 L233 254 A8 8 0 0 1 241 262 L241 287.04 A10 10 0 0 0 250.96 297.04 L316.98 297.33 A10 10 0 0 0 317.02 297.33 L346 297.33 A10 10 0 0 0 356 287.33 L356 235.91 A3.24 3.24 0 0 1 359.24 232.67 L362.48 232.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M366 232.67 L356.43 237.45 L356.43 227.88 Z" fill="#7b8798"/>
+<path d="M220 399 L249 399 L278 399 L286 399 A8 8 0 0 0 294 391 L294 366.88 A10 10 0 0 1 303.88 356.88 L321.94 356.67 A10 10 0 0 1 322.06 356.67 L347.48 356.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M351 356.67 L341.43 361.45 L341.43 351.88 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e9::P-LENDING-003::CAP-LEND-02-01">
+<g class="edge" data-id="e2::P-LENDING-003::CAP-LEND-02-01">
 <title>supports</title>
-<path d="M196 512 L225 512 L317 512 L362.48 512" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M366 512 L356.43 516.78 L356.43 507.21 Z" fill="#7b8798"/>
+<path d="M220 475.67 L248.94 475.67 A10 10 0 0 1 249.06 475.67 L277.94 476 A10 10 0 0 0 278.06 476 L286 476 A8 8 0 0 0 294 468 L294 430 A10 10 0 0 1 304 420 L322 420 L347.48 420" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M351 420 L341.43 424.79 L341.43 415.21 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e10::P-LENDING-005::CAP-LEND-03">
+<g class="edge" data-id="e3::P-LENDING-005::CAP-LEND-03">
 <title>supports</title>
-<path d="M196 605.67 L224.94 606 A10 10 0 0 0 225.06 606 L251 606 A10 10 0 0 1 261 616 L261 646 A10 10 0 0 0 271 656 L317 656 L362.48 656" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M366 656 L356.43 660.78 L356.43 651.22 Z" fill="#7b8798"/>
+<path d="M220 663 L249 663 L278 663 L286 663 A8 8 0 0 1 294 671 L294 698 A10 10 0 0 0 304 708 L322 708 L347.48 708" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M351 708 L341.43 712.78 L341.43 703.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e11::P-LENDING-007::CAP-LEND-04-01">
+<g class="edge" data-id="e4::P-LENDING-007::CAP-LEND-04-01">
 <title>supports</title>
-<path d="M196 441 L225 441 L240.5 441 A0.5 0.5 0 0 0 241 440.5 L241 440.5 A0.5 0.5 0 0 1 241.5 440 L317 440 L362.48 440" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M366 440 L356.43 444.79 L356.43 435.21 Z" fill="#7b8798"/>
+<path d="M220 586.33 L248.94 586.33 A10 10 0 0 0 249.06 586.33 L277.94 586 A10 10 0 0 1 278.06 586 L286 586 A8 8 0 0 1 294 594 L294 626 A10 10 0 0 0 304 636 L322 636 L347.48 636" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M351 636 L341.43 640.78 L341.43 631.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e12::P-LENDING-014::CAP-LEND-07">
+<g class="edge" data-id="e5::P-LENDING-014::CAP-LEND-07">
 <title>supports</title>
-<path d="M196 165.67 L224.94 166 A10 10 0 0 0 225.06 166 L241 166 A10 10 0 0 1 251 176 L251 277.05 A10 10 0 0 0 260.95 287.05 L316.97 287.33 A10 10 0 0 0 317.03 287.33 L362.48 287.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M366 287.33 L356.43 292.12 L356.43 282.55 Z" fill="#7b8798"/>
+<path d="M220 839 L249 839 L278 839 L286 839 A8 8 0 0 0 294 831 L294 798.88 A10 10 0 0 1 303.88 788.88 L321.94 788.67 A10 10 0 0 1 322.06 788.67 L347.48 788.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M351 788.67 L341.43 793.45 L341.43 783.88 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e13::P-LENDING-015::CAP-LEND-07">
+<g class="edge" data-id="e6::P-LENDING-015::CAP-LEND-07">
 <title>supports</title>
-<path d="M196 341.67 L224.94 342 A10 10 0 0 0 225.06 342 L291 342 A10 10 0 0 0 301 332 L301 315 A7.84 7.84 0 0 1 309 307.17 L316.9 307.33 A10 10 0 0 0 317.1 307.33 L354.67 307.33 A1.33 1.33 0 0 0 356 306 L356 306 A1.33 1.33 0 0 1 357.33 304.67 L362.48 304.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M366 304.67 L356.43 309.45 L356.43 299.88 Z" fill="#7b8798"/>
+<path d="M220 751 L249 751 L278 751 L286 751 A8 8 0 0 1 294 759 L294 761.12 A10 10 0 0 0 303.88 771.12 L321.94 771.33 A10 10 0 0 0 322.06 771.33 L347.48 771.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M351 771.33 L341.43 776.12 L341.43 766.55 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e14::P-LENDING-003::CAP-LEND-02">
+<g class="edge" data-id="e7::P-LENDING-003::CAP-LEND-02">
 <title>supports</title>
-<path d="M196 529 L225 529 L251 529 A10 10 0 0 1 261 539 L261 574 A10 10 0 0 0 271 584 L317 584 L362.48 584" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M366 584 L356.43 588.78 L356.43 579.22 Z" fill="#7b8798"/>
+<path d="M220 498.33 L248.94 498.33 A10 10 0 0 0 249.06 498.33 L277.94 498 A10 10 0 0 1 278.06 498 L291 498 A3 3 0 0 0 294 495 L294 495 A3 3 0 0 1 297 492 L322 492 L347.48 492" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M351 492 L341.43 496.79 L341.43 487.21 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e15::P-LENDING-007::CAP-LEND-04">
+<g class="edge" data-id="e8::P-LENDING-007::CAP-LEND-04">
 <title>supports</title>
-<path d="M196 424 L225 424 L291 424 A10 10 0 0 0 301 414 L301 376 A8 8 0 0 1 309 368 L317 368 L362.48 368" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M366 368 L356.43 372.79 L356.43 363.21 Z" fill="#7b8798"/>
+<path d="M220 563.67 L248.94 563.67 A10 10 0 0 1 249.06 563.67 L277.94 564 A10 10 0 0 0 278.06 564 L322 564 L347.48 564" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M351 564 L341.43 568.78 L341.43 559.22 Z" fill="#7b8798"/>
 </g>
 <g class="node" data-id="CAP-LEND-01" data-type="capabilities">
 <title>Dealer Program Management</title>
-<path d="M406 198 L366 224 L406 250 L486 250 L526 224 L486 198 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="446" y="222.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Dealer Program</text>
-<text x="446" y="234.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
+<path d="M391 322 L351 348 L391 374 L471 374 L511 348 L471 322 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="431" y="346.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Dealer Program</text>
+<text x="431" y="358.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
 </g>
 <g class="node" data-id="CAP-LEND-02" data-type="capabilities">
 <title>Indirect Loan Origination</title>
-<path d="M406 558 L366 584 L406 610 L486 610 L526 584 L486 558 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="446" y="582.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Indirect Loan</text>
-<text x="446" y="594.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Origination</text>
+<path d="M391 466 L351 492 L391 518 L471 518 L511 492 L471 466 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="431" y="490.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Indirect Loan</text>
+<text x="431" y="502.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Origination</text>
 </g>
 <g class="node" data-id="CAP-LEND-02-01" data-type="capabilities">
 <title>Dealer Application Intake</title>
-<path d="M406 486 L366 512 L406 538 L486 538 L526 512 L486 486 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="446" y="510.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Dealer Application</text>
-<text x="446" y="522.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Intake</text>
+<path d="M391 394 L351 420 L391 446 L471 446 L511 420 L471 394 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="431" y="418.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Dealer Application</text>
+<text x="431" y="430.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Intake</text>
 </g>
 <g class="node" data-id="CAP-LEND-03" data-type="capabilities">
 <title>Loan Boarding</title>
-<path d="M406 630 L366 656 L406 682 L486 682 L526 656 L486 630 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="446" y="660.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Loan Boarding</text>
+<path d="M391 682 L351 708 L391 734 L471 734 L511 708 L471 682 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="431" y="712.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Loan Boarding</text>
 </g>
 <g class="node" data-id="CAP-LEND-04" data-type="capabilities">
 <title>Collateral Management</title>
-<path d="M406 342 L366 368 L406 394 L486 394 L526 368 L486 342 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="446" y="366.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Collateral</text>
-<text x="446" y="378.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
+<path d="M391 538 L351 564 L391 590 L471 590 L511 564 L471 538 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="431" y="562.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Collateral</text>
+<text x="431" y="574.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
 </g>
 <g class="node" data-id="CAP-LEND-04-01" data-type="capabilities">
 <title>Lien Perfection</title>
-<path d="M406 414 L366 440 L406 466 L486 466 L526 440 L486 414 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="446" y="444.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Lien Perfection</text>
+<path d="M391 610 L351 636 L391 662 L471 662 L511 636 L471 610 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="431" y="640.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Lien Perfection</text>
 </g>
 <g class="node" data-id="CAP-LEND-07" data-type="capabilities">
 <title>Dealer Reserve Administration</title>
-<path d="M406 270 L366 296 L406 322 L486 322 L526 296 L486 270 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="446" y="294.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Dealer Reserve</text>
-<text x="446" y="306.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Administration</text>
+<path d="M391 754 L351 780 L391 806 L471 806 L511 780 L471 754 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="431" y="778.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Dealer Reserve</text>
+<text x="431" y="790.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Administration</text>
 </g>
 <g class="node" data-id="P-LENDING-001" data-type="processes">
 <title>Recruit, vet, and contract dealer</title>
-<path d="M116 55 L36 80.97 L66.56 123 L165.44 123 L196 80.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="87.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Recruit, vet, and</text>
-<text x="116" y="99.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">contract dealer</text>
+<path d="M140 215 L60 240.97 L90.56 283 L189.44 283 L220 240.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="247.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Recruit, vet, and</text>
+<text x="140" y="259.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">contract dealer</text>
 </g>
 <g class="node" data-id="P-LENDING-002" data-type="processes">
 <title>Monitor dealer performance and program compliance</title>
-<path d="M116 231 L36 256.97 L66.56 299 L165.44 299 L196 256.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="257.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Monitor dealer</text>
-<text x="116" y="269.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">performance and</text>
-<text x="116" y="281.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">program compliance</text>
+<path d="M140 365 L60 390.97 L90.56 433 L189.44 433 L220 390.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="391.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Monitor dealer</text>
+<text x="140" y="403.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">performance and</text>
+<text x="140" y="415.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">program compliance</text>
 </g>
 <g class="node" data-id="P-LENDING-003" data-type="processes">
 <title>Receive and validate dealer-submitted application</title>
-<path d="M116 495 L36 520.97 L66.56 563 L165.44 563 L196 520.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="521.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Receive and validate</text>
-<text x="116" y="533.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">dealer-submitted</text>
-<text x="116" y="545.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">application</text>
+<path d="M140 453 L60 478.97 L90.56 521 L189.44 521 L220 478.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="479.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Receive and validate</text>
+<text x="140" y="491.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">dealer-submitted</text>
+<text x="140" y="503.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">application</text>
 </g>
 <g class="node" data-id="P-LENDING-005" data-type="processes">
 <title>Review contract package and clear stipulations</title>
-<path d="M116 583 L36 608.97 L66.56 651 L165.44 651 L196 608.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="609.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Review contract</text>
-<text x="116" y="621.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">package and clear</text>
-<text x="116" y="633.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">stipulations</text>
+<path d="M140 629 L60 654.97 L90.56 697 L189.44 697 L220 654.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="655.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Review contract</text>
+<text x="140" y="667.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">package and clear</text>
+<text x="140" y="679.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">stipulations</text>
 </g>
 <g class="node" data-id="P-LENDING-007" data-type="processes">
 <title>Perfect lien with titling state</title>
-<path d="M116 407 L36 432.97 L66.56 475 L165.44 475 L196 432.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="439.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Perfect lien with titling</text>
-<text x="116" y="451.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">state</text>
+<path d="M140 541 L60 566.97 L90.56 609 L189.44 609 L220 566.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="573.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Perfect lien with titling</text>
+<text x="140" y="585.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">state</text>
 </g>
 <g class="node" data-id="P-LENDING-014" data-type="processes">
 <title>Cancel ancillary products and refund unearned premium</title>
-<path d="M116 143 L36 168.97 L66.56 211 L165.44 211 L196 168.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="169.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Cancel ancillary</text>
-<text x="116" y="181.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">products and refund</text>
-<text x="116" y="193.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">unearned premium</text>
+<path d="M140 805 L60 830.97 L90.56 873 L189.44 873 L220 830.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="831.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Cancel ancillary</text>
+<text x="140" y="843.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">products and refund</text>
+<text x="140" y="855.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">unearned premium</text>
 </g>
 <g class="node" data-id="P-LENDING-015" data-type="processes">
 <title>Calculate and settle dealer reserve</title>
-<path d="M116 319 L36 344.97 L66.56 387 L165.44 387 L196 344.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="351.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Calculate and settle</text>
-<text x="116" y="363.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">dealer reserve</text>
+<path d="M140 717 L60 742.97 L90.56 785 L189.44 785 L220 742.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="749.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Calculate and settle</text>
+<text x="140" y="761.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">dealer reserve</text>
 </g>
 <g class="node" data-id="SYS-DEALER-PORTAL" data-type="systems">
 <title>Dealer portal</title>
-<rect x="631" y="75" width="126" height="84" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
-<text x="690" y="115.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Dealer portal</text>
-<text x="694" y="153.5" font-size="8" font-weight="500" fill="#5b6577" text-anchor="middle">SaaS</text>
-<svg x="739" y="80" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
+<rect x="82" y="50" width="126" height="47" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
+<text x="141" y="72.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Dealer portal</text>
+<text x="145" y="91.5" font-size="8" font-weight="500" fill="#5b6577" text-anchor="middle">SaaS</text>
+<svg x="190" y="55" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
 </g>
 </g>
-<g class="foot"><line x1="28" y1="940.5" x2="1072" y2="940.5" stroke="#d2dae5" stroke-width="1"/>
-<text x="28" y="964.5" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">TYPE</text>
-<g transform="translate(67.2 953.5)" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"><path d="M5 1h10l4 6-4 6H5L1 7z"/></g>
-<text x="93.2" y="964.5" font-size="12" font-weight="400" fill="#343d50">capability · 7</text>
-<g transform="translate(179.18 953.5)" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"><path d="M10 1l9 5.5-3.5 6.5h-11L1 6.5z"/></g>
-<text x="205.18" y="964.5" font-size="12" font-weight="400" fill="#343d50">process · 7</text>
-<g transform="translate(281.13 953.5)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
-<text x="307.13" y="964.5" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
-<text x="28" y="986.5" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">LINES</text>
-<g transform="translate(73.5 975.5)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
-<text x="99.5" y="986.5" font-size="12" font-weight="400" fill="#343d50">supports</text>
-<g transform="translate(166.02 975.5)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
-<text x="192.02" y="986.5" font-size="12" font-weight="400" fill="#343d50">uses</text>
-<text x="28" y="1020.5" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-processes--sys-dealer-portal · edit the model, not the picture</text></g>
+<g class="foot"><line x1="28" y1="1038.9" x2="1072" y2="1038.9" stroke="#d2dae5" stroke-width="1"/>
+<text x="28" y="1062.9" font-size="11" font-weight="600" fill="#6b7489">Type</text>
+<g transform="translate(67.26 1051.9)" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"><path d="M5 1h10l4 6-4 6H5L1 7z"/></g>
+<text x="93.26" y="1062.9" font-size="12" font-weight="400" fill="#343d50">capability · 7</text>
+<g transform="translate(179.24 1051.9)" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"><path d="M10 1l9 5.5-3.5 6.5h-11L1 6.5z"/></g>
+<text x="205.24" y="1062.9" font-size="12" font-weight="400" fill="#343d50">process · 7</text>
+<g transform="translate(281.18 1051.9)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
+<text x="307.18" y="1062.9" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
+<text x="28" y="1084.9" font-size="11" font-weight="600" fill="#6b7489">Lines</text>
+<g transform="translate(70 1073.9)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="96" y="1084.9" font-size="12" font-weight="400" fill="#343d50">supports</text>
+<text x="28" y="1118.9" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-processes--sys-dealer-portal · edit the model, not the picture</text></g>
 </svg>

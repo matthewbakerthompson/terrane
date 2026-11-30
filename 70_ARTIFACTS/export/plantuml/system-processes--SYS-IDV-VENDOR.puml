@@ -1,0 +1,45 @@
+@startuml
+' Identity Document Verification — Processes and Capabilities
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Identity Document Verification — Processes and Capabilities
+
+AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
+AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColor="#0f172a", $legendText="process")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Capability, "Capability") {
+  System(CAP_LEND_02_01, "Dealer Application Intake", "Take applications keyed by the dealer, check them for completeness, and verify identity before the decision.", $tags="capabilities")
+  ' aac CAP_LEND_02_01: company_domain=""
+  System(CAP_DEP_02, "Deposit Account Opening", "Open and fund consumer deposit accounts directly: identity, disclosures, initial funding.", $tags="capabilities")
+  ' aac CAP_DEP_02: company_domain=""
+  System(CAP_LEND_02_02, "Indirect Credit Decision", "Decide the application against credit policy and the collateral's value, and return terms or a counteroffer to the dealer.", $tags="capabilities")
+  ' aac CAP_LEND_02_02: company_domain=""
+  System(CAP_LEND_02, "Indirect Loan Origination", "Receive applications through dealers, decision them against credit policy, and return terms while the buyer is at the point of sale.", $tags="capabilities")
+  ' aac CAP_LEND_02: company_domain=""
+}
+Boundary(b_Process, "Process") {
+  Boundary(b_Process__Supporting, "Supporting") {
+    System(P_DEPOSITS_002, "Open and fund direct deposit account", "Open a CD or savings account applied for online, verify the depositor's identity and screen for sanctions, deliver the account disclosures, and take the opening deposit by ACH or wire. Deposit accounts are an entry point for fraud and money laundering, so identity and the source of funds are checked before the account goes live.", $tags="processes")
+    ' aac P_DEPOSITS_002: company_domain=""
+    System(P_LENDING_016, "Originate point-of-sale installment loan", "Take a financing application started in a retailer's checkout, check affordability from the shopper's bank data with consent, decide it, and book the installment loan with disbursement through the card ledger. The point-of-sale products run on platforms of their own, apart from the dealer channel, and share its credit policy and adverse action rules.", $tags="processes")
+    ' aac P_LENDING_016: company_domain=""
+  }
+}
+Boundary(b_System, "System") {
+  System_Ext(SYS_IDV_VENDOR, "Identity Document Verification", "Document and liveness verification, operated by Onfido in their own tenancy. Contractually pinned to EU processing; images are deleted at the vendor once the result is returned. Built with Onfido.", $tags="systems")
+  ' aac SYS_IDV_VENDOR: company_domain="Risk and Compliance"; hosting="SaaS"; technology="Onfido"
+}
+
+Rel(P_LENDING_016, CAP_LEND_02_01, "supports")
+' aac rel: source="P_LENDING_016"; target="CAP_LEND_02_01"; label="supports"; relation="process_supports_capability"
+Rel(P_LENDING_016, CAP_LEND_02_02, "supports")
+' aac rel: source="P_LENDING_016"; target="CAP_LEND_02_02"; label="supports"; relation="process_supports_capability"
+Rel(P_DEPOSITS_002, CAP_DEP_02, "supports")
+' aac rel: source="P_DEPOSITS_002"; target="CAP_DEP_02"; label="supports"; relation="process_supports_capability"
+Rel(P_LENDING_016, CAP_LEND_02, "supports")
+' aac rel: source="P_LENDING_016"; target="CAP_LEND_02"; label="supports"; relation="process_supports_capability"
+
+SHOW_LEGEND()
+@enduml

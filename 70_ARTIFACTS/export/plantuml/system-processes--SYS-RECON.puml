@@ -40,52 +40,36 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_BILL_04: company_domain="Servicing"
 }
 Boundary(b_Process, "Process") {
-  System(P_TPS_002, "Convert client portfolio", "Migrate a client portfolio onto the servicing platform with reconciled balances and no cardholder disruption.", $tags="processes")
-  ' aac P_TPS_002: company_domain=""
-  System(P_GL_CLOSE_001, "Execute monthly financial close", "Complete the period-end close, including reconciliations, accruals, and reporting sign-off. The close calendar drives reconciliations, accruals, and sign-offs to the reporting deadline; open items age visibly and block sign-off past threshold.", $tags="processes")
-  ' aac P_GL_CLOSE_001: company_domain=""
-  System(P_SETTLEMENT_003, "Investigate and clear settlement exception", "Investigate settlement breaks and exceptions and drive them to resolution. Settlement exceptions are worked to root cause across network reports, the gateway, and the ledger; recurring breaks feed a fix, not a workaround.", $tags="processes")
-  ' aac P_SETTLEMENT_003: company_domain=""
-  System(P_SETTLEMENT_004, "Monitor and optimize interchange qualification", "Monitor interchange qualification rates, identify downgrades, and drive corrections in processing configuration.", $tags="processes")
-  ' aac P_SETTLEMENT_004: company_domain=""
-  System(P_PAYMENTS_009, "Process lockbox and check payments", "Receive mailed checks through the lockbox, match each to an account by coupon or by research, post it the day it arrives, and work the exceptions. A payment received by the cutoff must be credited that day, so unmatched items are researched before they age.", $tags="processes")
-  ' aac P_PAYMENTS_009: company_domain=""
-  System(P_SETTLEMENT_002, "Reconcile cash and suspense accounts", "Reconcile cash and suspense account positions and clear aged items. Cash and suspense reconcile daily with aging visible; suspense is a control account, and items that age past threshold escalate to investigation.", $tags="processes")
-  ' aac P_SETTLEMENT_002: company_domain=""
-  System(P_NETWORK_RECON_001, "Reconcile network settlement", "Reconcile network settlement files against internal transaction and ledger positions and resolve breaks.", $tags="processes")
-  ' aac P_NETWORK_RECON_001: company_domain=""
-  System(P_REWARDS_003, "Reconcile rewards liability", "Reconcile the rewards ledger to the recorded liability and resolve differences. The rewards liability reconciliation catches earn, redemption, and expiry drift between the ledger and finance; differences are investigated, not plugged.", $tags="processes")
-  ' aac P_REWARDS_003: company_domain=""
-  System(P_MERCHANT_006, "Settle and fund merchants", "Clear the day's card volume, net out fees, chargebacks and reserve holds, and fund each merchant's bank account by ACH, reconciling network settlement to merchant funding. Funding a merchant that should have been held is exactly the loss the reserve was meant to cover.", $tags="processes")
-  ' aac P_MERCHANT_006: company_domain=""
-  System(P_DEPOSITS_004, "Settle brokered CDs and keep the position", "Settle each brokered issue through the depository against the brokers' allocations, record the CD position, and pay interest and maturities through the same channel, reconciling to the brokers' records. The underlying depositors are the brokers' customers, so their insurance coverage depends on the pass-through records kept here.", $tags="processes")
-  ' aac P_DEPOSITS_004: company_domain=""
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_SETTLEMENT_003, "Investigate and clear settlement exception", "Investigate settlement breaks and exceptions and drive them to resolution. Settlement exceptions are worked to root cause across network reports, the gateway, and the ledger; recurring breaks feed a fix, not a workaround.", $tags="processes")
+    ' aac P_SETTLEMENT_003: company_domain=""
+    System(P_SETTLEMENT_002, "Reconcile cash and suspense accounts", "Reconcile cash and suspense account positions and clear aged items. Cash and suspense reconcile daily with aging visible; suspense is a control account, and items that age past threshold escalate to investigation.", $tags="processes")
+    ' aac P_SETTLEMENT_002: company_domain=""
+    System(P_NETWORK_RECON_001, "Reconcile network settlement", "Reconcile network settlement files against internal transaction and ledger positions and resolve breaks.", $tags="processes")
+    ' aac P_NETWORK_RECON_001: company_domain=""
+  }
+  Boundary(b_Process__Supporting, "Supporting") {
+    System(P_TPS_002, "Convert client portfolio", "Migrate a client portfolio onto the servicing platform with reconciled balances and no cardholder disruption.", $tags="processes")
+    ' aac P_TPS_002: company_domain=""
+    System(P_GL_CLOSE_001, "Execute monthly financial close", "Complete the period-end close, including reconciliations, accruals, and reporting sign-off. The close calendar drives reconciliations, accruals, and sign-offs to the reporting deadline; open items age visibly and block sign-off past threshold.", $tags="processes")
+    ' aac P_GL_CLOSE_001: company_domain=""
+    System(P_SETTLEMENT_004, "Monitor and optimize interchange qualification", "Monitor interchange qualification rates, identify downgrades, and drive corrections in processing configuration.", $tags="processes")
+    ' aac P_SETTLEMENT_004: company_domain=""
+    System(P_PAYMENTS_009, "Process lockbox and check payments", "Receive mailed checks through the lockbox, match each to an account by coupon or by research, post it the day it arrives, and work the exceptions. A payment received by the cutoff must be credited that day, so unmatched items are researched before they age.", $tags="processes")
+    ' aac P_PAYMENTS_009: company_domain=""
+    System(P_REWARDS_003, "Reconcile rewards liability", "Reconcile the rewards ledger to the recorded liability and resolve differences. The rewards liability reconciliation catches earn, redemption, and expiry drift between the ledger and finance; differences are investigated, not plugged.", $tags="processes")
+    ' aac P_REWARDS_003: company_domain=""
+    System(P_MERCHANT_006, "Settle and fund merchants", "Clear the day's card volume, net out fees, chargebacks and reserve holds, and fund each merchant's bank account by ACH, reconciling network settlement to merchant funding. Funding a merchant that should have been held is exactly the loss the reserve was meant to cover.", $tags="processes")
+    ' aac P_MERCHANT_006: company_domain=""
+    System(P_DEPOSITS_004, "Settle brokered CDs and keep the position", "Settle each brokered issue through the depository against the brokers' allocations, record the CD position, and pay interest and maturities through the same channel, reconciling to the brokers' records. The underlying depositors are the brokers' customers, so their insurance coverage depends on the pass-through records kept here.", $tags="processes")
+    ' aac P_DEPOSITS_004: company_domain=""
+  }
 }
 Boundary(b_System, "System") {
   System(SYS_RECON, "Reconciliation platform", "Automated reconciliation and exception management.", $tags="systems")
   ' aac SYS_RECON: company_domain="Finance"
 }
 
-Rel(P_NETWORK_RECON_001, SYS_RECON, "Primary")
-' aac rel: source="P_NETWORK_RECON_001"; target="SYS_RECON"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_SETTLEMENT_002, SYS_RECON, "Primary")
-' aac rel: source="P_SETTLEMENT_002"; target="SYS_RECON"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_SETTLEMENT_003, SYS_RECON, "Primary")
-' aac rel: source="P_SETTLEMENT_003"; target="SYS_RECON"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_REWARDS_003, SYS_RECON, "Supporting")
-' aac rel: source="P_REWARDS_003"; target="SYS_RECON"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_TPS_002, SYS_RECON, "Supporting")
-' aac rel: source="P_TPS_002"; target="SYS_RECON"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_GL_CLOSE_001, SYS_RECON, "Supporting")
-' aac rel: source="P_GL_CLOSE_001"; target="SYS_RECON"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_SETTLEMENT_004, SYS_RECON, "Supporting")
-' aac rel: source="P_SETTLEMENT_004"; target="SYS_RECON"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_MERCHANT_006, SYS_RECON, "Supporting")
-' aac rel: source="P_MERCHANT_006"; target="SYS_RECON"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_DEPOSITS_004, SYS_RECON, "Supporting")
-' aac rel: source="P_DEPOSITS_004"; target="SYS_RECON"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_PAYMENTS_009, SYS_RECON, "Supporting")
-' aac rel: source="P_PAYMENTS_009"; target="SYS_RECON"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_NETWORK_RECON_001, CAP_PAY_06, "supports")
 ' aac rel: source="P_NETWORK_RECON_001"; target="CAP_PAY_06"; label="supports"; relation="process_supports_capability"
 Rel(P_SETTLEMENT_002, CAP_FIN_06, "supports")

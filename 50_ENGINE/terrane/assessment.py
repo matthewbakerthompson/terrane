@@ -189,10 +189,13 @@ def duplication(model) -> Dict[str, str]:
     return out
 
 
-def investment(model) -> Dict[str, str]:
-    """How many open work packages change a system that realizes a capability:
-    where the money is going. A package that builds new systems reaches a
-    capability only once those systems are said to realize it."""
+def investment_packages(model) -> Dict[str, Set[str]]:
+    """The open work packages that build or change a system realizing each
+    capability, or one beneath it, by id: what `investment` counts, kept so a
+    tile can name them (the audit of 2026-11-30: a reader saw "Two or more"
+    and had to open each realizing system to learn which). A package that
+    builds new systems reaches a capability only once those systems are said
+    to realize it."""
     open_packages = {str(w["work_package_id"]) for w in model.all_of("work_packages")
                      if str(w.get("status") or "") in OPEN_STATUSES}
     packages_of: Dict[str, Set[str]] = {}
@@ -201,13 +204,20 @@ def investment(model) -> Dict[str, str]:
         if package in open_packages:
             packages_of.setdefault(str(row.get("system_id") or ""), set()).add(package)
     realizing = _rolled(_realizing(model), _subtrees(model))
-    out: Dict[str, str] = {}
+    out: Dict[str, Set[str]] = {}
     for capability in _capability_ids(model):
         packages: Set[str] = set()
         for system in realizing.get(capability, ()):
             packages |= packages_of.get(system, set())
-        out[capability] = "Two or more" if len(packages) >= 2 else ("One" if packages else "None")
+        out[capability] = packages
     return out
+
+
+def investment(model) -> Dict[str, str]:
+    """How many open work packages build or change a system that realizes a
+    capability: where the money is going."""
+    return {capability: "Two or more" if len(packages) >= 2 else ("One" if packages else "None")
+            for capability, packages in investment_packages(model).items()}
 
 
 def assessment(model) -> Dict[str, str]:
@@ -221,6 +231,50 @@ def assessment(model) -> Dict[str, str]:
         level = maturity_of(record.get("maturity_level"))
         out[str(record["capability_id"])] = "Not rated" if row is None or level is None else GRID[(row, level >= 3)]
     return out
+
+
+def maturity_band(model) -> Dict[str, str]:
+    """The grid's maturity axis, BA-03 section 4.3's split: Low for a rating
+    of 0 to 2, High for 3 to 5, Not rated until its owner rates it. Drawn as
+    the grid's columns beside importance's rows, so a capability is seen on
+    both axes and the advice is each cell's, not a merged score. Blank
+    until its owner rates it: an unrated capability sits in its importance
+    band below the cells, many to a row, where a cell of its own listed 115
+    one under another and drew a page nine thousand pixels tall."""
+    out: Dict[str, str] = {}
+    for record in model.all_of("capabilities"):
+        level = maturity_of(record.get("maturity_level"))
+        out[str(record["capability_id"])] = "" if level is None else BANDS[level >= 3]
+    return out
+
+
+#: The maturity axis's words, low then high.
+BANDS = {False: "Low maturity (0-2)", True: "High maturity (3-5)"}
+#: The grid's row for a capability whose importance nobody has recorded.
+NOT_SET = "Importance not set"
+
+
+def importance_row(model) -> Dict[str, str]:
+    """The grid's importance axis: the row BA-03 section 4.3 reads a
+    capability's strategic importance as, Advantage as Differentiating and
+    Parity as Essential, and a word for none. Grouped on the stored word,
+    the grid drew Thurman Health's and Halbrook's Advantage and Parity as
+    bands of their own after the grid, with no cells, and a capability with
+    no importance under a band named for its maturity (the review of
+    2026-11-30)."""
+    return {str(record["capability_id"]): IMPORTANCE_ROW.get(str(record.get("strategic_importance") or ""), NOT_SET)
+            for record in model.all_of("capabilities")}
+
+
+def grid_word(importance: str, band: str) -> str:
+    """The advice of one cell of the grid, or why a cell gives none."""
+    row = IMPORTANCE_ROW.get(str(importance or ""))
+    if band == "Not rated":
+        return "Rate its maturity to place it"
+    high = {BANDS[False]: False, BANDS[True]: True}.get(band)
+    if row is None or high is None:
+        return ""
+    return GRID[(row, high)]
 
 
 DIMENSIONS: Dict[str, Dimension] = {d.name: d for d in (
@@ -239,6 +293,13 @@ DIMENSIONS: Dict[str, Dimension] = {d.name: d for d in (
     Dimension("assessment", "Importance against maturity",
               ("Invest", "Protect", "Remediate", "Sustain", "Buy or outsource", "Rationalize", "Not rated"),
               "strategic importance read against maturity (BA-03 4.3)", assessment),
+    Dimension("importance_row", "Importance, as the grid's row",
+              ("Differentiating", "Essential", "Commodity", "Importance not set"),
+              "strategic importance as the grid's row, Advantage read as Differentiating and Parity as Essential",
+              importance_row),
+    Dimension("maturity_band", "Maturity, low or high",
+              ("High maturity (3-5)", "Low maturity (0-2)", ""),
+              "maturity read as the grid reads it, low for 0 to 2 and high for 3 to 5", maturity_band),
 )}
 
 #: The dimensions as a workbook's and the Model page's read-only columns, in
@@ -249,7 +310,7 @@ COLUMNS = tuple(DIMENSIONS)
 #: groups by it. Not an ordered scale: BA-03 keeps the two axes apart, and a
 #: ramp from Invest to Rationalize would rank six pieces of advice as one
 #: score, with Rationalize, "the one worth staring at", palest of all.
-CATEGORICAL = ("assessment",)
+CATEGORICAL = ("assessment", "importance_row", "maturity_band")
 
 #: The word each dimension uses for "nothing to read here".
 EMPTY_WORDS = {name: d.words[-1] for name, d in DIMENSIONS.items() if d.words[-1] in ("Unmodeled", "Not rated")}

@@ -696,6 +696,13 @@ def _check_capabilities(model: Model) -> List[Finding]:
       a whole number from 0 (None) to 5 (Optimized). Asked of every
       capability, a retired one too, the way a word off a field's list is:
       neither the heat map nor the grid can place it.
+    * `capability.realized_at_domain` -- a live system realizes a domain at
+      the top of the map and none of the capabilities beneath it. The
+      capability maps draw a domain only as a heading and count a system
+      upward from the capabilities it realizes, so this one counts nowhere
+      on them. A system that also realizes something beneath is counted
+      there and not asked; a product realizing a whole domain is a fair
+      statement, and the maps do not count products.
     * `capability.maturity_no_basis` -- a rating with nothing said of the
       evidence it rests on (BA-03 section 4.1 has the owner rate on evidence,
       and the business repository refuses a rating without its basis). An
@@ -729,6 +736,7 @@ def _check_capabilities(model: Model) -> List[Finding]:
             findings.append(Finding(
                 "warning", code, 'capability %s, "%s", %s' % (record["capability_id"], record.get("name"), why),
                 record.get("_source_file", "")))
+    findings.extend(_realized_at_domain(model))
     objects = {str(r["business_object_id"]): r for r in model.all_of("business_objects")}
     if not objects:
         return findings
@@ -767,6 +775,53 @@ def _check_capabilities(model: Model) -> List[Finding]:
                 "warning", "capability.object_twice",
                 "business object %s is managed in %d places in the map, none inside another: %s"
                 % (thing, len(places), _spoken(places)), objects[thing].get("_source_file", "")))
+    return findings
+
+
+def _realized_at_domain(model: Model) -> List[Finding]:
+    """`capability.realized_at_domain`, in `_check_capabilities`. Ten rows on
+    the card issuer pointed at domains; five of those systems realized
+    capabilities inside the same domain too, and five did not, two of which
+    (the collections web front and the disputes gateway) count on no
+    capability map at all (the audit of 2026-11-30)."""
+    names = {str(r["capability_id"]): str(r.get("name") or "") for r in model.all_of("capabilities")}
+    parent = {key: str(r.get("parent_capability_id") or "")
+              for key, r in ((str(r["capability_id"]), r) for r in model.all_of("capabilities"))}
+    depths = capability_depths(model)
+    with_children = {p for p in parent.values() if p}
+
+    def top_of(capability: str) -> str:
+        # Stops where capability_depths stops: at a parent no capability
+        # has, or a loop. Climbing past a dangling parent called the domain
+        # beneath it unrealized (the review of 2026-11-30).
+        seen = {capability}
+        node = capability
+        while parent.get(node) in parent and parent[node] not in seen:
+            node = parent[node]
+            seen.add(node)
+        return node
+
+    live = {str(s["system_id"]) for s in model.all_of("systems") if str(s.get("status") or "") != "Retired"}
+    at_domain: List[Tuple[str, str, str]] = []
+    beneath: Dict[str, Set[str]] = {}
+    for row in model.relation_rows("system_realizes_capability"):
+        system, capability = str(row.get("system_id") or ""), str(row.get("capability_id") or "")
+        if system not in live or capability not in names:
+            continue
+        if depths.get(capability) == 0 and capability in with_children:
+            at_domain.append((system, capability, str(row.get("_source") or "")))
+        elif depths.get(capability, 0) > 0:
+            beneath.setdefault(system, set()).add(top_of(capability))
+    findings: List[Finding] = []
+    for system, capability, source in sorted(at_domain):
+        if capability in beneath.get(system, set()):
+            continue
+        findings.append(Finding(
+            "warning", "capability.realized_at_domain",
+            'system %s realizes capability %s, "%s", a domain at the top of the map and none of the '
+            "capabilities beneath it: the capability maps draw a domain only as a heading, so this link counts "
+            "on none of them; name the capabilities beneath it that it realizes" % (system, capability, names[capability]),
+            source))
     return findings
 
 
@@ -1060,7 +1115,9 @@ def _check_lenses(model: Model, views: Sequence[View]) -> List[Finding]:
     for view in views:
         style = view.style or {}
         lens = str(style.get("lens") or "").strip()
-        if not lens:
+        # A token ({framework}) is filled in per subject: the landscape opens
+        # on the framework it is drawn for, whichever that is.
+        if not lens or "{" in lens:
             continue
         spec = RELATION_TYPES.get(str(style.get("marks") or ""))
         if spec is None:

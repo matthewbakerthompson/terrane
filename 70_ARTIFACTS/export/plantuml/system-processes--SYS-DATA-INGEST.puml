@@ -1,0 +1,279 @@
+@startuml
+' Enterprise Data Ingestion Hub — Processes and Capabilities
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Enterprise Data Ingestion Hub — Processes and Capabilities
+
+AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
+AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColor="#0f172a", $legendText="process")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Capability, "Capability") {
+  System(CAP_DATA_06, "AI/ML Model Operations", "Deploy, monitor, and retire models in production.", $tags="capabilities")
+  ' aac CAP_DATA_06: company_domain=""
+  System(CAP_DATA_04, "Business Intelligence", "Serve reporting and analysis to the business.", $tags="capabilities")
+  ' aac CAP_DATA_04: company_domain=""
+  System(CAP_STRAT_03, "Business Performance Management", "Set, track, and act on enterprise performance indicators.", $tags="capabilities")
+  ' aac CAP_STRAT_03: company_domain=""
+  System(CAP_ACQ_03, "Campaign Execution", "Execute acquisition campaigns across direct mail, digital, partner, and inbound channels.", $tags="capabilities")
+  ' aac CAP_ACQ_03: company_domain=""
+  System(CAP_ACQ_05, "Campaign Performance Analysis", "Measure response, approval, and vintage economics of acquisition activity.", $tags="capabilities")
+  ' aac CAP_ACQ_05: company_domain=""
+  System(CAP_TECH_02_02, "Capacity Management", "Ensure services meet demand and performance targets at acceptable cost.", $tags="capabilities")
+  ' aac CAP_TECH_02_02: company_domain=""
+  System(CAP_COLL_05, "Charged-Off Debt Recovery", "Place, manage, and settle with agencies, and execute debt sales.", $tags="capabilities")
+  ' aac CAP_COLL_05: company_domain=""
+  System(CAP_TPS_03, "Client Reporting", "Deliver contracted reporting and data feeds to clients.", $tags="capabilities")
+  ' aac CAP_TPS_03: company_domain=""
+  System(CAP_PART_04, "Client Service Level Management", "Manage delivery against contracted service levels and report performance.", $tags="capabilities")
+  ' aac CAP_PART_04: company_domain=""
+  System(CAP_PART_05, "Co-Brand Partner Management", "Manage co-brand and program partner economics and obligations.", $tags="capabilities")
+  ' aac CAP_PART_05: company_domain=""
+  System(CAP_RGOV_06, "Complaint Oversight", "Aggregate, analyze, and act on complaint signal for unfair practice risk.", $tags="capabilities")
+  ' aac CAP_RGOV_06: company_domain=""
+  System(CAP_RGOV_03, "Compliance Testing", "Test whether controls operate as designed and report the result.", $tags="capabilities")
+  ' aac CAP_RGOV_03: company_domain=""
+  System(CAP_CRED_05, "Credit Loss Forecasting", "Forecast credit losses and set the allowance.", $tags="capabilities")
+  ' aac CAP_CRED_05: company_domain=""
+  System(CAP_CRED_02, "Credit Model Development", "Build, document, and validate credit and fraud models.", $tags="capabilities")
+  ' aac CAP_CRED_02: company_domain=""
+  System(CAP_DATA_01, "Data Governance", "Own data policy, ownership, and stewardship across the enterprise.", $tags="capabilities")
+  ' aac CAP_DATA_01: company_domain=""
+  System(CAP_DATA_02, "Data Integration", "Acquire and integrate internal and third-party data.", $tags="capabilities")
+  ' aac CAP_DATA_02: company_domain=""
+  System(CAP_DATA_09, "Data Model Management", "Design and keep the conceptual, logical and physical models of the enterprise's data.", $tags="capabilities")
+  ' aac CAP_DATA_09: company_domain=""
+  System(CAP_DATA_03, "Data Quality Management", "Define, measure, and remediate data quality.", $tags="capabilities")
+  ' aac CAP_DATA_03: company_domain=""
+  System(CAP_DATA_11, "Database Management", "Run the databases and data platforms: provision, back up, restore, tune and retire them.", $tags="capabilities")
+  ' aac CAP_DATA_11: company_domain=""
+  System(CAP_COLL_01, "Delinquency Treatment Strategy", "Decide which accounts are contacted, how, and when.", $tags="capabilities")
+  ' aac CAP_COLL_01: company_domain=""
+  System(CAP_RGOV_09, "Fair Lending Monitoring", "Test credit decisions, pricing and dealer markup for disparities, and remediate what the testing finds.", $tags="capabilities")
+  ' aac CAP_RGOV_09: company_domain=""
+  System(CAP_RGOV_07, "Financial Crime Compliance", "Operate the KYC/CIP program, transaction monitoring, sanctions screening, and regulatory filing.", $tags="capabilities")
+  ' aac CAP_RGOV_07: company_domain=""
+  System(CAP_STRAT_01, "Market Analysis", "Understand market, competitor, and portfolio economics to inform strategy.", $tags="capabilities")
+  ' aac CAP_STRAT_01: company_domain=""
+  System(CAP_DATA_05, "Metadata Management", "Maintain the governed catalog, metadata, and lineage.", $tags="capabilities")
+  ' aac CAP_DATA_05: company_domain=""
+  System(CAP_RGOV_08, "Model Risk Governance", "Independently validate and monitor models in production use.", $tags="capabilities")
+  ' aac CAP_RGOV_08: company_domain=""
+  System(CAP_FRAUD_07, "Network Fraud Reporting", "Meet network fraud reporting thresholds and obligations.", $tags="capabilities")
+  ' aac CAP_FRAUD_07: company_domain=""
+  System(CAP_PAY_05, "Network Settlement", "Settle positions with networks and account for interchange.", $tags="capabilities")
+  ' aac CAP_PAY_05: company_domain=""
+  System(CAP_ACQ_02, "Offer Management", "Construct and govern firm offers of credit and pre-screen criteria.", $tags="capabilities")
+  ' aac CAP_ACQ_02: company_domain=""
+  System(CAP_PART_05_02, "Partner Revenue Share Settlement", "Calculate and settle the partner's share of program revenue and its rewards funding.", $tags="capabilities")
+  ' aac CAP_PART_05_02: company_domain=""
+  System(CAP_TPS_02, "Portfolio Conversion", "Convert client portfolios onto and off the servicing platform.", $tags="capabilities")
+  ' aac CAP_TPS_02: company_domain=""
+  System(CAP_CRED_04, "Portfolio Risk Monitoring", "Monitor vintage, roll rate, and segment performance across the portfolio.", $tags="capabilities")
+  ' aac CAP_CRED_04: company_domain=""
+  System(CAP_STRAT_05, "Portfolio Transaction Management", "Evaluate, buy, sell and integrate card portfolios, servicing books and whole businesses.", $tags="capabilities")
+  ' aac CAP_STRAT_05: company_domain=""
+  System(CAP_ACQ_01, "Prospect Management", "Source, permission, and manage prospect data.", $tags="capabilities")
+  ' aac CAP_ACQ_01: company_domain=""
+  System(CAP_FIN_04, "Regulatory Report Management", "Produce regulatory and external financial reporting.", $tags="capabilities")
+  ' aac CAP_FIN_04: company_domain=""
+  System(CAP_FIN_02, "Revenue Accounting", "Account for interchange, fees, and servicing revenue.", $tags="capabilities")
+  ' aac CAP_FIN_02: company_domain=""
+  System(CAP_PROD_04, "Rewards Program Design", "Define earn, accrual, and redemption economics for rewards programs.", $tags="capabilities")
+  ' aac CAP_PROD_04: company_domain=""
+  System(CAP_RGOV_01, "Risk Appetite Management", "Define the risk appetite and the limits that hold the enterprise to it.", $tags="capabilities")
+  ' aac CAP_RGOV_01: company_domain=""
+  System(CAP_SERV_08, "Servicing Quality Monitoring", "Monitor and score servicing interactions for quality and compliance.", $tags="capabilities")
+  ' aac CAP_SERV_08: company_domain=""
+  System(CAP_RGOV_07_02, "Transaction Monitoring", "Monitor account and transaction activity for suspicious patterns, and work the alerts.", $tags="capabilities")
+  ' aac CAP_RGOV_07_02: company_domain=""
+  System(CAP_CORP_06, "Workforce Planning", "Plan the headcount, skills and locations the enterprise needs, and the hiring and moves that get it there.", $tags="capabilities")
+  ' aac CAP_CORP_06: company_domain=""
+}
+Boundary(b_Process, "Process") {
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_STRATEGY_004, "Assess competitor and portfolio economics for new client opportunities", "Benchmark competing issuers' pricing, rewards and portfolio economics, and model the expected returns of prospective partner and client programs. The opportunity assessment from this process tells business development which client deals are worth pursuing, and on what terms.", $tags="processes")
+    ' aac P_STRATEGY_004: company_domain=""
+    System(P_DATAENG_003, "Build and certify management reports and dashboards", "Take reporting requests from the business, build reports and dashboards on certified data sets in the enterprise data platform, and reconcile each one to its source before release. Every certified report has an owner and a refresh schedule, so a number quoted in a business review traces back to one governed definition.", $tags="processes")
+    ' aac P_DATAENG_003: company_domain=""
+    System(P_STRATEGY_005, "Cascade scorecard targets and run the monthly performance review", "Cascade enterprise scorecard targets to each business line, compile actuals against plan every month, and lead the variance review with the executive owners. The scorecard and the agreed corrective actions feed the forecast and the board's quarterly performance pack.", $tags="processes")
+    ' aac P_STRATEGY_005: company_domain=""
+    System(P_CREDIT_005, "Conduct monthly portfolio credit review", "Review vintage, roll-rate, and segment performance against risk appetite and record the actions agreed at the portfolio credit review.", $tags="processes")
+    ' aac P_CREDIT_005: company_domain=""
+    System(P_STRATEGY_001, "Evaluate and execute portfolio transaction", "Assess, diligence, price, and execute the acquisition or sale of a card portfolio, through to hand-off into conversion.", $tags="processes")
+    ' aac P_STRATEGY_001: company_domain=""
+    System(P_DATAENG_001, "Ingest and integrate source data", "Acquire, integrate, and land source data into the enterprise data platform. Ingestion lands source extracts into the platform with schema validation, lineage capture, and quality checks at the gate rather than downstream.", $tags="processes")
+    ' aac P_DATAENG_001: company_domain=""
+    System(P_DATAGOV_002, "Measure and remediate data quality", "Measure data quality against defined expectations and drive remediation. Quality rules run against critical data elements with published thresholds; breaches create remediation work with the data owner, not just a dashboard entry.", $tags="processes")
+    ' aac P_DATAGOV_002: company_domain=""
+    System(P_SETTLEMENT_004, "Monitor and optimize interchange qualification", "Monitor interchange qualification rates, identify downgrades, and drive corrections in processing configuration.", $tags="processes")
+    ' aac P_SETTLEMENT_004: company_domain=""
+    System(P_REG_DATA_PREP_001, "Prepare regulatory reporting data", "Assemble, validate, and certify the data supporting regulatory reporting submissions. Report data is assembled from governed sources with reconciliation to the ledger and prior submissions; certification is a named officer's sign-off, not a batch job.", $tags="processes")
+    ' aac P_REG_DATA_PREP_001: company_domain=""
+    System(P_MARKETING_005, "Review campaign performance and adjust targeting", "Evaluate response, approval, and early vintage economics for in-flight campaigns and decide continue, adjust, or stop.", $tags="processes")
+    ' aac P_MARKETING_005: company_domain=""
+  }
+  Boundary(b_Process__Supporting, "Supporting") {
+    System(P_CREDIT_009, "Acquire and refresh credit bureau data", "Source consumer bureau data for prescreen, account review, and portfolio monitoring under permissible purpose, and manage refresh cadence and quality.", $tags="processes")
+    ' aac P_CREDIT_009: company_domain=""
+    System(P_COMPLIANCE_005, "Analyze complaint signal for conduct risk", "Aggregate and analyze complaint data for unfair or deceptive practice risk. Feeds the UDAAP program: complaint taxonomy, root cause, and trend analysis across channels, including complaints held by servicing clients about serviced portfolios.", $tags="processes")
+    ' aac P_COMPLIANCE_005: company_domain=""
+    System(P_COLLECTIONS_001, "Assign delinquency treatment strategy", "Segment delinquent accounts and assign the contact and treatment strategy. Runs nightly after delinquency bucketing; the strategy drives queue, channel, intensity, and hardship routing, and a wrong assignment is a conduct risk as much as a loss risk.", $tags="processes")
+    ' aac P_COLLECTIONS_001: company_domain=""
+    System(P_MARKETING_001, "Build and permission prospect list", "Source, screen, and permission prospect data for use in acquisition campaigns. Prospect data carries permissible-purpose and suppression obligations; the list that leaves this process is the compliant universe for everything downstream.", $tags="processes")
+    ' aac P_MARKETING_001: company_domain=""
+    System(P_STRATEGY_003, "Build the annual headcount and location plan", "Turn each business line's demand forecast into the year's approved headcount by role, skill and site, with the hires, moves and contractor use needed to reach it. The approved plan sets the hiring requisitions for the year and the compensation budget Finance carries into the annual plan.", $tags="processes")
+    ' aac P_STRATEGY_003: company_domain=""
+    System(P_PARTNERSHIPS_003, "Calculate and settle partner revenue share", "Calculate each partner's share of interchange, interest and fees, its bounties for new accounts and its rewards funding under the agreement, settle the net amount, and reconcile it to the ledger. Revenue share is the partner's view of the program's health, so a disputed calculation sours the relationship as well as the books.", $tags="processes")
+    ' aac P_PARTNERSHIPS_003: company_domain=""
+    System(P_RISK_005, "Calibrate risk appetite limits and escalate breaches", "Turn the board-approved risk appetite statement into metrics, limits and early-warning triggers for each risk type, and check actuals against them every month. A breach, or a new client program that would push a limit, goes to the risk committee with a remediation or exception decision on record.", $tags="processes")
+    ' aac P_RISK_005: company_domain=""
+    System(P_FINANCE_003, "Compile, certify, and file regulatory reports", "Compile the quarterly condition and income report and the other regulatory filings from the prepared data, review the variances, get the certifying officer's sign-off, and file by the deadline. Late or restated filings are reported to the board and draw the examiners' attention.", $tags="processes")
+    ' aac P_FINANCE_003: company_domain=""
+    System(P_TPS_002, "Convert client portfolio", "Migrate a client portfolio onto the servicing platform with reconciled balances and no cardholder disruption.", $tags="processes")
+    ' aac P_TPS_002: company_domain=""
+    System(P_TPS_003, "Deconvert client portfolio", "Migrate a client portfolio off the servicing platform and hand over records. Deconversion hands a portfolio off with data, documents, and cutover timing per contract; the obligation to do it well survives the relationship ending.", $tags="processes")
+    ' aac P_TPS_003: company_domain=""
+    System(P_DATAENG_002, "Deploy and monitor production model", "Deploy an approved model to production and monitor its ongoing performance. Deployment follows model risk approval; monitoring covers drift, stability, and performance against the validation baseline, with retirement triggers agreed up front.", $tags="processes")
+    ' aac P_DATAENG_002: company_domain=""
+    System(P_PRODUCT_005, "Design rewards program and earn structure", "Design the earn rates, categories, caps, redemption values and partner funding of a rewards program, model its cost against the revenue it should bring, and take it through legal and compliance review. Rewards terms are part of the card agreement, so changing them is a change in terms that needs notice.", $tags="processes")
+    ' aac P_PRODUCT_005: company_domain=""
+    System(P_CREDIT_002, "Develop and validate credit model", "Build, document, and validate credit and fraud models prior to production deployment. Development evidence, data lineage, and validation results follow model risk management expectations; nothing reaches production without an independent validation record.", $tags="processes")
+    ' aac P_CREDIT_002: company_domain=""
+    System(P_TPS_005, "Exchange client data feed", "Send and receive contracted data feeds with the client on schedule. Data feeds run both directions on contracted schedules with schema and quality checks at the boundary; feed failures page, because clients reconcile against them.", $tags="processes")
+    ' aac P_TPS_005: company_domain=""
+    System(P_MARKETING_003, "Execute acquisition campaign", "Deploy the approved offer across selected channels and manage in-flight performance. In-flight management covers channel performance, budget, and suppression hygiene; changes to a live campaign re-enter compliance review when terms move.", $tags="processes")
+    ' aac P_MARKETING_003: company_domain=""
+    System(P_COMPLIANCE_002, "Execute compliance monitoring test", "Execute a scheduled control test and record the result and any exceptions. Runs the monitoring schedule agreed with the compliance plan; exceptions become issues in remediation tracking with owners and dates rather than emails.", $tags="processes")
+    ' aac P_COMPLIANCE_002: company_domain=""
+    System(P_RECOVERY_002, "Execute debt sale", "Assemble, price, and execute a sale of charged-off receivables. Debt sale packages carry account-level data quality and documentation warranties; buyer diligence and post-sale complaint routing are part of the process, not after-thoughts.", $tags="processes")
+    ' aac P_RECOVERY_002: company_domain=""
+    System(P_DATAGOV_006, "Extend and approve logical data model changes", "Extend the conceptual and logical models when a new product, source or regulatory requirement brings in data the enterprise does not model yet, and approve the physical design that implements it. The approved model is kept in the architecture repository and its business definitions are published to the catalog, so new tables arrive with names and meanings that already agree with the rest of the estate.", $tags="processes")
+    ' aac P_DATAGOV_006: company_domain=""
+    System(P_TECH_009, "Forecast capacity for peak transaction periods", "Project authorization, posting, and digital traffic for the holiday peak and other known surges from observed trends and business volume forecasts, and size each critical service to meet its performance targets with headroom. The capacity plan that leaves this process drives the scaling, purchasing, and change-freeze decisions made before the peak arrives.", $tags="processes")
+    ' aac P_TECH_009: company_domain=""
+    System(P_SERVICING_010, "Monitor and score servicing interactions", "Sample, monitor, score, and calibrate servicing interactions for quality and regulatory compliance signal.", $tags="processes")
+    ' aac P_SERVICING_010: company_domain=""
+    System(P_COMPLIANCE_007, "Monitor transactions for suspicious activity", "Run monitoring scenarios over card, loan, deposit and merchant activity, triage the alerts, and escalate unusual activity to investigation, tuning the scenarios to the bank's risk assessment. Alerts aged past the review window put suspicious activity report deadlines at risk.", $tags="processes")
+    ' aac P_COMPLIANCE_007: company_domain=""
+    System(P_DATAGOV_001, "Onboard and classify data asset", "Register a data asset, assign ownership, and classify it for handling. Onboarding assigns owner, steward, classification, and retention up front; the Collibra registration is the system of record this model's stub points at.", $tags="processes")
+    ' aac P_DATAGOV_001: company_domain=""
+    System(P_TPS_004, "Produce contracted client reporting", "Produce and deliver reporting to the schedule and specification in the client contract. Contracted reporting ships to specification and schedule; late or wrong reporting is an SLA breach with credits, so production is monitored like any critical batch.", $tags="processes")
+    ' aac P_TPS_004: company_domain=""
+    System(P_CREDIT_006, "Produce loss forecast and allowance", "Produce the credit loss forecast and set the allowance for the reporting period. The CECL forecast and allowance feed the financial statements; assumptions, overlays, and approvals are documented for both auditors and examiners.", $tags="processes")
+    ' aac P_CREDIT_006: company_domain=""
+    System(P_DATAGOV_003, "Publish metadata and lineage to catalog", "Publish metadata, lineage, and ownership into the governance catalog. The catalog is where consumers discover data and its lineage; publication is part of change delivery, not an afterthought, so the catalog stays current by construction.", $tags="processes")
+    ' aac P_DATAGOV_003: company_domain=""
+    System(P_CLIENTMGMT_002, "Review client service levels and performance", "Report each client's service levels, portfolio performance and open issues, hold the monthly service review, and agree remediation and credits where a service level was missed. Missed service levels carry contractual credits, and a run of them can end a client relationship.", $tags="processes")
+    ' aac P_CLIENTMGMT_002: company_domain=""
+    System(P_FRAUD_005, "Submit network fraud reporting", "Compile and submit fraud reporting to the networks within required thresholds. Network fraud reporting (TC40, SAFE) has thresholds and deadlines; late or wrong reporting risks network compliance programs and fines.", $tags="processes")
+    ' aac P_FRAUD_005: company_domain=""
+    System(P_COMPLIANCE_006, "Test credit decisions and pricing for fair lending", "Test approvals, lines, pricing, dealer markup and collections treatment for disparities across protected classes, using proxy methods where the data is not collected, and investigate and remediate what the testing finds. Fair lending findings lead to restitution and consent orders, and discretionary dealer markup is the classic exposure.", $tags="processes")
+    ' aac P_COMPLIANCE_006: company_domain=""
+    System(P_DATAENG_004, "Test database restores against recovery objectives", "Each month, restore a rotating sample of production database backups into an isolated environment, check them against the source for completeness, and record the recovery time achieved. A backup that has never been restored is only an assumption; the restore record from this process is the evidence behind the recovery objectives quoted to auditors and examiners.", $tags="processes")
+    ' aac P_DATAENG_004: company_domain=""
+  }
+}
+Boundary(b_System, "System") {
+  System(SYS_DATA_INGEST, "Enterprise Data Ingestion Hub", "Landing zone and ingestion orchestration for inbound file and event feeds before they reach the warehouse. Built with Service Bus · Snowflake Data Cloud.", $tags="systems")
+  ' aac SYS_DATA_INGEST: company_domain="Data and Analytics"; hosting="Azure"; technology="Service Bus · Snowflake Data Cloud"
+}
+
+Rel(P_MARKETING_001, CAP_ACQ_01, "supports")
+' aac rel: source="P_MARKETING_001"; target="CAP_ACQ_01"; label="supports"; relation="process_supports_capability"
+Rel(P_MARKETING_003, CAP_ACQ_03, "supports")
+' aac rel: source="P_MARKETING_003"; target="CAP_ACQ_03"; label="supports"; relation="process_supports_capability"
+Rel(P_MARKETING_005, CAP_ACQ_05, "supports")
+' aac rel: source="P_MARKETING_005"; target="CAP_ACQ_05"; label="supports"; relation="process_supports_capability"
+Rel(P_CREDIT_002, CAP_CRED_02, "supports")
+' aac rel: source="P_CREDIT_002"; target="CAP_CRED_02"; label="supports"; relation="process_supports_capability"
+Rel(P_CREDIT_002, CAP_RGOV_08, "supports")
+' aac rel: source="P_CREDIT_002"; target="CAP_RGOV_08"; label="supports"; relation="process_supports_capability"
+Rel(P_CREDIT_005, CAP_CRED_04, "supports")
+' aac rel: source="P_CREDIT_005"; target="CAP_CRED_04"; label="supports"; relation="process_supports_capability"
+Rel(P_CREDIT_006, CAP_CRED_05, "supports")
+' aac rel: source="P_CREDIT_006"; target="CAP_CRED_05"; label="supports"; relation="process_supports_capability"
+Rel(P_SERVICING_010, CAP_SERV_08, "supports")
+' aac rel: source="P_SERVICING_010"; target="CAP_SERV_08"; label="supports"; relation="process_supports_capability"
+Rel(P_FRAUD_005, CAP_FRAUD_07, "supports")
+' aac rel: source="P_FRAUD_005"; target="CAP_FRAUD_07"; label="supports"; relation="process_supports_capability"
+Rel(P_COLLECTIONS_001, CAP_COLL_01, "supports")
+' aac rel: source="P_COLLECTIONS_001"; target="CAP_COLL_01"; label="supports"; relation="process_supports_capability"
+Rel(P_RECOVERY_002, CAP_COLL_05, "supports")
+' aac rel: source="P_RECOVERY_002"; target="CAP_COLL_05"; label="supports"; relation="process_supports_capability"
+Rel(P_TPS_002, CAP_TPS_02, "supports")
+' aac rel: source="P_TPS_002"; target="CAP_TPS_02"; label="supports"; relation="process_supports_capability"
+Rel(P_TPS_002, CAP_DATA_02, "supports")
+' aac rel: source="P_TPS_002"; target="CAP_DATA_02"; label="supports"; relation="process_supports_capability"
+Rel(P_TPS_003, CAP_TPS_02, "supports")
+' aac rel: source="P_TPS_003"; target="CAP_TPS_02"; label="supports"; relation="process_supports_capability"
+Rel(P_TPS_004, CAP_TPS_03, "supports")
+' aac rel: source="P_TPS_004"; target="CAP_TPS_03"; label="supports"; relation="process_supports_capability"
+Rel(P_TPS_005, CAP_TPS_03, "supports")
+' aac rel: source="P_TPS_005"; target="CAP_TPS_03"; label="supports"; relation="process_supports_capability"
+Rel(P_TPS_005, CAP_DATA_02, "supports")
+' aac rel: source="P_TPS_005"; target="CAP_DATA_02"; label="supports"; relation="process_supports_capability"
+Rel(P_REG_DATA_PREP_001, CAP_FIN_04, "supports")
+' aac rel: source="P_REG_DATA_PREP_001"; target="CAP_FIN_04"; label="supports"; relation="process_supports_capability"
+Rel(P_REG_DATA_PREP_001, CAP_DATA_03, "supports")
+' aac rel: source="P_REG_DATA_PREP_001"; target="CAP_DATA_03"; label="supports"; relation="process_supports_capability"
+Rel(P_COMPLIANCE_002, CAP_RGOV_03, "supports")
+' aac rel: source="P_COMPLIANCE_002"; target="CAP_RGOV_03"; label="supports"; relation="process_supports_capability"
+Rel(P_COMPLIANCE_005, CAP_RGOV_06, "supports")
+' aac rel: source="P_COMPLIANCE_005"; target="CAP_RGOV_06"; label="supports"; relation="process_supports_capability"
+Rel(P_DATAGOV_001, CAP_DATA_01, "supports")
+' aac rel: source="P_DATAGOV_001"; target="CAP_DATA_01"; label="supports"; relation="process_supports_capability"
+Rel(P_DATAGOV_002, CAP_DATA_03, "supports")
+' aac rel: source="P_DATAGOV_002"; target="CAP_DATA_03"; label="supports"; relation="process_supports_capability"
+Rel(P_DATAGOV_003, CAP_DATA_05, "supports")
+' aac rel: source="P_DATAGOV_003"; target="CAP_DATA_05"; label="supports"; relation="process_supports_capability"
+Rel(P_DATAENG_001, CAP_DATA_02, "supports")
+' aac rel: source="P_DATAENG_001"; target="CAP_DATA_02"; label="supports"; relation="process_supports_capability"
+Rel(P_DATAENG_002, CAP_DATA_06, "supports")
+' aac rel: source="P_DATAENG_002"; target="CAP_DATA_06"; label="supports"; relation="process_supports_capability"
+Rel(P_STRATEGY_001, CAP_STRAT_05, "supports")
+' aac rel: source="P_STRATEGY_001"; target="CAP_STRAT_05"; label="supports"; relation="process_supports_capability"
+Rel(P_CREDIT_009, CAP_CRED_04, "supports")
+' aac rel: source="P_CREDIT_009"; target="CAP_CRED_04"; label="supports"; relation="process_supports_capability"
+Rel(P_CREDIT_009, CAP_ACQ_02, "supports")
+' aac rel: source="P_CREDIT_009"; target="CAP_ACQ_02"; label="supports"; relation="process_supports_capability"
+Rel(P_SETTLEMENT_004, CAP_PAY_05, "supports")
+' aac rel: source="P_SETTLEMENT_004"; target="CAP_PAY_05"; label="supports"; relation="process_supports_capability"
+Rel(P_SETTLEMENT_004, CAP_FIN_02, "supports")
+' aac rel: source="P_SETTLEMENT_004"; target="CAP_FIN_02"; label="supports"; relation="process_supports_capability"
+Rel(P_PRODUCT_005, CAP_PROD_04, "supports")
+' aac rel: source="P_PRODUCT_005"; target="CAP_PROD_04"; label="supports"; relation="process_supports_capability"
+Rel(P_PARTNERSHIPS_003, CAP_PART_05_02, "supports")
+' aac rel: source="P_PARTNERSHIPS_003"; target="CAP_PART_05_02"; label="supports"; relation="process_supports_capability"
+Rel(P_CLIENTMGMT_002, CAP_PART_04, "supports")
+' aac rel: source="P_CLIENTMGMT_002"; target="CAP_PART_04"; label="supports"; relation="process_supports_capability"
+Rel(P_COMPLIANCE_006, CAP_RGOV_09, "supports")
+' aac rel: source="P_COMPLIANCE_006"; target="CAP_RGOV_09"; label="supports"; relation="process_supports_capability"
+Rel(P_COMPLIANCE_007, CAP_RGOV_07_02, "supports")
+' aac rel: source="P_COMPLIANCE_007"; target="CAP_RGOV_07_02"; label="supports"; relation="process_supports_capability"
+Rel(P_FINANCE_003, CAP_FIN_04, "supports")
+' aac rel: source="P_FINANCE_003"; target="CAP_FIN_04"; label="supports"; relation="process_supports_capability"
+Rel(P_COMPLIANCE_007, CAP_RGOV_07, "supports")
+' aac rel: source="P_COMPLIANCE_007"; target="CAP_RGOV_07"; label="supports"; relation="process_supports_capability"
+Rel(P_PARTNERSHIPS_003, CAP_PART_05, "supports")
+' aac rel: source="P_PARTNERSHIPS_003"; target="CAP_PART_05"; label="supports"; relation="process_supports_capability"
+Rel(P_DATAENG_003, CAP_DATA_04, "supports")
+' aac rel: source="P_DATAENG_003"; target="CAP_DATA_04"; label="supports"; relation="process_supports_capability"
+Rel(P_DATAENG_004, CAP_DATA_11, "supports")
+' aac rel: source="P_DATAENG_004"; target="CAP_DATA_11"; label="supports"; relation="process_supports_capability"
+Rel(P_DATAGOV_006, CAP_DATA_09, "supports")
+' aac rel: source="P_DATAGOV_006"; target="CAP_DATA_09"; label="supports"; relation="process_supports_capability"
+Rel(P_RISK_005, CAP_RGOV_01, "supports")
+' aac rel: source="P_RISK_005"; target="CAP_RGOV_01"; label="supports"; relation="process_supports_capability"
+Rel(P_STRATEGY_003, CAP_CORP_06, "supports")
+' aac rel: source="P_STRATEGY_003"; target="CAP_CORP_06"; label="supports"; relation="process_supports_capability"
+Rel(P_STRATEGY_004, CAP_STRAT_01, "supports")
+' aac rel: source="P_STRATEGY_004"; target="CAP_STRAT_01"; label="supports"; relation="process_supports_capability"
+Rel(P_STRATEGY_005, CAP_STRAT_03, "supports")
+' aac rel: source="P_STRATEGY_005"; target="CAP_STRAT_03"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_009, CAP_TECH_02_02, "supports")
+' aac rel: source="P_TECH_009"; target="CAP_TECH_02_02"; label="supports"; relation="process_supports_capability"
+
+SHOW_LEGEND()
+@enduml

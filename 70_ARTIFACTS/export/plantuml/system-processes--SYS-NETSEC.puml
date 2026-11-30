@@ -14,16 +14,16 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_SEC_09: company_domain=""
 }
 Boundary(b_Process, "Process") {
-  System(P_INFOSEC_016, "Recertify firewall and segmentation rules", "Have each firewall and segmentation rule confirmed by its business owner, remove the ones no longer needed, and test that the cardholder data environment is still isolated from the rest of the network. PCI DSS asks for the rule review at least every six months, and segmentation that holds is what keeps the assessment's scope small.", $tags="processes")
-  ' aac P_INFOSEC_016: company_domain=""
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_INFOSEC_016, "Recertify firewall and segmentation rules", "Have each firewall and segmentation rule confirmed by its business owner, remove the ones no longer needed, and test that the cardholder data environment is still isolated from the rest of the network. PCI DSS asks for the rule review at least every six months, and segmentation that holds is what keeps the assessment's scope small.", $tags="processes")
+    ' aac P_INFOSEC_016: company_domain=""
+  }
 }
 Boundary(b_System, "System") {
   System(SYS_NETSEC, "Network security policy management", "Network security policy management: holds the firewall and segmentation rule sets, checks each requested change for risk, and records the business owner and approval behind every rule.", $tags="systems")
   ' aac SYS_NETSEC: company_domain="Enterprise Platform"
 }
 
-Rel(P_INFOSEC_016, SYS_NETSEC, "Primary")
-' aac rel: source="P_INFOSEC_016"; target="SYS_NETSEC"; label="Primary"; relation="process_uses_system"; role="Primary"
 Rel(P_INFOSEC_016, CAP_SEC_09, "supports")
 ' aac rel: source="P_INFOSEC_016"; target="CAP_SEC_09"; label="supports"; relation="process_supports_capability"
 

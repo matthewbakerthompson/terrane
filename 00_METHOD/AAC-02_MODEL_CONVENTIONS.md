@@ -108,6 +108,7 @@ tracking over time.
 | `capability.name_verb` | A capability name starts with a verb, reads as a sentence, or is an activity standing alone (`Marketing`). See AAC-12 |
 | `capability.no_business_object` | A domain at the top of the map manages no business object. See AAC-12 |
 | `capability.object_twice` | A business object is managed in two branches of the capability map. See AAC-12 |
+| `capability.realized_at_domain` | A live system realizes a domain at the top of the capability map and none of the capabilities beneath it. The capability maps draw a domain only as a heading, so that link counts on none of them. See AAC-10 |
 | `capability.maturity_no_basis` | A capability is rated and `maturity_basis` says nothing of the evidence the rating rests on. An unrated capability is not a finding. See AAC-10 |
 | `company_domain.unknown` | A capability names a business domain that `company_domains` in model.yaml does not list. Asked only when the estate lists them. See AAC-10 |
 | `capability.no_company_domain` | A level-1 capability is in none of the company's business domains, by its own value or its parent's. Asked only when the estate lists them. See AAC-10 |

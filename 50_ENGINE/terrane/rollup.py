@@ -118,6 +118,36 @@ def order(model) -> List[str]:
         return []
 
 
+def domain_order(model, view, nodes) -> Dict[str, List[str]]:
+    """The order of a capability map's domains, for a view of capabilities
+    alone whose outermost boxes are the parents and that names no order of
+    its own: by the business domain each one carries, in the company's
+    order, then by name. In name order the map read Campaign, Card Account,
+    Card, Client Program, Collection, Compliance, and related domains were
+    pages apart (the audit of 2026-11-30). With no business domains listed
+    it stays in name order. An order only, not lanes: lanes would band the
+    tiles into one long column (`tiles.is_banded`)."""
+    if [str(f) for f in (view.group_by or ())][:1] != ["parent_capability_id"]:
+        return {}
+    if "parent_capability_id" in (view.lanes or {}):
+        return {}
+    types = {str(i.get("type") or "") for i in (view.scope or {}).get("include") or [] if isinstance(i, dict)}
+    names = order(model)
+    if types != {"capabilities"} or not names:
+        return {}
+    rank = {name: i for i, name in enumerate(names)}
+    domains: Dict[str, int] = {}
+    for node in nodes:
+        if not node.group_fields or node.group_fields[0] != "parent_capability_id":
+            continue
+        parent = model.get("capabilities", str(node.record.get("parent_capability_id") or ""))
+        if parent is not None:
+            # The domain's own business domain, or what it inherits.
+            said = str(value_of(model, parent, "company_domain") or "")
+            domains.setdefault(node.groups[0], rank.get(said, len(names)))
+    return {"parent_capability_id": sorted(domains, key=lambda name: (domains[name], name))}
+
+
 def lanes(model, view) -> Dict[str, List[str]]:
     """The view's lanes, with the company's order for `company_domain` on a
     view of capabilities alone that groups by it and names no order of its

@@ -524,6 +524,11 @@ def render_targets(model: Model, view: View) -> List[Tuple[str, str]]:
             seen.add(str(value))
             out.append((parameter, str(value)))
     out.sort(key=lambda pair: pair[1])
+    # `prefer`: those first, in its order, the rest by id after them, so the
+    # subject a view opens on is the one meant (BIAN), not the first by id
+    # (APQC). The sort is stable, so the rest keep their order.
+    first = [str(v) for v in spec.get("prefer") or []]
+    out.sort(key=lambda pair: first.index(pair[1]) if pair[1] in first else len(first))
     limit = int(spec.get("limit", 60) or 0)
     if limit and len(out) > limit:
         # Silently rendering the first N would look like the rest do not
@@ -1040,6 +1045,11 @@ def _one_group(record: dict, field: str, model: Optional[Model] = None,
     if model is not None:
         said = _through(model, record, field)
         if said is not None:
+            # A row that names no value is said as its target, which is a
+            # thing to test for and no box: a process using a system in no
+            # stated role sat in a box named for the system's id.
+            target = field.split("@", 1)[1].split("#", 1)[0]
+            said = "; ".join(v for v in said.split("; ") if v and v != target)
             return said or "Unassigned"
     # A capability's roll-up is its parent's when it says none (rollup.py).
     value = rollup.value_of(model, record, field)
@@ -1268,16 +1278,112 @@ def resolve(model: Model, view: View) -> ViewGraph:
         )
     drawn = _outline_landscape(model, view, nodes)
     if drawn is not None:
-        nodes, groups, gaps, covers, coverage = drawn
+        nodes, groups, gaps, covers, coverage, unnamed = drawn
+        notes.extend(unnamed)
         return ViewGraph(view=view, nodes=nodes, edges=edges, groups=groups, notes=notes, cut=cut, model=model,
                          gaps=gaps, covers=covers, coverage=coverage)
     # The company's order of its roll-ups, on a map of capabilities grouped
     # by them that names no order of its own (rollup.lanes).
     view = view._replace(lanes=rollup.lanes(model, view))
+    # And the map's domains under the business domains they belong to, as an
+    # order alone: kept out of the view's lanes, which would band the tiles.
+    groups = group_paths(nodes, {**view.lanes, **rollup.domain_order(model, view, nodes)})
+    covers: Dict[Tuple[str, ...], str] = {}
+    if (view.style or {}).get("empty_lanes"):
+        groups, covers = _empty_lanes(model, view, nodes, groups)
     return ViewGraph(
-        view=view, nodes=nodes, edges=edges, groups=group_paths(nodes, view.lanes), notes=notes, cut=cut,
-        model=model,
+        view=view, nodes=nodes, edges=edges, groups=groups, notes=notes, cut=cut,
+        model=model, covers=covers or None,
     )
+
+
+def grid_title(view: "View", path: Tuple[str, ...]) -> str:
+    """A boundary's name, with a cell of the importance-against-maturity
+    grid's advice beside it ("Low maturity (0-2): Invest") for the drawings
+    that have no cover line under a name: the Mermaid and the PlantUML lost
+    the advice when the grid's cells became maturity's two halves (the
+    second review, 2026-11-30)."""
+    if [str(f) for f in (view.group_by or [])][:2] == ["importance_row", "maturity_band"] and len(path) == 2:
+        word = assessment.grid_word(path[0], path[1])
+        if word:
+            return "%s: %s" % (path[1], word)
+    return path[-1] if path else ""
+
+
+def _empty_lanes(model: Model, view: "View", nodes: List[Node],
+                 groups: List[Tuple[str, ...]]) -> Tuple[List[Tuple[str, ...]], Dict[Tuple[str, ...], str]]:
+    """`style.empty_lanes`: every value of the outer field's reading order
+    drawn, the ones nothing drawn is in as empty boxes that say why. The
+    business-domain map dropped Card Operations without a word, and the
+    importance-against-maturity grid showed one band of seven, so its shape
+    never showed (the diagram audit of 2026-11-30)."""
+    field = str((view.group_by or [""])[0])
+    order = [str(v) for v in (view.lanes or {}).get(field) or []]
+    if not order:
+        return groups, {}
+    inner = str((view.group_by or ["", ""])[1]) if len(view.group_by or ()) > 1 else ""
+    inner_order = [str(v) for v in (view.lanes or {}).get(inner) or []] if inner else []
+    drawn = {n.key for n in nodes}
+    # The type the scope selects, not the first a sort finds among what is
+    # drawn: a systems view drawing interfaces read "No offered interface".
+    types = [str(c.get("type")) for c in (view.scope or {}).get("include") or [] if isinstance(c, dict)][:1] \
+        or sorted({n.entity_type for n in nodes})
+    label = ENTITY_TYPES[types[0]].label if types and types[0] in ENTITY_TYPES else "thing"
+    out: List[Tuple[str, ...]] = []
+    covers: Dict[Tuple[str, ...], str] = {}
+    grid = (field, inner) == ("importance_row", "maturity_band")
+    for value in order:
+        mine = [p for p in groups if p and p[0] == value]
+        if grid and value == assessment.NOT_SET:
+            # Not a row of the grid: drawn only when something sits in it,
+            # and it says what is missing rather than offering advice.
+            if mine:
+                out.extend(mine)
+                count = sum(1 for n in nodes if n.groups[:1] == (value,))
+                covers[(value,)] = "%d with no strategic importance recorded: set it to place %s on the " \
+                                   "grid." % (count, "it" if count == 1 else "them")
+            continue
+        if inner_order:
+            # Every inner value too, in its order: a grid's every cell, the
+            # empty ones saying so. Each cell says its own word, the grid's
+            # advice where the two fields are importance and maturity.
+            out.append((value,))
+            for sub in inner_order:
+                cell = [p for p in mine if len(p) > 1 and p[1] == sub]
+                out.extend(cell or [(value, sub)])
+                word = assessment.grid_word(value, sub) if grid else ""
+                covers[(value, sub)] = word if cell or not word else word + "; no capability here yet"
+            out.extend(p for p in mine if p != (value,) and (len(p) < 2 or p[1] not in inner_order))
+            # What sits in the band outside every cell, said on the band:
+            # the grid's capabilities not rated yet.
+            loose = sum(1 for n in nodes if n.groups[:1] == (value,) and len(n.groups) == 1)
+            if loose and grid:
+                covers[(value,)] = "%d not rated yet, below the cells: rate a capability's maturity to "                                    "place it." % loose
+            continue
+        if mine:
+            out.extend(mine)
+            continue
+        out.append((value,))
+        words = "No %s drawn is in it." % label
+        if field == "assessment":
+            words = "None yet: a capability is placed here once its maturity is rated."
+        if field == "company_domain" and types and types[0] == "capabilities":
+            # The domains assigned to it whose every capability sits elsewhere.
+            held = [c for c in model.all_of("capabilities") if str(c.get("capability_id")) not in drawn
+                    and rollup.value_of(model, dict(c, _type="capabilities"), field) == value
+                    and not c.get("parent_capability_id")]
+            parents = {str(c.get("parent_capability_id")) for c in model.all_of("capabilities")}
+            filled = [c for c in held if str(c.get("capability_id")) in parents]
+            if filled and len(filled) == len(held):
+                words = "No capability: %s %s assigned here, and every capability under %s sits in another " \
+                        "business domain." % (len(held), "domain is" if len(held) == 1 else "domains are",
+                                              "it" if len(held) == 1 else "them")
+            elif held:
+                words = "No capability yet: %s %s assigned here with nothing drawn under %s." % (
+                    len(held), "domain is" if len(held) == 1 else "domains are", "it" if len(held) == 1 else "them")
+        covers[(value,)] = words
+    out.extend(p for p in groups if p and p[0] not in order)
+    return out, covers
 
 
 def _outline_landscape(model: Model, view: "View", nodes: List[Node]):
@@ -1315,7 +1421,7 @@ def _outline_landscape(model: Model, view: "View", nodes: List[Node]):
     for node in nodes:
         path = drawn.homes.get(node.key, ())
         regrouped.append(node._replace(groups=path, group_fields=fields[:len(path)]))
-    return regrouped, drawn.groups, drawn.gaps, drawn.covers, drawn.coverage
+    return regrouped, drawn.groups, drawn.gaps, drawn.covers, drawn.coverage, drawn.notes
 
 
 #: The edge kind joining an offered interface to the system that offers it.
@@ -1518,11 +1624,36 @@ def _build_edges(
         if via not in RELATION_TYPES:
             raise ViewError("view %s references unknown edge via %r" % (view.view_id, via))
         relation = RELATION_TYPES[via]
+        # `{place}` is a placement in a framework said as a tile says it:
+        # BIAN's service domain, not its whole path.
+        template = str(spec.get("text") or "")
+        namer = None
+        if "{place}" in template:
+            # Only a placement in a framework has a place to say; elsewhere
+            # the token was drawn as written (the review of 2026-11-30).
+            if not (relation.qualifier and "frameworks" in (relation.left, relation.right)):
+                raise ViewError("view %s: {place} in an edge's text needs a relation that places something in a "
+                                "framework, and %s does not" % (view.view_id, via))
+            from .outlines import place_namer
+            namer = place_namer(model, relation)
         for row in model.relation_rows(via):
             src = str(row.get(relation.left_column) or "")
             dst = str(row.get(relation.right_column) or "")
             if src in keep and dst in keep:
-                text = spec.get("text") or _edge_label(row, label_field or relation.qualifier)
+                text = template or _edge_label(row, label_field or relation.qualifier)
+                # Each token is filled on the text so far, so `{place}` and
+                # `{label}` can share a line; one with nothing to fill it
+                # with draws no text: "stance: " alone read as a stance
+                # with no name (the review, 2026-11-30).
+                if namer is not None:
+                    framework = src if relation.left == "frameworks" else dst
+                    where = str(row.get(relation.qualifier) or "")
+                    said = namer(framework, where) if where else ""
+                    text = text.replace("{place}", said) if said else ""
+                # `{label}` in an edge's text is the row's own value.
+                if text and "{label}" in template:
+                    said = _edge_label(row, label_field or relation.qualifier) or ""
+                    text = text.replace("{label}", said) if said else ""
                 _append(edges, seen, src, dst, text, via)
 
     if not edges:

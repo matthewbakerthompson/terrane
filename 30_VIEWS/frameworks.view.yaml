@@ -1,15 +1,16 @@
 view_id: frameworks
-title: Frameworks
+title: Frameworks by Domain
 category: Business
 section: Frameworks
 kind: report
 description: >
   Every framework the model maps to, against every capability domain, in one
   grid. A ring is how firmly the domain follows the framework: governed by,
-  aligned to or informed by. A number is how many of the domain's
-  capabilities are placed in it, and the last row how much of each framework
-  the map reaches; a domain with neither follows no framework, which is
-  worth confirming rather than filling in.
+  aligned to or informed by; a number is how many of the domain's
+  capabilities are placed in it, and the two rows under the grid say how many
+  capabilities are placed in each framework and how much of it they cover. A domain
+  with neither follows no framework, which is worth confirming rather than
+  filling in.
 layout: LR
 node_label: name
 renderers: [mermaid]
@@ -40,7 +41,7 @@ style:
     count: capability_references_framework
     # Under each framework, how much of it the map reaches: the nodes of
     # its outline at the level a capability answers to with something
-    # placed in them. A framework with no outline shows a count alone.
+    # placed in them. A framework with no outline says none is held.
     column_coverage: outline
 
 limits:

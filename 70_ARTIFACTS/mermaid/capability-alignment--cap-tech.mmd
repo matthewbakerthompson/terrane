@@ -38,41 +38,6 @@ flowchart LR
     FW_ITIL["ITIL 4"]
   end
 
-  subgraph grp_Process["Process"]
-    direction LR
-    P_TECH_022[\"Add, change, or retire a<br/>catalog offering"/]
-    P_TECH_023[\"Allocate technology cost<br/>to business lines"/]
-    P_EA_007[\"Assess change impact of a<br/>proposed system change"/]
-    P_EA_005[\"Assess technology<br/>lifecycle and<br/>rationalization"/]
-    P_QE_002[\"Build and maintain the<br/>automated regression suite"/]
-    P_QE_008[\"Certify a release for<br/>production"/]
-    P_TECH_019[\"Correlate monitoring<br/>events and route<br/>actionable alerts"/]
-    P_APPDEV_009[\"Decommission an<br/>application"/]
-    P_TECH_001[\"Deliver software change"/]
-    P_APPDEV_002[\"Design and build a<br/>software increment"/]
-    P_TECH_003[\"Execute disaster recovery<br/>test"/]
-    P_QE_003[\"Execute functional and<br/>regression testing"/]
-    P_QE_004[\"Execute performance and<br/>resilience testing"/]
-    P_EA_009[\"Maintain the application<br/>and technology inventory"/]
-    P_APPDEV_007[\"Manage application<br/>configuration and feature<br/>flags"/]
-    P_QE_006[\"Manage defects to closure"/]
-    P_APPDEV_006[\"Manage technical debt"/]
-    P_TECH_018[\"Map business services to<br/>their configuration items"/]
-    P_TECH_004[\"Onboard and operate<br/>integration"/]
-    P_QE_001[\"Plan the test strategy for<br/>a release"/]
-    P_QE_007[\"Provision test<br/>environments and masked<br/>data"/]
-    P_APPDEV_001[\"Refine and prioritize the<br/>product backlog"/]
-    P_TECH_002[\"Respond to service<br/>incident"/]
-    P_APPDEV_003[\"Review and merge code"/]
-    P_TECH_020[\"Review critical services<br/>against availability<br/>targets"/]
-    P_TECH_021[\"Review service level<br/>results with business<br/>owners"/]
-    P_APPDEV_004[\"Run the build and<br/>deployment pipeline"/]
-    P_QE_005[\"Run user acceptance<br/>testing with the business"/]
-    P_APPDEV_005[\"Scan code and dependencies<br/>for security defects"/]
-    P_APPDEV_008[\"Support a production<br/>application"/]
-    P_QE_009[\"Verify a release in<br/>production"/]
-  end
-
   subgraph grp_System["System"]
     direction LR
     SYS_ARCHREPO["Architecture repository<br/>[SaaS]"]
@@ -98,63 +63,24 @@ flowchart LR
   CAP_TECH_12 -->|"part of"| CAP_TECH
   CAP_TECH_13 -->|"part of"| CAP_TECH
   CAP_TECH_14 -->|"part of"| CAP_TECH
-  CAP_TECH -->|"Aligned to"| FW_ITIL
-  CAP_TECH -->|"Informed by"| FW_COBIT
-  CAP_TECH_01 -->|"Protect #gt; Platform S…"| FW_CRI
-  CAP_TECH_01 -->|"Technical management #g…"| FW_ITIL
-  CAP_TECH_02 -->|"Service management #gt;…"| FW_ITIL
-  CAP_TECH_03 -->|"Service management #gt;…"| FW_ITIL
-  CAP_TECH_04 -->|"Service management #gt;…"| FW_ITIL
-  CAP_TECH_05 -->|"Recover #gt; Incident R…"| FW_CRI
-  CAP_TECH_05 -->|"Service management #gt;…"| FW_ITIL
-  CAP_TECH_06 -->|"Technical management #g…"| FW_ITIL
-  CAP_TECH_07 -->|"Service management #gt;…"| FW_ITIL
-  CAP_TECH_08 -->|"Service management #gt;…"| FW_ITIL
-  CAP_TECH_09 -->|"Service management #gt;…"| FW_ITIL
-  CAP_TECH_10 -->|"Service management #gt;…"| FW_ITIL
-  CAP_TECH_11 -->|"Service management #gt;…"| FW_ITIL
-  CAP_TECH_12 -->|"Service management #gt;…"| FW_ITIL
-  CAP_TECH_13 -->|"Service management #gt;…"| FW_ITIL
-  CAP_TECH_14 -->|"General management #gt;…"| FW_ITIL
-  P_TECH_001 -->|"supported by"| CAP_TECH_01
-  P_TECH_001 -->|"supported by"| CAP_TECH_04
-  P_TECH_002 -->|"supported by"| CAP_TECH_03
-  P_TECH_003 -->|"supported by"| CAP_TECH_05
-  P_TECH_004 -->|"supported by"| CAP_TECH_06
-  P_EA_005 -->|"supported by"| CAP_TECH_02
-  P_EA_007 -->|"supported by"| CAP_TECH_04
-  P_EA_009 -->|"supported by"| CAP_TECH_07
-  P_QE_001 -->|"supported by"| CAP_TECH_08
-  P_QE_002 -->|"supported by"| CAP_TECH_08
-  P_QE_003 -->|"supported by"| CAP_TECH_08
-  P_QE_004 -->|"supported by"| CAP_TECH_08
-  P_QE_004 -->|"supported by"| CAP_TECH_02
-  P_QE_005 -->|"supported by"| CAP_TECH_08
-  P_QE_006 -->|"supported by"| CAP_TECH_08
-  P_QE_007 -->|"supported by"| CAP_TECH_08
-  P_QE_007 -->|"supported by"| CAP_TECH_02
-  P_QE_008 -->|"supported by"| CAP_TECH_08
-  P_QE_008 -->|"supported by"| CAP_TECH_04
-  P_QE_009 -->|"supported by"| CAP_TECH_08
-  P_QE_009 -->|"supported by"| CAP_TECH_04
-  P_APPDEV_001 -->|"supported by"| CAP_TECH_01
-  P_APPDEV_002 -->|"supported by"| CAP_TECH_01
-  P_APPDEV_003 -->|"supported by"| CAP_TECH_01
-  P_APPDEV_004 -->|"supported by"| CAP_TECH_01
-  P_APPDEV_004 -->|"supported by"| CAP_TECH_04
-  P_APPDEV_005 -->|"supported by"| CAP_TECH_01
-  P_APPDEV_006 -->|"supported by"| CAP_TECH_01
-  P_APPDEV_007 -->|"supported by"| CAP_TECH_01
-  P_APPDEV_007 -->|"supported by"| CAP_TECH_04
-  P_APPDEV_008 -->|"supported by"| CAP_TECH_01
-  P_APPDEV_008 -->|"supported by"| CAP_TECH_03
-  P_APPDEV_009 -->|"supported by"| CAP_TECH_01
-  P_TECH_018 -->|"supported by"| CAP_TECH_09
-  P_TECH_019 -->|"supported by"| CAP_TECH_10
-  P_TECH_020 -->|"supported by"| CAP_TECH_11
-  P_TECH_021 -->|"supported by"| CAP_TECH_12
-  P_TECH_022 -->|"supported by"| CAP_TECH_13
-  P_TECH_023 -->|"supported by"| CAP_TECH_14
+  CAP_TECH -->|"stance: Aligned to"| FW_ITIL
+  CAP_TECH -->|"stance: Informed by"| FW_COBIT
+  CAP_TECH_01 -->|"Platform Security<br/>(PR.PS)"| FW_CRI
+  CAP_TECH_01 -->|"Software Development and<br/>Management"| FW_ITIL
+  CAP_TECH_02 -->|"Capacity and Performance<br/>Management"| FW_ITIL
+  CAP_TECH_03 -->|"Incident Management"| FW_ITIL
+  CAP_TECH_04 -->|"Change Enablement"| FW_ITIL
+  CAP_TECH_05 -->|"Incident Recovery Plan<br/>Execution (RC.RP)"| FW_CRI
+  CAP_TECH_05 -->|"Service Continuity<br/>Management"| FW_ITIL
+  CAP_TECH_06 -->|"Infrastructure and<br/>Platform Management"| FW_ITIL
+  CAP_TECH_07 -->|"IT Asset Management"| FW_ITIL
+  CAP_TECH_08 -->|"Service Validation and<br/>Testing"| FW_ITIL
+  CAP_TECH_09 -->|"Service Configuration<br/>Management"| FW_ITIL
+  CAP_TECH_10 -->|"Monitoring and Event<br/>Management"| FW_ITIL
+  CAP_TECH_11 -->|"Availability Management"| FW_ITIL
+  CAP_TECH_12 -->|"Service Level Management"| FW_ITIL
+  CAP_TECH_13 -->|"Service Catalog<br/>Management"| FW_ITIL
+  CAP_TECH_14 -->|"Service Financial<br/>Management"| FW_ITIL
   CAP_TECH -->|"governed by"| CTL_AUTH_AVAIL
   CAP_TECH -->|"governed by"| CTL_CHG_APPROVAL
   CAP_TECH -->|"governed by"| CTL_DR_TEST
@@ -196,12 +122,10 @@ flowchart LR
   classDef s_capabilities__capabilities fill:#ddd6fe,stroke:#6d28d9,color:#0f172a,stroke-width:1.4px;
   classDef s_controls__controls fill:#fca5a5,stroke:#b91c1c,color:#0f172a,stroke-width:1.4px;
   classDef s_frameworks__frameworks fill:#d9f99d,stroke:#4d7c0f,color:#0f172a,stroke-width:1.4px;
-  classDef s_processes__processes fill:#bae6fd,stroke:#0369a1,color:#0f172a,stroke-width:1.4px;
   classDef s_systems__systems fill:#c7d6ff,stroke:#4338ca,color:#0f172a,stroke-width:1.4px;
   class CAP_TECH,CAP_TECH_01,CAP_TECH_02,CAP_TECH_03,CAP_TECH_04,CAP_TECH_05,CAP_TECH_06,CAP_TECH_07,CAP_TECH_08,CAP_TECH_09,CAP_TECH_10,CAP_TECH_11,CAP_TECH_12,CAP_TECH_13,CAP_TECH_14 s_capabilities__capabilities;
   class CTL_AUTH_AVAIL,CTL_CHG_APPROVAL,CTL_DR_TEST,CTL_MASK_NONPROD,CTL_VULN_SLA s_controls__controls;
   class FW_COBIT,FW_CRI,FW_ITIL s_frameworks__frameworks;
-  class P_APPDEV_001,P_APPDEV_002,P_APPDEV_003,P_APPDEV_004,P_APPDEV_005,P_APPDEV_006,P_APPDEV_007,P_APPDEV_008,P_APPDEV_009,P_EA_005,P_EA_007,P_EA_009,P_QE_001,P_QE_002,P_QE_003,P_QE_004,P_QE_005,P_QE_006,P_QE_007,P_QE_008,P_QE_009,P_TECH_001,P_TECH_002,P_TECH_003,P_TECH_004,P_TECH_018,P_TECH_019,P_TECH_020,P_TECH_021,P_TECH_022,P_TECH_023 s_processes__processes;
   class SYS_ARCHREPO,SYS_ITSM,SYS_OBSERV,SYS_SCM,SYS_TECHCOST,SYS_TESTMGMT,SYS_WORKTRACK s_systems__systems;
   classDef boundary1 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
-  class grp_Capability,grp_Control,grp_Framework,grp_Process,grp_System boundary1;
+  class grp_Capability,grp_Control,grp_Framework,grp_System boundary1;

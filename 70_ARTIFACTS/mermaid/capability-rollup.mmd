@@ -46,6 +46,10 @@ flowchart TB
     end
   end
 
+  subgraph grp_Card_Operations["Card Operations"]
+    direction LR
+  end
+
   subgraph grp_Servicing["Servicing"]
     direction LR
     subgraph grp_Servicing__Card_Account_Management["Card Account Management"]
@@ -112,7 +116,7 @@ flowchart TB
     subgraph grp_Collections__Collection_Management["Collection Management"]
       direction LR
       CAP_COLL_06{{"Account Legal Status<br/>Management"}}
-      CAP_COLL_04{{"Charge-off Processing"}}
+      CAP_COLL_04{{"Charge-Off Processing"}}
       CAP_COLL_05{{"Charged-Off Debt Recovery"}}
       CAP_COLL_07{{"Collections Compliance<br/>Oversight"}}
       CAP_COLL_08{{"Credit Bureau Reporting"}}
@@ -316,13 +320,13 @@ flowchart TB
   end
 
 
-  classDef s_capabilities__commodity fill:#ddd6fe,stroke:#6d28d9,color:#0f172a,stroke-width:1.0px;
+  classDef s_capabilities__commodity fill:#f1efff,stroke:#6d28d9,color:#0f172a,stroke-width:1.0px;
   classDef s_capabilities__differentiating fill:#b79bf1,stroke:#6d28d9,color:#0f172a,stroke-width:2.6px;
-  classDef s_capabilities__essential fill:#c9b7f7,stroke:#6d28d9,color:#0f172a,stroke-width:1.9px;
+  classDef s_capabilities__essential fill:#cab8f8,stroke:#6d28d9,color:#0f172a,stroke-width:1.9px;
   class CAP_BILL_03,CAP_BILL_06,CAP_CORP_01,CAP_CORP_04,CAP_CORP_05,CAP_DATA_08,CAP_DATA_09,CAP_DATA_10,CAP_DATA_11,CAP_FIN_05,CAP_ORIG_07,CAP_TECH_07,CAP_TECH_09,CAP_TECH_10,CAP_TECH_11,CAP_TECH_12,CAP_TECH_13,CAP_TECH_14 s_capabilities__commodity;
   class CAP_ACQ_02,CAP_ACQ_03,CAP_ACQ_05,CAP_COLL_01,CAP_COLL_02,CAP_COLL_03,CAP_COLL_05,CAP_CRED_01,CAP_CRED_02,CAP_CRED_03,CAP_CRED_04,CAP_CRED_06,CAP_DATA_04,CAP_DATA_06,CAP_DEP_03,CAP_FRAUD_01,CAP_FRAUD_02,CAP_FRAUD_08,CAP_LEND_01,CAP_MERCH_01,CAP_MERCH_02,CAP_ORIG_03,CAP_ORIG_04,CAP_PART_03,CAP_PART_04,CAP_PROD_01,CAP_PROD_02,CAP_PROD_04,CAP_SERV_03,CAP_STRAT_01,CAP_STRAT_02,CAP_STRAT_05,CAP_TPS_01,CAP_TPS_02,CAP_TPS_03,CAP_TPS_06 s_capabilities__differentiating;
   class CAP_ACQ_01,CAP_ACQ_04,CAP_BILL_01,CAP_BILL_02,CAP_BILL_04,CAP_BILL_05,CAP_COLL_04,CAP_COLL_06,CAP_COLL_07,CAP_COLL_08,CAP_COLL_09,CAP_CORP_02,CAP_CORP_03,CAP_CORP_06,CAP_CORP_07,CAP_CRED_05,CAP_CRED_07,CAP_DATA_01,CAP_DATA_02,CAP_DATA_03,CAP_DATA_05,CAP_DATA_07,CAP_DEP_01,CAP_DEP_02,CAP_DEP_04,CAP_DEP_05,CAP_FACILITY_01,CAP_FACILITY_02,CAP_FIN_01,CAP_FIN_02,CAP_FIN_03,CAP_FIN_04,CAP_FIN_06,CAP_FRAUD_03,CAP_FRAUD_04,CAP_FRAUD_05,CAP_FRAUD_06,CAP_FRAUD_07,CAP_LEGAL_01,CAP_LEND_02,CAP_LEND_03,CAP_LEND_04,CAP_LEND_05,CAP_LEND_06,CAP_LEND_07,CAP_MERCH_03,CAP_MERCH_04,CAP_MERCH_05,CAP_MERCH_06,CAP_MERCH_07,CAP_ORIG_01,CAP_ORIG_02,CAP_ORIG_05,CAP_ORIG_06,CAP_ORIG_08,CAP_PART_01,CAP_PART_02,CAP_PART_05,CAP_PAY_01,CAP_PAY_02,CAP_PAY_03,CAP_PAY_04,CAP_PAY_05,CAP_PAY_06,CAP_PAY_07,CAP_PAY_08,CAP_PROD_03,CAP_PROD_05,CAP_RGOV_01,CAP_RGOV_02,CAP_RGOV_03,CAP_RGOV_04,CAP_RGOV_05,CAP_RGOV_06,CAP_RGOV_07,CAP_RGOV_08,CAP_RGOV_09,CAP_RGOV_10,CAP_RGOV_11,CAP_SEC_01,CAP_SEC_02,CAP_SEC_03,CAP_SEC_04,CAP_SEC_05,CAP_SEC_06,CAP_SEC_07,CAP_SEC_08,CAP_SEC_09,CAP_SEC_10,CAP_SEC_11,CAP_SERV_01,CAP_SERV_02,CAP_SERV_04,CAP_SERV_05,CAP_SERV_06,CAP_SERV_07,CAP_SERV_08,CAP_SERV_09,CAP_SERV_10,CAP_SERV_11,CAP_STRAT_03,CAP_STRAT_04,CAP_TECH_01,CAP_TECH_02,CAP_TECH_03,CAP_TECH_04,CAP_TECH_05,CAP_TECH_06,CAP_TECH_08,CAP_TPRM_01,CAP_TPRM_02,CAP_TPRM_03,CAP_TPRM_04,CAP_TPS_04,CAP_TPS_05 s_capabilities__essential;
   classDef boundary1 fill:#e7ebf6,stroke:#8f9bb5,color:#3b4a6b;
   class grp_MarTech__Campaign_Management,grp_Originations__Card_Account_Management,grp_Originations__Card_Management,grp_Originations__Credit_Application_Management,grp_Originations__Credit_Management,grp_Servicing__Card_Account_Management,grp_Servicing__Card_Management,grp_Servicing__Customer_Management,grp_Servicing__Dispute_Management,grp_Servicing__Fraud_Management,grp_Servicing__Reward_Management,grp_Servicing__Statement_Management,grp_Servicing__Transaction_Management,grp_Collections__Collection_Management,grp_Lending__Loan_Management,grp_Deposits__Deposit_Management,grp_Merchant_Services__Merchant_Management,grp_Products__Product_Management,grp_Technology__Technology_Management,grp_Corporate_Services__Facility_Management,grp_Corporate_Services__Legal_Matter_Management,grp_Cross_Functional_Services__Client_Program_Management,grp_Cross_Functional_Services__Compliance_Management,grp_Cross_Functional_Services__Data_Management,grp_Cross_Functional_Services__Facility_Management,grp_Cross_Functional_Services__Financial_Management,grp_Cross_Functional_Services__Information_Security_Management,grp_Cross_Functional_Services__Legal_Matter_Management,grp_Cross_Functional_Services__Partner_Management,grp_Cross_Functional_Services__Risk_Management,grp_Cross_Functional_Services__Strategy_Management,grp_Cross_Functional_Services__Vendor_Management,grp_Cross_Functional_Services__Workforce_Management boundary1;
   classDef boundary2 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
-  class grp_MarTech,grp_Originations,grp_Servicing,grp_Collections,grp_Lending,grp_Deposits,grp_Merchant_Services,grp_Products,grp_Technology,grp_Corporate_Services,grp_Cross_Functional_Services boundary2;
+  class grp_MarTech,grp_Originations,grp_Card_Operations,grp_Servicing,grp_Collections,grp_Lending,grp_Deposits,grp_Merchant_Services,grp_Products,grp_Technology,grp_Corporate_Services,grp_Cross_Functional_Services boundary2;

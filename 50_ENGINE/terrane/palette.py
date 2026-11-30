@@ -202,8 +202,9 @@ ORDINAL: Dict[str, tuple] = {
 #: the type's own hue with a fill for every step. The ordinal channel spreads
 #: its five tints over however many values a dimension has, so on a six-step
 #: rating 2 and 3 came out one fill, and on a tile, which draws its border at
-#: one pixel, the fill is the whole channel. Every other dimension keeps the
-#: ordinal channel as it was, so no committed picture moves.
+#: one pixel, the fill is the whole channel. Every ordered dimension's
+#: steps now run the same way, from the deepest tint through the plain fill
+#: to a paler one (`_step_fill`); only a heat map draws unrated in gray.
 HEAT = ("maturity_level", "system_coverage", "process_risk", "duplication", "investment")
 #: The words for "nothing to read here", drawn in the neutral gray rather than
 #: as the lightest step: unrated is not the bottom of the scale.
@@ -242,6 +243,21 @@ STATUS_STYLE: Dict[str, dict] = {
 _WEIGHTS = (2.6, 1.9, 1.4, 1.1, 1.0)
 #: How far toward the stroke the fill is pulled per ordinal step.
 _TINTS = (0.34, 0.18, 0.07, 0.0, 0.0)
+#: How far toward white the weakest step goes, past the plain fill.
+_PALE = 0.6
+
+
+def _step_fill(fill: str, stroke: str, position: float) -> str:
+    """A step's fill, `position` 0 for the strongest and 1 for the weakest:
+    from the deepest tint names stay readable on (the 0.34 the tone tests
+    hold) through the type's plain fill to a pale one past it. Pulled only
+    toward the stroke, three steps came out deep, a hair off plain, and
+    plain: Essential and Commodity, One and Two, were one shade (the diagram
+    audit of 2026-11-30)."""
+    v = 1.0 - 2.0 * position
+    if v >= 0:
+        return _mix(fill, stroke, round(_TINTS[0] * v, 4))
+    return _mix(fill, "#ffffff", round(_PALE * -v, 4))
 
 
 class NodeStyle(NamedTuple):
@@ -352,8 +368,14 @@ class Palette:
                 # strongest value is always the heaviest and the weakest the
                 # lightest, whatever the enumeration's length.
                 slot = round(index * (len(_WEIGHTS) - 1) / max(steps - 1, 1))
+                position = index / max(steps - 1, 1)
+                if steps % 2 and steps > 1 and index == steps // 2:
+                    # The middle of an odd scale sat on the plain fill, which
+                    # is also a value not set (the review, 2026-11-30): it
+                    # goes half a step toward the strong end.
+                    position -= 0.5 / (steps - 1)
                 return NodeStyle(
-                    fill=_mix(base.fill, base.stroke, _TINTS[slot]),
+                    fill=_step_fill(base.fill, base.stroke, position),
                     stroke=base.stroke,
                     ink=base.ink,
                     width=_WEIGHTS[slot],
@@ -372,8 +394,9 @@ class Palette:
         return NodeStyle(base.fill, base.stroke, base.ink, 1.4, "solid", False)
     def _heat_style(self, base: Swatch, dimension: str, value: str) -> NodeStyle:
         """A step of a heat map: every value its own fill, from the deepest
-        tint the names stay readable on (the 0.34 the tone tests hold) to the
-        type's plain fill, and the gray for a value with nothing to read."""
+        tint the names stay readable on (the 0.34 the tone tests hold),
+        through the type's plain fill, to a paler step for the weakest, and
+        the gray for a value with nothing to read."""
         steps = [v for v in ORDINAL[dimension] if v not in HEAT_EMPTY]
         if value not in steps:
             gray = self.types["default"]
@@ -382,7 +405,7 @@ class Palette:
         last = max(len(steps) - 1, 1)
         slot = round(index * (len(_WEIGHTS) - 1) / last)
         return NodeStyle(
-            fill=_mix(base.fill, base.stroke, round(_TINTS[0] * (last - index) / last, 4)),
+            fill=_step_fill(base.fill, base.stroke, index / last),
             stroke=base.stroke,
             ink=base.ink,
             width=_WEIGHTS[slot],

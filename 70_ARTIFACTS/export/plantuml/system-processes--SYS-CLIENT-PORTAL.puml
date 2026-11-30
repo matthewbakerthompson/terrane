@@ -30,44 +30,32 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_PART_03: company_domain=""
 }
 Boundary(b_Process, "Process") {
-  System(P_TPS_006, "Bill client servicing fees", "Calculate and invoice servicing fees per the contract and recognize the revenue. Fee billing calculates from contracted schedules against actual volumes; invoices carry the detail clients audit, and revenue recognition follows the contract.", $tags="processes")
-  ' aac P_TPS_006: company_domain=""
-  System(P_COLLECTIONS_010, "Collect serviced client portfolio to client strategy", "Work delinquent accounts on a client's portfolio to the client's own treatment strategy, scripts and settlement authority, in the client's name, and report results back under the servicing agreement. Collecting another lender's accounts brings third-party collector rules into play, so contact and notice rules can differ from those on the bank's own portfolio.", $tags="processes")
-  ' aac P_COLLECTIONS_010: company_domain=""
-  System(P_TPS_005, "Exchange client data feed", "Send and receive contracted data feeds with the client on schedule. Data feeds run both directions on contracted schedules with schema and quality checks at the boundary; feed failures page, because clients reconcile against them.", $tags="processes")
-  ' aac P_TPS_005: company_domain=""
-  System(P_TPS_008, "Intake and deliver client-directed change", "Receive, price, approve, and deliver a change requested by a servicing client. Client-directed changes are priced, approved, and delivered under the contract's change provisions; scope discipline here is what keeps serviced portfolios profitable.", $tags="processes")
-  ' aac P_TPS_008: company_domain=""
-  System(P_TPS_004, "Produce contracted client reporting", "Produce and deliver reporting to the schedule and specification in the client contract. Contracted reporting ships to specification and schedule; late or wrong reporting is an SLA breach with credits, so production is monitored like any critical batch.", $tags="processes")
-  ' aac P_TPS_004: company_domain=""
-  System(P_CLIENTMGMT_001, "Qualify, price, and contract servicing client", "Qualify a lender that wants its card portfolio serviced, price the work from the portfolio's size and the services chosen, answer the client's own diligence of the bank, and sign the servicing agreement and service levels. The agreement sets the reporting, service levels and change process every later step is held to.", $tags="processes")
-  ' aac P_CLIENTMGMT_001: company_domain=""
-  System(P_CLIENTMGMT_002, "Review client service levels and performance", "Report each client's service levels, portfolio performance and open issues, hold the monthly service review, and agree remediation and credits where a service level was missed. Missed service levels carry contractual credits, and a run of them can end a client relationship.", $tags="processes")
-  ' aac P_CLIENTMGMT_002: company_domain=""
-  System(P_TPS_007, "Support client audit or examination", "Assemble evidence and respond to client and client-regulator oversight requests. Client audits and client-regulator exams get coordinated evidence with the same discipline as the bank's own exams; commitments made in responses are tracked.", $tags="processes")
-  ' aac P_TPS_007: company_domain=""
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_TPS_005, "Exchange client data feed", "Send and receive contracted data feeds with the client on schedule. Data feeds run both directions on contracted schedules with schema and quality checks at the boundary; feed failures page, because clients reconcile against them.", $tags="processes")
+    ' aac P_TPS_005: company_domain=""
+    System(P_TPS_004, "Produce contracted client reporting", "Produce and deliver reporting to the schedule and specification in the client contract. Contracted reporting ships to specification and schedule; late or wrong reporting is an SLA breach with credits, so production is monitored like any critical batch.", $tags="processes")
+    ' aac P_TPS_004: company_domain=""
+    System(P_CLIENTMGMT_001, "Qualify, price, and contract servicing client", "Qualify a lender that wants its card portfolio serviced, price the work from the portfolio's size and the services chosen, answer the client's own diligence of the bank, and sign the servicing agreement and service levels. The agreement sets the reporting, service levels and change process every later step is held to.", $tags="processes")
+    ' aac P_CLIENTMGMT_001: company_domain=""
+    System(P_CLIENTMGMT_002, "Review client service levels and performance", "Report each client's service levels, portfolio performance and open issues, hold the monthly service review, and agree remediation and credits where a service level was missed. Missed service levels carry contractual credits, and a run of them can end a client relationship.", $tags="processes")
+    ' aac P_CLIENTMGMT_002: company_domain=""
+  }
+  Boundary(b_Process__Supporting, "Supporting") {
+    System(P_TPS_006, "Bill client servicing fees", "Calculate and invoice servicing fees per the contract and recognize the revenue. Fee billing calculates from contracted schedules against actual volumes; invoices carry the detail clients audit, and revenue recognition follows the contract.", $tags="processes")
+    ' aac P_TPS_006: company_domain=""
+    System(P_COLLECTIONS_010, "Collect serviced client portfolio to client strategy", "Work delinquent accounts on a client's portfolio to the client's own treatment strategy, scripts and settlement authority, in the client's name, and report results back under the servicing agreement. Collecting another lender's accounts brings third-party collector rules into play, so contact and notice rules can differ from those on the bank's own portfolio.", $tags="processes")
+    ' aac P_COLLECTIONS_010: company_domain=""
+    System(P_TPS_008, "Intake and deliver client-directed change", "Receive, price, approve, and deliver a change requested by a servicing client. Client-directed changes are priced, approved, and delivered under the contract's change provisions; scope discipline here is what keeps serviced portfolios profitable.", $tags="processes")
+    ' aac P_TPS_008: company_domain=""
+    System(P_TPS_007, "Support client audit or examination", "Assemble evidence and respond to client and client-regulator oversight requests. Client audits and client-regulator exams get coordinated evidence with the same discipline as the bank's own exams; commitments made in responses are tracked.", $tags="processes")
+    ' aac P_TPS_007: company_domain=""
+  }
 }
 Boundary(b_System, "System") {
   System(SYS_CLIENT_PORTAL, "Servicing client portal", "Client reporting, data exchange, and interaction.", $tags="systems")
   ' aac SYS_CLIENT_PORTAL: company_domain="Servicing"
 }
 
-Rel(P_TPS_004, SYS_CLIENT_PORTAL, "Primary")
-' aac rel: source="P_TPS_004"; target="SYS_CLIENT_PORTAL"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_TPS_005, SYS_CLIENT_PORTAL, "Primary")
-' aac rel: source="P_TPS_005"; target="SYS_CLIENT_PORTAL"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_TPS_006, SYS_CLIENT_PORTAL, "Supporting")
-' aac rel: source="P_TPS_006"; target="SYS_CLIENT_PORTAL"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_TPS_007, SYS_CLIENT_PORTAL, "Supporting")
-' aac rel: source="P_TPS_007"; target="SYS_CLIENT_PORTAL"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_TPS_008, SYS_CLIENT_PORTAL, "Supporting")
-' aac rel: source="P_TPS_008"; target="SYS_CLIENT_PORTAL"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_COLLECTIONS_010, SYS_CLIENT_PORTAL, "Supporting")
-' aac rel: source="P_COLLECTIONS_010"; target="SYS_CLIENT_PORTAL"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_CLIENTMGMT_001, SYS_CLIENT_PORTAL, "Primary")
-' aac rel: source="P_CLIENTMGMT_001"; target="SYS_CLIENT_PORTAL"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_CLIENTMGMT_002, SYS_CLIENT_PORTAL, "Primary")
-' aac rel: source="P_CLIENTMGMT_002"; target="SYS_CLIENT_PORTAL"; label="Primary"; relation="process_uses_system"; role="Primary"
 Rel(P_TPS_004, CAP_TPS_03, "supports")
 ' aac rel: source="P_TPS_004"; target="CAP_TPS_03"; label="supports"; relation="process_supports_capability"
 Rel(P_TPS_005, CAP_TPS_03, "supports")

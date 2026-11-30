@@ -14,16 +14,16 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_FACILITY_01: company_domain=""
 }
 Boundary(b_Process, "Process") {
-  System(P_INFOSEC_006, "Grant and revoke site badge access", "Issue badges and grant access to each site and restricted zone (data center, card stock vault, mailroom) on manager approval, and revoke it on termination or role change from the HR feed. Restricted-zone access is recertified quarterly, and the entry log that leaves this process is the evidence PCI assessors and examiners ask for.", $tags="processes")
-  ' aac P_INFOSEC_006: company_domain=""
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_INFOSEC_006, "Grant and revoke site badge access", "Issue badges and grant access to each site and restricted zone (data center, card stock vault, mailroom) on manager approval, and revoke it on termination or role change from the HR feed. Restricted-zone access is recertified quarterly, and the entry log that leaves this process is the evidence PCI assessors and examiners ask for.", $tags="processes")
+    ' aac P_INFOSEC_006: company_domain=""
+  }
 }
 Boundary(b_System, "System") {
   System(SYS_PACS, "Physical access control system", "Physical access control system: issues badges, holds each badge's access levels by site and zone, controls the door readers, and logs every entry and alarm.", $tags="systems")
   ' aac SYS_PACS: company_domain="Enterprise Platform"
 }
 
-Rel(P_INFOSEC_006, SYS_PACS, "Primary")
-' aac rel: source="P_INFOSEC_006"; target="SYS_PACS"; label="Primary"; relation="process_uses_system"; role="Primary"
 Rel(P_INFOSEC_006, CAP_FACILITY_01, "supports")
 ' aac rel: source="P_INFOSEC_006"; target="CAP_FACILITY_01"; label="supports"; relation="process_supports_capability"
 

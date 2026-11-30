@@ -1,6 +1,6 @@
 # Key and certificate management — Processes and Capabilities
 
-One system, every process that uses it and in what role, and the capabilities those processes support. This shows the business impact of changing the system. A long list against a low criticality rating is worth a second look.
+One system, every process that uses it grouped by its role, Primary or Supporting, and the capabilities those processes support: what changing the system would touch.
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}} }%%
@@ -17,9 +17,12 @@ flowchart LR
 
   subgraph grp_Process["Process"]
     direction LR
-    P_INFOSEC_010[\"Confirm encryption at rest<br/>for sensitive data stores"/]
-    P_INFOSEC_011[\"Issue and renew TLS<br/>certificates for internal<br/>and partner connections"/]
-    P_INFOSEC_012[\"Rotate and retire<br/>cardholder data encryption<br/>keys"/]
+    subgraph grp_Process__Primary["Primary"]
+      direction LR
+      P_INFOSEC_010[\"Confirm encryption at rest<br/>for sensitive data stores"/]
+      P_INFOSEC_011[\"Issue and renew TLS<br/>certificates for internal<br/>and partner connections"/]
+      P_INFOSEC_012[\"Rotate and retire<br/>cardholder data encryption<br/>keys"/]
+    end
   end
 
   subgraph grp_System["System"]
@@ -27,9 +30,6 @@ flowchart LR
     SYS_KMS["Key and certificate<br/>management"]
   end
 
-  P_INFOSEC_010 -->|"Primary"| SYS_KMS
-  P_INFOSEC_011 -->|"Primary"| SYS_KMS
-  P_INFOSEC_012 -->|"Primary"| SYS_KMS
   P_INFOSEC_010 -->|"supports"| CAP_SEC_04_01
   P_INFOSEC_011 -->|"supports"| CAP_SEC_04_02
   P_INFOSEC_012 -->|"supports"| CAP_SEC_04_03
@@ -40,8 +40,10 @@ flowchart LR
   class CAP_SEC_04_01,CAP_SEC_04_02,CAP_SEC_04_03 s_capabilities__capabilities;
   class P_INFOSEC_010,P_INFOSEC_011,P_INFOSEC_012 s_processes__processes;
   class SYS_KMS s_systems__systems;
-  classDef boundary1 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
-  class grp_Capability,grp_Process,grp_System boundary1;
+  classDef boundary1 fill:#e7ebf6,stroke:#8f9bb5,color:#3b4a6b;
+  class grp_Process__Primary boundary1;
+  classDef boundary2 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
+  class grp_Capability,grp_Process,grp_System boundary2;
 ```
 
 The same view as the app draws it, written beside the Mermaid by `terrane render`:
@@ -56,4 +58,4 @@ The same view as the app draws it, written beside the Mermaid by `terrane render
 | `#0369a1` | processes |
 | `#4338ca` | systems |
 
-7 entities, 6 relationships. Generated from the model; edit the model, not this file.
+7 entities, 3 relationships. Generated from the model; edit the model, not this file.

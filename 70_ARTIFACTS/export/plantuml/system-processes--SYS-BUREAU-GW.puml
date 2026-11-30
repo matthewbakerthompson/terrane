@@ -32,40 +32,30 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_COLL_03_02: company_domain=""
 }
 Boundary(b_Process, "Process") {
-  System(P_SERVICING_015, "Close account and settle final balance", "Close the account at the cardholder's or the bank's request, stop new charges while recurring payments and pending items clear, forfeit or pay out rewards per the terms, report the closure to the bureaus correctly, and confirm it in writing. A closed account still has a balance to bill and a bureau line to keep accurate.", $tags="processes")
-  ' aac P_SERVICING_015: company_domain=""
-  System(P_LENDING_004, "Decide indirect loan and return terms", "Score the application against the recreation lending credit policy, price it, and return an approval, a counteroffer with conditions, or a decline to the dealer while the buyer waits. Counteroffers and declines carry adverse action obligations, and the collateral's value sets the advance, so the decision reads the asset's value guide as well as the bureau.", $tags="processes")
-  ' aac P_LENDING_004: company_domain=""
-  System(P_COLLECTIONS_005, "Furnish credit bureau data", "Compile and furnish account data to the consumer reporting agencies. Monthly Metro 2 furnishing to the bureaus; accuracy is an FCRA obligation, and the file must reconcile to the system of record before transmission.", $tags="processes")
-  ' aac P_COLLECTIONS_005: company_domain=""
-  System(P_COLLECTIONS_006, "Handle credit reporting dispute", "Investigate and respond to a consumer credit reporting dispute within the required period. Direct and bureau-routed disputes both land here; FCRA sets the investigation window, and the outcome must correct both the bureau file and the account when the consumer is right.", $tags="processes")
-  ' aac P_COLLECTIONS_006: company_domain=""
-  System(P_COLLECTIONS_009, "Locate unreachable borrower", "When contact details fail, search consumer reporting and public data for new phone numbers and addresses, verify them, and return the account to treatment. Location data is consumer report information used under a permissible purpose, and a wrong-party contact discloses the debt to someone else.", $tags="processes")
-  ' aac P_COLLECTIONS_009: company_domain=""
-  System(P_COLLECTIONS_008, "Negotiate settlement offer", "Offer a reduced lump-sum or short-term settlement within the approved matrix, put the terms in writing before payment, and on completion close the account and update the bureaus as settled. A settlement outside the matrix, or without written terms, is the account a regulator samples first.", $tags="processes")
-  ' aac P_COLLECTIONS_008: company_domain=""
-  System(P_DISPUTE_001, "Process cardholder dispute claim", "Take a cardholder dispute claim, apply provisional credit, investigate, determine, and notify within regulatory timers.", $tags="processes")
-  ' aac P_DISPUTE_001: company_domain=""
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_COLLECTIONS_005, "Furnish credit bureau data", "Compile and furnish account data to the consumer reporting agencies. Monthly Metro 2 furnishing to the bureaus; accuracy is an FCRA obligation, and the file must reconcile to the system of record before transmission.", $tags="processes")
+    ' aac P_COLLECTIONS_005: company_domain=""
+    System(P_COLLECTIONS_006, "Handle credit reporting dispute", "Investigate and respond to a consumer credit reporting dispute within the required period. Direct and bureau-routed disputes both land here; FCRA sets the investigation window, and the outcome must correct both the bureau file and the account when the consumer is right.", $tags="processes")
+    ' aac P_COLLECTIONS_006: company_domain=""
+  }
+  Boundary(b_Process__Supporting, "Supporting") {
+    System(P_SERVICING_015, "Close account and settle final balance", "Close the account at the cardholder's or the bank's request, stop new charges while recurring payments and pending items clear, forfeit or pay out rewards per the terms, report the closure to the bureaus correctly, and confirm it in writing. A closed account still has a balance to bill and a bureau line to keep accurate.", $tags="processes")
+    ' aac P_SERVICING_015: company_domain=""
+    System(P_LENDING_004, "Decide indirect loan and return terms", "Score the application against the recreation lending credit policy, price it, and return an approval, a counteroffer with conditions, or a decline to the dealer while the buyer waits. Counteroffers and declines carry adverse action obligations, and the collateral's value sets the advance, so the decision reads the asset's value guide as well as the bureau.", $tags="processes")
+    ' aac P_LENDING_004: company_domain=""
+    System(P_COLLECTIONS_009, "Locate unreachable borrower", "When contact details fail, search consumer reporting and public data for new phone numbers and addresses, verify them, and return the account to treatment. Location data is consumer report information used under a permissible purpose, and a wrong-party contact discloses the debt to someone else.", $tags="processes")
+    ' aac P_COLLECTIONS_009: company_domain=""
+    System(P_COLLECTIONS_008, "Negotiate settlement offer", "Offer a reduced lump-sum or short-term settlement within the approved matrix, put the terms in writing before payment, and on completion close the account and update the bureaus as settled. A settlement outside the matrix, or without written terms, is the account a regulator samples first.", $tags="processes")
+    ' aac P_COLLECTIONS_008: company_domain=""
+    System(P_DISPUTE_001, "Process cardholder dispute claim", "Take a cardholder dispute claim, apply provisional credit, investigate, determine, and notify within regulatory timers.", $tags="processes")
+    ' aac P_DISPUTE_001: company_domain=""
+  }
 }
 Boundary(b_System, "System") {
   System(SYS_BUREAU_GW, "Credit bureau gateway", "Credit bureau furnishing and consumer dispute exchange.", $tags="systems")
   ' aac SYS_BUREAU_GW: company_domain="Collections"
 }
 
-Rel(P_DISPUTE_001, SYS_BUREAU_GW, "Supporting")
-' aac rel: source="P_DISPUTE_001"; target="SYS_BUREAU_GW"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_COLLECTIONS_005, SYS_BUREAU_GW, "Primary")
-' aac rel: source="P_COLLECTIONS_005"; target="SYS_BUREAU_GW"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_COLLECTIONS_006, SYS_BUREAU_GW, "Primary")
-' aac rel: source="P_COLLECTIONS_006"; target="SYS_BUREAU_GW"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_LENDING_004, SYS_BUREAU_GW, "Supporting")
-' aac rel: source="P_LENDING_004"; target="SYS_BUREAU_GW"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_SERVICING_015, SYS_BUREAU_GW, "Supporting")
-' aac rel: source="P_SERVICING_015"; target="SYS_BUREAU_GW"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_COLLECTIONS_008, SYS_BUREAU_GW, "Supporting")
-' aac rel: source="P_COLLECTIONS_008"; target="SYS_BUREAU_GW"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_COLLECTIONS_009, SYS_BUREAU_GW, "Supporting")
-' aac rel: source="P_COLLECTIONS_009"; target="SYS_BUREAU_GW"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_DISPUTE_001, CAP_FRAUD_03, "supports")
 ' aac rel: source="P_DISPUTE_001"; target="CAP_FRAUD_03"; label="supports"; relation="process_supports_capability"
 Rel(P_COLLECTIONS_005, CAP_COLL_08, "supports")

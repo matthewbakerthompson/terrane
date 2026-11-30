@@ -24,32 +24,26 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_MERCH_02: company_domain=""
 }
 Boundary(b_Process, "Process") {
-  System(P_MERCHANT_009, "Monitor merchant exposure and activity", "Watch merchant volume, ticket size, refund and chargeback ratios and future delivery exposure against approved limits, and investigate spikes, collusion and bust-out patterns. Excessive chargeback ratios put the merchant and the bank into network monitoring programs, with fines.", $tags="processes")
-  ' aac P_MERCHANT_009: company_domain=""
-  System(P_MERCHANT_004, "Screen merchant against sanctions and network lists", "Screen the business and its owners against sanctions lists and the networks' terminated-merchant file, and review prohibited and brand-damaging business types before boarding. A merchant on the terminated file, or in a prohibited category, boarded under the bank's sponsorship draws network fines on the bank.", $tags="processes")
-  ' aac P_MERCHANT_004: company_domain=""
-  System(P_MERCHANT_007, "Set and adjust merchant reserve", "Set the reserve or delayed funding a merchant must carry, raise it when chargebacks, refunds or delivery risk grow, and release it when exposure ends after the merchant leaves. Reserves are held merchant money, so each change is evidenced against the merchant agreement.", $tags="processes")
-  ' aac P_MERCHANT_007: company_domain=""
-  System(P_MERCHANT_010, "Terminate merchant and report to network list", "Close a merchant for risk, fraud or breach, hold funds to cover the chargeback tail, and add it to the networks' terminated-merchant file where the rules require. A termination that is not reported lets the merchant board elsewhere, and is itself a rule breach.", $tags="processes")
-  ' aac P_MERCHANT_010: company_domain=""
-  System(P_MERCHANT_003, "Underwrite merchant", "Assess the merchant's credit, processing history, delivery timeframes and chargeback exposure against the appetite for its business type, and approve with limits and reserve terms, or decline. Specialty and higher-risk business types are the point of the program, so underwriting sets the exposure every later step monitors.", $tags="processes")
-  ' aac P_MERCHANT_003: company_domain=""
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_MERCHANT_009, "Monitor merchant exposure and activity", "Watch merchant volume, ticket size, refund and chargeback ratios and future delivery exposure against approved limits, and investigate spikes, collusion and bust-out patterns. Excessive chargeback ratios put the merchant and the bank into network monitoring programs, with fines.", $tags="processes")
+    ' aac P_MERCHANT_009: company_domain=""
+    System(P_MERCHANT_007, "Set and adjust merchant reserve", "Set the reserve or delayed funding a merchant must carry, raise it when chargebacks, refunds or delivery risk grow, and release it when exposure ends after the merchant leaves. Reserves are held merchant money, so each change is evidenced against the merchant agreement.", $tags="processes")
+    ' aac P_MERCHANT_007: company_domain=""
+    System(P_MERCHANT_010, "Terminate merchant and report to network list", "Close a merchant for risk, fraud or breach, hold funds to cover the chargeback tail, and add it to the networks' terminated-merchant file where the rules require. A termination that is not reported lets the merchant board elsewhere, and is itself a rule breach.", $tags="processes")
+    ' aac P_MERCHANT_010: company_domain=""
+    System(P_MERCHANT_003, "Underwrite merchant", "Assess the merchant's credit, processing history, delivery timeframes and chargeback exposure against the appetite for its business type, and approve with limits and reserve terms, or decline. Specialty and higher-risk business types are the point of the program, so underwriting sets the exposure every later step monitors.", $tags="processes")
+    ' aac P_MERCHANT_003: company_domain=""
+  }
+  Boundary(b_Process__Supporting, "Supporting") {
+    System(P_MERCHANT_004, "Screen merchant against sanctions and network lists", "Screen the business and its owners against sanctions lists and the networks' terminated-merchant file, and review prohibited and brand-damaging business types before boarding. A merchant on the terminated file, or in a prohibited category, boarded under the bank's sponsorship draws network fines on the bank.", $tags="processes")
+    ' aac P_MERCHANT_004: company_domain=""
+  }
 }
 Boundary(b_System, "System") {
   System(SYS_MERCH_RISK, "Merchant risk monitoring", "Monitors merchant volume, chargeback ratios and exposure, and checks merchants against the networks' terminated-merchant file.", $tags="systems")
   ' aac SYS_MERCH_RISK: company_domain="Risk and Compliance"
 }
 
-Rel(P_MERCHANT_003, SYS_MERCH_RISK, "Primary")
-' aac rel: source="P_MERCHANT_003"; target="SYS_MERCH_RISK"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_MERCHANT_004, SYS_MERCH_RISK, "Supporting")
-' aac rel: source="P_MERCHANT_004"; target="SYS_MERCH_RISK"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_MERCHANT_007, SYS_MERCH_RISK, "Primary")
-' aac rel: source="P_MERCHANT_007"; target="SYS_MERCH_RISK"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_MERCHANT_009, SYS_MERCH_RISK, "Primary")
-' aac rel: source="P_MERCHANT_009"; target="SYS_MERCH_RISK"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_MERCHANT_010, SYS_MERCH_RISK, "Primary")
-' aac rel: source="P_MERCHANT_010"; target="SYS_MERCH_RISK"; label="Primary"; relation="process_uses_system"; role="Primary"
 Rel(P_MERCHANT_003, CAP_MERCH_02_01, "supports")
 ' aac rel: source="P_MERCHANT_003"; target="CAP_MERCH_02_01"; label="supports"; relation="process_supports_capability"
 Rel(P_MERCHANT_004, CAP_MERCH_02_02, "supports")

@@ -1,0 +1,39 @@
+@startuml
+' Card Servicing Service — Processes and Capabilities
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Card Servicing Service — Processes and Capabilities
+
+AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
+AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColor="#0f172a", $legendText="process")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Capability, "Capability") {
+  System(CAP_SERV_11, "Account Closure", "Close an account and settle its final balance, rewards and notices.", $tags="capabilities")
+  ' aac CAP_SERV_11: company_domain="Servicing"
+  System(CAP_SERV_10, "Account Product Change", "Move an account to another product, up or down, with its balances, rewards and notices carried over.", $tags="capabilities")
+  ' aac CAP_SERV_10: company_domain="Servicing"
+}
+Boundary(b_Process, "Process") {
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_SERVICING_013, "Process product change or upgrade", "Move an account to another card product at the cardholder's request or by invitation, carrying over the balance, history and rewards as the program rules say, and issue the new card and terms. A product change that resets the account's age or loses rewards is a complaint and, if terms worsen without notice, a disclosure failure.", $tags="processes")
+    ' aac P_SERVICING_013: company_domain=""
+  }
+  Boundary(b_Process__Supporting, "Supporting") {
+    System(P_SERVICING_015, "Close account and settle final balance", "Close the account at the cardholder's or the bank's request, stop new charges while recurring payments and pending items clear, forfeit or pay out rewards per the terms, report the closure to the bureaus correctly, and confirm it in writing. A closed account still has a balance to bill and a bureau line to keep accurate.", $tags="processes")
+    ' aac P_SERVICING_015: company_domain=""
+  }
+}
+Boundary(b_System, "System") {
+  System(SYS_CARDSVC_API, "Card Servicing Service", "The service behind the Card Servicing API, backing the channel. Built with AKS · Card Servicing Cache.", $tags="systems")
+  ' aac SYS_CARDSVC_API: company_domain="Servicing"; hosting="Azure"; technology="AKS · Card Servicing Cache"
+}
+
+Rel(P_SERVICING_013, CAP_SERV_10, "supports")
+' aac rel: source="P_SERVICING_013"; target="CAP_SERV_10"; label="supports"; relation="process_supports_capability"
+Rel(P_SERVICING_015, CAP_SERV_11, "supports")
+' aac rel: source="P_SERVICING_015"; target="CAP_SERV_11"; label="supports"; relation="process_supports_capability"
+
+SHOW_LEGEND()
+@enduml

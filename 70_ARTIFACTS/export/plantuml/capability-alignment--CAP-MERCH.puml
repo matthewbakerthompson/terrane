@@ -8,7 +8,6 @@ title Merchant Management — Frameworks, Controls, Systems
 AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
 AddElementTag("controls", $bgColor="#fca5a5", $borderColor="#b91c1c", $fontColor="#0f172a", $legendText="control")
 AddElementTag("frameworks", $bgColor="#d9f99d", $borderColor="#4d7c0f", $fontColor="#0f172a", $legendText="framework")
-AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColor="#0f172a", $legendText="process")
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
@@ -49,30 +48,6 @@ Boundary(b_Framework, "Framework") {
   System(FW_PCI_DSS, "PCI DSS", "The card industry's data security standard. Not a framework anybody chose: it is a condition of processing card transactions, which is why it governs the payment and merchant domains whatever anyone thinks of it.", $tags="frameworks")
   ' aac FW_PCI_DSS: company_domain=""
 }
-Boundary(b_Process, "Process") {
-  System(P_MERCHANT_011, "Bill merchant fees and serve statements", "Calculate the month's processing, network and service fees, deliver the merchant statement, pay ISO residuals, and answer merchant and ISO questions about funding and fees. Statements are what a merchant checks its funding against, so a pricing error found here is a refund to many merchants at once.", $tags="processes")
-  ' aac P_MERCHANT_011: company_domain=""
-  System(P_MERCHANT_005, "Board merchant and register with networks", "Set the approved merchant up on the acquiring platform with its pricing, limits and reserve, assign merchant and terminal ids, and register it with the card networks under the bank's sponsorship. Boarding is where approved terms become system parameters, and a limit keyed wrong is exposure nobody approved.", $tags="processes")
-  ' aac P_MERCHANT_005: company_domain=""
-  System(P_MERCHANT_002, "Capture merchant application", "Take a merchant's application, sent by an ISO or made directly in the merchant portal, with its owners, processing history, business model and bank account, and check it is complete before underwriting. Beneficial ownership is collected here because sanctions screening and the network's terminated-merchant check both read it.", $tags="processes")
-  ' aac P_MERCHANT_002: company_domain=""
-  System(P_MERCHANT_009, "Monitor merchant exposure and activity", "Watch merchant volume, ticket size, refund and chargeback ratios and future delivery exposure against approved limits, and investigate spikes, collusion and bust-out patterns. Excessive chargeback ratios put the merchant and the bank into network monitoring programs, with fines.", $tags="processes")
-  ' aac P_MERCHANT_009: company_domain=""
-  System(P_MERCHANT_001, "Onboard and oversee ISO or agent", "Diligence and contract an independent sales organization or agent, register it with the networks, and review its portfolio quality, complaints and residuals each month. The bank sponsors the ISO's merchants into the networks and carries their liability, so an ISO's underwriting shortcuts become the bank's chargeback losses.", $tags="processes")
-  ' aac P_MERCHANT_001: company_domain=""
-  System(P_MERCHANT_008, "Process acquiring chargeback", "Receive chargebacks from the networks against merchants, debit the merchant or its reserve, collect the merchant's evidence and represent within the reason code's window, and absorb the loss when the merchant cannot pay. Chargebacks a merchant cannot cover fall on the bank as its sponsor.", $tags="processes")
-  ' aac P_MERCHANT_008: company_domain=""
-  System(P_MERCHANT_004, "Screen merchant against sanctions and network lists", "Screen the business and its owners against sanctions lists and the networks' terminated-merchant file, and review prohibited and brand-damaging business types before boarding. A merchant on the terminated file, or in a prohibited category, boarded under the bank's sponsorship draws network fines on the bank.", $tags="processes")
-  ' aac P_MERCHANT_004: company_domain=""
-  System(P_MERCHANT_007, "Set and adjust merchant reserve", "Set the reserve or delayed funding a merchant must carry, raise it when chargebacks, refunds or delivery risk grow, and release it when exposure ends after the merchant leaves. Reserves are held merchant money, so each change is evidenced against the merchant agreement.", $tags="processes")
-  ' aac P_MERCHANT_007: company_domain=""
-  System(P_MERCHANT_006, "Settle and fund merchants", "Clear the day's card volume, net out fees, chargebacks and reserve holds, and fund each merchant's bank account by ACH, reconciling network settlement to merchant funding. Funding a merchant that should have been held is exactly the loss the reserve was meant to cover.", $tags="processes")
-  ' aac P_MERCHANT_006: company_domain=""
-  System(P_MERCHANT_010, "Terminate merchant and report to network list", "Close a merchant for risk, fraud or breach, hold funds to cover the chargeback tail, and add it to the networks' terminated-merchant file where the rules require. A termination that is not reported lets the merchant board elsewhere, and is itself a rule breach.", $tags="processes")
-  ' aac P_MERCHANT_010: company_domain=""
-  System(P_MERCHANT_003, "Underwrite merchant", "Assess the merchant's credit, processing history, delivery timeframes and chargeback exposure against the appetite for its business type, and approve with limits and reserve terms, or decline. Specialty and higher-risk business types are the point of the program, so underwriting sets the exposure every later step monitors.", $tags="processes")
-  ' aac P_MERCHANT_003: company_domain=""
-}
 Boundary(b_System, "System") {
   System_Ext(SYS_MERCH_ACQ, "Merchant acquiring platform", "Processor platform for merchant boarding, clearing, settlement, reserves, fees and statements. Built with external.", $tags="systems")
   ' aac SYS_MERCH_ACQ: company_domain="Payments"; hosting="External"; technology="external"
@@ -91,46 +66,24 @@ Rel(CAP_MERCH_04, CAP_MERCH, "part of")
 Rel(CAP_MERCH_05, CAP_MERCH, "part of")
 Rel(CAP_MERCH_06, CAP_MERCH, "part of")
 Rel(CAP_MERCH_07, CAP_MERCH, "part of")
-Rel(CAP_MERCH, FW_BIAN, "Aligned to")
-' aac rel: source="CAP_MERCH"; target="FW_BIAN"; label="Aligned to"; relation="capability_aligns_to_framework"; alignment="Aligned to"
-Rel(CAP_MERCH, FW_PCI_DSS, "Governed by")
-' aac rel: source="CAP_MERCH"; target="FW_PCI_DSS"; label="Governed by"; relation="capability_aligns_to_framework"; alignment="Governed by"
-Rel(CAP_MERCH_01, FW_BIAN, "Reference Data > External Agency > Partner Administration")
-' aac rel: source="CAP_MERCH_01"; target="FW_BIAN"; label="Reference Data > External Agency > Partner Administration"; relation="capability_references_framework"; ref="Reference Data > External Agency > Partner Administration"
-Rel(CAP_MERCH_02, FW_BIAN, "Operations and Execution > Cards > Merchant Relations")
-' aac rel: source="CAP_MERCH_02"; target="FW_BIAN"; label="Operations and Execution > Cards > Merchant Relations"; relation="capability_references_framework"; ref="Operations and Execution > Cards > Merchant Relations"
-Rel(CAP_MERCH_03, FW_BIAN, "Operations and Execution > Cards > Merchant Acquiring Facility")
-' aac rel: source="CAP_MERCH_03"; target="FW_BIAN"; label="Operations and Execution > Cards > Merchant Acquiring Facility"; relation="capability_references_framework"; ref="Operations and Execution > Cards > Merchant Acquiring Facility"
-Rel(CAP_MERCH_04, FW_BIAN, "Operations and Execution > Account Management > Account Reconciliation")
-' aac rel: source="CAP_MERCH_04"; target="FW_BIAN"; label="Operations and Execution > Account Management > Account Reconciliation"; relation="capability_references_framework"; ref="Operations and Execution > Account Management > Account Reconciliation"
-Rel(CAP_MERCH_05, FW_BIAN, "Sales and Service > Servicing > Card Case")
-' aac rel: source="CAP_MERCH_05"; target="FW_BIAN"; label="Sales and Service > Servicing > Card Case"; relation="capability_references_framework"; ref="Sales and Service > Servicing > Card Case"
-Rel(CAP_MERCH_06, FW_BIAN, "Operations and Execution > Account Management > Fraud Evaluation")
-' aac rel: source="CAP_MERCH_06"; target="FW_BIAN"; label="Operations and Execution > Account Management > Fraud Evaluation"; relation="capability_references_framework"; ref="Operations and Execution > Account Management > Fraud Evaluation"
-Rel(CAP_MERCH_07, FW_BIAN, "Operations and Execution > Cards > Merchant Acquiring Facility / Charge")
-' aac rel: source="CAP_MERCH_07"; target="FW_BIAN"; label="Operations and Execution > Cards > Merchant Acquiring Facility / Charge"; relation="capability_references_framework"; ref="Operations and Execution > Cards > Merchant Acquiring Facility / Charge"
-Rel(P_MERCHANT_001, CAP_MERCH_01, "supported by")
-' aac rel: source="P_MERCHANT_001"; target="CAP_MERCH_01"; label="supported by"; relation="process_supports_capability"
-Rel(P_MERCHANT_005, CAP_MERCH_03, "supported by")
-' aac rel: source="P_MERCHANT_005"; target="CAP_MERCH_03"; label="supported by"; relation="process_supports_capability"
-Rel(P_MERCHANT_008, CAP_MERCH_05, "supported by")
-' aac rel: source="P_MERCHANT_008"; target="CAP_MERCH_05"; label="supported by"; relation="process_supports_capability"
-Rel(P_MERCHANT_009, CAP_MERCH_06, "supported by")
-' aac rel: source="P_MERCHANT_009"; target="CAP_MERCH_06"; label="supported by"; relation="process_supports_capability"
-Rel(P_MERCHANT_010, CAP_MERCH_06, "supported by")
-' aac rel: source="P_MERCHANT_010"; target="CAP_MERCH_06"; label="supported by"; relation="process_supports_capability"
-Rel(P_MERCHANT_011, CAP_MERCH_07, "supported by")
-' aac rel: source="P_MERCHANT_011"; target="CAP_MERCH_07"; label="supported by"; relation="process_supports_capability"
-Rel(P_MERCHANT_002, CAP_MERCH_02, "supported by")
-' aac rel: source="P_MERCHANT_002"; target="CAP_MERCH_02"; label="supported by"; relation="process_supports_capability"
-Rel(P_MERCHANT_003, CAP_MERCH_02, "supported by")
-' aac rel: source="P_MERCHANT_003"; target="CAP_MERCH_02"; label="supported by"; relation="process_supports_capability"
-Rel(P_MERCHANT_004, CAP_MERCH_02, "supported by")
-' aac rel: source="P_MERCHANT_004"; target="CAP_MERCH_02"; label="supported by"; relation="process_supports_capability"
-Rel(P_MERCHANT_006, CAP_MERCH_04, "supported by")
-' aac rel: source="P_MERCHANT_006"; target="CAP_MERCH_04"; label="supported by"; relation="process_supports_capability"
-Rel(P_MERCHANT_007, CAP_MERCH_04, "supported by")
-' aac rel: source="P_MERCHANT_007"; target="CAP_MERCH_04"; label="supported by"; relation="process_supports_capability"
+Rel(CAP_MERCH, FW_BIAN, "stance: Aligned to")
+' aac rel: source="CAP_MERCH"; target="FW_BIAN"; label="stance: Aligned to"; relation="capability_aligns_to_framework"; alignment="Aligned to"
+Rel(CAP_MERCH, FW_PCI_DSS, "stance: Governed by")
+' aac rel: source="CAP_MERCH"; target="FW_PCI_DSS"; label="stance: Governed by"; relation="capability_aligns_to_framework"; alignment="Governed by"
+Rel(CAP_MERCH_01, FW_BIAN, "Partner Administration")
+' aac rel: source="CAP_MERCH_01"; target="FW_BIAN"; label="Partner Administration"; relation="capability_references_framework"; ref="Reference Data > External Agency > Partner Administration"
+Rel(CAP_MERCH_02, FW_BIAN, "Merchant Relations")
+' aac rel: source="CAP_MERCH_02"; target="FW_BIAN"; label="Merchant Relations"; relation="capability_references_framework"; ref="Operations and Execution > Cards > Merchant Relations"
+Rel(CAP_MERCH_03, FW_BIAN, "Merchant Acquiring Facility")
+' aac rel: source="CAP_MERCH_03"; target="FW_BIAN"; label="Merchant Acquiring Facility"; relation="capability_references_framework"; ref="Operations and Execution > Cards > Merchant Acquiring Facility"
+Rel(CAP_MERCH_04, FW_BIAN, "Account Reconciliation")
+' aac rel: source="CAP_MERCH_04"; target="FW_BIAN"; label="Account Reconciliation"; relation="capability_references_framework"; ref="Operations and Execution > Account Management > Account Reconciliation"
+Rel(CAP_MERCH_05, FW_BIAN, "Card Case")
+' aac rel: source="CAP_MERCH_05"; target="FW_BIAN"; label="Card Case"; relation="capability_references_framework"; ref="Sales and Service > Servicing > Card Case"
+Rel(CAP_MERCH_06, FW_BIAN, "Fraud Evaluation")
+' aac rel: source="CAP_MERCH_06"; target="FW_BIAN"; label="Fraud Evaluation"; relation="capability_references_framework"; ref="Operations and Execution > Account Management > Fraud Evaluation"
+Rel(CAP_MERCH_07, FW_BIAN, "Merchant Acquiring Facility")
+' aac rel: source="CAP_MERCH_07"; target="FW_BIAN"; label="Merchant Acquiring Facility"; relation="capability_references_framework"; ref="Operations and Execution > Cards > Merchant Acquiring Facility / Charge"
 Rel(CAP_MERCH, CTL_DAILY_RECON, "governed by")
 ' aac rel: source="CAP_MERCH"; target="CTL_DAILY_RECON"; label="governed by"; relation="capability_governed_by_control"; basis="Descendant"
 Rel(CAP_MERCH, CTL_FUNDING_CONF, "governed by")

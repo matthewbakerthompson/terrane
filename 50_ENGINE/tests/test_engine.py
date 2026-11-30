@@ -979,10 +979,9 @@ class TestViewKinds(unittest.TestCase):
             # not per relationship; test_landscapes holds the frameworks one.
             if not graph.edges or matrix_of(graph) is not None:
                 continue
-            rows = [
-                line for line in render_table(graph).splitlines()
-                if line.startswith("| ") and not line.startswith("| From")
-            ]
+            # Every table line but the header, whose ends are named for
+            # what they hold where they can be ("| System |").
+            rows = [line for line in render_table(graph).splitlines() if line.startswith("| ")][1:]
             with self.subTest(view=view.view_id):
                 self.assertEqual(len(rows), len(graph.edges))
 

@@ -5,10 +5,9 @@ section: Capabilities and processes
 kind: diagram
 up: domain-landscape
 description: >
-  One system, every process that uses it and in what role, and the
-  capabilities those processes support. This shows the business impact of
-  changing the system. A long list against a low criticality rating is worth a
-  second look.
+  One system, every process that uses it grouped by its role, Primary or
+  Supporting, and the capabilities those processes support: what changing
+  the system would touch.
 layout: LR
 node_label: name
 renderers: [mermaid]
@@ -19,7 +18,10 @@ parameters:
     required: true
     description: The system this diagram is about
 
-group_by: type
+# The processes in a box for each role they use the system in: forty lines
+# converging on one box, each labeled Primary or Supporting, were the audit's
+# spaghetti (2026-11-30). The role is the box; the lines are to capabilities.
+group_by: [type, "process_uses_system@{system}"]
 
 scope:
   include:
@@ -35,8 +37,6 @@ scope:
       types: [capabilities]
 
 edges:
-  - via: process_uses_system
-    label: role
   - via: process_supports_capability
     text: supports
 
@@ -44,12 +44,15 @@ style:
   color_by: type
 
 limits:
-  max_nodes: 80
-
-# One committed diagram per system the business layer harvested: those are
-# the systems the processes were mapped against.
+  max_nodes: 200
+# Every system a process uses, the promoted ones too: the core ledger, with
+# the widest reach of any, had no drawing while only harvested systems did.
 render_for:
   parameter: system
   type: systems
   where:
-    source: ["Business architecture repository"]
+    has_any: [process_uses_system]
+  # Past the default sixty: 75 systems have processes in the sample. A system
+  # no process uses draws only itself, so the picker offers these alone.
+  limit: 100
+  picker: true

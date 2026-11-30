@@ -1,372 +1,270 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="1649.5" viewBox="0 0 1100 1649.5" font-family="Geist, system-ui, sans-serif" data-layout="elk">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="1585.9" viewBox="0 0 1100 1585.9" font-family="Geist, system-ui, sans-serif" data-layout="elk">
 <title>Identity and access management — Processes and Capabilities</title>
 <rect width="100%" height="100%" fill="#ffffff"/>
 <g class="head"><text x="28" y="52" font-size="24" font-weight="600" fill="#101828">Identity and access management — Processes and Capabilities</text>
-<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   26 nodes · 27 edges</text>
-<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One system, every process that uses it and in what role, and the capabilities those processes support. This shows the business impact of changing the system. A</text>
-<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">long list against a low criticality rating is worth a second look.</text>
+<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   26 nodes · 15 edges</text>
+<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One system, every process that uses it grouped by its role, Primary or Supporting, and the capabilities those processes support: what changing the system would</text>
+<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">touch.</text>
 <line x1="28" y1="112" x2="1072" y2="112" stroke="#d2dae5" stroke-width="1"/></g>
-<g class="drawing" transform="translate(46.72 110)">
+<g class="drawing" transform="translate(263.17 99.2)">
 <g class="boundary" data-id="grp::Capability">
-<rect x="409.72" y="207.3" width="212.57" height="967.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="451.72" y="224.71" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Capability</text>
+<rect x="352.72" y="211.3" width="212.57" height="967.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="394.72" y="228.71" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Capability</text>
 </g>
 <g class="boundary" data-id="grp::Process">
-<rect x="9.87" y="154.26" width="212.27" height="1087.44" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="42.72" y="171.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Process</text>
+<rect x="8.37" y="168.76" width="263.27" height="1200.44" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="41.22" y="186.17" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Process</text>
 </g>
 <g class="boundary" data-id="grp::System">
-<rect x="775.3" y="1126.53" width="221.4" height="135.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="805.1" y="1143.94" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
+<rect x="34.3" y="24.3" width="221.4" height="103.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="64.1" y="41.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
 </g>
-<g class="edge" data-id="e0::P-SERVICING-005::SYS-IAM">
-<title>Primary</title>
-<path d="M196 759 L225 759 L281 759 A10 10 0 0 1 291 769 L291 1216 A10 10 0 0 0 301 1226 L626 1226 A10 10 0 0 0 636 1216 L636 1211 A10 10 0 0 1 646 1201 L702 1201 L739.23 1201 A1.77 1.77 0 0 0 741 1199.23 L741 1199.23 A1.77 1.77 0 0 1 742.77 1197.46 L797.48 1197.46" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M801 1197.46 L791.43 1202.25 L791.43 1192.68 Z" fill="#7b8798"/>
+<g class="boundary" data-id="grp::Process::Primary">
+<rect x="33.87" y="1136.26" width="212.27" height="207.44" rx="8" fill="#e7ebf6" stroke="#8f9bb5" stroke-width="1"/>
+<text x="66.72" y="1153.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Primary</text>
 </g>
-<g class="edge-label" data-edge="e0::P-SERVICING-005::SYS-IAM">
-<rect x="472.32" y="1232.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="493.5" y="1244.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
+<g class="boundary" data-id="grp::Process::Supporting">
+<rect x="33.87" y="194.26" width="212.27" height="911.44" rx="8" fill="#e7ebf6" stroke="#8f9bb5" stroke-width="1"/>
+<text x="75.87" y="211.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Supporting</text>
 </g>
-<g class="edge" data-id="e1::P-DIGITAL-001::SYS-IAM">
-<title>Supporting</title>
-<path d="M196 665.33 L224.94 665 A10 10 0 0 1 225.06 665 L341 665 A10 10 0 0 1 351 675 L351 1181 A10 10 0 0 0 361 1191 L702 1191 L797.48 1191" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M801 1191 L791.43 1195.79 L791.43 1186.21 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e1::P-DIGITAL-001::SYS-IAM">
-<rect x="464.46" y="1197.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="493.5" y="1209.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e2::P-FRAUD-003::SYS-IAM">
-<title>Supporting</title>
-<path d="M196 818.67 L224.94 819 A10 10 0 0 0 225.06 819 L271 819 A10 10 0 0 1 281 829 L281 1251 A10 10 0 0 0 291 1261 L636 1261 A10 10 0 0 0 646 1251 L646 1221 A10 10 0 0 1 656 1211 L702 1211 L747.46 1211 A3.54 3.54 0 0 0 751 1207.46 L751 1207.46 A3.54 3.54 0 0 1 754.54 1203.92 L797.48 1203.92" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M801 1203.92 L791.43 1208.71 L791.43 1199.14 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e2::P-FRAUD-003::SYS-IAM">
-<rect x="464.46" y="1267.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="493.5" y="1279.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e3::P-DISPUTE-001::SYS-IAM">
-<title>Supporting</title>
-<path d="M196 225.33 L224.94 225 A10 10 0 0 1 225.06 225 L233 225 A8 8 0 0 0 241 217 L241 22 A10 10 0 0 1 251 12 L666 12 A10 10 0 0 1 676 22 L676 1131 A10 10 0 0 0 686 1141 L702 1141 L772.15 1141 A8.85 8.85 0 0 1 781 1149.85 L781 1150.45 A8.24 8.24 0 0 0 789.24 1158.69 L797.48 1158.69" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M801 1158.69 L791.43 1163.48 L791.43 1153.91 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e3::P-DISPUTE-001::SYS-IAM">
-<rect x="464.46" y="18.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="493.5" y="30.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e4::P-INFOSEC-001::SYS-IAM">
-<title>Primary</title>
-<path d="M196 401.33 L224.94 401 A10 10 0 0 1 225.06 401 L251 401 A10 10 0 0 0 261 391 L261 92 A10 10 0 0 1 271 82 L646 82 A10 10 0 0 1 656 92 L656 1151 A10 10 0 0 0 666 1161 L702 1161 L755.69 1161 A5.31 5.31 0 0 1 761 1166.31 L761 1166.31 A5.31 5.31 0 0 0 766.31 1171.62 L797.48 1171.62" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M801 1171.62 L791.43 1176.4 L791.43 1166.83 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e4::P-INFOSEC-001::SYS-IAM">
-<rect x="472.32" y="88.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="493.5" y="100.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
-</g>
-<g class="edge" data-id="e5::P-INFOSEC-002::SYS-IAM">
-<title>Supporting</title>
-<path d="M196 466.67 L224.94 467 A10 10 0 0 0 225.06 467 L261 467 A10 10 0 0 0 271 457 L271 127 A10 10 0 0 1 281 117 L636 117 A10 10 0 0 1 646 127 L646 1161 A10 10 0 0 0 656 1171 L702 1171 L747.46 1171 A3.54 3.54 0 0 1 751 1174.54 L751 1174.54 A3.54 3.54 0 0 0 754.54 1178.08 L797.48 1178.08" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M801 1178.08 L791.43 1182.86 L791.43 1173.29 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e5::P-INFOSEC-002::SYS-IAM">
-<rect x="464.46" y="123.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="493.5" y="135.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e6::P-APPDEV-009::SYS-IAM">
-<title>Supporting</title>
-<path d="M196 545.6 L224.93 546 A10 10 0 0 0 225.07 546 L271 546 A10 10 0 0 0 281 536 L281 162 A10 10 0 0 1 291 152 L626 152 A10 10 0 0 1 636 162 L636 1171 A10 10 0 0 0 646 1181 L702 1181 L739.23 1181 A1.77 1.77 0 0 1 741 1182.77 L741 1182.77 A1.77 1.77 0 0 0 742.77 1184.54 L797.48 1184.54" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M801 1184.54 L791.43 1189.32 L791.43 1179.75 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e6::P-APPDEV-009::SYS-IAM">
-<rect x="464.46" y="158.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="493.5" y="170.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e7::P-INFOSEC-005::SYS-IAM">
-<title>Supporting</title>
-<path d="M196 1105.33 L224.94 1105 A10 10 0 0 1 225.06 1105 L241 1105 A10 10 0 0 1 251 1115 L251 1356 A10 10 0 0 0 261 1366 L666 1366 A10 10 0 0 0 676 1356 L676 1251 A10 10 0 0 1 686 1241 L702 1241 L772.15 1241 A8.85 8.85 0 0 0 781 1232.15 L781 1231.55 A8.24 8.24 0 0 1 789.24 1223.31 L797.48 1223.31" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M801 1223.31 L791.43 1228.09 L791.43 1218.52 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e7::P-INFOSEC-005::SYS-IAM">
-<rect x="464.46" y="1372.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="493.5" y="1384.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e8::P-INFOSEC-007::SYS-IAM">
-<title>Supporting</title>
-<path d="M196 994.67 L224.94 995 A10 10 0 0 0 225.06 995 L251 995 A10 10 0 0 1 261 1005 L261 1321 A10 10 0 0 0 271 1331 L656 1331 A10 10 0 0 0 666 1321 L666 1241 A10 10 0 0 1 676 1231 L702 1231 L763.92 1231 A7.08 7.08 0 0 0 771 1223.92 L771 1223.92 A7.08 7.08 0 0 1 778.08 1216.85 L797.48 1216.85" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M801 1216.85 L791.43 1221.63 L791.43 1212.06 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e8::P-INFOSEC-007::SYS-IAM">
-<rect x="464.46" y="1337.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="493.5" y="1349.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e9::P-INFOSEC-008::SYS-IAM">
-<title>Supporting</title>
-<path d="M196 313.33 L224.94 313 A10 10 0 0 1 225.06 313 L241 313 A10 10 0 0 0 251 303 L251 57 A10 10 0 0 1 261 47 L656 47 A10 10 0 0 1 666 57 L666 1141 A10 10 0 0 0 676 1151 L702 1151 L763.92 1151 A7.08 7.08 0 0 1 771 1158.08 L771 1158.08 A7.08 7.08 0 0 0 778.08 1165.15 L797.48 1165.15" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M801 1165.15 L791.43 1169.94 L791.43 1160.37 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e9::P-INFOSEC-008::SYS-IAM">
-<rect x="464.46" y="53.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="493.5" y="65.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e10::P-TECH-010::SYS-IAM">
-<title>Supporting</title>
-<path d="M196 1193.33 L224.94 1193 A10 10 0 0 1 225.06 1193 L233 1193 A8 8 0 0 1 241 1201 L241 1391 A10 10 0 0 0 251 1401 L676 1401 A10 10 0 0 0 686 1391 L686 1259 A8 8 0 0 1 694 1251 L702 1251 L781 1251 A10 10 0 0 0 791 1241 L791 1233.01 A3.24 3.24 0 0 1 794.24 1229.77 L797.48 1229.77" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M801 1229.77 L791.43 1234.55 L791.43 1224.98 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e10::P-TECH-010::SYS-IAM">
-<rect x="464.46" y="1407.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="493.5" y="1419.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e11::P-TECH-017::SYS-IAM">
-<title>Supporting</title>
-<path d="M196 929.33 L224.94 929 A10 10 0 0 1 225.06 929 L261 929 A10 10 0 0 1 271 939 L271 1286 A10 10 0 0 0 281 1296 L646 1296 A10 10 0 0 0 656 1286 L656 1231 A10 10 0 0 1 666 1221 L702 1221 L755.69 1221 A5.31 5.31 0 0 0 761 1215.69 L761 1215.69 A5.31 5.31 0 0 1 766.31 1210.38 L797.48 1210.38" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M801 1210.38 L791.43 1215.17 L791.43 1205.6 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e11::P-TECH-017::SYS-IAM">
-<rect x="464.46" y="1302.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="493.5" y="1314.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e12::P-SERVICING-005::CAP-SEC-01">
+<g class="edge" data-id="e0::P-SERVICING-005::CAP-SEC-01">
 <title>supports</title>
-<path d="M196 725 L225 725 L331 725 A10 10 0 0 0 341 715 L341 637.87 A10 10 0 0 1 350.87 627.87 L366.94 627.67 A10 10 0 0 1 367.06 627.67 L432.48 627.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M436 627.67 L426.43 632.45 L426.43 622.88 Z" fill="#7b8798"/>
+<path d="M220 1295.33 L248.94 1295.33 A10 10 0 0 0 249.06 1295.33 L277.94 1295 A10 10 0 0 1 278.06 1295 L304 1295 A10 10 0 0 0 314 1285 L314 1146 A7.84 7.84 0 0 1 322 1138.17 L329.9 1138.33 A10 10 0 0 0 330.1 1138.33 L367.67 1138.33 A1.33 1.33 0 0 0 369 1137 L369 1137 A1.33 1.33 0 0 1 370.33 1135.67 L375.48 1135.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M379 1135.67 L369.43 1140.45 L369.43 1130.88 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e13::P-SERVICING-005::CAP-FRAUD-06">
+<g class="edge" data-id="e1::P-SERVICING-005::CAP-FRAUD-06">
 <title>supports</title>
-<path d="M196 742 L225 742 L291 742 A10 10 0 0 1 301 752 L301 816.05 A10 10 0 0 0 310.95 826.05 L366.97 826.33 A10 10 0 0 0 367.03 826.33 L432.48 826.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M436 826.33 L426.43 831.12 L426.43 821.55 Z" fill="#7b8798"/>
+<path d="M220 1272.67 L248.94 1272.67 A10 10 0 0 1 249.06 1272.67 L277.94 1273 A10 10 0 0 0 278.06 1273 L294 1273 A10 10 0 0 0 304 1263 L304 1138.13 A10 10 0 0 1 314.13 1128.13 L329.94 1128.33 A10 10 0 0 0 330.06 1128.33 L359 1128.33 A10 10 0 0 0 369 1118.33 L369 1066.91 A3.24 3.24 0 0 1 372.24 1063.67 L375.48 1063.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M379 1063.67 L369.43 1068.45 L369.43 1058.88 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e14::P-DIGITAL-001::CAP-SERV-03">
+<g class="edge" data-id="e2::P-DIGITAL-001::CAP-SERV-03">
 <title>supports</title>
-<path d="M196 642.67 L224.94 643 A10 10 0 0 0 225.06 643 L321 643 A10 10 0 0 0 331 633 L331 577 A10 10 0 0 1 341 567 L367 567 L396 567 A10 10 0 0 1 406 577 L406 753 A10 10 0 0 0 416 763 L432.48 763" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M436 763 L426.43 767.78 L426.43 758.22 Z" fill="#7b8798"/>
+<path d="M220 694 L249 694 L278 694 L286 694 A8 8 0 0 1 294 702 L294 757 A10 10 0 0 0 304 767 L330 767 L375.48 767" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M379 767 L369.43 771.78 L369.43 762.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e15::P-FRAUD-003::CAP-FRAUD-06">
+<g class="edge" data-id="e3::P-FRAUD-003::CAP-FRAUD-06">
 <title>supports</title>
-<path d="M196 841.33 L224.94 841 A10 10 0 0 1 225.06 841 L299.5 841 A1.5 1.5 0 0 1 301 842.5 L301 842.5 A1.49 1.49 0 0 0 302.5 843.99 L366.97 843.67 A10 10 0 0 1 367.03 843.67 L432.48 843.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M436 843.67 L426.43 848.45 L426.43 838.88 Z" fill="#7b8798"/>
+<path d="M220 1046 L249 1046 L277.97 1046 A10 10 0 0 1 278.03 1046 L329.97 1046.33 A10 10 0 0 0 330.03 1046.33 L375.48 1046.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M379 1046.33 L369.43 1051.12 L369.43 1041.55 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e16::P-DISPUTE-001::CAP-FRAUD-03">
+<g class="edge" data-id="e4::P-DISPUTE-001::CAP-FRAUD-03">
 <title>supports</title>
-<path d="M196 202.67 L224.94 203 A10 10 0 0 0 225.06 203 L281 203 A10 10 0 0 1 291 213 L291 249 A10 10 0 0 0 301 259 L367 259 L432.48 259" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M436 259 L426.43 263.79 L426.43 254.22 Z" fill="#7b8798"/>
+<path d="M220 958 L249 958 L278 958 L286 958 A8 8 0 0 1 294 966 L294 973 A10 10 0 0 0 304 983 L330 983 L375.48 983" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M379 983 L369.43 987.78 L369.43 978.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e17::P-INFOSEC-001::CAP-SEC-01">
+<g class="edge" data-id="e5::P-INFOSEC-001::CAP-SEC-01">
 <title>supports</title>
-<path d="M196 378.67 L224.94 379 A10 10 0 0 0 225.06 379 L284 379 A7 7 0 0 1 291 386 L291 386 A7 7 0 0 0 298 393 L367 393 L416 393 A10 10 0 0 1 426 403 L426 607.09 A3.24 3.24 0 0 0 429.24 610.33 L432.48 610.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M436 610.33 L426.43 615.12 L426.43 605.55 Z" fill="#7b8798"/>
+<path d="M220 1196 L249 1196 L278 1196 L286 1196 A8 8 0 0 0 294 1188 L294 1128.09 A10 10 0 0 1 304.09 1118.09 L329.95 1118.33 A10 10 0 0 0 330.05 1118.33 L375.48 1118.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M379 1118.33 L369.43 1123.12 L369.43 1113.55 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e18::P-INFOSEC-002::CAP-SEC-02">
+<g class="edge" data-id="e6::P-INFOSEC-002::CAP-SEC-02">
 <title>supports</title>
-<path d="M196 489.33 L224.94 489 A10 10 0 0 1 225.06 489 L281 489 A10 10 0 0 0 291 479 L291 413 A10 10 0 0 1 301 403 L367 403 L432.48 403" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M436 403 L426.43 407.79 L426.43 398.21 Z" fill="#7b8798"/>
+<path d="M220 430 L249 430 L278 430 L286 430 A8 8 0 0 0 294 422 L294 417 A10 10 0 0 1 304 407 L330 407 L375.48 407" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M379 407 L369.43 411.79 L369.43 402.21 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e19::P-APPDEV-009::CAP-TECH-01">
+<g class="edge" data-id="e7::P-APPDEV-009::CAP-TECH-01">
 <title>supports</title>
-<path d="M196 586.4 L224.93 586 A10 10 0 0 1 225.07 586 L311 586 A10 10 0 0 0 321 576 L321 567 A10 10 0 0 1 331 557 L367 557 L406 557 A10 10 0 0 1 416 567 L416 682.76 A8.24 8.24 0 0 0 424.24 691 L432.48 691" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M436 691 L426.43 695.78 L426.43 686.22 Z" fill="#7b8798"/>
+<path d="M220 623 L249 623 L278 623 L294 623 A10 10 0 0 1 304 633 L304 685 A10 10 0 0 0 314 695 L330 695 L375.48 695" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M379 695 L369.43 699.78 L369.43 690.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e20::P-APPDEV-009::CAP-STRAT-04">
+<g class="edge" data-id="e8::P-APPDEV-009::CAP-STRAT-04">
 <title>supports</title>
-<path d="M196 572.8 L224.97 573 A10 10 0 0 0 225.03 573 L301 573 A10 10 0 0 0 311 563 L311 557 A10 10 0 0 1 321 547 L367 547 L432.48 547" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M436 547 L426.43 551.78 L426.43 542.22 Z" fill="#7b8798"/>
+<path d="M220 606 L249 606 L278 606 L305.5 606 A8.5 8.5 0 0 1 314 614.5 L314 615 A8 8 0 0 0 322 623 L330 623 L375.48 623" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M379 623 L369.43 627.78 L369.43 618.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e21::P-APPDEV-009::CAP-DATA-07">
+<g class="edge" data-id="e9::P-APPDEV-009::CAP-DATA-07">
 <title>supports</title>
-<path d="M196 559.2 L224.97 559 A10 10 0 0 1 225.03 559 L291 559 A10 10 0 0 0 301 549 L301 485 A10 10 0 0 1 311 475 L367 475 L432.48 475" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M436 475 L426.43 479.79 L426.43 470.21 Z" fill="#7b8798"/>
+<path d="M220 589 L249 589 L278 589 L286 589 A8 8 0 0 0 294 581 L294 561 A10 10 0 0 1 304 551 L330 551 L375.48 551" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M379 551 L369.43 555.78 L369.43 546.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e22::P-INFOSEC-005::CAP-CORP-01">
+<g class="edge" data-id="e10::P-INFOSEC-005::CAP-CORP-01">
 <title>supports</title>
-<path d="M196 1082.67 L224.94 1083 A10 10 0 0 0 225.06 1083 L291 1083 A10 10 0 0 0 301 1073 L301 1061 A10 10 0 0 1 311 1051 L367 1051 L432.48 1051" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M436 1051 L426.43 1055.79 L426.43 1046.21 Z" fill="#7b8798"/>
+<path d="M220 782 L249 782 L278 782 L286 782 A8 8 0 0 1 294 790 L294 829 A10 10 0 0 0 304 839 L330 839 L375.48 839" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M379 839 L369.43 843.78 L369.43 834.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e23::P-INFOSEC-007::CAP-SEC-02-01">
+<g class="edge" data-id="e11::P-INFOSEC-007::CAP-SEC-02-01">
 <title>supports</title>
-<path d="M196 1017.33 L224.94 1017 A10 10 0 0 1 225.06 1017 L291 1017 A10 10 0 0 0 301 1007 L301 989 A10 10 0 0 1 311 979 L367 979 L432.48 979" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M436 979 L426.43 983.78 L426.43 974.22 Z" fill="#7b8798"/>
+<path d="M220 342 L249 342 L278 342 L290.5 342 A3.5 3.5 0 0 0 294 338.5 L294 338.5 A3.5 3.5 0 0 1 297.5 335 L330 335 L375.48 335" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M379 335 L369.43 339.79 L369.43 330.21 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e24::P-INFOSEC-008::CAP-SEC-02-02">
+<g class="edge" data-id="e12::P-INFOSEC-008::CAP-SEC-02-02">
 <title>supports</title>
-<path d="M196 290.67 L224.94 291 A10 10 0 0 0 225.06 291 L281 291 A10 10 0 0 1 291 301 L291 321 A10 10 0 0 0 301 331 L367 331 L432.48 331" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M436 331 L426.43 335.79 L426.43 326.21 Z" fill="#7b8798"/>
+<path d="M220 518 L249 518 L278 518 L286 518 A8 8 0 0 0 294 510 L294 489 A10 10 0 0 1 304 479 L330 479 L375.48 479" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M379 479 L369.43 483.79 L369.43 474.21 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e25::P-TECH-010::CAP-TECH-03-01">
+<g class="edge" data-id="e13::P-TECH-010::CAP-TECH-03-01">
 <title>supports</title>
-<path d="M196 1170.67 L224.94 1171 A10 10 0 0 0 225.06 1171 L291 1171 A10 10 0 0 0 301 1161 L301 1133 A10 10 0 0 1 311 1123 L367 1123 L432.48 1123" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M436 1123 L426.43 1127.79 L426.43 1118.21 Z" fill="#7b8798"/>
+<path d="M220 254 L249 254 L278 254 L289.5 254 A4.5 4.5 0 0 1 294 258.5 L294 258.5 A4.5 4.5 0 0 0 298.5 263 L330 263 L375.48 263" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M379 263 L369.43 267.79 L369.43 258.21 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e26::P-TECH-017::CAP-TECH-07-02">
+<g class="edge" data-id="e14::P-TECH-017::CAP-TECH-07-02">
 <title>supports</title>
-<path d="M196 906.67 L224.94 907 A10 10 0 0 0 225.06 907 L367 907 L432.48 907" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M436 907 L426.43 911.78 L426.43 902.22 Z" fill="#7b8798"/>
+<path d="M220 870 L249 870 L278 870 L286 870 A8 8 0 0 1 294 878 L294 901 A10 10 0 0 0 304 911 L330 911 L375.48 911" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M379 911 L369.43 915.78 L369.43 906.22 Z" fill="#7b8798"/>
 </g>
 <g class="node" data-id="CAP-CORP-01" data-type="capabilities">
 <title>Employee Lifecycle Management</title>
-<path d="M476 1025 L436 1051 L476 1077 L556 1077 L596 1051 L556 1025 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="516" y="1049.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Employee Lifecycle</text>
-<text x="516" y="1061.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
+<path d="M419 813 L379 839 L419 865 L499 865 L539 839 L499 813 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="459" y="837.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Employee Lifecycle</text>
+<text x="459" y="849.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
 </g>
 <g class="node" data-id="CAP-DATA-07" data-type="capabilities">
 <title>Records Management</title>
-<path d="M476 449 L436 475 L476 501 L556 501 L596 475 L556 449 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="516" y="479.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Records Management</text>
+<path d="M419 525 L379 551 L419 577 L499 577 L539 551 L499 525 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="459" y="555.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Records Management</text>
 </g>
 <g class="node" data-id="CAP-FRAUD-03" data-type="capabilities">
 <title>Dispute Intake</title>
-<path d="M476 233 L436 259 L476 285 L556 285 L596 259 L556 233 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="516" y="263.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Dispute Intake</text>
+<path d="M419 957 L379 983 L419 1009 L499 1009 L539 983 L499 957 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="459" y="987.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Dispute Intake</text>
 </g>
 <g class="node" data-id="CAP-FRAUD-06" data-type="capabilities">
 <title>Account Takeover Response</title>
-<path d="M476 809 L436 835 L476 861 L556 861 L596 835 L556 809 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="516" y="833.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Account Takeover</text>
-<text x="516" y="845.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Response</text>
+<path d="M419 1029 L379 1055 L419 1081 L499 1081 L539 1055 L499 1029 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="459" y="1053.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Account Takeover</text>
+<text x="459" y="1065.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Response</text>
 </g>
 <g class="node" data-id="CAP-SEC-01" data-type="capabilities">
 <title>Access Management</title>
-<path d="M476 593 L436 619 L476 645 L556 645 L596 619 L556 593 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="516" y="623.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Access Management</text>
+<path d="M419 1101 L379 1127 L419 1153 L499 1153 L539 1127 L499 1101 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="459" y="1131.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Access Management</text>
 </g>
 <g class="node" data-id="CAP-SEC-02" data-type="capabilities">
 <title>Threat Management</title>
-<path d="M476 377 L436 403 L476 429 L556 429 L596 403 L556 377 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="516" y="407.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Threat Management</text>
+<path d="M419 381 L379 407 L419 433 L499 433 L539 407 L499 381 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="459" y="411.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Threat Management</text>
 </g>
 <g class="node" data-id="CAP-SEC-02-01" data-type="capabilities">
 <title>Security Monitoring</title>
-<path d="M476 953 L436 979 L476 1005 L556 1005 L596 979 L556 953 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="516" y="983.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Security Monitoring</text>
+<path d="M419 309 L379 335 L419 361 L499 361 L539 335 L499 309 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="459" y="339.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Security Monitoring</text>
 </g>
 <g class="node" data-id="CAP-SEC-02-02" data-type="capabilities">
 <title>Security Incident Response</title>
-<path d="M476 305 L436 331 L476 357 L556 357 L596 331 L556 305 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="516" y="329.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Security Incident</text>
-<text x="516" y="341.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Response</text>
+<path d="M419 453 L379 479 L419 505 L499 505 L539 479 L499 453 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="459" y="477.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Security Incident</text>
+<text x="459" y="489.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Response</text>
 </g>
 <g class="node" data-id="CAP-SERV-03" data-type="capabilities">
 <title>Digital Self-Service</title>
-<path d="M476 737 L436 763 L476 789 L556 789 L596 763 L556 737 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="516" y="767.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Digital Self-Service</text>
+<path d="M419 741 L379 767 L419 793 L499 793 L539 767 L499 741 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="459" y="771.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Digital Self-Service</text>
 </g>
 <g class="node" data-id="CAP-STRAT-04" data-type="capabilities">
 <title>Enterprise Architecture Management</title>
-<path d="M476 521 L436 547 L476 573 L556 573 L596 547 L556 521 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="516" y="539.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Enterprise</text>
-<text x="516" y="551.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Architecture</text>
-<text x="516" y="563.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
+<path d="M419 597 L379 623 L419 649 L499 649 L539 623 L499 597 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="459" y="615.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Enterprise</text>
+<text x="459" y="627.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Architecture</text>
+<text x="459" y="639.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
 </g>
 <g class="node" data-id="CAP-TECH-01" data-type="capabilities">
 <title>Solution Delivery</title>
-<path d="M476 665 L436 691 L476 717 L556 717 L596 691 L556 665 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="516" y="695.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Solution Delivery</text>
+<path d="M419 669 L379 695 L419 721 L499 721 L539 695 L499 669 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="459" y="699.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Solution Delivery</text>
 </g>
 <g class="node" data-id="CAP-TECH-03-01" data-type="capabilities">
 <title>Service Desk</title>
-<path d="M476 1097 L436 1123 L476 1149 L556 1149 L596 1123 L556 1097 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="516" y="1127.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Service Desk</text>
+<path d="M419 237 L379 263 L419 289 L499 289 L539 263 L499 237 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="459" y="267.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Service Desk</text>
 </g>
 <g class="node" data-id="CAP-TECH-07-02" data-type="capabilities">
 <title>Service Request Management</title>
-<path d="M476 881 L436 907 L476 933 L556 933 L596 907 L556 881 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="516" y="905.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Service Request</text>
-<text x="516" y="917.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
+<path d="M419 885 L379 911 L419 937 L499 937 L539 911 L499 885 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="459" y="909.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Service Request</text>
+<text x="459" y="921.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
 </g>
 <g class="node" data-id="P-APPDEV-009" data-type="processes">
 <title>Decommission an application</title>
-<path d="M116 532 L36 557.97 L66.56 600 L165.44 600 L196 557.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="564.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Decommission an</text>
-<text x="116" y="576.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">application</text>
+<path d="M140 572 L60 597.97 L90.56 640 L189.44 640 L220 597.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="604.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Decommission an</text>
+<text x="140" y="616.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">application</text>
 </g>
 <g class="node" data-id="P-DIGITAL-001" data-type="processes">
 <title>Enroll cardholder in digital servicing</title>
-<path d="M116 620 L36 645.97 L66.56 688 L165.44 688 L196 645.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="652.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Enroll cardholder in</text>
-<text x="116" y="664.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">digital servicing</text>
+<path d="M140 660 L60 685.97 L90.56 728 L189.44 728 L220 685.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="692.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Enroll cardholder in</text>
+<text x="140" y="704.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">digital servicing</text>
 </g>
 <g class="node" data-id="P-DISPUTE-001" data-type="processes">
 <title>Process cardholder dispute claim</title>
-<path d="M116 180 L36 205.97 L66.56 248 L165.44 248 L196 205.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="212.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Process cardholder</text>
-<text x="116" y="224.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">dispute claim</text>
+<path d="M140 924 L60 949.97 L90.56 992 L189.44 992 L220 949.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="956.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Process cardholder</text>
+<text x="140" y="968.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">dispute claim</text>
 </g>
 <g class="node" data-id="P-FRAUD-003" data-type="processes">
 <title>Respond to account takeover event</title>
-<path d="M116 796 L36 821.97 L66.56 864 L165.44 864 L196 821.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="828.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Respond to account</text>
-<text x="116" y="840.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">takeover event</text>
+<path d="M140 1012 L60 1037.97 L90.56 1080 L189.44 1080 L220 1037.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="1044.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Respond to account</text>
+<text x="140" y="1056.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">takeover event</text>
 </g>
 <g class="node" data-id="P-INFOSEC-001" data-type="processes">
 <title>Provision and certify access</title>
-<path d="M116 356 L36 381.97 L66.56 424 L165.44 424 L196 381.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="388.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Provision and certify</text>
-<text x="116" y="400.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">access</text>
+<path d="M140 1162 L60 1187.97 L90.56 1230 L189.44 1230 L220 1187.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="1194.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Provision and certify</text>
+<text x="140" y="1206.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">access</text>
 </g>
 <g class="node" data-id="P-INFOSEC-002" data-type="processes">
 <title>Detect and respond to security event</title>
-<path d="M116 444 L36 469.97 L66.56 512 L165.44 512 L196 469.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="476.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Detect and respond to</text>
-<text x="116" y="488.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">security event</text>
+<path d="M140 396 L60 421.97 L90.56 464 L189.44 464 L220 421.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="428.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Detect and respond to</text>
+<text x="140" y="440.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">security event</text>
 </g>
 <g class="node" data-id="P-INFOSEC-005" data-type="processes">
 <title>Process employee hires, transfers and terminations</title>
-<path d="M116 1060 L36 1085.97 L66.56 1128 L165.44 1128 L196 1085.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="1086.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Process employee</text>
-<text x="116" y="1098.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">hires, transfers and</text>
-<text x="116" y="1110.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">terminations</text>
+<path d="M140 748 L60 773.97 L90.56 816 L189.44 816 L220 773.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="774.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Process employee</text>
+<text x="140" y="786.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">hires, transfers and</text>
+<text x="140" y="798.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">terminations</text>
 </g>
 <g class="node" data-id="P-INFOSEC-007" data-type="processes">
 <title>Triage security alerts and declare incidents</title>
-<path d="M116 972 L36 997.97 L66.56 1040 L165.44 1040 L196 997.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="1004.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Triage security alerts</text>
-<text x="116" y="1016.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">and declare incidents</text>
+<path d="M140 308 L60 333.97 L90.56 376 L189.44 376 L220 333.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="340.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Triage security alerts</text>
+<text x="140" y="352.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">and declare incidents</text>
 </g>
 <g class="node" data-id="P-INFOSEC-008" data-type="processes">
 <title>Contain and eradicate a declared security incident</title>
-<path d="M116 268 L36 293.97 L66.56 336 L165.44 336 L196 293.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="294.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Contain and eradicate</text>
-<text x="116" y="306.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">a declared security</text>
-<text x="116" y="318.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">incident</text>
+<path d="M140 484 L60 509.97 L90.56 552 L189.44 552 L220 509.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="510.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Contain and eradicate</text>
+<text x="140" y="522.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">a declared security</text>
+<text x="140" y="534.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">incident</text>
 </g>
 <g class="node" data-id="P-SERVICING-005" data-type="processes">
 <title>Authenticate cardholder</title>
-<path d="M116 708 L36 733.97 L66.56 776 L165.44 776 L196 733.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="740.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Authenticate</text>
-<text x="116" y="752.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">cardholder</text>
+<path d="M140 1250 L60 1275.97 L90.56 1318 L189.44 1318 L220 1275.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="1282.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Authenticate</text>
+<text x="140" y="1294.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">cardholder</text>
 </g>
 <g class="node" data-id="P-TECH-010" data-type="processes">
 <title>Log and route a user contact</title>
-<path d="M116 1148 L36 1173.97 L66.56 1216 L165.44 1216 L196 1173.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="1180.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Log and route a user</text>
-<text x="116" y="1192.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">contact</text>
+<path d="M140 220 L60 245.97 L90.56 288 L189.44 288 L220 245.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="252.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Log and route a user</text>
+<text x="140" y="264.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">contact</text>
 </g>
 <g class="node" data-id="P-TECH-017" data-type="processes">
 <title>Fulfill a standard technology request</title>
-<path d="M116 884 L36 909.97 L66.56 952 L165.44 952 L196 909.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="916.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Fulfill a standard</text>
-<text x="116" y="928.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">technology request</text>
+<path d="M140 836 L60 861.97 L90.56 904 L189.44 904 L220 861.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="868.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Fulfill a standard</text>
+<text x="140" y="880.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">technology request</text>
 </g>
 <g class="node" data-id="SYS-IAM" data-type="systems">
 <title>Identity and access management</title>
-<rect x="801" y="1152.23" width="170" height="84" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
-<text x="882" y="1192.49" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Identity and access</text>
-<text x="882" y="1204.49" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">management</text>
-<svg x="953" y="1157.23" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
+<rect x="60" y="50" width="170" height="52" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
+<text x="141" y="74.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Identity and access</text>
+<text x="141" y="86.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">management</text>
+<svg x="212" y="55" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
 </g>
 </g>
-<g class="foot"><line x1="28" y1="1547.5" x2="1072" y2="1547.5" stroke="#d2dae5" stroke-width="1"/>
-<text x="28" y="1571.5" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">TYPE</text>
-<g transform="translate(67.2 1560.5)" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"><path d="M5 1h10l4 6-4 6H5L1 7z"/></g>
-<text x="93.2" y="1571.5" font-size="12" font-weight="400" fill="#343d50">capability · 13</text>
-<g transform="translate(184.86 1560.5)" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"><path d="M10 1l9 5.5-3.5 6.5h-11L1 6.5z"/></g>
-<text x="210.86" y="1571.5" font-size="12" font-weight="400" fill="#343d50">process · 12</text>
-<g transform="translate(292.43 1560.5)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
-<text x="318.43" y="1571.5" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
-<text x="28" y="1593.5" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">LINES</text>
-<g transform="translate(73.5 1582.5)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
-<text x="99.5" y="1593.5" font-size="12" font-weight="400" fill="#343d50">supports</text>
-<g transform="translate(166.02 1582.5)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
-<text x="192.02" y="1593.5" font-size="12" font-weight="400" fill="#343d50">uses</text>
-<text x="28" y="1627.5" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-processes--sys-iam · edit the model, not the picture</text></g>
+<g class="foot"><line x1="28" y1="1483.9" x2="1072" y2="1483.9" stroke="#d2dae5" stroke-width="1"/>
+<text x="28" y="1507.9" font-size="11" font-weight="600" fill="#6b7489">Type</text>
+<g transform="translate(67.26 1496.9)" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"><path d="M5 1h10l4 6-4 6H5L1 7z"/></g>
+<text x="93.26" y="1507.9" font-size="12" font-weight="400" fill="#343d50">capability · 13</text>
+<g transform="translate(184.91 1496.9)" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"><path d="M10 1l9 5.5-3.5 6.5h-11L1 6.5z"/></g>
+<text x="210.91" y="1507.9" font-size="12" font-weight="400" fill="#343d50">process · 12</text>
+<g transform="translate(292.49 1496.9)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
+<text x="318.49" y="1507.9" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
+<text x="28" y="1529.9" font-size="11" font-weight="600" fill="#6b7489">Lines</text>
+<g transform="translate(70 1518.9)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="96" y="1529.9" font-size="12" font-weight="400" fill="#343d50">supports</text>
+<text x="28" y="1563.9" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-processes--sys-iam · edit the model, not the picture</text></g>
 </svg>

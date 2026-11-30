@@ -50,96 +50,58 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_TECH_07: company_domain=""
 }
 Boundary(b_Process, "Process") {
-  System(P_EA_007, "Assess change impact of a proposed system change", "Trace a proposed system or interface change to the processes, capabilities, and clients it affects, and brief the change authority.", $tags="processes")
-  ' aac P_EA_007: company_domain=""
-  System(P_INFOSEC_013, "Assess cyber risk scenarios against the board's appetite", "Rate the top cyber risk scenarios, such as ransomware, a third-party breach or card data theft, for likelihood and impact, compare residual risk with the appetite the board has set, and record a treatment decision with an owner for each one above it. The register that leaves this process feeds the quarterly risk report to the board's risk committee and sets the priorities of the security roadmap.", $tags="processes")
-  ' aac P_INFOSEC_013: company_domain=""
-  System(P_EA_005, "Assess technology lifecycle and rationalization", "Rate each application and platform for tolerate, invest, migrate, or eliminate; identify duplication and end-of-support exposure.", $tags="processes")
-  ' aac P_EA_005: company_domain=""
-  System(P_APPDEV_009, "Decommission an application", "Retire an application: migrate or archive its data to the retention schedule, remove interfaces and access, and update the inventory.", $tags="processes")
-  ' aac P_APPDEV_009: company_domain=""
-  System(P_EA_008, "Evaluate and select a technology or platform", "Run the evaluation for a new technology or vendor platform: requirements, options, proof of concept, and a recommendation into procurement.", $tags="processes")
-  ' aac P_EA_008: company_domain=""
-  System(P_DATAGOV_006, "Extend and approve logical data model changes", "Extend the conceptual and logical models when a new product, source or regulatory requirement brings in data the enterprise does not model yet, and approve the physical design that implements it. The approved model is kept in the architecture repository and its business definitions are published to the catalog, so new tables arrive with names and meanings that already agree with the rest of the estate.", $tags="processes")
-  ' aac P_DATAGOV_006: company_domain=""
-  System(P_EA_003, "Grant or decline an architecture exception", "Evaluate a request to deviate from a standard, set conditions and expiry, and track the exception to closure.", $tags="processes")
-  ' aac P_EA_003: company_domain=""
-  System(P_INFOSEC_011, "Issue and renew TLS certificates for internal and partner connections", "Issue certificates for internal services and for connections to card networks, bureaus and vendors, track their expiry, and renew or revoke them before they lapse or are compromised. An expired certificate on a network or bureau link stops traffic, and a weak protocol fails the PCI DSS scan; the certificate inventory this process keeps is the evidence for both.", $tags="processes")
-  ' aac P_INFOSEC_011: company_domain=""
-  System(P_EA_004, "Maintain architecture standards and reference models", "Author, review, version, and retire the standards and reference models that solution reviews are judged against.", $tags="processes")
-  ' aac P_EA_004: company_domain=""
-  System(P_EA_001, "Maintain target-state architecture and roadmap", "Define and refresh the target state for each domain and the sequenced roadmap to reach it, aligned to the investment plan.", $tags="processes")
-  ' aac P_EA_001: company_domain=""
-  System(P_EA_009, "Maintain the application and technology inventory", "Keep the inventory of applications, platforms, and interfaces complete and attributed, including owner, tier, hosting, and lifecycle state.", $tags="processes")
-  ' aac P_EA_009: company_domain=""
-  System(P_EA_006, "Maintain the capability map and process inventory", "Keep the business architecture model current: harvest changes, run the quality gates, and publish the refreshed model to its consumers.", $tags="processes")
-  ' aac P_EA_006: company_domain=""
-  System(P_APPDEV_006, "Manage technical debt", "Record, size, and prioritize technical debt, and reserve capacity in each increment to retire it. Debt items live in the same backlog as features so the trade-off is visible at prioritization, not discovered at incident time.", $tags="processes")
-  ' aac P_APPDEV_006: company_domain=""
-  System(P_TECH_018, "Map business services to their configuration items", "Tie each business and technology service in the configuration database to the applications, infrastructure, and interfaces it runs on, using discovery for infrastructure and the application inventory for ownership, and have service owners certify their maps. Incident impact, change risk, and recovery order all read these maps; a service with no map is one nobody can assess.", $tags="processes")
-  ' aac P_TECH_018: company_domain=""
-  System(P_INFOSEC_016, "Recertify firewall and segmentation rules", "Have each firewall and segmentation rule confirmed by its business owner, remove the ones no longer needed, and test that the cardholder data environment is still isolated from the rest of the network. PCI DSS asks for the rule review at least every six months, and segmentation that holds is what keeps the assessment's scope small.", $tags="processes")
-  ' aac P_INFOSEC_016: company_domain=""
-  System(P_TECH_020, "Review critical services against availability targets", "Measure each critical service's availability against its agreed target, review its single points of failure and failover design, and plan the redundancy work that closes the gaps. The availability report that leaves this process is the evidence business owners and examiners see, and each gap it shows becomes funded remediation with an owner.", $tags="processes")
-  ' aac P_TECH_020: company_domain=""
-  System(P_DATAGOV_005, "Review proposed data flows against domain standards and target state", "Check each proposed change that creates, moves or copies enterprise data against the data domain map, the authoritative-source rules and the target-state data architecture, and record the decision. Approved flows go into the architecture repository, so the lineage examiners ask about is drawn before the interface is built, not after.", $tags="processes")
-  ' aac P_DATAGOV_005: company_domain=""
-  System(P_EA_002, "Review solution architecture for an initiative", "Assess a proposed solution against standards, target state, and risk before funding and again before build; record the decision.", $tags="processes")
-  ' aac P_EA_002: company_domain=""
-  System(P_INFOSEC_009, "Scan the estate and risk-rate vulnerability findings", "Scan servers, endpoints, network devices, containers and internet-facing applications on a schedule, and rate each finding by severity, known exploitation and the asset's exposure. The rated findings that leave this process set each fix's due date under the patch service levels; the quarterly internal scans of the cardholder data environment, and the quarterly external scans an Approved Scanning Vendor runs, are PCI DSS evidence.", $tags="processes")
-  ' aac P_INFOSEC_009: company_domain=""
-  System(P_APPDEV_011, "Threat-model a design before build", "Walk a new or materially changed design through a threat model with application security, and record the security requirements and abuse cases the build must meet. The requirements become acceptance criteria and test cases; a design that touches cardholder data, authentication, or secrets does not enter build without a reviewed model.", $tags="processes")
-  ' aac P_APPDEV_011: company_domain=""
-  System(P_APPDEV_010, "Upgrade application runtimes and frameworks", "Plan and carry out upgrades of the language runtimes, frameworks, and libraries an application depends on before vendor support ends. An application left on an unsupported runtime stops getting security fixes; the upgrade plan that leaves this process goes into the backlog and the lifecycle view EA keeps.", $tags="processes")
-  ' aac P_APPDEV_010: company_domain=""
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_EA_007, "Assess change impact of a proposed system change", "Trace a proposed system or interface change to the processes, capabilities, and clients it affects, and brief the change authority.", $tags="processes")
+    ' aac P_EA_007: company_domain=""
+    System(P_EA_005, "Assess technology lifecycle and rationalization", "Rate each application and platform for tolerate, invest, migrate, or eliminate; identify duplication and end-of-support exposure.", $tags="processes")
+    ' aac P_EA_005: company_domain=""
+    System(P_APPDEV_009, "Decommission an application", "Retire an application: migrate or archive its data to the retention schedule, remove interfaces and access, and update the inventory.", $tags="processes")
+    ' aac P_APPDEV_009: company_domain=""
+    System(P_EA_008, "Evaluate and select a technology or platform", "Run the evaluation for a new technology or vendor platform: requirements, options, proof of concept, and a recommendation into procurement.", $tags="processes")
+    ' aac P_EA_008: company_domain=""
+    System(P_DATAGOV_006, "Extend and approve logical data model changes", "Extend the conceptual and logical models when a new product, source or regulatory requirement brings in data the enterprise does not model yet, and approve the physical design that implements it. The approved model is kept in the architecture repository and its business definitions are published to the catalog, so new tables arrive with names and meanings that already agree with the rest of the estate.", $tags="processes")
+    ' aac P_DATAGOV_006: company_domain=""
+    System(P_EA_003, "Grant or decline an architecture exception", "Evaluate a request to deviate from a standard, set conditions and expiry, and track the exception to closure.", $tags="processes")
+    ' aac P_EA_003: company_domain=""
+    System(P_EA_004, "Maintain architecture standards and reference models", "Author, review, version, and retire the standards and reference models that solution reviews are judged against.", $tags="processes")
+    ' aac P_EA_004: company_domain=""
+    System(P_EA_001, "Maintain target-state architecture and roadmap", "Define and refresh the target state for each domain and the sequenced roadmap to reach it, aligned to the investment plan.", $tags="processes")
+    ' aac P_EA_001: company_domain=""
+    System(P_EA_009, "Maintain the application and technology inventory", "Keep the inventory of applications, platforms, and interfaces complete and attributed, including owner, tier, hosting, and lifecycle state.", $tags="processes")
+    ' aac P_EA_009: company_domain=""
+    System(P_EA_006, "Maintain the capability map and process inventory", "Keep the business architecture model current: harvest changes, run the quality gates, and publish the refreshed model to its consumers.", $tags="processes")
+    ' aac P_EA_006: company_domain=""
+    System(P_DATAGOV_005, "Review proposed data flows against domain standards and target state", "Check each proposed change that creates, moves or copies enterprise data against the data domain map, the authoritative-source rules and the target-state data architecture, and record the decision. Approved flows go into the architecture repository, so the lineage examiners ask about is drawn before the interface is built, not after.", $tags="processes")
+    ' aac P_DATAGOV_005: company_domain=""
+    System(P_EA_002, "Review solution architecture for an initiative", "Assess a proposed solution against standards, target state, and risk before funding and again before build; record the decision.", $tags="processes")
+    ' aac P_EA_002: company_domain=""
+    System(P_APPDEV_011, "Threat-model a design before build", "Walk a new or materially changed design through a threat model with application security, and record the security requirements and abuse cases the build must meet. The requirements become acceptance criteria and test cases; a design that touches cardholder data, authentication, or secrets does not enter build without a reviewed model.", $tags="processes")
+    ' aac P_APPDEV_011: company_domain=""
+  }
+  Boundary(b_Process__Supporting, "Supporting") {
+    System(P_INFOSEC_013, "Assess cyber risk scenarios against the board's appetite", "Rate the top cyber risk scenarios, such as ransomware, a third-party breach or card data theft, for likelihood and impact, compare residual risk with the appetite the board has set, and record a treatment decision with an owner for each one above it. The register that leaves this process feeds the quarterly risk report to the board's risk committee and sets the priorities of the security roadmap.", $tags="processes")
+    ' aac P_INFOSEC_013: company_domain=""
+    System(P_INFOSEC_011, "Issue and renew TLS certificates for internal and partner connections", "Issue certificates for internal services and for connections to card networks, bureaus and vendors, track their expiry, and renew or revoke them before they lapse or are compromised. An expired certificate on a network or bureau link stops traffic, and a weak protocol fails the PCI DSS scan; the certificate inventory this process keeps is the evidence for both.", $tags="processes")
+    ' aac P_INFOSEC_011: company_domain=""
+    System(P_APPDEV_006, "Manage technical debt", "Record, size, and prioritize technical debt, and reserve capacity in each increment to retire it. Debt items live in the same backlog as features so the trade-off is visible at prioritization, not discovered at incident time.", $tags="processes")
+    ' aac P_APPDEV_006: company_domain=""
+    System(P_TECH_018, "Map business services to their configuration items", "Tie each business and technology service in the configuration database to the applications, infrastructure, and interfaces it runs on, using discovery for infrastructure and the application inventory for ownership, and have service owners certify their maps. Incident impact, change risk, and recovery order all read these maps; a service with no map is one nobody can assess.", $tags="processes")
+    ' aac P_TECH_018: company_domain=""
+    System(P_INFOSEC_016, "Recertify firewall and segmentation rules", "Have each firewall and segmentation rule confirmed by its business owner, remove the ones no longer needed, and test that the cardholder data environment is still isolated from the rest of the network. PCI DSS asks for the rule review at least every six months, and segmentation that holds is what keeps the assessment's scope small.", $tags="processes")
+    ' aac P_INFOSEC_016: company_domain=""
+    System(P_TECH_020, "Review critical services against availability targets", "Measure each critical service's availability against its agreed target, review its single points of failure and failover design, and plan the redundancy work that closes the gaps. The availability report that leaves this process is the evidence business owners and examiners see, and each gap it shows becomes funded remediation with an owner.", $tags="processes")
+    ' aac P_TECH_020: company_domain=""
+    System(P_INFOSEC_009, "Scan the estate and risk-rate vulnerability findings", "Scan servers, endpoints, network devices, containers and internet-facing applications on a schedule, and rate each finding by severity, known exploitation and the asset's exposure. The rated findings that leave this process set each fix's due date under the patch service levels; the quarterly internal scans of the cardholder data environment, and the quarterly external scans an Approved Scanning Vendor runs, are PCI DSS evidence.", $tags="processes")
+    ' aac P_INFOSEC_009: company_domain=""
+    System(P_APPDEV_010, "Upgrade application runtimes and frameworks", "Plan and carry out upgrades of the language runtimes, frameworks, and libraries an application depends on before vendor support ends. An application left on an unsupported runtime stops getting security fixes; the upgrade plan that leaves this process goes into the backlog and the lifecycle view EA keeps.", $tags="processes")
+    ' aac P_APPDEV_010: company_domain=""
+  }
 }
 Boundary(b_System, "System") {
   System_Ext(SYS_ARCHREPO, "Architecture repository", "Architecture models, standards, decisions, and the application inventory. Built with SaaS.", $tags="systems")
   ' aac SYS_ARCHREPO: company_domain="Enterprise Platform"; hosting="SaaS"; technology="SaaS"
 }
 
-Rel(P_EA_001, SYS_ARCHREPO, "Primary")
-' aac rel: source="P_EA_001"; target="SYS_ARCHREPO"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_EA_002, SYS_ARCHREPO, "Primary")
-' aac rel: source="P_EA_002"; target="SYS_ARCHREPO"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_EA_003, SYS_ARCHREPO, "Primary")
-' aac rel: source="P_EA_003"; target="SYS_ARCHREPO"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_EA_004, SYS_ARCHREPO, "Primary")
-' aac rel: source="P_EA_004"; target="SYS_ARCHREPO"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_EA_005, SYS_ARCHREPO, "Primary")
-' aac rel: source="P_EA_005"; target="SYS_ARCHREPO"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_EA_006, SYS_ARCHREPO, "Primary")
-' aac rel: source="P_EA_006"; target="SYS_ARCHREPO"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_EA_007, SYS_ARCHREPO, "Primary")
-' aac rel: source="P_EA_007"; target="SYS_ARCHREPO"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_EA_008, SYS_ARCHREPO, "Primary")
-' aac rel: source="P_EA_008"; target="SYS_ARCHREPO"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_EA_009, SYS_ARCHREPO, "Primary")
-' aac rel: source="P_EA_009"; target="SYS_ARCHREPO"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_APPDEV_006, SYS_ARCHREPO, "Supporting")
-' aac rel: source="P_APPDEV_006"; target="SYS_ARCHREPO"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_APPDEV_009, SYS_ARCHREPO, "Primary")
-' aac rel: source="P_APPDEV_009"; target="SYS_ARCHREPO"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_APPDEV_010, SYS_ARCHREPO, "Supporting")
-' aac rel: source="P_APPDEV_010"; target="SYS_ARCHREPO"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_APPDEV_011, SYS_ARCHREPO, "Primary")
-' aac rel: source="P_APPDEV_011"; target="SYS_ARCHREPO"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_DATAGOV_005, SYS_ARCHREPO, "Primary")
-' aac rel: source="P_DATAGOV_005"; target="SYS_ARCHREPO"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_DATAGOV_006, SYS_ARCHREPO, "Primary")
-' aac rel: source="P_DATAGOV_006"; target="SYS_ARCHREPO"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_INFOSEC_009, SYS_ARCHREPO, "Supporting")
-' aac rel: source="P_INFOSEC_009"; target="SYS_ARCHREPO"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_INFOSEC_011, SYS_ARCHREPO, "Supporting")
-' aac rel: source="P_INFOSEC_011"; target="SYS_ARCHREPO"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_INFOSEC_013, SYS_ARCHREPO, "Supporting")
-' aac rel: source="P_INFOSEC_013"; target="SYS_ARCHREPO"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_INFOSEC_016, SYS_ARCHREPO, "Supporting")
-' aac rel: source="P_INFOSEC_016"; target="SYS_ARCHREPO"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_TECH_018, SYS_ARCHREPO, "Supporting")
-' aac rel: source="P_TECH_018"; target="SYS_ARCHREPO"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_TECH_020, SYS_ARCHREPO, "Supporting")
-' aac rel: source="P_TECH_020"; target="SYS_ARCHREPO"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_EA_001, CAP_STRAT_04, "supports")
 ' aac rel: source="P_EA_001"; target="CAP_STRAT_04"; label="supports"; relation="process_supports_capability"
 Rel(P_EA_001, CAP_STRAT_02, "supports")

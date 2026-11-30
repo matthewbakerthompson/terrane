@@ -1,6 +1,6 @@
 # Model platform — Processes and Capabilities
 
-One system, every process that uses it and in what role, and the capabilities those processes support. This shows the business impact of changing the system. A long list against a low criticality rating is worth a second look.
+One system, every process that uses it grouped by its role, Primary or Supporting, and the capabilities those processes support: what changing the system would touch.
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}} }%%
@@ -24,16 +24,22 @@ flowchart LR
 
   subgraph grp_Process["Process"]
     direction LR
-    P_MARKETING_006[\"Assign each prospect the<br/>product and offer tier<br/>they qualify for"/]
-    P_LENDING_004[\"Decide indirect loan and<br/>return terms"/]
-    P_DATAENG_002[\"Deploy and monitor<br/>production model"/]
-    P_FRAUD_007[\"Detect and act on<br/>first-party fraud and<br/>bust-out"/]
-    P_CREDIT_002[\"Develop and validate<br/>credit model"/]
-    P_FRAUD_008[\"Investigate synthetic<br/>identity"/]
-    P_FRAUD_006[\"Maintain fraud detection<br/>strategy"/]
-    P_CREDIT_006[\"Produce loss forecast and<br/>allowance"/]
-    P_CREDIT_001[\"Set and deploy credit<br/>decision strategy"/]
-    P_RISK_002[\"Validate model<br/>independently"/]
+    subgraph grp_Process__Primary["Primary"]
+      direction LR
+      P_DATAENG_002[\"Deploy and monitor<br/>production model"/]
+      P_CREDIT_002[\"Develop and validate<br/>credit model"/]
+      P_CREDIT_006[\"Produce loss forecast and<br/>allowance"/]
+      P_RISK_002[\"Validate model<br/>independently"/]
+    end
+    subgraph grp_Process__Supporting["Supporting"]
+      direction LR
+      P_MARKETING_006[\"Assign each prospect the<br/>product and offer tier<br/>they qualify for"/]
+      P_LENDING_004[\"Decide indirect loan and<br/>return terms"/]
+      P_FRAUD_007[\"Detect and act on<br/>first-party fraud and<br/>bust-out"/]
+      P_FRAUD_008[\"Investigate synthetic<br/>identity"/]
+      P_FRAUD_006[\"Maintain fraud detection<br/>strategy"/]
+      P_CREDIT_001[\"Set and deploy credit<br/>decision strategy"/]
+    end
   end
 
   subgraph grp_System["System"]
@@ -41,16 +47,6 @@ flowchart LR
     SYS_MODEL["Model platform"]
   end
 
-  P_CREDIT_001 -->|"Supporting"| SYS_MODEL
-  P_CREDIT_002 -->|"Primary"| SYS_MODEL
-  P_CREDIT_006 -->|"Primary"| SYS_MODEL
-  P_FRAUD_006 -->|"Supporting"| SYS_MODEL
-  P_RISK_002 -->|"Primary"| SYS_MODEL
-  P_DATAENG_002 -->|"Primary"| SYS_MODEL
-  P_LENDING_004 -->|"Supporting"| SYS_MODEL
-  P_FRAUD_007 -->|"Supporting"| SYS_MODEL
-  P_FRAUD_008 -->|"Supporting"| SYS_MODEL
-  P_MARKETING_006 -->|"Supporting"| SYS_MODEL
   P_CREDIT_001 -->|"supports"| CAP_CRED_01
   P_CREDIT_002 -->|"supports"| CAP_CRED_02
   P_CREDIT_002 -->|"supports"| CAP_RGOV_08
@@ -70,8 +66,10 @@ flowchart LR
   class CAP_ACQ_02_02,CAP_CRED_01,CAP_CRED_02,CAP_CRED_05,CAP_DATA_06,CAP_FRAUD_01,CAP_FRAUD_08,CAP_LEND_02,CAP_LEND_02_02,CAP_RGOV_08 s_capabilities__capabilities;
   class P_CREDIT_001,P_CREDIT_002,P_CREDIT_006,P_DATAENG_002,P_FRAUD_006,P_FRAUD_007,P_FRAUD_008,P_LENDING_004,P_MARKETING_006,P_RISK_002 s_processes__processes;
   class SYS_MODEL s_systems__systems;
-  classDef boundary1 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
-  class grp_Capability,grp_Process,grp_System boundary1;
+  classDef boundary1 fill:#e7ebf6,stroke:#8f9bb5,color:#3b4a6b;
+  class grp_Process__Primary,grp_Process__Supporting boundary1;
+  classDef boundary2 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
+  class grp_Capability,grp_Process,grp_System boundary2;
 ```
 
 The same view as the app draws it, written beside the Mermaid by `terrane render`:
@@ -86,4 +84,4 @@ The same view as the app draws it, written beside the Mermaid by `terrane render
 | `#0369a1` | processes |
 | `#4338ca` | systems |
 
-21 entities, 22 relationships. Generated from the model; edit the model, not this file.
+21 entities, 12 relationships. Generated from the model; edit the model, not this file.

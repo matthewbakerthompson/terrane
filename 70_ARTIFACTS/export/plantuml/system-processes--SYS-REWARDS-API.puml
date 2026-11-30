@@ -1,0 +1,39 @@
+@startuml
+' Rewards Redemption Service — Processes and Capabilities
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Rewards Redemption Service — Processes and Capabilities
+
+AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
+AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColor="#0f172a", $legendText="process")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Capability, "Capability") {
+  System(CAP_BILL_04, "Rewards Account Management", "Operate the rewards ledger, accrual, and redemption.", $tags="capabilities")
+  ' aac CAP_BILL_04: company_domain="Servicing"
+  System(CAP_BILL_04_03, "Rewards Delivery", "Deliver redeemed value to the cardholder or partner.", $tags="capabilities")
+  ' aac CAP_BILL_04_03: company_domain=""
+  System(CAP_BILL_04_02, "Rewards Redemption", "Execute redemptions across cash, credit, and partner channels.", $tags="capabilities")
+  ' aac CAP_BILL_04_02: company_domain=""
+}
+Boundary(b_Process, "Process") {
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_REWARDS_004, "Serve redemption catalog and fulfill orders", "Serve the rewards catalog, take redemptions for statement credit, gift cards, merchandise and travel, send orders to the fulfillment partners, and reverse the points when an order fails or comes back. The rewards liability is relieved only when value is delivered, so undelivered orders are tracked until they close.", $tags="processes")
+    ' aac P_REWARDS_004: company_domain=""
+  }
+}
+Boundary(b_System, "System") {
+  System(SYS_REWARDS_API, "Rewards Redemption Service", "Domain service for Rewards Redemption, behind the Rewards Redemption API. Built with AKS · Rewards Redemption Cache.", $tags="systems")
+  ' aac SYS_REWARDS_API: company_domain="Card Issuing"; hosting="Azure"; technology="AKS · Rewards Redemption Cache"
+}
+
+Rel(P_REWARDS_004, CAP_BILL_04_02, "supports")
+' aac rel: source="P_REWARDS_004"; target="CAP_BILL_04_02"; label="supports"; relation="process_supports_capability"
+Rel(P_REWARDS_004, CAP_BILL_04_03, "supports")
+' aac rel: source="P_REWARDS_004"; target="CAP_BILL_04_03"; label="supports"; relation="process_supports_capability"
+Rel(P_REWARDS_004, CAP_BILL_04, "supports")
+' aac rel: source="P_REWARDS_004"; target="CAP_BILL_04"; label="supports"; relation="process_supports_capability"
+
+SHOW_LEGEND()
+@enduml

@@ -11,7 +11,7 @@ Written by `terrane export csdm` from `60_SOURCES/servicenow/csdm.yaml`. Files o
 | `cmdb_ci_information_object.csv` | Information Object, `cmdb_ci_information_object` | 51 | `correlation_id` |
 | `technology_management_services.csv` | Technology Management Service, `cmdb_ci_service_technical` | 9 | `correlation_id` |
 | `technology_service_offerings.csv` | Technology Management Service Offering, `service_offering` | 85 | `correlation_id` |
-| `cmdb_rel_ci.csv` | CI relationships, `cmdb_rel_ci` | 771 | `parent`, `type` and `child` |
+| `cmdb_rel_ci.csv` | CI relationships, `cmdb_rel_ci` | 769 | `parent`, `type` and `child` |
 
 Load them in this order, each after the files its references name: `sys_user_group.csv`, `cmdb_ci_business_capability.csv`, `cmdb_ci_business_app.csv`, `application_services.csv`, `cmdb_ci_information_object.csv`, `technology_management_services.csv`, `technology_service_offerings.csv`, and `cmdb_rel_ci.csv` last. In `cmdb_rel_ci.csv`, `parent` and `child` are correlation ids: map them with `correlation_id` as the referenced value field, each scoped by its `_class` column.
 

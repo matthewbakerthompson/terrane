@@ -14,16 +14,16 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_DATA_10: company_domain=""
 }
 Boundary(b_Process, "Process") {
-  System(P_DATAGOV_007, "Match and steward party master records", "Match incoming customer, merchant and dealer records from the card, deposit, merchant acquiring and dealer lending systems to a single golden party record, and send suspected duplicates and conflicting attributes to data stewards to resolve. The golden record and its cross-reference are what downstream systems, reports and regulatory filings use to count one customer once.", $tags="processes")
-  ' aac P_DATAGOV_007: company_domain=""
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_DATAGOV_007, "Match and steward party master records", "Match incoming customer, merchant and dealer records from the card, deposit, merchant acquiring and dealer lending systems to a single golden party record, and send suspected duplicates and conflicting attributes to data stewards to resolve. The golden record and its cross-reference are what downstream systems, reports and regulatory filings use to count one customer once.", $tags="processes")
+    ' aac P_DATAGOV_007: company_domain=""
+  }
 }
 Boundary(b_System, "System") {
   System(SYS_MDM, "Master data management hub", "Master data management: matches and merges party, product and reference code records from the source systems into golden records, queues conflicts for data stewards, and publishes the result to subscribing systems.", $tags="systems")
   ' aac SYS_MDM: company_domain="Data and Analytics"
 }
 
-Rel(P_DATAGOV_007, SYS_MDM, "Primary")
-' aac rel: source="P_DATAGOV_007"; target="SYS_MDM"; label="Primary"; relation="process_uses_system"; role="Primary"
 Rel(P_DATAGOV_007, CAP_DATA_10, "supports")
 ' aac rel: source="P_DATAGOV_007"; target="CAP_DATA_10"; label="supports"; relation="process_supports_capability"
 

@@ -17,9 +17,10 @@ from typing import Dict, List, Optional
 
 from . import regroup
 from .lifecycle import placed
+from .outlines import place_namer
 from .matrix import matrix_of
 from . import assessment
-from .palette import HEAT, Palette, boundary_label, boundary_style, legend_order, role_of, value_label
+from .palette import HEAT, ORDINAL, Palette, boundary_label, boundary_style, legend_order, role_of, value_label
 from .query import View, ViewGraph, group_kinds, resolve
 from .render_mermaid import boundary_legend, flows_across
 from .schema import ENTITY_TYPES, RELATION_TYPES
@@ -59,13 +60,16 @@ def _marks(model, view: View, graph) -> tuple:
     if spec is None:
         return {}, [], {}
     keys = {node.key for node in graph.nodes}
+    # The box a tile sits in: a place that only names it again is no line,
+    # as on APQC's landscape, where every tile's place was its own box.
+    inner = {node.key: node.groups[-1] for node in graph.nodes if node.groups}
     out: Dict[str, set] = {}
     places: Dict[str, Dict[str, List[str]]] = {}
     # Only a placement in a framework says where: another relation's free
     # qualifier (a control's basis, a process's role) is not a place, and
     # under each tile name it would read as one.
     placing = spec.qualifier is not None and "frameworks" in (spec.left, spec.right)
-    namer = _place_namer(model, spec) if placing else None
+    namer = place_namer(model, spec) if placing else None
     for row in model.relation_rows(name):
         left, right = str(row.get(spec.left_column) or ""), str(row.get(spec.right_column) or "")
         if left in keys and right:
@@ -83,6 +87,18 @@ def _marks(model, view: View, graph) -> tuple:
             listed = places.setdefault(node, {}).setdefault(other, [])
             if said and said not in listed:
                 listed.append(said)
+    # A tile's only place in a framework that is the box it sits in says
+    # nothing the box does not. With another place beside it, it stays: the
+    # line read "Incident Management (RS.MA)" alone inside the DE.CM box (the
+    # second review, 2026-11-30). Only on that framework's own landscape,
+    # where the boxes are its parts: on the capability map, Cyber Risk
+    # Management's ITIL place, Information Security Management, shares its
+    # name with the domain box it sits in and lost its line.
+    drawn_in = str((view.style or {}).get("outline") or "")
+    for node, by_framework in places.items():
+        for other, listed in list(by_framework.items()):
+            if other == drawn_in and listed == [inner.get(node)]:
+                del by_framework[other]
     counts: Dict[str, int] = {}
     for linked in out.values():
         for other in linked:
@@ -96,29 +112,12 @@ def _marks(model, view: View, graph) -> tuple:
     return {key: sorted(linked) for key, linked in out.items()}, legend, places
 
 
-def _place_namer(model, spec):
-    """How a placement at the other end is said: by the framework's
-    outline where it has one, else by its path's last step."""
-    from .outlines import OutlineError, load_outlines, outline_of, place_name
-
-    outlines: Dict[str, object] = {}
-    if "frameworks" in (spec.left, spec.right):
-        try:
-            found = load_outlines(model.root)
-        except OutlineError:
-            found = {}
-        for record in model.all_of("frameworks"):
-            outlines[str(record.get("framework_id") or "")] = outline_of(record, found)
-    return lambda framework, where: place_name(outlines.get(framework), where)
-
-
 def _lens(view: View, legend: List[dict]) -> Optional[str]:
     """The mark a map opens on, `style.lens`, when something on the map
     carries it; otherwise the map opens on all of them, as it always did.
-    A map drawn for a subject has its picker where the pills would be, and
-    the app shows it through no lens, so neither does its payload."""
-    if view.parameters:
-        return None
+    A map drawn for a subject keeps its lens too: the framework landscape's
+    `lens: "{framework}"` is filled by the subject, and dropped here it drew
+    on the sheet and nowhere in the app (the review, 2026-11-30)."""
     lens = str((view.style or {}).get("lens") or "").strip()
     return lens if any(k["key"] == lens for k in legend) else None
 
@@ -134,6 +133,36 @@ def _mark(icons, technology: TechnologyLines, node) -> str:
         return own
     lead = technology.lead(node.record)
     return icons.for_node("tech_services", lead) if lead else ""
+
+
+
+#: Why a heat map reads one value everywhere, said on the picture rather than
+#: left as a gray copy of the capability map.
+UNIFORM_WHY = {
+    ("maturity_level", "default"): "no capability's maturity has been rated yet. Its owner rates it, on "
+                                   "evidence, in the record editor or the review workbook.",
+    ("system_coverage", "Full"): "every process that supports a capability names a system it uses. Partial, "
+                                 "Manual and None appear where a process is done by hand or names no system.",
+    ("assessment", "Not rated"): "no capability's maturity has been rated yet, so none can be placed against "
+                                 "its importance.",
+    ("investment", "None"): "no open work package touches a system that realizes one.",
+    ("system_coverage", "Unmodeled"): "no process supports a capability drawn, so there is no coverage to read.",
+    ("process_risk", "Unmodeled"): "no process supports a capability drawn, so there is no risk to read.",
+    ("process_risk", "Not rated"): "no process that supports one has a risk level.",
+    ("duplication", "None"): "no system realizes a capability drawn.",
+}
+
+
+def _uniform_note(dimension: str, counts: Dict[str, int], nodes: int) -> Optional[str]:
+    """A note for a heat map whose every tile reads one value, and why."""
+    if dimension not in HEAT and dimension != "assessment":
+        return None
+    if len(counts) != 1 or nodes < 2:
+        return None
+    value = next(iter(counts))
+    why = UNIFORM_WHY.get((dimension, value))
+    said = value_label(dimension, value)
+    return "Every one of the %d reads %s%s" % (nodes, said, ": " + why if why else ".")
 
 
 def graph_payload(model, view: View, palette: Palette, icons, components: Dict[str, object],
@@ -200,6 +229,15 @@ def graph_payload(model, view: View, palette: Palette, icons, components: Dict[s
             }
         )
     marks, marks_legend, places = _marks(model, view, graph)
+    # On the investment map, the packages a tile counts, by name, for its
+    # hover: the count alone sent a reader to each realizing system (the
+    # audit of 2026-11-30). Only there, so no other payload changes.
+    named_packages: Optional[Dict[str, List[str]]] = None
+    if dimension == "investment":
+        names = {str(w["work_package_id"]): str(w.get("name") or w["work_package_id"])
+                 for w in model.all_of("work_packages")}
+        named_packages = {capability: sorted(names.get(p, p) for p in packages)
+                          for capability, packages in assessment.investment_packages(model).items()}
     type_counts: Dict[str, int] = {}
     value_counts: Dict[str, int] = {}
     for node in graph.nodes:
@@ -223,6 +261,9 @@ def graph_payload(model, view: View, palette: Palette, icons, components: Dict[s
                     "start": placed(view, node.entity_type, node.record)[0],
                     "end": placed(view, node.entity_type, node.record)[1],
                     "status": str(node.record.get("status") or ""),
+                    # A capability's level, for a report's Level column.
+                    "capabilityLevel": str(node.record.get("capability_level") or "")
+                    if node.entity_type == "capabilities" else "",
                     "styleKey": node.style_key,
                     "fill": style.fill,
                     "stroke": style.stroke,
@@ -236,6 +277,8 @@ def graph_payload(model, view: View, palette: Palette, icons, components: Dict[s
                 }
             }
         )
+        if named_packages is not None:
+            elements[-1]["data"]["packages"] = named_packages.get(node.key, [])
     edge_kinds: Dict[str, str] = {}
     for i, edge in enumerate(graph.edges):
         edge_kinds.setdefault(edge.kind, edge_style(edge.kind))
@@ -260,19 +303,27 @@ def graph_payload(model, view: View, palette: Palette, icons, components: Dict[s
     # the line style is the kind of relationship.
     sample_type = sorted(type_counts)[0] if type_counts else "systems"
     dimension_keys = []
-    for value in legend_order(dimension, value_counts):
+    # A heat map's legend shows the whole scale, a step nothing reads at 0:
+    # listing only the values present, an unrated map's legend was one row
+    # and the scale was never shown (the diagram audit of 2026-11-30).
+    legend_counts = dict(value_counts)
+    if dimension in HEAT:
+        for value in ORDINAL.get(dimension, ()):
+            legend_counts.setdefault(value, 0)
+    for value in legend_order(dimension, legend_counts):
         style = palette.node_style(sample_type, dimension, value)
         dimension_keys.append({
             "value": value,
             # How the legend says it: "3 Defined", "not rated".
             "label": value_label(dimension, value),
-            "count": value_counts[value],
+            "count": legend_counts[value],
             "fill": style.fill,
             "stroke": style.stroke,
             "width": style.width,
             "dash": style.dash,
             "faded": style.faded,
         })
+    uniform = _uniform_note(dimension, value_counts, len(graph.nodes))
     grid = matrix_of(graph)
     out = {
         "viewId": view.view_id,
@@ -291,7 +342,7 @@ def graph_payload(model, view: View, palette: Palette, icons, components: Dict[s
         "lanes": {field: list(values) for field, values in (graph.view.lanes or {}).items()},
         "colorBy": dimension,
         "elements": elements,
-        "notes": list(graph.notes),
+        "notes": list(graph.notes) + ([uniform] if uniform else []),
         "counts": {"nodes": len(graph.nodes), "edges": len(graph.edges)},
         # How much of the framework a landscape drawn from its outline
         # reaches, said in the head in place of a count of its boxes.

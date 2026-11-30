@@ -1,142 +1,87 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="539.4" viewBox="0 0 1100 539.4" font-family="Geist, system-ui, sans-serif" data-layout="elk">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="360.4" viewBox="0 0 1100 360.4" font-family="Geist, system-ui, sans-serif" data-layout="elk">
 <title>Card Servicing Service — Governance</title>
 <rect width="100%" height="100%" fill="#ffffff"/>
 <g class="head"><text x="28" y="52" font-size="24" font-weight="600" fill="#101828">Card Servicing Service — Governance</text>
-<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   8 nodes · 9 edges</text>
+<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   4 nodes · 3 edges</text>
 <text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One system and everything that governs it: the controls it enforces, the policies it is subject to, and the controls that apply through the capabilities it realizes. A</text>
 <text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">control reached only through a capability means either the system enforces it and nobody recorded that, or it is enforced somewhere else.</text>
 <line x1="28" y1="112" x2="1072" y2="112" stroke="#d2dae5" stroke-width="1"/></g>
 <g class="drawing" transform="translate(25 99.2)">
 <g class="boundary" data-id="grp::Capability">
-<rect x="293.72" y="147.3" width="212.57" height="175.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="335.72" y="164.71" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Capability</text>
+<rect x="293.72" y="32.3" width="212.57" height="103.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="335.72" y="49.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Capability</text>
 </g>
 <g class="boundary" data-id="grp::Control">
-<rect x="556.3" y="24.3" width="211.4" height="295.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="589.15" y="41.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Control</text>
+<rect x="556.3" y="32.3" width="211.4" height="103.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="589.15" y="49.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Control</text>
 </g>
 <g class="boundary" data-id="grp::Policy">
-<rect x="818.3" y="35.3" width="221.4" height="207.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="848.1" y="52.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Policy</text>
+<rect x="818.3" y="24.3" width="221.4" height="119.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="848.1" y="41.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Policy</text>
 </g>
 <g class="boundary" data-id="grp::System">
-<rect x="10.3" y="152.3" width="233.4" height="114.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="40.1" y="169.71" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
+<rect x="10.3" y="26.3" width="233.4" height="114.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="40.1" y="43.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
 </g>
-<g class="edge" data-id="e0::SYS-CARDSVC-API::CAP-SERV">
+<g class="edge" data-id="e0::SYS-CARDSVC-API::CAP-SERV-10">
 <title>realizes</title>
-<path d="M218 199 L247 199 L291 199 L316.48 199" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M320 199 L310.43 203.78 L310.43 194.22 Z" fill="#7b8798"/>
+<path d="M218 83.5 L246.91 84 A10 10 0 0 0 247.09 84 L291 84 L316.48 84" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M320 84 L310.43 88.78 L310.43 79.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e1::SYS-CARDSVC-API::CAP-SERV-10">
-<title>realizes</title>
-<path d="M218 220 L247 220 L255 220 A8 8 0 0 1 263 228 L263 261 A10 10 0 0 0 273 271 L291 271 L316.48 271" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M320 271 L310.43 275.79 L310.43 266.21 Z" fill="#7b8798"/>
-</g>
-<g class="edge" data-id="e2::CAP-SERV::CTL-COMPLAINT-REG">
+<g class="edge" data-id="e1::CAP-SERV-10::CTL-NOTICE-CONTENT">
 <title>governed by</title>
-<path d="M480 186 L509 186 L517 186 A8 8 0 0 0 525 178 L525 94 A10 10 0 0 1 535 84 L553 84 L578.48 84" fill="none" stroke="#7b8798" stroke-width="1.6" stroke-dasharray="1 1"/>
+<path d="M480 84 L509 84 L553 84 L578.48 84" fill="none" stroke="#7b8798" stroke-width="1.6" stroke-dasharray="1 1"/>
 <path d="M582 84 L572.43 88.78 L572.43 79.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e3::CAP-SERV::CTL-NOTICE-CONTENT">
-<title>governed by</title>
-<path d="M480 212 L509 212 L517 212 A8 8 0 0 1 525 220 L525 238.88 A10 10 0 0 0 535.12 248.88 L552.94 248.67 A10 10 0 0 1 553.06 248.67 L578.48 248.67" fill="none" stroke="#7b8798" stroke-width="1.6" stroke-dasharray="1 1"/>
-<path d="M582 248.67 L572.43 253.45 L572.43 243.88 Z" fill="#7b8798"/>
-</g>
-<g class="edge" data-id="e4::CAP-SERV::CTL-REGE-DETERM">
-<title>governed by</title>
-<path d="M480 199 L509 199 L525 199 A10 10 0 0 0 535 189 L535 181 A9 9 0 0 1 544 172 L553 172 L578.48 172" fill="none" stroke="#7b8798" stroke-width="1.6" stroke-dasharray="1 1"/>
-<path d="M582 172 L572.43 176.78 L572.43 167.22 Z" fill="#7b8798"/>
-</g>
-<g class="edge" data-id="e5::CAP-SERV-10::CTL-NOTICE-CONTENT">
-<title>governed by</title>
-<path d="M480 271 L508.96 271 A10 10 0 0 1 509.04 271 L552.96 271.33 A10 10 0 0 0 553.04 271.33 L578.48 271.33" fill="none" stroke="#7b8798" stroke-width="1.6" stroke-dasharray="1 1"/>
-<path d="M582 271.33 L572.43 276.12 L572.43 266.55 Z" fill="#7b8798"/>
-</g>
-<g class="edge" data-id="e6::CTL-COMPLAINT-REG::POL-MKT-UDAAP">
+<g class="edge" data-id="e2::CTL-NOTICE-CONTENT::POL-ERROR-RES">
 <title>gives effect to</title>
-<path d="M742 84 L771 84 L781.5 84 A5.5 5.5 0 0 1 787 89.5 L787 89.5 A5.5 5.5 0 0 0 792.5 95 L815 95 L840.48 95" fill="none" stroke="#7b8798" stroke-width="1.6" stroke-dasharray="1 1"/>
-<path d="M844 95 L834.43 99.78 L834.43 90.22 Z" fill="#7b8798"/>
-</g>
-<g class="edge" data-id="e7::CTL-NOTICE-CONTENT::POL-ERROR-RES">
-<title>gives effect to</title>
-<path d="M742 260 L771 260 L779 260 A8 8 0 0 0 787 252 L787 204.12 A10 10 0 0 1 797.12 194.12 L814.94 194.33 A10 10 0 0 0 815.06 194.33 L840.48 194.33" fill="none" stroke="#7b8798" stroke-width="1.6" stroke-dasharray="1 1"/>
-<path d="M844 194.33 L834.43 199.12 L834.43 189.55 Z" fill="#7b8798"/>
-</g>
-<g class="edge" data-id="e8::CTL-REGE-DETERM::POL-ERROR-RES">
-<title>gives effect to</title>
-<path d="M742 172 L770.96 172 A10 10 0 0 0 771.04 172 L814.96 171.67 A10 10 0 0 1 815.04 171.67 L840.48 171.67" fill="none" stroke="#7b8798" stroke-width="1.6" stroke-dasharray="1 1"/>
-<path d="M844 171.67 L834.43 176.45 L834.43 166.88 Z" fill="#7b8798"/>
-</g>
-<g class="node" data-id="CAP-SERV" data-type="capabilities">
-<title>Customer Management</title>
-<path d="M360 173 L320 199 L360 225 L440 225 L480 199 L440 173 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="400" y="197.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Customer</text>
-<text x="400" y="209.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
+<path d="M742 84 L771 84 L815 84 L840.48 84" fill="none" stroke="#7b8798" stroke-width="1.6" stroke-dasharray="1 1"/>
+<path d="M844 84 L834.43 88.78 L834.43 79.22 Z" fill="#7b8798"/>
 </g>
 <g class="node" data-id="CAP-SERV-10" data-type="capabilities">
 <title>Account Product Change</title>
-<path d="M360 245 L320 271 L360 297 L440 297 L480 271 L440 245 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="400" y="269.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Account Product</text>
-<text x="400" y="281.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Change</text>
-</g>
-<g class="node" data-id="CTL-COMPLAINT-REG" data-type="controls">
-<title>Complaint regulatory routing</title>
-<path d="M628.86 50 L582 69.92 L582 98.08 L628.86 118 L695.14 118 L742 98.08 L742 69.92 L695.14 50 Z" fill="#fca5a5" stroke="#b91c1c" stroke-width="1.4"/>
-<text x="662" y="82.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Complaint regulatory</text>
-<text x="662" y="94.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">routing</text>
+<path d="M360 58 L320 84 L360 110 L440 110 L480 84 L440 58 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="400" y="82.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Account Product</text>
+<text x="400" y="94.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Change</text>
 </g>
 <g class="node" data-id="CTL-NOTICE-CONTENT" data-type="controls">
 <title>Notice content and delivery evidence</title>
-<path d="M628.86 226 L582 245.92 L582 274.08 L628.86 294 L695.14 294 L742 274.08 L742 245.92 L695.14 226 Z" fill="#fca5a5" stroke="#b91c1c" stroke-width="1.4"/>
-<text x="662" y="258.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Notice content and</text>
-<text x="662" y="270.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">delivery evidence</text>
-</g>
-<g class="node" data-id="CTL-REGE-DETERM" data-type="controls">
-<title>Dispute determination timeliness and notice</title>
-<path d="M628.86 138 L582 157.92 L582 186.08 L628.86 206 L695.14 206 L742 186.08 L742 157.92 L695.14 138 Z" fill="#fca5a5" stroke="#b91c1c" stroke-width="1.4"/>
-<text x="662" y="170.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Dispute determination</text>
-<text x="662" y="182.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">timeliness and notice</text>
+<path d="M628.86 58 L582 73.23 L582 94.77 L628.86 110 L695.14 110 L742 94.77 L742 73.23 L695.14 58 Z" fill="#fca5a5" stroke="#b91c1c" stroke-width="1.4"/>
+<text x="662" y="82.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Notice content and</text>
+<text x="662" y="94.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">delivery evidence</text>
 </g>
 <g class="node" data-id="POL-ERROR-RES" data-type="policies">
 <title>Error Resolution &amp; Billing Dispute Policy</title>
-<path d="M852 149 L1006 149 L1014 157 L1014 209 L1006 217 L852 217 L844 209 L844 157 Z" fill="#fecaca" stroke="#dc2626" stroke-width="1.4"/>
-<text x="925" y="181.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Error Resolution &amp;</text>
-<text x="925" y="193.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Billing Dispute Policy</text>
-<svg x="996" y="154" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></svg>
-</g>
-<g class="node" data-id="POL-MKT-UDAAP" data-type="policies">
-<title>Marketing Review &amp; UDAAP Policy</title>
-<path d="M852 61 L1006 61 L1014 69 L1014 121 L1006 129 L852 129 L844 121 L844 69 Z" fill="#fecaca" stroke="#dc2626" stroke-width="1.4"/>
-<text x="925" y="93.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Marketing Review &amp;</text>
-<text x="925" y="105.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">UDAAP Policy</text>
-<svg x="996" y="66" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></svg>
+<path d="M852 50 L1006 50 L1014 58 L1014 110 L1006 118 L852 118 L844 110 L844 58 Z" fill="#fecaca" stroke="#dc2626" stroke-width="1.4"/>
+<text x="925" y="82.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Error Resolution &amp;</text>
+<text x="925" y="94.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Billing Dispute Policy</text>
+<svg x="996" y="55" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></svg>
 </g>
 <g class="node" data-id="SYS-CARDSVC-API" data-type="systems">
 <title>Card Servicing Service</title>
-<rect x="36" y="178" width="182" height="63" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
-<text x="117" y="202.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Card Servicing</text>
-<text x="117" y="214.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Service</text>
-<text x="127" y="235.5" font-size="8" font-weight="500" fill="#5b6577" text-anchor="middle">AKS · Card Servicing Cache</text>
-<image x="196" y="182" width="18" height="18" href="data:image/svg+xml;base64,PHN2ZyBpZD0iYWY2YTJjNDItYmQ0OC00ODU3LWE0NzktYWVjZjhiM2RlNGY2IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImI3MGM5Y2YxLWJhYjgtNDdlMC1iYmRiLWNlMWNkNjY0ZDI2OCIgeDE9IjIuOTQiIHkxPSIzLjc0IiB4Mj0iOC42NyIgeTI9IjMuNzQiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNiNzdhZjQiIC8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNzczYWRjIiAvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJiZWI2OTk1My1iZDk2LTQ1MTUtODg0My1hYzEyNTQ2YWY5MzYiIHgxPSI5LjEzIiB5MT0iMy43OSIgeDI9IjE0Ljg1IiB5Mj0iMy43OSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2I3N2FmNCIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM3NzNhZGMiIC8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImEzOWM3NmU4LTU0N2UtNGViNC1iYzI1LWQ4MWMwZjhjZGE2MiIgeDE9IjAuMDEiIHkxPSI5LjEyIiB4Mj0iNS43MyIgeTI9IjkuMTIiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNiNzdhZjQiIC8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNzczYWRjIiAvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJmMGEyYTQ5MS0xN2RjLTRiYjgtYmJmYy1lZTU4YTVjZjQ3ZGEiIHgxPSI2LjE4IiB5MT0iOS4wOCIgeDI9IjExLjkiIHkyPSI5LjA4IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYjc3YWY0IiAvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzc3M2FkYyIgLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iZWZjNmE1NmQtODU4NS00MTdkLTkzMWEtMWRhYzIxMTRjY2QwIiB4MT0iMTIuMzUiIHkxPSI5LjEzIiB4Mj0iMTguMDgiIHkyPSI5LjEzIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYjc3YWY0IiAvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzc3M2FkYyIgLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iZTM5OWFhOTMtMzQxZi00ZGYyLTljMDItNjAzYjgyYjQ4NGMyIiB4MT0iMi44NyIgeTE9IjE0LjU2IiB4Mj0iOC42IiB5Mj0iMTQuNTYiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNiNzdhZjQiIC8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNzczYWRjIiAvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJhMTUyYmJhMC1iYTJiLTQ4M2EtYjhjMS0wYWU3ZGUzNTU5OTAiIHgxPSI5LjA1IiB5MT0iMTQuNiIgeDI9IjE0Ljc4IiB5Mj0iMTQuNiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2I3N2FmNCIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM3NzNhZGMiIC8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHRpdGxlPkljb24tY29tcHV0ZS0yMzwvdGl0bGU+PHBvbHlnb24gcG9pbnRzPSI1LjggMS4yMiAyLjk0IDEuNzUgMi45NCA1LjY1IDUuOCA2LjI2IDguNjcgNS4xMSA4LjY3IDIuMiA1LjggMS4yMiIgZmlsbD0idXJsKCNiNzBjOWNmMS1iYWI4LTQ3ZTAtYmJkYi1jZTFjZDY2NGQyNjgpIiAvPjxwYXRoIGQ9Ik01LjkxLDYuMiw4LjUzLDUuMTRBLjIuMiwwLDAsMCw4LjY1LDVWMi4zNmEuMjEuMjEsMCwwLDAtLjEzLS4xOGwtMi42NS0uOUg1Ljc1bC0yLjYuNDhBLjIuMiwwLDAsMCwzLDEuOTRWNS40N2EuMTkuMTksMCwwLDAsLjE1LjE5bDIuNjMuNTVBLjMyLjMyLDAsMCwwLDUuOTEsNi4yWiIgZmlsbD0ibm9uZSIgLz48cGF0aCBkPSJNMi45NCwxLjc1djMuOWwyLjg5LjYxdi01Wm0xLjIyLDMuNi0uODEtLjE2di0zbC44MS0uMTNabTEuMjYuMjMtLjkzLS4xNVYybC45My0uMTZaIiBmaWxsPSIjMzQxYTZlIiAvPjxwb2x5Z29uIHBvaW50cz0iMTEuOTkgMS4yNyA5LjEzIDEuOCA5LjEzIDUuNyAxMS45OSA2LjMxIDE0Ljg1IDUuMTUgMTQuODUgMi4yNSAxMS45OSAxLjI3IiBmaWxsPSJ1cmwoI2JlYjY5OTUzLWJkOTYtNDUxNS04ODQzLWFjMTI1NDZhZjkzNikiIC8+PHBhdGggZD0iTTkuMTMsMS44VjUuN0wxMiw2LjMxdi01Wm0xLjIxLDMuNi0uODEtLjE2di0zbC44MS0uMTNabTEuMjYuMjMtLjkzLS4xNVYyLjA1bC45My0uMTdaIiBmaWxsPSIjMzQxYTZlIiAvPjxwb2x5Z29uIHBvaW50cz0iMi44NyA2LjYgMC4wMSA3LjEzIDAuMDEgMTEuMDMgMi44NyAxMS42NCA1Ljc0IDEwLjQ5IDUuNzQgNy41OCAyLjg3IDYuNiIgZmlsbD0idXJsKCNhMzljNzZlOC01NDdlLTRlYjQtYmMyNS1kODFjMGY4Y2RhNjIpIiAvPjxwYXRoIGQ9Ik0wLDcuMTNWMTFsMi44OS42MXYtNVptMS4yMSwzLjYxLS44MS0uMTd2LTNsLjgxLS4xNFpNMi40OCwxMWwtLjkzLS4xNVY3LjM4bC45My0uMTZaIiBmaWxsPSIjMzQxYTZlIiAvPjxwb2x5Z29uIHBvaW50cz0iOS4wNCA2LjU2IDYuMTggNy4wOSA2LjE4IDEwLjk5IDkuMDQgMTEuNjEgMTEuOSAxMC40NSAxMS45IDcuNTQgOS4wNCA2LjU2IiBmaWxsPSJ1cmwoI2YwYTJhNDkxLTE3ZGMtNGJiOC1iYmZjLWVlNThhNWNmNDdkYSkiIC8+PHBhdGggZD0iTTYuMTgsNy4wOVYxMWwyLjg4LjYxdi01Wk03LjM5LDEwLjdsLS44MS0uMTd2LTNsLjgxLS4xNFptMS4yNi4yMi0uOTMtLjE1VjcuMzRsLjkzLS4xNloiIGZpbGw9IiMzNDFhNmUiIC8+PHBvbHlnb24gcG9pbnRzPSIxNS4yMSA2LjYxIDEyLjM1IDcuMTQgMTIuMzUgMTEuMDQgMTUuMjEgMTEuNjUgMTguMDggMTAuNSAxOC4wOCA3LjU5IDE1LjIxIDYuNjEiIGZpbGw9InVybCgjZWZjNmE1NmQtODU4NS00MTdkLTkzMWEtMWRhYzIxMTRjY2QwKSIgLz48cGF0aCBkPSJNMTIuMzUsNy4xNFYxMWwyLjg5LjYxdi01Wm0xLjIyLDMuNjEtLjgxLS4xN3YtM2wuODEtLjE0Wm0xLjI2LjIyLS45My0uMTVWNy4zOWwuOTMtLjE2WiIgZmlsbD0iIzM0MWE2ZSIgLz48cG9seWdvbiBwb2ludHM9IjUuNzMgMTIuMDQgMi44NyAxMi41NiAyLjg3IDE2LjQ2IDUuNzMgMTcuMDggOC42IDE1LjkyIDguNiAxMy4wMiA1LjczIDEyLjA0IiBmaWxsPSJ1cmwoI2UzOTlhYTkzLTM0MWYtNGRmMi05YzAyLTYwM2I4MmI0ODRjMikiIC8+PHBhdGggZD0iTTUuODQsMTcsOC40NSwxNmEuMTguMTgsMCwwLDAsLjEyLS4xOHYtMi42QS4yLjIsMCwwLDAsOC40NCwxM0w1LjgsMTIuMWEuMTcuMTcsMCwwLDAtLjEyLDBsLTIuNi40N2EuMTkuMTksMCwwLDAtLjE2LjE5djMuNTRhLjE5LjE5LDAsMCwwLC4xNS4xOUw1LjcsMTdBLjIzLjIzLDAsMCwwLDUuODQsMTdaIiBmaWxsPSJub25lIiAvPjxwYXRoIGQ9Ik0yLjg3LDEyLjU2djMuOWwyLjg5LjYyVjEyWm0xLjIyLDMuNjFMMy4yOCwxNlYxM2wuODEtLjE0Wm0xLjI2LjIzLS45My0uMTVWMTIuODFsLjkzLS4xNloiIGZpbGw9IiMzNDFhNmUiIC8+PHBvbHlnb24gcG9pbnRzPSIxMS45MSAxMi4wOCA5LjA1IDEyLjYxIDkuMDUgMTYuNTEgMTEuOTEgMTcuMTIgMTQuNzggMTUuOTcgMTQuNzggMTMuMDYgMTEuOTEgMTIuMDgiIGZpbGw9InVybCgjYTE1MmJiYTAtYmEyYi00ODNhLWI4YzEtMGFlN2RlMzU1OTkwKSIgLz48cGF0aCBkPSJNOS4wNSwxMi42MXYzLjlsMi44OS42MXYtNVptMS4yMiwzLjYxLS44MS0uMTd2LTNsLjgxLS4xNFptMS4yNi4yMi0uOTMtLjE1VjEyLjg2bC45My0uMTZaIiBmaWxsPSIjMzQxYTZlIiAvPjwvc3ZnPg=="/>
+<rect x="36" y="52" width="182" height="63" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
+<text x="117" y="76.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Card Servicing</text>
+<text x="117" y="88.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Service</text>
+<text x="127" y="109.5" font-size="8" font-weight="500" fill="#5b6577" text-anchor="middle">AKS · Card Servicing Cache</text>
+<image x="196" y="56" width="18" height="18" href="data:image/svg+xml;base64,PHN2ZyBpZD0iYWY2YTJjNDItYmQ0OC00ODU3LWE0NzktYWVjZjhiM2RlNGY2IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImI3MGM5Y2YxLWJhYjgtNDdlMC1iYmRiLWNlMWNkNjY0ZDI2OCIgeDE9IjIuOTQiIHkxPSIzLjc0IiB4Mj0iOC42NyIgeTI9IjMuNzQiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNiNzdhZjQiIC8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNzczYWRjIiAvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJiZWI2OTk1My1iZDk2LTQ1MTUtODg0My1hYzEyNTQ2YWY5MzYiIHgxPSI5LjEzIiB5MT0iMy43OSIgeDI9IjE0Ljg1IiB5Mj0iMy43OSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2I3N2FmNCIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM3NzNhZGMiIC8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImEzOWM3NmU4LTU0N2UtNGViNC1iYzI1LWQ4MWMwZjhjZGE2MiIgeDE9IjAuMDEiIHkxPSI5LjEyIiB4Mj0iNS43MyIgeTI9IjkuMTIiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNiNzdhZjQiIC8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNzczYWRjIiAvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJmMGEyYTQ5MS0xN2RjLTRiYjgtYmJmYy1lZTU4YTVjZjQ3ZGEiIHgxPSI2LjE4IiB5MT0iOS4wOCIgeDI9IjExLjkiIHkyPSI5LjA4IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYjc3YWY0IiAvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzc3M2FkYyIgLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iZWZjNmE1NmQtODU4NS00MTdkLTkzMWEtMWRhYzIxMTRjY2QwIiB4MT0iMTIuMzUiIHkxPSI5LjEzIiB4Mj0iMTguMDgiIHkyPSI5LjEzIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYjc3YWY0IiAvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzc3M2FkYyIgLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iZTM5OWFhOTMtMzQxZi00ZGYyLTljMDItNjAzYjgyYjQ4NGMyIiB4MT0iMi44NyIgeTE9IjE0LjU2IiB4Mj0iOC42IiB5Mj0iMTQuNTYiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNiNzdhZjQiIC8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNzczYWRjIiAvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJhMTUyYmJhMC1iYTJiLTQ4M2EtYjhjMS0wYWU3ZGUzNTU5OTAiIHgxPSI5LjA1IiB5MT0iMTQuNiIgeDI9IjE0Ljc4IiB5Mj0iMTQuNiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2I3N2FmNCIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM3NzNhZGMiIC8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHRpdGxlPkljb24tY29tcHV0ZS0yMzwvdGl0bGU+PHBvbHlnb24gcG9pbnRzPSI1LjggMS4yMiAyLjk0IDEuNzUgMi45NCA1LjY1IDUuOCA2LjI2IDguNjcgNS4xMSA4LjY3IDIuMiA1LjggMS4yMiIgZmlsbD0idXJsKCNiNzBjOWNmMS1iYWI4LTQ3ZTAtYmJkYi1jZTFjZDY2NGQyNjgpIiAvPjxwYXRoIGQ9Ik01LjkxLDYuMiw4LjUzLDUuMTRBLjIuMiwwLDAsMCw4LjY1LDVWMi4zNmEuMjEuMjEsMCwwLDAtLjEzLS4xOGwtMi42NS0uOUg1Ljc1bC0yLjYuNDhBLjIuMiwwLDAsMCwzLDEuOTRWNS40N2EuMTkuMTksMCwwLDAsLjE1LjE5bDIuNjMuNTVBLjMyLjMyLDAsMCwwLDUuOTEsNi4yWiIgZmlsbD0ibm9uZSIgLz48cGF0aCBkPSJNMi45NCwxLjc1djMuOWwyLjg5LjYxdi01Wm0xLjIyLDMuNi0uODEtLjE2di0zbC44MS0uMTNabTEuMjYuMjMtLjkzLS4xNVYybC45My0uMTZaIiBmaWxsPSIjMzQxYTZlIiAvPjxwb2x5Z29uIHBvaW50cz0iMTEuOTkgMS4yNyA5LjEzIDEuOCA5LjEzIDUuNyAxMS45OSA2LjMxIDE0Ljg1IDUuMTUgMTQuODUgMi4yNSAxMS45OSAxLjI3IiBmaWxsPSJ1cmwoI2JlYjY5OTUzLWJkOTYtNDUxNS04ODQzLWFjMTI1NDZhZjkzNikiIC8+PHBhdGggZD0iTTkuMTMsMS44VjUuN0wxMiw2LjMxdi01Wm0xLjIxLDMuNi0uODEtLjE2di0zbC44MS0uMTNabTEuMjYuMjMtLjkzLS4xNVYyLjA1bC45My0uMTdaIiBmaWxsPSIjMzQxYTZlIiAvPjxwb2x5Z29uIHBvaW50cz0iMi44NyA2LjYgMC4wMSA3LjEzIDAuMDEgMTEuMDMgMi44NyAxMS42NCA1Ljc0IDEwLjQ5IDUuNzQgNy41OCAyLjg3IDYuNiIgZmlsbD0idXJsKCNhMzljNzZlOC01NDdlLTRlYjQtYmMyNS1kODFjMGY4Y2RhNjIpIiAvPjxwYXRoIGQ9Ik0wLDcuMTNWMTFsMi44OS42MXYtNVptMS4yMSwzLjYxLS44MS0uMTd2LTNsLjgxLS4xNFpNMi40OCwxMWwtLjkzLS4xNVY3LjM4bC45My0uMTZaIiBmaWxsPSIjMzQxYTZlIiAvPjxwb2x5Z29uIHBvaW50cz0iOS4wNCA2LjU2IDYuMTggNy4wOSA2LjE4IDEwLjk5IDkuMDQgMTEuNjEgMTEuOSAxMC40NSAxMS45IDcuNTQgOS4wNCA2LjU2IiBmaWxsPSJ1cmwoI2YwYTJhNDkxLTE3ZGMtNGJiOC1iYmZjLWVlNThhNWNmNDdkYSkiIC8+PHBhdGggZD0iTTYuMTgsNy4wOVYxMWwyLjg4LjYxdi01Wk03LjM5LDEwLjdsLS44MS0uMTd2LTNsLjgxLS4xNFptMS4yNi4yMi0uOTMtLjE1VjcuMzRsLjkzLS4xNloiIGZpbGw9IiMzNDFhNmUiIC8+PHBvbHlnb24gcG9pbnRzPSIxNS4yMSA2LjYxIDEyLjM1IDcuMTQgMTIuMzUgMTEuMDQgMTUuMjEgMTEuNjUgMTguMDggMTAuNSAxOC4wOCA3LjU5IDE1LjIxIDYuNjEiIGZpbGw9InVybCgjZWZjNmE1NmQtODU4NS00MTdkLTkzMWEtMWRhYzIxMTRjY2QwKSIgLz48cGF0aCBkPSJNMTIuMzUsNy4xNFYxMWwyLjg5LjYxdi01Wm0xLjIyLDMuNjEtLjgxLS4xN3YtM2wuODEtLjE0Wm0xLjI2LjIyLS45My0uMTVWNy4zOWwuOTMtLjE2WiIgZmlsbD0iIzM0MWE2ZSIgLz48cG9seWdvbiBwb2ludHM9IjUuNzMgMTIuMDQgMi44NyAxMi41NiAyLjg3IDE2LjQ2IDUuNzMgMTcuMDggOC42IDE1LjkyIDguNiAxMy4wMiA1LjczIDEyLjA0IiBmaWxsPSJ1cmwoI2UzOTlhYTkzLTM0MWYtNGRmMi05YzAyLTYwM2I4MmI0ODRjMikiIC8+PHBhdGggZD0iTTUuODQsMTcsOC40NSwxNmEuMTguMTgsMCwwLDAsLjEyLS4xOHYtMi42QS4yLjIsMCwwLDAsOC40NCwxM0w1LjgsMTIuMWEuMTcuMTcsMCwwLDAtLjEyLDBsLTIuNi40N2EuMTkuMTksMCwwLDAtLjE2LjE5djMuNTRhLjE5LjE5LDAsMCwwLC4xNS4xOUw1LjcsMTdBLjIzLjIzLDAsMCwwLDUuODQsMTdaIiBmaWxsPSJub25lIiAvPjxwYXRoIGQ9Ik0yLjg3LDEyLjU2djMuOWwyLjg5LjYyVjEyWm0xLjIyLDMuNjFMMy4yOCwxNlYxM2wuODEtLjE0Wm0xLjI2LjIzLS45My0uMTVWMTIuODFsLjkzLS4xNloiIGZpbGw9IiMzNDFhNmUiIC8+PHBvbHlnb24gcG9pbnRzPSIxMS45MSAxMi4wOCA5LjA1IDEyLjYxIDkuMDUgMTYuNTEgMTEuOTEgMTcuMTIgMTQuNzggMTUuOTcgMTQuNzggMTMuMDYgMTEuOTEgMTIuMDgiIGZpbGw9InVybCgjYTE1MmJiYTAtYmEyYi00ODNhLWI4YzEtMGFlN2RlMzU1OTkwKSIgLz48cGF0aCBkPSJNOS4wNSwxMi42MXYzLjlsMi44OS42MXYtNVptMS4yMiwzLjYxLS44MS0uMTd2LTNsLjgxLS4xNFptMS4yNi4yMi0uOTMtLjE1VjEyLjg2bC45My0uMTZaIiBmaWxsPSIjMzQxYTZlIiAvPjwvc3ZnPg=="/>
 </g>
 </g>
-<g class="foot"><line x1="28" y1="437.4" x2="1072" y2="437.4" stroke="#d2dae5" stroke-width="1"/>
-<text x="28" y="461.4" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">TYPE</text>
-<g transform="translate(67.2 450.4)" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"><path d="M5 1h10l4 6-4 6H5L1 7z"/></g>
-<text x="93.2" y="461.4" font-size="12" font-weight="400" fill="#343d50">capability · 2</text>
-<g transform="translate(180.32 450.4)" fill="#fca5a5" stroke="#b91c1c" stroke-width="1.4"><path d="M6 1h8l5 4v4l-5 4H6l-5-4V5z"/></g>
-<text x="206.32" y="461.4" font-size="12" font-weight="400" fill="#343d50">control · 3</text>
-<g transform="translate(278.62 450.4)" fill="#fecaca" stroke="#dc2626" stroke-width="1.4"><path d="M4 1h12l3 3v6l-3 3H4l-3-3V4z"/></g>
-<text x="304.62" y="461.4" font-size="12" font-weight="400" fill="#343d50">policy · 2</text>
-<g transform="translate(370.91 450.4)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
-<text x="396.91" y="461.4" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
-<text x="28" y="483.4" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">LINES</text>
-<g transform="translate(73.5 472.4)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6" stroke-dasharray="1 1"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
-<text x="99.5" y="483.4" font-size="12" font-weight="400" fill="#343d50">governed by</text>
-<g transform="translate(184.75 472.4)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6" stroke-dasharray="1 1"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
-<text x="210.75" y="483.4" font-size="12" font-weight="400" fill="#343d50">gives effect to</text>
-<g transform="translate(306.41 472.4)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
-<text x="332.41" y="483.4" font-size="12" font-weight="400" fill="#343d50">realizes</text>
-<text x="28" y="517.4" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-governance--sys-cardsvc-api · edit the model, not the picture</text></g>
+<g class="foot"><line x1="28" y1="258.4" x2="1072" y2="258.4" stroke="#d2dae5" stroke-width="1"/>
+<text x="28" y="282.4" font-size="11" font-weight="600" fill="#6b7489">Type</text>
+<g transform="translate(67.26 271.4)" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"><path d="M5 1h10l4 6-4 6H5L1 7z"/></g>
+<text x="93.26" y="282.4" font-size="12" font-weight="400" fill="#343d50">capability · 1</text>
+<g transform="translate(177.56 271.4)" fill="#fca5a5" stroke="#b91c1c" stroke-width="1.4"><path d="M6 1h8l5 4v4l-5 4H6l-5-4V5z"/></g>
+<text x="203.56" y="282.4" font-size="12" font-weight="400" fill="#343d50">control · 1</text>
+<g transform="translate(273.11 271.4)" fill="#fecaca" stroke="#dc2626" stroke-width="1.4"><path d="M4 1h12l3 3v6l-3 3H4l-3-3V4z"/></g>
+<text x="299.11" y="282.4" font-size="12" font-weight="400" fill="#343d50">policy · 1</text>
+<g transform="translate(362.58 271.4)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
+<text x="388.58" y="282.4" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
+<text x="28" y="304.4" font-size="11" font-weight="600" fill="#6b7489">Lines</text>
+<g transform="translate(70 293.4)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6" stroke-dasharray="1 1"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="96" y="304.4" font-size="12" font-weight="400" fill="#343d50">governed by</text>
+<g transform="translate(181.24 293.4)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6" stroke-dasharray="1 1"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="207.24" y="304.4" font-size="12" font-weight="400" fill="#343d50">gives effect to</text>
+<g transform="translate(302.91 293.4)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="328.91" y="304.4" font-size="12" font-weight="400" fill="#343d50">realizes</text>
+<text x="28" y="338.4" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-governance--sys-cardsvc-api · edit the model, not the picture</text></g>
 </svg>

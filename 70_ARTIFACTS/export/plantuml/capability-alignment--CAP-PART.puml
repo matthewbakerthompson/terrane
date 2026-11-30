@@ -8,7 +8,6 @@ title Partner Management — Frameworks, Controls, Systems
 AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
 AddElementTag("controls", $bgColor="#fca5a5", $borderColor="#b91c1c", $fontColor="#0f172a", $legendText="control")
 AddElementTag("frameworks", $bgColor="#d9f99d", $borderColor="#4d7c0f", $fontColor="#0f172a", $legendText="framework")
-AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColor="#0f172a", $legendText="process")
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
@@ -39,20 +38,6 @@ Boundary(b_Framework, "Framework") {
   System(FW_BIAN, "BIAN", "The Banking Industry Architecture Network's service landscape. A reference model of banking service domains, organized into business areas. Strong on what a bank does and deliberately silent on how it is run.", $tags="frameworks")
   ' aac FW_BIAN: company_domain=""
 }
-Boundary(b_Process, "Process") {
-  System(P_PARTNERSHIPS_003, "Calculate and settle partner revenue share", "Calculate each partner's share of interchange, interest and fees, its bounties for new accounts and its rewards funding under the agreement, settle the net amount, and reconcile it to the ledger. Revenue share is the partner's view of the program's health, so a disputed calculation sours the relationship as well as the books.", $tags="processes")
-  ' aac P_PARTNERSHIPS_003: company_domain=""
-  System(P_PARTNERSHIPS_001, "Fulfill issuing bank oversight obligations", "Produce contracted reporting, respond to oversight requests, and manage obligations under the issuing bank agreement.", $tags="processes")
-  ' aac P_PARTNERSHIPS_001: company_domain=""
-  System(P_PAYMENTS_005, "Implement network mandate release", "Assess and implement network mandate and release changes by the required date. Network mandates carry hard effective dates and fines for misses; assessment, build, and attestation are tracked per mandate from bulletin to production.", $tags="processes")
-  ' aac P_PAYMENTS_005: company_domain=""
-  System(P_PARTNERSHIPS_002, "Manage co-brand program agreement", "Negotiate and amend a co-brand or affinity agreement, track the partner's obligations on marketing, data sharing and approval of card terms, and hold the quarterly program review. The partner's brand is on the card but the bank is the lender, so marketing and terms the partner proposes still pass the bank's compliance review.", $tags="processes")
-  ' aac P_PARTNERSHIPS_002: company_domain=""
-  System(P_CLIENTMGMT_001, "Qualify, price, and contract servicing client", "Qualify a lender that wants its card portfolio serviced, price the work from the portfolio's size and the services chosen, answer the client's own diligence of the bank, and sign the servicing agreement and service levels. The agreement sets the reporting, service levels and change process every later step is held to.", $tags="processes")
-  ' aac P_CLIENTMGMT_001: company_domain=""
-  System(P_CLIENTMGMT_002, "Review client service levels and performance", "Report each client's service levels, portfolio performance and open issues, hold the monthly service review, and agree remediation and credits where a service level was missed. Missed service levels carry contractual credits, and a run of them can end a client relationship.", $tags="processes")
-  ' aac P_CLIENTMGMT_002: company_domain=""
-}
 Boundary(b_System, "System") {
   System(SYS_CORE_LEDGER, "Core Card Ledger", "The mainframe card ledger holding balances, limits, postings and interest. Everything else in the estate is downstream of this.", $tags="systems")
   ' aac SYS_CORE_LEDGER: company_domain="Card Issuing"; hosting="On-prem"
@@ -69,28 +54,16 @@ Rel(CAP_PART_02, CAP_PART, "part of")
 Rel(CAP_PART_03, CAP_PART, "part of")
 Rel(CAP_PART_04, CAP_PART, "part of")
 Rel(CAP_PART_05, CAP_PART, "part of")
-Rel(CAP_PART_01, FW_BIAN, "Reference Data > External Agency > Interbank Relationship Management")
-' aac rel: source="CAP_PART_01"; target="FW_BIAN"; label="Reference Data > External Agency > Interbank Relationship Management"; relation="capability_references_framework"; ref="Reference Data > External Agency > Interbank Relationship Management"
-Rel(CAP_PART_02, FW_BIAN, "Operations and Execution > Cards > Card Network Participant Facility")
-' aac rel: source="CAP_PART_02"; target="FW_BIAN"; label="Operations and Execution > Cards > Card Network Participant Facility"; relation="capability_references_framework"; ref="Operations and Execution > Cards > Card Network Participant Facility"
+Rel(CAP_PART_01, FW_BIAN, "Interbank Relationship Management")
+' aac rel: source="CAP_PART_01"; target="FW_BIAN"; label="Interbank Relationship Management"; relation="capability_references_framework"; ref="Reference Data > External Agency > Interbank Relationship Management"
+Rel(CAP_PART_02, FW_BIAN, "Card Network Participant Facility")
+' aac rel: source="CAP_PART_02"; target="FW_BIAN"; label="Card Network Participant Facility"; relation="capability_references_framework"; ref="Operations and Execution > Cards > Card Network Participant Facility"
 Rel(CAP_PART_03, FW_APQC, "12.0 Manage External Relationships")
 ' aac rel: source="CAP_PART_03"; target="FW_APQC"; label="12.0 Manage External Relationships"; relation="capability_references_framework"; ref="12.0 Manage External Relationships"
 Rel(CAP_PART_04, FW_APQC, "12.0 Manage External Relationships")
 ' aac rel: source="CAP_PART_04"; target="FW_APQC"; label="12.0 Manage External Relationships"; relation="capability_references_framework"; ref="12.0 Manage External Relationships"
 Rel(CAP_PART_05, FW_APQC, "12.0 Manage External Relationships")
 ' aac rel: source="CAP_PART_05"; target="FW_APQC"; label="12.0 Manage External Relationships"; relation="capability_references_framework"; ref="12.0 Manage External Relationships"
-Rel(P_PAYMENTS_005, CAP_PART_02, "supported by")
-' aac rel: source="P_PAYMENTS_005"; target="CAP_PART_02"; label="supported by"; relation="process_supports_capability"
-Rel(P_PARTNERSHIPS_001, CAP_PART_01, "supported by")
-' aac rel: source="P_PARTNERSHIPS_001"; target="CAP_PART_01"; label="supported by"; relation="process_supports_capability"
-Rel(P_CLIENTMGMT_001, CAP_PART_03, "supported by")
-' aac rel: source="P_CLIENTMGMT_001"; target="CAP_PART_03"; label="supported by"; relation="process_supports_capability"
-Rel(P_CLIENTMGMT_002, CAP_PART_04, "supported by")
-' aac rel: source="P_CLIENTMGMT_002"; target="CAP_PART_04"; label="supported by"; relation="process_supports_capability"
-Rel(P_PARTNERSHIPS_002, CAP_PART_05, "supported by")
-' aac rel: source="P_PARTNERSHIPS_002"; target="CAP_PART_05"; label="supported by"; relation="process_supports_capability"
-Rel(P_PARTNERSHIPS_003, CAP_PART_05, "supported by")
-' aac rel: source="P_PARTNERSHIPS_003"; target="CAP_PART_05"; label="supported by"; relation="process_supports_capability"
 Rel(CAP_PART, CTL_CLIENT_SLA, "governed by")
 ' aac rel: source="CAP_PART"; target="CTL_CLIENT_SLA"; label="governed by"; relation="capability_governed_by_control"; basis="Descendant"
 Rel(CAP_PART, CTL_CLOSE_SIGNOFF, "governed by")

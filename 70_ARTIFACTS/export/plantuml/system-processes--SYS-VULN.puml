@@ -20,28 +20,24 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_SEC_03_01: company_domain=""
 }
 Boundary(b_Process, "Process") {
-  System(P_INFOSEC_013, "Assess cyber risk scenarios against the board's appetite", "Rate the top cyber risk scenarios, such as ransomware, a third-party breach or card data theft, for likelihood and impact, compare residual risk with the appetite the board has set, and record a treatment decision with an owner for each one above it. The register that leaves this process feeds the quarterly risk report to the board's risk committee and sets the priorities of the security roadmap.", $tags="processes")
-  ' aac P_INFOSEC_013: company_domain=""
-  System(P_INFOSEC_017, "Commission penetration tests and track findings to closure", "Scope and commission internal and external penetration tests of the cardholder data environment, internet-facing applications and major changes, then log each finding as an issue with an owner and a due date set by severity. PCI DSS asks for these tests at least once a year and after significant change; a finding closes only when a retest confirms the fix.", $tags="processes")
-  ' aac P_INFOSEC_017: company_domain=""
-  System(P_TECH_006, "Deploy security patches within severity service levels", "Package, test and deploy operating system and software patches through change control, with critical fixes due within days and lower severities on the monthly cycle. A patch that misses its service level needs a documented exception with compensating controls, and the rescan that follows is the proof the vulnerability is closed.", $tags="processes")
-  ' aac P_TECH_006: company_domain=""
-  System(P_INFOSEC_009, "Scan the estate and risk-rate vulnerability findings", "Scan servers, endpoints, network devices, containers and internet-facing applications on a schedule, and rate each finding by severity, known exploitation and the asset's exposure. The rated findings that leave this process set each fix's due date under the patch service levels; the quarterly internal scans of the cardholder data environment, and the quarterly external scans an Approved Scanning Vendor runs, are PCI DSS evidence.", $tags="processes")
-  ' aac P_INFOSEC_009: company_domain=""
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_INFOSEC_009, "Scan the estate and risk-rate vulnerability findings", "Scan servers, endpoints, network devices, containers and internet-facing applications on a schedule, and rate each finding by severity, known exploitation and the asset's exposure. The rated findings that leave this process set each fix's due date under the patch service levels; the quarterly internal scans of the cardholder data environment, and the quarterly external scans an Approved Scanning Vendor runs, are PCI DSS evidence.", $tags="processes")
+    ' aac P_INFOSEC_009: company_domain=""
+  }
+  Boundary(b_Process__Supporting, "Supporting") {
+    System(P_INFOSEC_013, "Assess cyber risk scenarios against the board's appetite", "Rate the top cyber risk scenarios, such as ransomware, a third-party breach or card data theft, for likelihood and impact, compare residual risk with the appetite the board has set, and record a treatment decision with an owner for each one above it. The register that leaves this process feeds the quarterly risk report to the board's risk committee and sets the priorities of the security roadmap.", $tags="processes")
+    ' aac P_INFOSEC_013: company_domain=""
+    System(P_INFOSEC_017, "Commission penetration tests and track findings to closure", "Scope and commission internal and external penetration tests of the cardholder data environment, internet-facing applications and major changes, then log each finding as an issue with an owner and a due date set by severity. PCI DSS asks for these tests at least once a year and after significant change; a finding closes only when a retest confirms the fix.", $tags="processes")
+    ' aac P_INFOSEC_017: company_domain=""
+    System(P_TECH_006, "Deploy security patches within severity service levels", "Package, test and deploy operating system and software patches through change control, with critical fixes due within days and lower severities on the monthly cycle. A patch that misses its service level needs a documented exception with compensating controls, and the rescan that follows is the proof the vulnerability is closed.", $tags="processes")
+    ' aac P_TECH_006: company_domain=""
+  }
 }
 Boundary(b_System, "System") {
   System(SYS_VULN, "Vulnerability management", "Vulnerability management: scans servers, endpoints, network devices, containers and web applications for known vulnerabilities, rates each finding, and confirms closure on rescan.", $tags="systems")
   ' aac SYS_VULN: company_domain="Enterprise Platform"
 }
 
-Rel(P_INFOSEC_009, SYS_VULN, "Primary")
-' aac rel: source="P_INFOSEC_009"; target="SYS_VULN"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_INFOSEC_013, SYS_VULN, "Supporting")
-' aac rel: source="P_INFOSEC_013"; target="SYS_VULN"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_INFOSEC_017, SYS_VULN, "Supporting")
-' aac rel: source="P_INFOSEC_017"; target="SYS_VULN"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_TECH_006, SYS_VULN, "Supporting")
-' aac rel: source="P_TECH_006"; target="SYS_VULN"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_INFOSEC_009, CAP_SEC_03_01, "supports")
 ' aac rel: source="P_INFOSEC_009"; target="CAP_SEC_03_01"; label="supports"; relation="process_supports_capability"
 Rel(P_INFOSEC_013, CAP_SEC_06, "supports")

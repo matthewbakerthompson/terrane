@@ -32,44 +32,32 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_PAY_05: company_domain=""
 }
 Boundary(b_Process, "Process") {
-  System(P_LENDING_006, "Board loan and fund dealer", "Create the loan on the servicing platform with its terms, payment schedule and collateral, pay the dealer the amount financed with its reserve, and post the entries. Boarding errors surface months later as wrong payment amounts or payoff quotes, and a funding paid twice or to the wrong dealer is cash out of the door.", $tags="processes")
-  ' aac P_LENDING_006: company_domain=""
-  System(P_SETTLEMENT_001, "Fund daily network settlement position", "Determine and fund the daily settlement position with the networks. The settlement position must fund by the network deadline in the settlement currency; a miss is a network compliance event, so the process carries same-day escalation.", $tags="processes")
-  ' aac P_SETTLEMENT_001: company_domain=""
-  System(P_DEPOSITS_003, "Issue brokered CDs through the broker network", "Agree the size, term and rate of a brokered CD issue with Treasury, offer it through the broker-dealer network, and confirm the allocations each broker sold. Brokered CDs are a primary funding channel, and their volume is watched against the brokered deposit limits that apply if capital weakens.", $tags="processes")
-  ' aac P_DEPOSITS_003: company_domain=""
-  System(P_FUNDING_001, "Manage daily funding position", "Determine, fund, and report the daily liquidity and funding position. The daily position covers settlement obligations, deposit flows, and contingency lines; a funding miss is a same-day escalation, not a report.", $tags="processes")
-  ' aac P_FUNDING_001: company_domain=""
-  System(P_SETTLEMENT_002, "Reconcile cash and suspense accounts", "Reconcile cash and suspense account positions and clear aged items. Cash and suspense reconcile daily with aging visible; suspense is a control account, and items that age past threshold escalate to investigation.", $tags="processes")
-  ' aac P_SETTLEMENT_002: company_domain=""
-  System(P_FINANCE_004, "Run payroll and post it to the ledger", "Calculate gross-to-net pay, tax withholdings and benefit deductions for each pay period, fund the payroll account, and pay employees and taxing authorities. The payroll journal that leaves this process posts to the general ledger, and a late tax deposit carries penalties of its own.", $tags="processes")
-  ' aac P_FINANCE_004: company_domain=""
-  System(P_DEPOSITS_001, "Set deposit rates and product terms", "Set the rate sheet for CDs and savings against funding needs and the market, approve term and early withdrawal penalty changes, and publish the disclosures that must match. Rates are the funding cost of every loan the bank makes, and a published rate that differs from the booked one is a disclosure error.", $tags="processes")
-  ' aac P_DEPOSITS_001: company_domain=""
-  System(P_MERCHANT_006, "Settle and fund merchants", "Clear the day's card volume, net out fees, chargebacks and reserve holds, and fund each merchant's bank account by ACH, reconciling network settlement to merchant funding. Funding a merchant that should have been held is exactly the loss the reserve was meant to cover.", $tags="processes")
-  ' aac P_MERCHANT_006: company_domain=""
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_FUNDING_001, "Manage daily funding position", "Determine, fund, and report the daily liquidity and funding position. The daily position covers settlement obligations, deposit flows, and contingency lines; a funding miss is a same-day escalation, not a report.", $tags="processes")
+    ' aac P_FUNDING_001: company_domain=""
+  }
+  Boundary(b_Process__Supporting, "Supporting") {
+    System(P_LENDING_006, "Board loan and fund dealer", "Create the loan on the servicing platform with its terms, payment schedule and collateral, pay the dealer the amount financed with its reserve, and post the entries. Boarding errors surface months later as wrong payment amounts or payoff quotes, and a funding paid twice or to the wrong dealer is cash out of the door.", $tags="processes")
+    ' aac P_LENDING_006: company_domain=""
+    System(P_SETTLEMENT_001, "Fund daily network settlement position", "Determine and fund the daily settlement position with the networks. The settlement position must fund by the network deadline in the settlement currency; a miss is a network compliance event, so the process carries same-day escalation.", $tags="processes")
+    ' aac P_SETTLEMENT_001: company_domain=""
+    System(P_DEPOSITS_003, "Issue brokered CDs through the broker network", "Agree the size, term and rate of a brokered CD issue with Treasury, offer it through the broker-dealer network, and confirm the allocations each broker sold. Brokered CDs are a primary funding channel, and their volume is watched against the brokered deposit limits that apply if capital weakens.", $tags="processes")
+    ' aac P_DEPOSITS_003: company_domain=""
+    System(P_SETTLEMENT_002, "Reconcile cash and suspense accounts", "Reconcile cash and suspense account positions and clear aged items. Cash and suspense reconcile daily with aging visible; suspense is a control account, and items that age past threshold escalate to investigation.", $tags="processes")
+    ' aac P_SETTLEMENT_002: company_domain=""
+    System(P_FINANCE_004, "Run payroll and post it to the ledger", "Calculate gross-to-net pay, tax withholdings and benefit deductions for each pay period, fund the payroll account, and pay employees and taxing authorities. The payroll journal that leaves this process posts to the general ledger, and a late tax deposit carries penalties of its own.", $tags="processes")
+    ' aac P_FINANCE_004: company_domain=""
+    System(P_DEPOSITS_001, "Set deposit rates and product terms", "Set the rate sheet for CDs and savings against funding needs and the market, approve term and early withdrawal penalty changes, and publish the disclosures that must match. Rates are the funding cost of every loan the bank makes, and a published rate that differs from the booked one is a disclosure error.", $tags="processes")
+    ' aac P_DEPOSITS_001: company_domain=""
+    System(P_MERCHANT_006, "Settle and fund merchants", "Clear the day's card volume, net out fees, chargebacks and reserve holds, and fund each merchant's bank account by ACH, reconciling network settlement to merchant funding. Funding a merchant that should have been held is exactly the loss the reserve was meant to cover.", $tags="processes")
+    ' aac P_MERCHANT_006: company_domain=""
+  }
 }
 Boundary(b_System, "System") {
   System(SYS_TREASURY, "Treasury management", "Treasury, funding, and liquidity management.", $tags="systems")
   ' aac SYS_TREASURY: company_domain="Finance"
 }
 
-Rel(P_SETTLEMENT_001, SYS_TREASURY, "Supporting")
-' aac rel: source="P_SETTLEMENT_001"; target="SYS_TREASURY"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_SETTLEMENT_002, SYS_TREASURY, "Supporting")
-' aac rel: source="P_SETTLEMENT_002"; target="SYS_TREASURY"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_FUNDING_001, SYS_TREASURY, "Primary")
-' aac rel: source="P_FUNDING_001"; target="SYS_TREASURY"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_LENDING_006, SYS_TREASURY, "Supporting")
-' aac rel: source="P_LENDING_006"; target="SYS_TREASURY"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_MERCHANT_006, SYS_TREASURY, "Supporting")
-' aac rel: source="P_MERCHANT_006"; target="SYS_TREASURY"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_DEPOSITS_001, SYS_TREASURY, "Supporting")
-' aac rel: source="P_DEPOSITS_001"; target="SYS_TREASURY"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_DEPOSITS_003, SYS_TREASURY, "Supporting")
-' aac rel: source="P_DEPOSITS_003"; target="SYS_TREASURY"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_FINANCE_004, SYS_TREASURY, "Supporting")
-' aac rel: source="P_FINANCE_004"; target="SYS_TREASURY"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_SETTLEMENT_001, CAP_PAY_05, "supports")
 ' aac rel: source="P_SETTLEMENT_001"; target="CAP_PAY_05"; label="supports"; relation="process_supports_capability"
 Rel(P_SETTLEMENT_001, CAP_FIN_03, "supports")

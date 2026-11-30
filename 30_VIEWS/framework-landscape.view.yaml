@@ -5,11 +5,10 @@ section: Frameworks
 kind: map
 up: frameworks
 description: >
-  The capabilities placed in one framework, laid out in the framework's own
-  terms: BIAN's business areas and domains, ITIL's groups of practices, the
-  CRI Profile's functions, with what nothing is placed in shown as a gap.
-  It is drawn for every framework something is placed in, an organization's
-  own included; a capability placed twice is drawn at its first placement.
+  The capabilities placed in one framework, laid out in that framework's own
+  levels and order, each saying under its name where it sits when that is
+  finer than its box; a dashed box is a part of the framework nothing is
+  placed in.
 layout: LR
 node_label: name
 renderers: [mermaid]
@@ -41,6 +40,10 @@ style:
   # the framework's order, the empty ones as gaps. One without an outline
   # is drawn from the paths placed in it.
   outline: "{framework}"
+  # Each tile says where it sits, a BIAN service domain under its name, as
+  # the capability map does under its lens (the audit of 2026-11-30).
+  marks: capability_references_framework
+  lens: "{framework}"
 
 limits:
   max_nodes: 200
@@ -50,3 +53,7 @@ render_for:
   type: frameworks
   where:
     has_any: [capability_references_framework]
+  # Opened on the framework the capability map reads through, and offered
+  # only for the frameworks something is placed in: the others draw nothing.
+  prefer: [FW-BIAN]
+  picker: true

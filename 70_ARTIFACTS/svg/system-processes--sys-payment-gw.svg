@@ -1,397 +1,295 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="1649.5" viewBox="0 0 1100 1649.5" font-family="Geist, system-ui, sans-serif" data-layout="elk">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="1571.94" viewBox="0 0 1100 1571.94" font-family="Geist, system-ui, sans-serif" data-layout="elk">
 <title>Payment capture gateway — Processes and Capabilities</title>
 <rect width="100%" height="100%" fill="#ffffff"/>
 <g class="head"><text x="28" y="52" font-size="24" font-weight="600" fill="#101828">Payment capture gateway — Processes and Capabilities</text>
-<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   26 nodes · 31 edges</text>
-<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One system, every process that uses it and in what role, and the capabilities those processes support. This shows the business impact of changing the system. A</text>
-<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">long list against a low criticality rating is worth a second look.</text>
+<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   26 nodes · 19 edges</text>
+<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One system, every process that uses it grouped by its role, Primary or Supporting, and the capabilities those processes support: what changing the system would</text>
+<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">touch.</text>
 <line x1="28" y1="112" x2="1072" y2="112" stroke="#d2dae5" stroke-width="1"/></g>
-<g class="drawing" transform="translate(41.72 110)">
+<g class="drawing" transform="translate(228.17 86.74)">
 <g class="boundary" data-id="grp::Capability">
-<rect x="419.72" y="242.3" width="212.57" height="967.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="461.72" y="259.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Capability</text>
+<rect x="422.72" y="166.3" width="212.57" height="967.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="464.72" y="183.71" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Capability</text>
 </g>
 <g class="boundary" data-id="grp::Process">
-<rect x="9.87" y="185.26" width="212.27" height="1087.44" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="42.72" y="202.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Process</text>
+<rect x="8.37" y="36.76" width="263.27" height="1200.44" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="41.22" y="54.17" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Process</text>
 </g>
 <g class="boundary" data-id="grp::System">
-<rect x="785.3" y="122.53" width="221.4" height="135.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="815.1" y="139.94" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
+<rect x="34.3" y="1264.3" width="221.4" height="103.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="64.1" y="1281.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
 </g>
-<g class="edge" data-id="e0::P-CARD-PMT-001::SYS-PAYMENT-GW">
-<title>Primary</title>
-<path d="M196 492 L225 492 L261 492 A10 10 0 0 0 271 482 L271 127 A10 10 0 0 1 281 117 L646 117 A10 10 0 0 1 656 127 L656 157 A10 10 0 0 0 666 167 L712 167 L757.46 167 A3.54 3.54 0 0 1 761 170.54 L761 170.54 A3.54 3.54 0 0 0 764.54 174.08 L807.48 174.08" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M811 174.08 L801.43 178.86 L801.43 169.29 Z" fill="#7b8798"/>
+<g class="boundary" data-id="grp::Process::Primary">
+<rect x="33.87" y="62.26" width="212.27" height="383.44" rx="8" fill="#e7ebf6" stroke="#8f9bb5" stroke-width="1"/>
+<text x="66.72" y="79.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Primary</text>
 </g>
-<g class="edge-label" data-edge="e0::P-CARD-PMT-001::SYS-PAYMENT-GW">
-<rect x="477.32" y="123.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="498.5" y="135.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
+<g class="boundary" data-id="grp::Process::Supporting">
+<rect x="33.87" y="476.26" width="212.27" height="735.44" rx="8" fill="#e7ebf6" stroke="#8f9bb5" stroke-width="1"/>
+<text x="75.87" y="493.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Supporting</text>
 </g>
-<g class="edge" data-id="e1::P-PAYMENTS-003::SYS-PAYMENT-GW">
-<title>Primary</title>
-<path d="M196 321.67 L224.94 322 A10 10 0 0 0 225.06 322 L241 322 A10 10 0 0 0 251 312 L251 57 A10 10 0 0 1 261 47 L666 47 A10 10 0 0 1 676 57 L676 137 A10 10 0 0 0 686 147 L712 147 L773.92 147 A7.08 7.08 0 0 1 781 154.08 L781 154.08 A7.08 7.08 0 0 0 788.08 161.15 L807.48 161.15" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M811 161.15 L801.43 165.94 L801.43 156.37 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e1::P-PAYMENTS-003::SYS-PAYMENT-GW">
-<rect x="477.32" y="53.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="498.5" y="65.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
-</g>
-<g class="edge" data-id="e2::P-SERVICING-011::SYS-PAYMENT-GW">
-<title>Supporting</title>
-<path d="M196 262 L225 262 L233 262 A8 8 0 0 0 241 254 L241 22 A10 10 0 0 1 251 12 L676 12 A10 10 0 0 1 686 22 L686 127 A10 10 0 0 0 696 137 L712 137 L782.15 137 A8.85 8.85 0 0 1 791 145.85 L791 146.45 A8.24 8.24 0 0 0 799.24 154.69 L807.48 154.69" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M811 154.69 L801.43 159.48 L801.43 149.91 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e2::P-SERVICING-011::SYS-PAYMENT-GW">
-<rect x="469.46" y="18.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="498.5" y="30.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e3::P-LENDING-008::SYS-PAYMENT-GW">
-<title>Supporting</title>
-<path d="M196 1108 L225 1108 L241 1108 A10 10 0 0 1 251 1118 L251 1356 A10 10 0 0 0 261 1366 L676 1366 A10 10 0 0 0 686 1356 L686 247 A10 10 0 0 1 696 237 L712 237 L782.15 237 A8.85 8.85 0 0 0 791 228.15 L791 227.55 A8.24 8.24 0 0 1 799.24 219.31 L807.48 219.31" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M811 219.31 L801.43 224.09 L801.43 214.52 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e3::P-LENDING-008::SYS-PAYMENT-GW">
-<rect x="469.46" y="1372.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="498.5" y="1384.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e4::P-LENDING-009::SYS-PAYMENT-GW">
-<title>Supporting</title>
-<path d="M196 784.33 L224.94 784 A10 10 0 0 1 225.06 784 L331 784 A10 10 0 0 1 341 794 L341 1216 A10 10 0 0 0 351 1226 L636 1226 A10 10 0 0 0 646 1216 L646 207 A10 10 0 0 1 656 197 L712 197 L749.23 197 A1.77 1.77 0 0 0 751 195.23 L751 195.23 A1.77 1.77 0 0 1 752.77 193.46 L807.48 193.46" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M811 193.46 L801.43 198.25 L801.43 188.68 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e4::P-LENDING-009::SYS-PAYMENT-GW">
-<rect x="469.46" y="1232.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="498.5" y="1244.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e5::P-LENDING-017::SYS-PAYMENT-GW">
-<title>Supporting</title>
-<path d="M196 673.67 L224.94 674 A10 10 0 0 0 225.06 674 L331 674 A10 10 0 0 0 341 664 L341 197 A10 10 0 0 1 351 187 L712 187 L807.48 187" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M811 187 L801.43 191.78 L801.43 182.22 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e5::P-LENDING-017::SYS-PAYMENT-GW">
-<rect x="469.46" y="193.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="498.5" y="205.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e6::P-DEPOSITS-002::SYS-PAYMENT-GW">
-<title>Supporting</title>
-<path d="M196 937.67 L224.94 938 A10 10 0 0 0 225.06 938 L281 938 A10 10 0 0 1 291 948 L291 1286 A10 10 0 0 0 301 1296 L656 1296 A10 10 0 0 0 666 1286 L666 227 A10 10 0 0 1 676 217 L712 217 L765.69 217 A5.31 5.31 0 0 0 771 211.69 L771 211.69 A5.31 5.31 0 0 1 776.31 206.38 L807.48 206.38" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M811 206.38 L801.43 211.17 L801.43 201.6 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e6::P-DEPOSITS-002::SYS-PAYMENT-GW">
-<rect x="469.46" y="1302.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="498.5" y="1314.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e7::P-DEPOSITS-007::SYS-PAYMENT-GW">
-<title>Supporting</title>
-<path d="M196 1020 L225 1020 L251 1020 A10 10 0 0 1 261 1030 L261 1321 A10 10 0 0 0 271 1331 L666 1331 A10 10 0 0 0 676 1321 L676 237 A10 10 0 0 1 686 227 L712 227 L773.92 227 A7.08 7.08 0 0 0 781 219.92 L781 219.92 A7.08 7.08 0 0 1 788.08 212.85 L807.48 212.85" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M811 212.85 L801.43 217.63 L801.43 208.06 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e7::P-DEPOSITS-007::SYS-PAYMENT-GW">
-<rect x="469.46" y="1337.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="498.5" y="1349.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e8::P-SERVICING-016::SYS-PAYMENT-GW">
-<title>Supporting</title>
-<path d="M196 1224.33 L224.94 1224 A10 10 0 0 1 225.06 1224 L233 1224 A8 8 0 0 1 241 1232 L241 1391 A10 10 0 0 0 251 1401 L686 1401 A10 10 0 0 0 696 1391 L696 255 A8 8 0 0 1 704 247 L712 247 L791 247 A10 10 0 0 0 801 237 L801 229.01 A3.24 3.24 0 0 1 804.24 225.77 L807.48 225.77" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M811 225.77 L801.43 230.55 L801.43 220.98 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e8::P-SERVICING-016::SYS-PAYMENT-GW">
-<rect x="469.46" y="1407.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="498.5" y="1419.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e9::P-PAYMENTS-008::SYS-PAYMENT-GW">
-<title>Primary</title>
-<path d="M196 844 L225 844 L311 844 A10 10 0 0 1 321 854 L321 1251 A10 10 0 0 0 331 1261 L646 1261 A10 10 0 0 0 656 1251 L656 217 A10 10 0 0 1 666 207 L712 207 L757.46 207 A3.54 3.54 0 0 0 761 203.46 L761 203.46 A3.54 3.54 0 0 1 764.54 199.92 L807.48 199.92" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M811 199.92 L801.43 204.71 L801.43 195.14 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e9::P-PAYMENTS-008::SYS-PAYMENT-GW">
-<rect x="477.32" y="1267.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="498.5" y="1279.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
-</g>
-<g class="edge" data-id="e10::P-PAYMENTS-009::SYS-PAYMENT-GW">
-<title>Primary</title>
-<path d="M196 580 L225 580 L271 580 A10 10 0 0 0 281 570 L281 162 A10 10 0 0 1 291 152 L636 152 A10 10 0 0 1 646 162 L646 167 A10 10 0 0 0 656 177 L712 177 L749.23 177 A1.77 1.77 0 0 1 751 178.77 L751 178.77 A1.77 1.77 0 0 0 752.77 180.54 L807.48 180.54" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M811 180.54 L801.43 185.32 L801.43 175.75 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e10::P-PAYMENTS-009::SYS-PAYMENT-GW">
-<rect x="477.32" y="158.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="498.5" y="170.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
-</g>
-<g class="edge" data-id="e11::P-PAYMENTS-010::SYS-PAYMENT-GW">
-<title>Supporting</title>
-<path d="M196 438 L225 438 L251 438 A10 10 0 0 0 261 428 L261 92 A10 10 0 0 1 271 82 L656 82 A10 10 0 0 1 666 92 L666 147 A10 10 0 0 0 676 157 L712 157 L765.69 157 A5.31 5.31 0 0 1 771 162.31 L771 162.31 A5.31 5.31 0 0 0 776.31 167.62 L807.48 167.62" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M811 167.62 L801.43 172.4 L801.43 162.83 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e11::P-PAYMENTS-010::SYS-PAYMENT-GW">
-<rect x="469.46" y="88.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="498.5" y="100.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e12::P-CARD-PMT-001::CAP-PAY-03">
+<g class="edge" data-id="e0::P-CARD-PMT-001::CAP-PAY-03">
 <title>supports</title>
-<path d="M196 509 L225 509 L281 509 A10 10 0 0 1 291 519 L291 566.97 A10 10 0 0 0 301.03 576.97 L366.99 576.8 A10 10 0 0 1 367.01 576.8 L442.48 576.8" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M446 576.8 L436.43 581.58 L436.43 572.01 Z" fill="#7b8798"/>
+<path d="M220 198.67 L248.94 198.67 A10 10 0 0 1 249.06 198.67 L277.94 199 A10 10 0 0 0 278.06 199 L314 199 A10 10 0 0 1 324 209 L324 346.94 A10 10 0 0 0 334.06 356.94 L359.97 356.8 A10 10 0 0 1 360.03 356.8 L445.48 356.8" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M449 356.8 L439.43 361.59 L439.43 352.01 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e13::P-PAYMENTS-003::CAP-PAY-04">
+<g class="edge" data-id="e1::P-PAYMENTS-003::CAP-PAY-04">
 <title>supports</title>
-<path d="M196 344.33 L224.94 344 A10 10 0 0 1 225.06 344 L311 344 A10 10 0 0 1 321 354 L321 428 A10 10 0 0 0 331 438 L367 438 L442.48 438" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M446 438 L436.43 442.79 L436.43 433.21 Z" fill="#7b8798"/>
+<path d="M220 298 L249 298 L278 298 L294 298 A10 10 0 0 1 304 308 L304 366.96 A10 10 0 0 0 314.04 376.96 L359.98 376.8 A10 10 0 0 1 360.02 376.8 L409 376.8 A10 10 0 0 0 419 366.8 L419 300 A10 10 0 0 1 429 290 L445.48 290" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M449 290 L439.43 294.79 L439.43 285.21 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e14::P-SERVICING-011::CAP-SERV-02">
+<g class="edge" data-id="e2::P-SERVICING-011::CAP-SERV-02">
 <title>supports</title>
-<path d="M196 228 L225 228 L341 228 A10 10 0 0 1 351 238 L351 286 A8 8 0 0 0 359 294 L367 294 L442.48 294" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M446 294 L436.43 298.79 L436.43 289.21 Z" fill="#7b8798"/>
+<path d="M220 788.67 L248.94 788.67 A10 10 0 0 1 249.06 788.67 L277.94 789 A10 10 0 0 0 278.06 789 L304 789 A10 10 0 0 0 314 779 L314 732 A10 10 0 0 1 324 722 L360 722 L445.48 722" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M449 722 L439.43 726.78 L439.43 717.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e15::P-LENDING-008::CAP-LEND-04-02">
+<g class="edge" data-id="e3::P-LENDING-008::CAP-LEND-04-02">
 <title>supports</title>
-<path d="M196 1142 L225 1142 L321 1142 A10 10 0 0 0 331 1132 L331 1096 A10 10 0 0 1 341 1086 L367 1086 L442.48 1086" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M446 1086 L436.43 1090.79 L436.43 1081.21 Z" fill="#7b8798"/>
+<path d="M220 524.67 L248.94 524.67 A10 10 0 0 1 249.06 524.67 L277.94 525 A10 10 0 0 0 278.06 525 L286 525 A8 8 0 0 0 294 517 L294 444 A10 10 0 0 1 304 434 L360 434 L445.48 434" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M449 434 L439.43 438.79 L439.43 429.21 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e16::P-LENDING-009::CAP-LEND-05">
+<g class="edge" data-id="e4::P-LENDING-009::CAP-LEND-05">
 <title>supports</title>
-<path d="M196 761.67 L224.94 762 A10 10 0 0 0 225.06 762 L233 762 A8 8 0 0 0 241 754 L241 744.97 A10 10 0 0 1 250.97 734.97 L366.99 734.67 A10 10 0 0 1 367.01 734.67 L442.48 734.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M446 734.67 L436.43 739.45 L436.43 729.88 Z" fill="#7b8798"/>
+<path d="M220 1064 L249 1064 L278 1064 L289.5 1064 A4.5 4.5 0 0 1 294 1068.5 L294 1068.5 A4.52 4.52 0 0 0 298.5 1073.02 L359.97 1073.33 A10 10 0 0 0 360.03 1073.33 L445.48 1073.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M449 1073.33 L439.43 1078.12 L439.43 1068.55 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e17::P-LENDING-017::CAP-LEND-05">
+<g class="edge" data-id="e5::P-LENDING-017::CAP-LEND-05">
 <title>supports</title>
-<path d="M196 696.33 L224.94 696 A10 10 0 0 1 225.06 696 L233 696 A8 8 0 0 1 241 704 L241 707.03 A10 10 0 0 0 250.97 717.03 L366.99 717.33 A10 10 0 0 0 367.01 717.33 L442.48 717.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M446 717.33 L436.43 722.12 L436.43 712.55 Z" fill="#7b8798"/>
+<path d="M220 1152 L249 1152 L278 1152 L286 1152 A8 8 0 0 0 294 1144 L294 1100.95 A10 10 0 0 1 303.95 1090.95 L359.97 1090.67 A10 10 0 0 1 360.03 1090.67 L445.48 1090.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M449 1090.67 L439.43 1095.45 L439.43 1085.88 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e18::P-DEPOSITS-002::CAP-DEP-02">
+<g class="edge" data-id="e6::P-DEPOSITS-002::CAP-DEP-02">
 <title>supports</title>
-<path d="M196 960.33 L224.94 960 A10 10 0 0 1 225.06 960 L261 960 A10 10 0 0 0 271 950 L271 808 A10 10 0 0 1 281 798 L367 798 L442.48 798" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M446 798 L436.43 802.78 L436.43 793.22 Z" fill="#7b8798"/>
+<path d="M220 624 L249 624 L278 624 L286 624 A8 8 0 0 0 294 616 L294 588 A10 10 0 0 1 304 578 L360 578 L445.48 578" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M449 578 L439.43 582.78 L439.43 573.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e19::P-DEPOSITS-007::CAP-DEP-04-02">
+<g class="edge" data-id="e7::P-DEPOSITS-007::CAP-DEP-04-02">
 <title>supports</title>
-<path d="M196 1054 L225 1054 L291 1054 A10 10 0 0 0 301 1044 L301 952 A10 10 0 0 1 311 942 L367 942 L442.48 942" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M446 942 L436.43 946.78 L436.43 937.22 Z" fill="#7b8798"/>
+<path d="M220 876.67 L248.94 876.67 A10 10 0 0 1 249.06 876.67 L277.94 877 A10 10 0 0 0 278.06 877 L288.5 877 A5.5 5.5 0 0 0 294 871.5 L294 871.5 A5.5 5.5 0 0 1 299.5 866 L360 866 L445.48 866" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M449 866 L439.43 870.78 L439.43 861.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e20::P-SERVICING-016::CAP-BILL-06">
+<g class="edge" data-id="e8::P-SERVICING-016::CAP-BILL-06">
 <title>supports</title>
-<path d="M196 1201.67 L224.94 1202 A10 10 0 0 0 225.06 1202 L321 1202 A10 10 0 0 0 331 1192 L331 1168 A10 10 0 0 1 341 1158 L367 1158 L442.48 1158" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M446 1158 L436.43 1162.79 L436.43 1153.21 Z" fill="#7b8798"/>
+<path d="M220 976 L249 976 L278 976 L286 976 A8 8 0 0 1 294 984 L294 1000 A10 10 0 0 0 304 1010 L360 1010 L445.48 1010" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M449 1010 L439.43 1014.78 L439.43 1005.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e21::P-PAYMENTS-008::CAP-PAY-03-01">
+<g class="edge" data-id="e9::P-PAYMENTS-008::CAP-PAY-03-01">
 <title>supports</title>
-<path d="M196 878 L225 878 L251 878 A10 10 0 0 0 261 868 L261 764.97 A10 10 0 0 1 270.97 754.97 L366.98 754.67 A10 10 0 0 1 367.02 754.67 L426 754.67 A10 10 0 0 0 436 744.67 L436 670.24 A3.24 3.24 0 0 1 439.24 667 L442.48 667" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M446 667 L436.43 671.78 L436.43 662.22 Z" fill="#7b8798"/>
+<path d="M220 110.67 L248.94 110.67 A10 10 0 0 1 249.06 110.67 L277.94 111 A10 10 0 0 0 278.06 111 L334 111 A10 10 0 0 1 344 121 L344 197 A8 8 0 0 0 352 205 L360 205 L445.48 205" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M449 205 L439.43 209.78 L439.43 200.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e22::P-PAYMENTS-009::CAP-PAY-03-01">
+<g class="edge" data-id="e10::P-PAYMENTS-009::CAP-PAY-03-01">
 <title>supports</title>
-<path d="M196 614 L225 614 L341 614 A10 10 0 0 1 351 624 L351 646 A8 8 0 0 0 359 654 L367 654 L442.48 654" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M446 654 L436.43 658.78 L436.43 649.22 Z" fill="#7b8798"/>
+<path d="M220 374.67 L248.94 374.67 A10 10 0 0 1 249.06 374.67 L277.94 375 A10 10 0 0 0 278.06 375 L288 375 A6 6 0 0 1 294 381 L294 381 A5.98 5.98 0 0 0 300 386.98 L359.98 386.8 A10 10 0 0 1 360.02 386.8 L399 386.8 A10 10 0 0 0 409 376.8 L409 241 A10 10 0 0 1 419 231 L445.48 231" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M449 231 L439.43 235.78 L439.43 226.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e23::P-PAYMENTS-010::CAP-PAY-03-02">
+<g class="edge" data-id="e11::P-PAYMENTS-010::CAP-PAY-03-02">
 <title>supports</title>
-<path d="M196 404 L225 404 L301 404 A10 10 0 0 1 311 414 L311 500 A10 10 0 0 0 321 510 L367 510 L442.48 510" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M446 510 L436.43 514.78 L436.43 505.21 Z" fill="#7b8798"/>
+<path d="M220 700.67 L248.94 700.67 A10 10 0 0 1 249.06 700.67 L277.94 701 A10 10 0 0 0 278.06 701 L286 701 A8 8 0 0 0 294 693 L294 660 A10 10 0 0 1 304 650 L360 650 L445.48 650" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M449 650 L439.43 654.78 L439.43 645.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e24::P-CARD-PMT-001::CAP-PAY-03-01">
+<g class="edge" data-id="e12::P-CARD-PMT-001::CAP-PAY-03-01">
 <title>supports</title>
-<path d="M196 526 L225 526 L233 526 A8 8 0 0 1 241 534 L241 576.98 A10 10 0 0 0 251.02 586.98 L366.99 586.8 A10 10 0 0 1 367.01 586.8 L396 586.8 A10 10 0 0 1 406 596.8 L406 631 A10 10 0 0 0 416 641 L442.48 641" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M446 641 L436.43 645.78 L436.43 636.22 Z" fill="#7b8798"/>
+<path d="M220 221.33 L248.94 221.33 A10 10 0 0 0 249.06 221.33 L277.94 221 A10 10 0 0 1 278.06 221 L304 221 A10 10 0 0 1 314 231 L314 356.96 A10 10 0 0 0 324.04 366.96 L359.98 366.8 A10 10 0 0 1 360.02 366.8 L389 366.8 A10 10 0 0 0 399 356.8 L399 228 A10 10 0 0 1 409 218 L445.48 218" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M449 218 L439.43 222.78 L439.43 213.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e25::P-SERVICING-011::CAP-SERV-02-03">
+<g class="edge" data-id="e13::P-SERVICING-011::CAP-SERV-02-03">
 <title>supports</title>
-<path d="M196 245 L225 245 L321 245 A10 10 0 0 1 331 255 L331 356 A10 10 0 0 0 341 366 L367 366 L442.48 366" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M446 366 L436.43 370.79 L436.43 361.21 Z" fill="#7b8798"/>
+<path d="M220 811.33 L248.94 811.33 A10 10 0 0 0 249.06 811.33 L277.94 811 A10 10 0 0 1 278.06 811 L286 811 A8 8 0 0 0 294 803 L294 802.5 A8.5 8.5 0 0 1 302.5 794 L360 794 L445.48 794" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M449 794 L439.43 798.78 L439.43 789.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e26::P-PAYMENTS-008::CAP-PAY-03">
+<g class="edge" data-id="e14::P-PAYMENTS-008::CAP-PAY-03">
 <title>supports</title>
-<path d="M196 861 L225 861 L241 861 A10 10 0 0 0 251 851 L251 754.97 A10 10 0 0 1 260.97 744.97 L366.99 744.67 A10 10 0 0 1 367.01 744.67 L416 744.67 A10 10 0 0 0 426 734.67 L426 605.84 A8.24 8.24 0 0 1 434.24 597.6 L442.48 597.6" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M446 597.6 L436.43 602.38 L436.43 592.82 Z" fill="#7b8798"/>
+<path d="M220 133.33 L248.94 133.33 A10 10 0 0 0 249.06 133.33 L277.94 133 A10 10 0 0 1 278.06 133 L324 133 A10 10 0 0 1 334 143 L334 336.15 A10 10 0 0 0 343.85 346.15 L359.92 346.4 A10 10 0 0 0 360.08 346.4 L445.48 346.4" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M449 346.4 L439.43 351.19 L439.43 341.61 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e27::P-PAYMENTS-009::CAP-PAY-03">
+<g class="edge" data-id="e15::P-PAYMENTS-009::CAP-PAY-03">
 <title>supports</title>
-<path d="M196 597 L224.99 597 A10 10 0 0 0 225.01 597 L366.99 596.8 A10 10 0 0 1 367.01 596.8 L411.2 596.8 A4.8 4.8 0 0 0 416 592 L416 592 A4.8 4.8 0 0 1 420.8 587.2 L442.48 587.2" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M446 587.2 L436.43 591.99 L436.43 582.42 Z" fill="#7b8798"/>
+<path d="M220 397.33 L248.94 397.33 A10 10 0 0 0 249.06 397.33 L277.95 397 A10 10 0 0 1 278.05 397 L359.99 396.8 A10 10 0 0 1 360.01 396.8 L419 396.8 A10 10 0 0 0 429 386.8 L429 375.44 A8.24 8.24 0 0 1 437.24 367.2 L445.48 367.2" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M449 367.2 L439.43 371.99 L439.43 362.41 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e28::P-PAYMENTS-010::CAP-PAY-03">
+<g class="edge" data-id="e16::P-PAYMENTS-010::CAP-PAY-03">
 <title>supports</title>
-<path d="M196 421 L225 421 L291 421 A10 10 0 0 1 301 431 L301 556.06 A10 10 0 0 0 310.94 566.06 L366.97 566.4 A10 10 0 0 0 367.03 566.4 L442.48 566.4" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M446 566.4 L436.43 571.18 L436.43 561.62 Z" fill="#7b8798"/>
+<path d="M220 723.33 L248.94 723.33 A10 10 0 0 0 249.06 723.33 L277.94 723 A10 10 0 0 1 278.06 723 L294 723 A10 10 0 0 0 304 713 L304 670 A10 10 0 0 1 314 660 L360 660 L429 660 A10 10 0 0 0 439 650 L439 380.84 A3.24 3.24 0 0 1 442.24 377.6 L445.48 377.6" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M449 377.6 L439.43 382.39 L439.43 372.81 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e29::P-LENDING-008::CAP-LEND-04">
+<g class="edge" data-id="e17::P-LENDING-008::CAP-LEND-04">
 <title>supports</title>
-<path d="M196 1125 L225 1125 L301 1125 A10 10 0 0 0 311 1115 L311 1024 A10 10 0 0 1 321 1014 L367 1014 L442.48 1014" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M446 1014 L436.43 1018.78 L436.43 1009.22 Z" fill="#7b8798"/>
+<path d="M220 547.33 L248.94 547.33 A10 10 0 0 0 249.06 547.33 L277.94 547 A10 10 0 0 1 278.06 547 L294 547 A10 10 0 0 0 304 537 L304 516 A10 10 0 0 1 314 506 L360 506 L445.48 506" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M449 506 L439.43 510.79 L439.43 501.21 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e30::P-DEPOSITS-007::CAP-DEP-04">
+<g class="edge" data-id="e18::P-DEPOSITS-007::CAP-DEP-04">
 <title>supports</title>
-<path d="M196 1037 L225 1037 L271 1037 A10 10 0 0 0 281 1027 L281 880 A10 10 0 0 1 291 870 L367 870 L442.48 870" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M446 870 L436.43 874.78 L436.43 865.22 Z" fill="#7b8798"/>
+<path d="M220 899.33 L248.94 899.33 A10 10 0 0 0 249.06 899.33 L277.94 899 A10 10 0 0 1 278.06 899 L286 899 A8 8 0 0 1 294 907 L294 928 A10 10 0 0 0 304 938 L360 938 L445.48 938" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M449 938 L439.43 942.78 L439.43 933.22 Z" fill="#7b8798"/>
 </g>
 <g class="node" data-id="CAP-BILL-06" data-type="capabilities">
 <title>Credit Balance Refund</title>
-<path d="M486 1132 L446 1158 L486 1184 L566 1184 L606 1158 L566 1132 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="526" y="1162.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Credit Balance Refund</text>
+<path d="M489 984 L449 1010 L489 1036 L569 1036 L609 1010 L569 984 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="529" y="1014.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Credit Balance Refund</text>
 </g>
 <g class="node" data-id="CAP-DEP-02" data-type="capabilities">
 <title>Deposit Account Opening</title>
-<path d="M486 772 L446 798 L486 824 L566 824 L606 798 L566 772 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="526" y="796.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Deposit Account</text>
-<text x="526" y="808.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Opening</text>
+<path d="M489 552 L449 578 L489 604 L569 604 L609 578 L569 552 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="529" y="576.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Deposit Account</text>
+<text x="529" y="588.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Opening</text>
 </g>
 <g class="node" data-id="CAP-DEP-04" data-type="capabilities">
 <title>Deposit Account Servicing</title>
-<path d="M486 844 L446 870 L486 896 L566 896 L606 870 L566 844 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="526" y="868.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Deposit Account</text>
-<text x="526" y="880.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Servicing</text>
+<path d="M489 912 L449 938 L489 964 L569 964 L609 938 L569 912 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="529" y="936.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Deposit Account</text>
+<text x="529" y="948.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Servicing</text>
 </g>
 <g class="node" data-id="CAP-DEP-04-02" data-type="capabilities">
 <title>Deposit Maturity Management</title>
-<path d="M486 916 L446 942 L486 968 L566 968 L606 942 L566 916 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="526" y="940.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Deposit Maturity</text>
-<text x="526" y="952.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
+<path d="M489 840 L449 866 L489 892 L569 892 L609 866 L569 840 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="529" y="864.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Deposit Maturity</text>
+<text x="529" y="876.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
 </g>
 <g class="node" data-id="CAP-LEND-04" data-type="capabilities">
 <title>Collateral Management</title>
-<path d="M486 988 L446 1014 L486 1040 L566 1040 L606 1014 L566 988 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="526" y="1012.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Collateral</text>
-<text x="526" y="1024.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
+<path d="M489 480 L449 506 L489 532 L569 532 L609 506 L569 480 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="529" y="504.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Collateral</text>
+<text x="529" y="516.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
 </g>
 <g class="node" data-id="CAP-LEND-04-02" data-type="capabilities">
 <title>Lien Release</title>
-<path d="M486 1060 L446 1086 L486 1112 L566 1112 L606 1086 L566 1060 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="526" y="1090.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Lien Release</text>
+<path d="M489 408 L449 434 L489 460 L569 460 L609 434 L569 408 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="529" y="438.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Lien Release</text>
 </g>
 <g class="node" data-id="CAP-LEND-05" data-type="capabilities">
 <title>Installment Loan Servicing</title>
-<path d="M486 700 L446 726 L486 752 L566 752 L606 726 L566 700 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="526" y="724.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Installment Loan</text>
-<text x="526" y="736.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Servicing</text>
+<path d="M489 1056 L449 1082 L489 1108 L569 1108 L609 1082 L569 1056 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="529" y="1080.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Installment Loan</text>
+<text x="529" y="1092.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Servicing</text>
 </g>
 <g class="node" data-id="CAP-PAY-03" data-type="capabilities">
 <title>Cardholder Payment Management</title>
-<path d="M486 556 L446 582 L486 608 L566 608 L606 582 L566 556 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="526" y="580.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Cardholder Payment</text>
-<text x="526" y="592.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
+<path d="M489 336 L449 362 L489 388 L569 388 L609 362 L569 336 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="529" y="360.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Cardholder Payment</text>
+<text x="529" y="372.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
 </g>
 <g class="node" data-id="CAP-PAY-03-01" data-type="capabilities">
 <title>Payment Channel Capture</title>
-<path d="M486 628 L446 654 L486 680 L566 680 L606 654 L566 628 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="526" y="652.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Payment Channel</text>
-<text x="526" y="664.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Capture</text>
+<path d="M489 192 L449 218 L489 244 L569 244 L609 218 L569 192 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="529" y="216.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Payment Channel</text>
+<text x="529" y="228.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Capture</text>
 </g>
 <g class="node" data-id="CAP-PAY-03-02" data-type="capabilities">
 <title>Payment Allocation</title>
-<path d="M486 484 L446 510 L486 536 L566 536 L606 510 L566 484 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="526" y="514.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Payment Allocation</text>
+<path d="M489 624 L449 650 L489 676 L569 676 L609 650 L569 624 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="529" y="654.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Payment Allocation</text>
 </g>
 <g class="node" data-id="CAP-PAY-04" data-type="capabilities">
 <title>Returned Payment Management</title>
-<path d="M486 412 L446 438 L486 464 L566 464 L606 438 L566 412 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="526" y="436.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Returned Payment</text>
-<text x="526" y="448.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
+<path d="M489 264 L449 290 L489 316 L569 316 L609 290 L569 264 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="529" y="288.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Returned Payment</text>
+<text x="529" y="300.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
 </g>
 <g class="node" data-id="CAP-SERV-02" data-type="capabilities">
 <title>Account Maintenance</title>
-<path d="M486 268 L446 294 L486 320 L566 320 L606 294 L566 268 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="526" y="298.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Account Maintenance</text>
+<path d="M489 696 L449 722 L489 748 L569 748 L609 722 L569 696 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="529" y="726.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Account Maintenance</text>
 </g>
 <g class="node" data-id="CAP-SERV-02-03" data-type="capabilities">
 <title>Secured Card Collateral Administration</title>
-<path d="M486 340 L446 366 L486 392 L566 392 L606 366 L566 340 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="526" y="358.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Secured Card</text>
-<text x="526" y="370.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Collateral</text>
-<text x="526" y="382.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Administration</text>
+<path d="M489 768 L449 794 L489 820 L569 820 L609 794 L569 768 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="529" y="786.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Secured Card</text>
+<text x="529" y="798.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Collateral</text>
+<text x="529" y="810.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Administration</text>
 </g>
 <g class="node" data-id="P-CARD-PMT-001" data-type="processes">
 <title>Capture and apply cardholder payment</title>
-<path d="M116 475 L36 500.97 L66.56 543 L165.44 543 L196 500.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="507.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Capture and apply</text>
-<text x="116" y="519.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">cardholder payment</text>
+<path d="M140 176 L60 201.97 L90.56 244 L189.44 244 L220 201.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="208.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Capture and apply</text>
+<text x="140" y="220.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">cardholder payment</text>
 </g>
 <g class="node" data-id="P-DEPOSITS-002" data-type="processes">
 <title>Open and fund direct deposit account</title>
-<path d="M116 915 L36 940.97 L66.56 983 L165.44 983 L196 940.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="947.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Open and fund direct</text>
-<text x="116" y="959.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">deposit account</text>
+<path d="M140 590 L60 615.97 L90.56 658 L189.44 658 L220 615.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="622.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Open and fund direct</text>
+<text x="140" y="634.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">deposit account</text>
 </g>
 <g class="node" data-id="P-DEPOSITS-007" data-type="processes">
 <title>Process CD maturity, renewal, and early withdrawal</title>
-<path d="M116 1003 L36 1028.97 L66.56 1071 L165.44 1071 L196 1028.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="1029.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Process CD maturity,</text>
-<text x="116" y="1041.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">renewal, and early</text>
-<text x="116" y="1053.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">withdrawal</text>
+<path d="M140 854 L60 879.97 L90.56 922 L189.44 922 L220 879.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="880.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Process CD maturity,</text>
+<text x="140" y="892.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">renewal, and early</text>
+<text x="140" y="904.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">withdrawal</text>
 </g>
 <g class="node" data-id="P-LENDING-008" data-type="processes">
 <title>Quote payoff and release title</title>
-<path d="M116 1091 L36 1116.97 L66.56 1159 L165.44 1159 L196 1116.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="1123.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Quote payoff and</text>
-<text x="116" y="1135.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">release title</text>
+<path d="M140 502 L60 527.97 L90.56 570 L189.44 570 L220 527.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="534.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Quote payoff and</text>
+<text x="140" y="546.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">release title</text>
 </g>
 <g class="node" data-id="P-LENDING-009" data-type="processes">
 <title>Bill installment loan and post payments</title>
-<path d="M116 739 L36 764.97 L66.56 807 L165.44 807 L196 764.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="771.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Bill installment loan</text>
-<text x="116" y="783.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">and post payments</text>
+<path d="M140 1030 L60 1055.97 L90.56 1098 L189.44 1098 L220 1055.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="1062.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Bill installment loan</text>
+<text x="140" y="1074.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">and post payments</text>
 </g>
 <g class="node" data-id="P-LENDING-017" data-type="processes">
 <title>Service point-of-sale installment loan</title>
-<path d="M116 651 L36 676.97 L66.56 719 L165.44 719 L196 676.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="683.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Service point-of-sale</text>
-<text x="116" y="695.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">installment loan</text>
+<path d="M140 1118 L60 1143.97 L90.56 1186 L189.44 1186 L220 1143.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="1150.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Service point-of-sale</text>
+<text x="140" y="1162.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">installment loan</text>
 </g>
 <g class="node" data-id="P-PAYMENTS-003" data-type="processes">
 <title>Process returned payment and assess NSF</title>
-<path d="M116 299 L36 324.97 L66.56 367 L165.44 367 L196 324.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="325.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Process returned</text>
-<text x="116" y="337.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">payment and assess</text>
-<text x="116" y="349.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">NSF</text>
+<path d="M140 264 L60 289.97 L90.56 332 L189.44 332 L220 289.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="290.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Process returned</text>
+<text x="140" y="302.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">payment and assess</text>
+<text x="140" y="314.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">NSF</text>
 </g>
 <g class="node" data-id="P-PAYMENTS-008" data-type="processes">
 <title>Enroll and run automatic payments</title>
-<path d="M116 827 L36 852.97 L66.56 895 L165.44 895 L196 852.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="859.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Enroll and run</text>
-<text x="116" y="871.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">automatic payments</text>
+<path d="M140 88 L60 113.97 L90.56 156 L189.44 156 L220 113.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="120.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Enroll and run</text>
+<text x="140" y="132.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">automatic payments</text>
 </g>
 <g class="node" data-id="P-PAYMENTS-009" data-type="processes">
 <title>Process lockbox and check payments</title>
-<path d="M116 563 L36 588.97 L66.56 631 L165.44 631 L196 588.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="595.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Process lockbox and</text>
-<text x="116" y="607.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">check payments</text>
+<path d="M140 352 L60 377.97 L90.56 420 L189.44 420 L220 377.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="384.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Process lockbox and</text>
+<text x="140" y="396.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">check payments</text>
 </g>
 <g class="node" data-id="P-PAYMENTS-010" data-type="processes">
 <title>Allocate payment across balances</title>
-<path d="M116 387 L36 412.97 L66.56 455 L165.44 455 L196 412.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="419.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Allocate payment</text>
-<text x="116" y="431.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">across balances</text>
+<path d="M140 678 L60 703.97 L90.56 746 L189.44 746 L220 703.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="710.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Allocate payment</text>
+<text x="140" y="722.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">across balances</text>
 </g>
 <g class="node" data-id="P-SERVICING-011" data-type="processes">
 <title>Administer secured card deposit lifecycle</title>
-<path d="M116 211 L36 236.97 L66.56 279 L165.44 279 L196 236.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="243.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Administer secured</text>
-<text x="116" y="255.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">card deposit lifecycle</text>
+<path d="M140 766 L60 791.97 L90.56 834 L189.44 834 L220 791.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="798.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Administer secured</text>
+<text x="140" y="810.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">card deposit lifecycle</text>
 </g>
 <g class="node" data-id="P-SERVICING-016" data-type="processes">
 <title>Refund credit balance and report unclaimed property</title>
-<path d="M116 1179 L36 1204.97 L66.56 1247 L165.44 1247 L196 1204.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="1205.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Refund credit balance</text>
-<text x="116" y="1217.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">and report unclaimed</text>
-<text x="116" y="1229.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">property</text>
+<path d="M140 942 L60 967.97 L90.56 1010 L189.44 1010 L220 967.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="968.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Refund credit balance</text>
+<text x="140" y="980.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">and report unclaimed</text>
+<text x="140" y="992.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">property</text>
 </g>
 <g class="node" data-id="SYS-PAYMENT-GW" data-type="systems">
 <title>Payment capture gateway</title>
-<rect x="811" y="148.23" width="170" height="84" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
-<text x="892" y="188.49" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Payment capture</text>
-<text x="892" y="200.49" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">gateway</text>
-<svg x="963" y="153.23" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
+<rect x="60" y="1290" width="170" height="52" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
+<text x="141" y="1314.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Payment capture</text>
+<text x="141" y="1326.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">gateway</text>
+<svg x="212" y="1295" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
 </g>
 </g>
-<g class="foot"><line x1="28" y1="1547.5" x2="1072" y2="1547.5" stroke="#d2dae5" stroke-width="1"/>
-<text x="28" y="1571.5" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">TYPE</text>
-<g transform="translate(67.2 1560.5)" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"><path d="M5 1h10l4 6-4 6H5L1 7z"/></g>
-<text x="93.2" y="1571.5" font-size="12" font-weight="400" fill="#343d50">capability · 13</text>
-<g transform="translate(184.86 1560.5)" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"><path d="M10 1l9 5.5-3.5 6.5h-11L1 6.5z"/></g>
-<text x="210.86" y="1571.5" font-size="12" font-weight="400" fill="#343d50">process · 12</text>
-<g transform="translate(292.43 1560.5)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
-<text x="318.43" y="1571.5" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
-<text x="28" y="1593.5" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">LINES</text>
-<g transform="translate(73.5 1582.5)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
-<text x="99.5" y="1593.5" font-size="12" font-weight="400" fill="#343d50">supports</text>
-<g transform="translate(166.02 1582.5)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
-<text x="192.02" y="1593.5" font-size="12" font-weight="400" fill="#343d50">uses</text>
-<text x="28" y="1627.5" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-processes--sys-payment-gw · edit the model, not the picture</text></g>
+<g class="foot"><line x1="28" y1="1469.94" x2="1072" y2="1469.94" stroke="#d2dae5" stroke-width="1"/>
+<text x="28" y="1493.94" font-size="11" font-weight="600" fill="#6b7489">Type</text>
+<g transform="translate(67.26 1482.94)" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"><path d="M5 1h10l4 6-4 6H5L1 7z"/></g>
+<text x="93.26" y="1493.94" font-size="12" font-weight="400" fill="#343d50">capability · 13</text>
+<g transform="translate(184.91 1482.94)" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"><path d="M10 1l9 5.5-3.5 6.5h-11L1 6.5z"/></g>
+<text x="210.91" y="1493.94" font-size="12" font-weight="400" fill="#343d50">process · 12</text>
+<g transform="translate(292.49 1482.94)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
+<text x="318.49" y="1493.94" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
+<text x="28" y="1515.94" font-size="11" font-weight="600" fill="#6b7489">Lines</text>
+<g transform="translate(70 1504.94)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="96" y="1515.94" font-size="12" font-weight="400" fill="#343d50">supports</text>
+<text x="28" y="1549.94" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-processes--sys-payment-gw · edit the model, not the picture</text></g>
 </svg>

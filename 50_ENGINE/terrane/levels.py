@@ -261,6 +261,15 @@ def subject_choices(model: Model, view: View, param: Parameter) -> List[str]:
     values `render_for` draws it for when it says so, else every value the
     field takes."""
     spec = view.render_for or {}
-    if spec.get("field") == param.field and spec.get("type") in ENTITY_TYPES:
+    if param.field and spec.get("field") == param.field and spec.get("type") in ENTITY_TYPES:
         return [value for _name, value in render_targets(model, view)]
+    if param.type and not param.field:
+        # A record's picker offers the records the view is drawn for when the
+        # view says `picker: true`: the framework picker listed six frameworks
+        # that draw nothing (the diagram audit of 2026-11-30). Only then: a
+        # system's architecture draws for any system, and its committed
+        # drawings, the High ones, are not the only ones a person may ask for.
+        if spec.get("picker") and spec.get("type") == param.type and not spec.get("field"):
+            return [value for _name, value in render_targets(model, view)]
+        return []
     return field_values(model, param.field or "")

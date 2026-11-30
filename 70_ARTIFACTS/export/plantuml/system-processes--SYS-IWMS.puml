@@ -16,20 +16,18 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_FACILITY_02: company_domain=""
 }
 Boundary(b_Process, "Process") {
-  System(P_FINANCE_005, "Administer site leases and critical dates", "Track each leased site's renewal, termination and rent-escalation dates, decide to renew, renegotiate or exit ahead of each notice deadline, and pay rent on schedule. Lease terms feed the right-of-use assets and lease liabilities Finance books, so a missed notice date commits the bank to years of space it may not need.", $tags="processes")
-  ' aac P_FINANCE_005: company_domain=""
-  System(P_TECH_005, "Plan and dispatch site maintenance", "Schedule preventive maintenance on each site's critical building systems (power, generators, cooling, fire suppression) and dispatch technicians or contractors to the requests employees raise. Operations and contact centers run around the clock, so a failed generator test or a cooling fault is worked as an incident, not left as a ticket in a queue.", $tags="processes")
-  ' aac P_TECH_005: company_domain=""
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_FINANCE_005, "Administer site leases and critical dates", "Track each leased site's renewal, termination and rent-escalation dates, decide to renew, renegotiate or exit ahead of each notice deadline, and pay rent on schedule. Lease terms feed the right-of-use assets and lease liabilities Finance books, so a missed notice date commits the bank to years of space it may not need.", $tags="processes")
+    ' aac P_FINANCE_005: company_domain=""
+    System(P_TECH_005, "Plan and dispatch site maintenance", "Schedule preventive maintenance on each site's critical building systems (power, generators, cooling, fire suppression) and dispatch technicians or contractors to the requests employees raise. Operations and contact centers run around the clock, so a failed generator test or a cooling fault is worked as an incident, not left as a ticket in a queue.", $tags="processes")
+    ' aac P_TECH_005: company_domain=""
+  }
 }
 Boundary(b_System, "System") {
   System(SYS_IWMS, "Integrated workplace management system", "Integrated workplace management system: holds the site and lease portfolio with each lease's critical dates, space and occupancy, and the planned and reactive maintenance work orders for every site.", $tags="systems")
   ' aac SYS_IWMS: company_domain="Enterprise Platform"
 }
 
-Rel(P_FINANCE_005, SYS_IWMS, "Primary")
-' aac rel: source="P_FINANCE_005"; target="SYS_IWMS"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_TECH_005, SYS_IWMS, "Primary")
-' aac rel: source="P_TECH_005"; target="SYS_IWMS"; label="Primary"; relation="process_uses_system"; role="Primary"
 Rel(P_FINANCE_005, CAP_FACILITY_02, "supports")
 ' aac rel: source="P_FINANCE_005"; target="CAP_FACILITY_02"; label="supports"; relation="process_supports_capability"
 Rel(P_TECH_005, CAP_CORP_04, "supports")

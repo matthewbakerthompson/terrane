@@ -1,0 +1,55 @@
+@startuml
+' Merchant Portal Web — Processes and Capabilities
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Merchant Portal Web — Processes and Capabilities
+
+AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
+AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColor="#0f172a", $legendText="process")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Capability, "Capability") {
+  System(CAP_MERCH_03, "Merchant Boarding", "Board approved merchants and sponsor them into the card networks under the bank's licenses.", $tags="capabilities")
+  ' aac CAP_MERCH_03: company_domain=""
+  System(CAP_MERCH_05, "Merchant Chargeback Processing", "Work chargebacks from the acquiring side: represent on behalf of merchants and pass losses to the right party.", $tags="capabilities")
+  ' aac CAP_MERCH_05: company_domain=""
+  System(CAP_MERCH_02_01, "Merchant Credit Underwriting", "Assess a merchant's credit and chargeback exposure, and set its limits and reserve terms.", $tags="capabilities")
+  ' aac CAP_MERCH_02_01: company_domain=""
+  System(CAP_MERCH_07, "Merchant Servicing", "Bill merchant fees, deliver statements, pay ISO residuals and answer merchant and ISO questions.", $tags="capabilities")
+  ' aac CAP_MERCH_07: company_domain=""
+  System(CAP_MERCH_02, "Merchant Underwriting", "Underwrite merchants against credit and brand risk appetite — the specialty-vertical appetite is the differentiator.", $tags="capabilities")
+  ' aac CAP_MERCH_02: company_domain=""
+}
+Boundary(b_Process, "Process") {
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_MERCHANT_011, "Bill merchant fees and serve statements", "Calculate the month's processing, network and service fees, deliver the merchant statement, pay ISO residuals, and answer merchant and ISO questions about funding and fees. Statements are what a merchant checks its funding against, so a pricing error found here is a refund to many merchants at once.", $tags="processes")
+    ' aac P_MERCHANT_011: company_domain=""
+    System(P_MERCHANT_002, "Capture merchant application", "Take a merchant's application, sent by an ISO or made directly in the merchant portal, with its owners, processing history, business model and bank account, and check it is complete before underwriting. Beneficial ownership is collected here because sanctions screening and the network's terminated-merchant check both read it.", $tags="processes")
+    ' aac P_MERCHANT_002: company_domain=""
+  }
+  Boundary(b_Process__Supporting, "Supporting") {
+    System(P_MERCHANT_005, "Board merchant and register with networks", "Set the approved merchant up on the acquiring platform with its pricing, limits and reserve, assign merchant and terminal ids, and register it with the card networks under the bank's sponsorship. Boarding is where approved terms become system parameters, and a limit keyed wrong is exposure nobody approved.", $tags="processes")
+    ' aac P_MERCHANT_005: company_domain=""
+    System(P_MERCHANT_008, "Process acquiring chargeback", "Receive chargebacks from the networks against merchants, debit the merchant or its reserve, collect the merchant's evidence and represent within the reason code's window, and absorb the loss when the merchant cannot pay. Chargebacks a merchant cannot cover fall on the bank as its sponsor.", $tags="processes")
+    ' aac P_MERCHANT_008: company_domain=""
+  }
+}
+Boundary(b_System, "System") {
+  System(SYS_MERCHANT_WEB, "Merchant Portal Web", "Customer-facing front end for Merchant Portal. Built with AKS.", $tags="systems")
+  ' aac SYS_MERCHANT_WEB: company_domain="Payments"; hosting="Azure"; technology="AKS"
+}
+
+Rel(P_MERCHANT_002, CAP_MERCH_02_01, "supports")
+' aac rel: source="P_MERCHANT_002"; target="CAP_MERCH_02_01"; label="supports"; relation="process_supports_capability"
+Rel(P_MERCHANT_005, CAP_MERCH_03, "supports")
+' aac rel: source="P_MERCHANT_005"; target="CAP_MERCH_03"; label="supports"; relation="process_supports_capability"
+Rel(P_MERCHANT_008, CAP_MERCH_05, "supports")
+' aac rel: source="P_MERCHANT_008"; target="CAP_MERCH_05"; label="supports"; relation="process_supports_capability"
+Rel(P_MERCHANT_011, CAP_MERCH_07, "supports")
+' aac rel: source="P_MERCHANT_011"; target="CAP_MERCH_07"; label="supports"; relation="process_supports_capability"
+Rel(P_MERCHANT_002, CAP_MERCH_02, "supports")
+' aac rel: source="P_MERCHANT_002"; target="CAP_MERCH_02"; label="supports"; relation="process_supports_capability"
+
+SHOW_LEGEND()
+@enduml

@@ -1,129 +1,108 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="630.7" viewBox="0 0 1100 630.7" font-family="Geist, system-ui, sans-serif" data-layout="elk">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="779.94" viewBox="0 0 1100 779.94" font-family="Geist, system-ui, sans-serif" data-layout="elk">
 <title>Tokenization and credential management — Processes and Capabilities</title>
 <rect width="100%" height="100%" fill="#ffffff"/>
 <g class="head"><text x="28" y="52" font-size="24" font-weight="600" fill="#101828">Tokenization and credential management — Processes and Capabilities</text>
-<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   7 nodes · 7 edges</text>
-<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One system, every process that uses it and in what role, and the capabilities those processes support. This shows the business impact of changing the system. A</text>
-<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">long list against a low criticality rating is worth a second look.</text>
+<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   7 nodes · 4 edges</text>
+<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One system, every process that uses it grouped by its role, Primary or Supporting, and the capabilities those processes support: what changing the system would</text>
+<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">touch.</text>
 <line x1="28" y1="112" x2="1072" y2="112" stroke="#d2dae5" stroke-width="1"/></g>
-<g class="drawing" transform="translate(150.72 99.2)">
+<g class="drawing" transform="translate(277.17 86.74)">
 <g class="boundary" data-id="grp::Capability">
-<rect x="309.72" y="129.3" width="212.57" height="247.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="351.72" y="146.71" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Capability</text>
+<rect x="324.72" y="77.3" width="212.57" height="247.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="366.72" y="94.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Capability</text>
 </g>
 <g class="boundary" data-id="grp::Process">
-<rect x="9.87" y="40.26" width="212.27" height="295.44" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="42.72" y="57.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Process</text>
+<rect x="8.37" y="36.76" width="263.27" height="408.44" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="41.22" y="54.17" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Process</text>
 </g>
 <g class="boundary" data-id="grp::System">
-<rect x="567.3" y="24.3" width="221.4" height="103.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="597.1" y="41.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
+<rect x="34.3" y="472.3" width="221.4" height="103.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="64.1" y="489.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
 </g>
-<g class="edge" data-id="e0::P-ORIG-008::SYS-TOKEN">
-<title>Primary</title>
-<path d="M196 171 L245 171 L261 171 A10 10 0 0 0 271 161 L271 84 A10 10 0 0 1 281 74 L535 74 A1 1 0 0 1 536 75 L536 75 A1 1 0 0 0 537 76 L564 76 L589.48 76" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M593 76 L583.43 80.78 L583.43 71.22 Z" fill="#7b8798"/>
+<g class="boundary" data-id="grp::Process::Primary">
+<rect x="33.87" y="62.26" width="212.27" height="207.44" rx="8" fill="#e7ebf6" stroke="#8f9bb5" stroke-width="1"/>
+<text x="66.72" y="79.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Primary</text>
 </g>
-<g class="edge-label" data-edge="e0::P-ORIG-008::SYS-TOKEN">
-<rect x="392.32" y="80.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="413.5" y="92.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
+<g class="boundary" data-id="grp::Process::Supporting">
+<rect x="33.87" y="300.26" width="212.27" height="119.44" rx="8" fill="#e7ebf6" stroke="#8f9bb5" stroke-width="1"/>
+<text x="75.87" y="317.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Supporting</text>
 </g>
-<g class="edge" data-id="e1::P-PAYMENTS-004::SYS-TOKEN">
-<title>Primary</title>
-<path d="M196 287.33 L244.97 287 A10 10 0 0 1 245.03 287 L253 287 A8 8 0 0 1 261 295 L261 383 A10 10 0 0 0 271 393 L526 393 A10 10 0 0 0 536 383 L536 99 A10 10 0 0 1 546 89 L564 89 L589.48 89" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M593 89 L583.43 93.78 L583.43 84.22 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e1::P-PAYMENTS-004::SYS-TOKEN">
-<rect x="392.32" y="399.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="413.5" y="411.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
-</g>
-<g class="edge" data-id="e2::P-INFOSEC-012::SYS-TOKEN">
-<title>Supporting</title>
-<path d="M196 88.67 L244.97 89 A10 10 0 0 0 245.03 89 L253 89 A8 8 0 0 0 261 81 L261 73 A10 10 0 0 1 271 63 L564 63 L589.48 63" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M593 63 L583.43 67.78 L583.43 58.22 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e2::P-INFOSEC-012::SYS-TOKEN">
-<rect x="384.46" y="40.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="413.5" y="52.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e3::P-ORIG-008::CAP-ORIG-08">
+<g class="edge" data-id="e0::P-ORIG-008::CAP-ORIG-08">
 <title>supports</title>
-<path d="M196 188 L204.5 188 A1.5 1.5 0 0 1 206 189.5 L206 189.5 A1.5 1.5 0 0 0 207.5 191 L245 191 L281 191 A10 10 0 0 1 291 201 L291 245 A8 8 0 0 0 299 253 L307 253 L332.48 253" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M336 253 L326.43 257.79 L326.43 248.22 Z" fill="#7b8798"/>
+<path d="M220 110.67 L248.94 110.67 A10 10 0 0 1 249.06 110.67 L277.94 111 A10 10 0 0 0 278.06 111 L295 111 A9 9 0 0 1 304 120 L304 120 A9 9 0 0 0 313 129 L322 129 L347.48 129" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M351 129 L341.43 133.78 L341.43 124.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e4::P-ORIG-008::CAP-PAY-07">
+<g class="edge" data-id="e1::P-ORIG-008::CAP-PAY-07">
 <title>supports</title>
-<path d="M196 205 L245 205 L271 205 A10 10 0 0 1 281 215 L281 306.13 A10 10 0 0 0 290.87 316.13 L306.94 316.33 A10 10 0 0 0 307.06 316.33 L332.48 316.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M336 316.33 L326.43 321.12 L326.43 311.55 Z" fill="#7b8798"/>
+<path d="M220 133.33 L248.94 133.33 A10 10 0 0 0 249.06 133.33 L277.94 133 A10 10 0 0 1 278.06 133 L286 133 A8 8 0 0 1 294 141 L294 182.12 A10 10 0 0 0 303.88 192.12 L321.94 192.33 A10 10 0 0 0 322.06 192.33 L347.48 192.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M351 192.33 L341.43 197.12 L341.43 187.55 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e5::P-PAYMENTS-004::CAP-PAY-07">
+<g class="edge" data-id="e2::P-PAYMENTS-004::CAP-PAY-07">
 <title>supports</title>
-<path d="M196 264.67 L244.97 265 A10 10 0 0 0 245.03 265 L261 265 A10 10 0 0 1 271 275 L271 323.91 A10 10 0 0 0 281.09 333.91 L306.95 333.67 A10 10 0 0 1 307.05 333.67 L332.48 333.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M336 333.67 L326.43 338.45 L326.43 328.88 Z" fill="#7b8798"/>
+<path d="M220 210 L249 210 L277.96 210 A10 10 0 0 0 278.04 210 L321.96 209.67 A10 10 0 0 1 322.04 209.67 L347.48 209.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M351 209.67 L341.43 214.45 L341.43 204.88 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e6::P-INFOSEC-012::CAP-SEC-04-03">
+<g class="edge" data-id="e3::P-INFOSEC-012::CAP-SEC-04-03">
 <title>supports</title>
-<path d="M196 111.33 L201 111.33 A5 5 0 0 1 206 116.33 L206 171 A10 10 0 0 0 216 181 L245 181 L307 181 L332.48 181" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M336 181 L326.43 185.78 L326.43 176.22 Z" fill="#7b8798"/>
+<path d="M220 360 L249 360 L278 360 L286 360 A8 8 0 0 0 294 352 L294 283 A10 10 0 0 1 304 273 L322 273 L347.48 273" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M351 273 L341.43 277.79 L341.43 268.21 Z" fill="#7b8798"/>
 </g>
 <g class="node" data-id="CAP-ORIG-08" data-type="capabilities">
 <title>Digital Wallet Provisioning</title>
-<path d="M376 227 L336 253 L376 279 L456 279 L496 253 L456 227 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="416" y="251.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Digital Wallet</text>
-<text x="416" y="263.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Provisioning</text>
+<path d="M391 103 L351 129 L391 155 L471 155 L511 129 L471 103 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="431" y="127.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Digital Wallet</text>
+<text x="431" y="139.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Provisioning</text>
 </g>
 <g class="node" data-id="CAP-PAY-07" data-type="capabilities">
 <title>Card Token Management</title>
-<path d="M376 299 L336 325 L376 351 L456 351 L496 325 L456 299 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="416" y="323.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Card Token</text>
-<text x="416" y="335.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
+<path d="M391 175 L351 201 L391 227 L471 227 L511 201 L471 175 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="431" y="199.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Card Token</text>
+<text x="431" y="211.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
 </g>
 <g class="node" data-id="CAP-SEC-04-03" data-type="capabilities">
 <title>Cryptographic Key Management</title>
-<path d="M376 155 L336 181 L376 207 L456 207 L496 181 L456 155 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="416" y="179.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Cryptographic Key</text>
-<text x="416" y="191.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
+<path d="M391 247 L351 273 L391 299 L471 299 L511 273 L471 247 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="431" y="271.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Cryptographic Key</text>
+<text x="431" y="283.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
 </g>
 <g class="node" data-id="P-INFOSEC-012" data-type="processes">
 <title>Rotate and retire cardholder data encryption keys</title>
-<path d="M116 66 L36 91.97 L66.56 134 L165.44 134 L196 91.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="92.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Rotate and retire</text>
-<text x="116" y="104.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">cardholder data</text>
-<text x="116" y="116.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">encryption keys</text>
+<path d="M140 326 L60 351.97 L90.56 394 L189.44 394 L220 351.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="352.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Rotate and retire</text>
+<text x="140" y="364.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">cardholder data</text>
+<text x="140" y="376.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">encryption keys</text>
 </g>
 <g class="node" data-id="P-ORIG-008" data-type="processes">
 <title>Provision credential to digital wallet</title>
-<path d="M116 154 L36 179.97 L66.56 222 L165.44 222 L196 179.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="186.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Provision credential to</text>
-<text x="116" y="198.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">digital wallet</text>
+<path d="M140 88 L60 113.97 L90.56 156 L189.44 156 L220 113.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="120.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Provision credential to</text>
+<text x="140" y="132.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">digital wallet</text>
 </g>
 <g class="node" data-id="P-PAYMENTS-004" data-type="processes">
 <title>Manage token and credential lifecycle</title>
-<path d="M116 242 L36 267.97 L66.56 310 L165.44 310 L196 267.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="274.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Manage token and</text>
-<text x="116" y="286.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">credential lifecycle</text>
+<path d="M140 176 L60 201.97 L90.56 244 L189.44 244 L220 201.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="208.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Manage token and</text>
+<text x="140" y="220.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">credential lifecycle</text>
 </g>
 <g class="node" data-id="SYS-TOKEN" data-type="systems">
 <title>Tokenization and credential management</title>
-<rect x="593" y="50" width="170" height="52" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
-<text x="674" y="68.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Tokenization and</text>
-<text x="674" y="80.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">credential</text>
-<text x="674" y="92.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">management</text>
-<svg x="745" y="55" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
+<rect x="60" y="498" width="170" height="52" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
+<text x="141" y="516.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Tokenization and</text>
+<text x="141" y="528.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">credential</text>
+<text x="141" y="540.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">management</text>
+<svg x="212" y="503" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
 </g>
 </g>
-<g class="foot"><line x1="28" y1="528.7" x2="1072" y2="528.7" stroke="#d2dae5" stroke-width="1"/>
-<text x="28" y="552.7" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">TYPE</text>
-<g transform="translate(67.2 541.7)" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"><path d="M5 1h10l4 6-4 6H5L1 7z"/></g>
-<text x="93.2" y="552.7" font-size="12" font-weight="400" fill="#343d50">capability · 3</text>
-<g transform="translate(180.25 541.7)" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"><path d="M10 1l9 5.5-3.5 6.5h-11L1 6.5z"/></g>
-<text x="206.25" y="552.7" font-size="12" font-weight="400" fill="#343d50">process · 3</text>
-<g transform="translate(283.26 541.7)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
-<text x="309.26" y="552.7" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
-<text x="28" y="574.7" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">LINES</text>
-<g transform="translate(73.5 563.7)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
-<text x="99.5" y="574.7" font-size="12" font-weight="400" fill="#343d50">supports</text>
-<g transform="translate(166.02 563.7)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
-<text x="192.02" y="574.7" font-size="12" font-weight="400" fill="#343d50">uses</text>
-<text x="28" y="608.7" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-processes--sys-token · edit the model, not the picture</text></g>
+<g class="foot"><line x1="28" y1="677.94" x2="1072" y2="677.94" stroke="#d2dae5" stroke-width="1"/>
+<text x="28" y="701.94" font-size="11" font-weight="600" fill="#6b7489">Type</text>
+<g transform="translate(67.26 690.94)" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"><path d="M5 1h10l4 6-4 6H5L1 7z"/></g>
+<text x="93.26" y="701.94" font-size="12" font-weight="400" fill="#343d50">capability · 3</text>
+<g transform="translate(180.3 690.94)" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"><path d="M10 1l9 5.5-3.5 6.5h-11L1 6.5z"/></g>
+<text x="206.3" y="701.94" font-size="12" font-weight="400" fill="#343d50">process · 3</text>
+<g transform="translate(283.32 690.94)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
+<text x="309.32" y="701.94" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
+<text x="28" y="723.94" font-size="11" font-weight="600" fill="#6b7489">Lines</text>
+<g transform="translate(70 712.94)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="96" y="723.94" font-size="12" font-weight="400" fill="#343d50">supports</text>
+<text x="28" y="757.94" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-processes--sys-token · edit the model, not the picture</text></g>
 </svg>

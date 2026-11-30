@@ -20,24 +20,22 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_LEND_02: company_domain=""
 }
 Boundary(b_Process, "Process") {
-  System(P_FRAUD_008, "Investigate synthetic identity", "Investigate identities built from real and invented data, often seasoned for months before they bust out, by linking shared phones, addresses and devices across applications and accounts; close the linked accounts and feed the pattern back to application screening. A synthetic identity has no victim to complain, so it is found only by looking.", $tags="processes")
-  ' aac P_FRAUD_008: company_domain=""
-  System(P_LENDING_003, "Receive and validate dealer-submitted application", "Accept a credit application keyed by the dealer's finance office, check it is complete, verify the applicant's identity and screen it for application fraud before it reaches the decision. The buyer is at the dealership, so intake runs against a point-of-sale clock; an incomplete or unverified application that slips through becomes a funding exception later.", $tags="processes")
-  ' aac P_LENDING_003: company_domain=""
-  System(P_ORIG_003, "Screen application for fraud", "Score and adjudicate the application for synthetic, stolen, and first-party fraud risk. Fraud screening runs before credit decisioning so stolen and synthetic identities never consume a bureau pull; referred applications go to manual review with an SLA.", $tags="processes")
-  ' aac P_ORIG_003: company_domain=""
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_FRAUD_008, "Investigate synthetic identity", "Investigate identities built from real and invented data, often seasoned for months before they bust out, by linking shared phones, addresses and devices across applications and accounts; close the linked accounts and feed the pattern back to application screening. A synthetic identity has no victim to complain, so it is found only by looking.", $tags="processes")
+    ' aac P_FRAUD_008: company_domain=""
+    System(P_ORIG_003, "Screen application for fraud", "Score and adjudicate the application for synthetic, stolen, and first-party fraud risk. Fraud screening runs before credit decisioning so stolen and synthetic identities never consume a bureau pull; referred applications go to manual review with an SLA.", $tags="processes")
+    ' aac P_ORIG_003: company_domain=""
+  }
+  Boundary(b_Process__Supporting, "Supporting") {
+    System(P_LENDING_003, "Receive and validate dealer-submitted application", "Accept a credit application keyed by the dealer's finance office, check it is complete, verify the applicant's identity and screen it for application fraud before it reaches the decision. The buyer is at the dealership, so intake runs against a point-of-sale clock; an incomplete or unverified application that slips through becomes a funding exception later.", $tags="processes")
+    ' aac P_LENDING_003: company_domain=""
+  }
 }
 Boundary(b_System, "System") {
   System(SYS_APPFRAUD, "Application fraud screening", "Application fraud and identity risk screening.", $tags="systems")
   ' aac SYS_APPFRAUD: company_domain="Risk and Compliance"
 }
 
-Rel(P_ORIG_003, SYS_APPFRAUD, "Primary")
-' aac rel: source="P_ORIG_003"; target="SYS_APPFRAUD"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_LENDING_003, SYS_APPFRAUD, "Supporting")
-' aac rel: source="P_LENDING_003"; target="SYS_APPFRAUD"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_FRAUD_008, SYS_APPFRAUD, "Primary")
-' aac rel: source="P_FRAUD_008"; target="SYS_APPFRAUD"; label="Primary"; relation="process_uses_system"; role="Primary"
 Rel(P_ORIG_003, CAP_ORIG_03, "supports")
 ' aac rel: source="P_ORIG_003"; target="CAP_ORIG_03"; label="supports"; relation="process_supports_capability"
 Rel(P_LENDING_003, CAP_LEND_02_01, "supports")

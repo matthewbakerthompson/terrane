@@ -1,97 +1,81 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="522.7" viewBox="0 0 1100 522.7" font-family="Geist, system-ui, sans-serif" data-layout="elk">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="613.94" viewBox="0 0 1100 613.94" font-family="Geist, system-ui, sans-serif" data-layout="elk">
 <title>Backup and recovery — Processes and Capabilities</title>
 <rect width="100%" height="100%" fill="#ffffff"/>
 <g class="head"><text x="28" y="52" font-size="24" font-weight="600" fill="#101828">Backup and recovery — Processes and Capabilities</text>
-<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   5 nodes · 4 edges</text>
-<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One system, every process that uses it and in what role, and the capabilities those processes support. This shows the business impact of changing the system. A</text>
-<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">long list against a low criticality rating is worth a second look.</text>
+<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   5 nodes · 2 edges</text>
+<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One system, every process that uses it grouped by its role, Primary or Supporting, and the capabilities those processes support: what changing the system would</text>
+<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">touch.</text>
 <line x1="28" y1="112" x2="1072" y2="112" stroke="#d2dae5" stroke-width="1"/></g>
-<g class="drawing" transform="translate(171.22 99.2)">
+<g class="drawing" transform="translate(277.17 86.74)">
 <g class="boundary" data-id="grp::Capability">
-<rect x="271.72" y="93.3" width="212.57" height="175.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="313.72" y="110.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Capability</text>
+<rect x="324.72" y="86.3" width="212.57" height="175.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="366.72" y="103.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Capability</text>
 </g>
 <g class="boundary" data-id="grp::Process">
-<rect x="9.87" y="74.26" width="212.27" height="207.44" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="42.72" y="91.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Process</text>
+<rect x="8.37" y="36.76" width="263.27" height="258.44" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="41.22" y="54.17" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Process</text>
 </g>
 <g class="boundary" data-id="grp::System">
-<rect x="529.3" y="24.3" width="218.4" height="87.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="559.1" y="41.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
+<rect x="35.8" y="322.3" width="218.4" height="87.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="65.6" y="339.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
 </g>
-<g class="edge" data-id="e0::P-DATAENG-004::SYS-BACKUP">
-<title>Primary</title>
-<path d="M196 122.67 L224.94 123 A10 10 0 0 0 225.06 123 L233 123 A8 8 0 0 0 241 115 L241 72 A10 10 0 0 1 251 62 L526 62 L551.48 62" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M555 62 L545.43 66.78 L545.43 57.22 Z" fill="#7b8798"/>
+<g class="boundary" data-id="grp::Process::Primary">
+<rect x="33.87" y="62.26" width="212.27" height="207.44" rx="8" fill="#e7ebf6" stroke="#8f9bb5" stroke-width="1"/>
+<text x="66.72" y="79.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Primary</text>
 </g>
-<g class="edge-label" data-edge="e0::P-DATAENG-004::SYS-BACKUP">
-<rect x="354.32" y="39.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="375.5" y="51.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
-</g>
-<g class="edge" data-id="e1::P-TECH-007::SYS-BACKUP">
-<title>Primary</title>
-<path d="M196 233.33 L224.94 233 A10 10 0 0 1 225.06 233 L233 233 A8 8 0 0 1 241 241 L241 275 A10 10 0 0 0 251 285 L488 285 A10 10 0 0 0 498 275 L498 84 A10 10 0 0 1 508 74 L526 74 L551.48 74" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M555 74 L545.43 78.78 L545.43 69.22 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e1::P-TECH-007::SYS-BACKUP">
-<rect x="354.32" y="291.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="375.5" y="303.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
-</g>
-<g class="edge" data-id="e2::P-DATAENG-004::CAP-DATA-11">
+<g class="edge" data-id="e0::P-DATAENG-004::CAP-DATA-11">
 <title>supports</title>
-<path d="M196 145.33 L224.94 145 A10 10 0 0 1 225.06 145 L269 145 L294.48 145" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M298 145 L288.43 149.78 L288.43 140.22 Z" fill="#7b8798"/>
+<path d="M220 122 L249 122 L278 122 L286 122 A8 8 0 0 1 294 130 L294 130 A8 8 0 0 0 302 138 L322 138 L347.48 138" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M351 138 L341.43 142.78 L341.43 133.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e3::P-TECH-007::CAP-SEC-10">
+<g class="edge" data-id="e1::P-TECH-007::CAP-SEC-10">
 <title>supports</title>
-<path d="M196 210.67 L224.94 211 A10 10 0 0 0 225.06 211 L238 211 A3 3 0 0 1 241 214 L241 214 A3 3 0 0 0 244 217 L269 217 L294.48 217" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M298 217 L288.43 221.78 L288.43 212.22 Z" fill="#7b8798"/>
+<path d="M220 210 L249 210 L278 210 L322 210 L347.48 210" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M351 210 L341.43 214.78 L341.43 205.22 Z" fill="#7b8798"/>
 </g>
 <g class="node" data-id="CAP-DATA-11" data-type="capabilities">
 <title>Database Management</title>
-<path d="M338 119 L298 145 L338 171 L418 171 L458 145 L418 119 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="378" y="143.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Database</text>
-<text x="378" y="155.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
+<path d="M391 112 L351 138 L391 164 L471 164 L511 138 L471 112 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="431" y="136.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Database</text>
+<text x="431" y="148.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
 </g>
 <g class="node" data-id="CAP-SEC-10" data-type="capabilities">
 <title>Cyber Incident Recovery</title>
-<path d="M338 191 L298 217 L338 243 L418 243 L458 217 L418 191 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="378" y="215.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Cyber Incident</text>
-<text x="378" y="227.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Recovery</text>
+<path d="M391 184 L351 210 L391 236 L471 236 L511 210 L471 184 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="431" y="208.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Cyber Incident</text>
+<text x="431" y="220.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Recovery</text>
 </g>
 <g class="node" data-id="P-DATAENG-004" data-type="processes">
 <title>Test database restores against recovery objectives</title>
-<path d="M116 100 L36 125.97 L66.56 168 L165.44 168 L196 125.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="126.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Test database restores</text>
-<text x="116" y="138.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">against recovery</text>
-<text x="116" y="150.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">objectives</text>
+<path d="M140 88 L60 113.97 L90.56 156 L189.44 156 L220 113.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="114.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Test database restores</text>
+<text x="140" y="126.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">against recovery</text>
+<text x="140" y="138.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">objectives</text>
 </g>
 <g class="node" data-id="P-TECH-007" data-type="processes">
 <title>Restore systems from clean backups after a cyber incident</title>
-<path d="M116 188 L36 213.97 L66.56 256 L165.44 256 L196 213.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="214.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Restore systems from</text>
-<text x="116" y="226.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">clean backups after a</text>
-<text x="116" y="238.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">cyber incident</text>
+<path d="M140 176 L60 201.97 L90.56 244 L189.44 244 L220 201.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="202.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Restore systems from</text>
+<text x="140" y="214.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">clean backups after a</text>
+<text x="140" y="226.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">cyber incident</text>
 </g>
 <g class="node" data-id="SYS-BACKUP" data-type="systems">
 <title>Backup and recovery</title>
-<rect x="555" y="50" width="167" height="36" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
-<text x="634.5" y="72.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Backup and recovery</text>
-<svg x="704" y="55" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
+<rect x="61.5" y="348" width="167" height="36" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
+<text x="141" y="370.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Backup and recovery</text>
+<svg x="210.5" y="353" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
 </g>
 </g>
-<g class="foot"><line x1="28" y1="420.7" x2="1072" y2="420.7" stroke="#d2dae5" stroke-width="1"/>
-<text x="28" y="444.7" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">TYPE</text>
-<g transform="translate(67.2 433.7)" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"><path d="M5 1h10l4 6-4 6H5L1 7z"/></g>
-<text x="93.2" y="444.7" font-size="12" font-weight="400" fill="#343d50">capability · 2</text>
-<g transform="translate(180.32 433.7)" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"><path d="M10 1l9 5.5-3.5 6.5h-11L1 6.5z"/></g>
-<text x="206.32" y="444.7" font-size="12" font-weight="400" fill="#343d50">process · 2</text>
-<g transform="translate(283.41 433.7)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
-<text x="309.41" y="444.7" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
-<text x="28" y="466.7" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">LINES</text>
-<g transform="translate(73.5 455.7)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
-<text x="99.5" y="466.7" font-size="12" font-weight="400" fill="#343d50">supports</text>
-<g transform="translate(166.02 455.7)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
-<text x="192.02" y="466.7" font-size="12" font-weight="400" fill="#343d50">uses</text>
-<text x="28" y="500.7" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-processes--sys-backup · edit the model, not the picture</text></g>
+<g class="foot"><line x1="28" y1="511.94" x2="1072" y2="511.94" stroke="#d2dae5" stroke-width="1"/>
+<text x="28" y="535.94" font-size="11" font-weight="600" fill="#6b7489">Type</text>
+<g transform="translate(67.26 524.94)" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"><path d="M5 1h10l4 6-4 6H5L1 7z"/></g>
+<text x="93.26" y="535.94" font-size="12" font-weight="400" fill="#343d50">capability · 2</text>
+<g transform="translate(180.38 524.94)" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"><path d="M10 1l9 5.5-3.5 6.5h-11L1 6.5z"/></g>
+<text x="206.38" y="535.94" font-size="12" font-weight="400" fill="#343d50">process · 2</text>
+<g transform="translate(283.46 524.94)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
+<text x="309.46" y="535.94" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
+<text x="28" y="557.94" font-size="11" font-weight="600" fill="#6b7489">Lines</text>
+<g transform="translate(70 546.94)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="96" y="557.94" font-size="12" font-weight="400" fill="#343d50">supports</text>
+<text x="28" y="591.94" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-processes--sys-backup · edit the model, not the picture</text></g>
 </svg>

@@ -1,6 +1,6 @@
 # CRI Profile — Landscape
 
-The capabilities placed in one framework, laid out in the framework's own terms: BIAN's business areas and domains, ITIL's groups of practices, the CRI Profile's functions, with what nothing is placed in shown as a gap. It is drawn for every framework something is placed in, an organization's own included; a capability placed twice is drawn at its first placement.
+The capabilities placed in one framework, laid out in that framework's own levels and order, each saying under its name where it sits when that is finer than its box; a dashed box is a part of the framework nothing is placed in.
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}} }%%
@@ -145,7 +145,7 @@ flowchart LR
   end
 
 
-  classDef s_capabilities__essential fill:#c9b7f7,stroke:#6d28d9,color:#0f172a,stroke-width:1.9px;
+  classDef s_capabilities__essential fill:#cab8f8,stroke:#6d28d9,color:#0f172a,stroke-width:1.9px;
   class CAP_DEP_05,CAP_FACILITY_01,CAP_PAY_07,CAP_SEC_01,CAP_SEC_02,CAP_SEC_02_01,CAP_SEC_02_02,CAP_SEC_03,CAP_SEC_03_01,CAP_SEC_03_02,CAP_SEC_04,CAP_SEC_04_01,CAP_SEC_04_02,CAP_SEC_04_03,CAP_SEC_05,CAP_SEC_06,CAP_SEC_07,CAP_SEC_08,CAP_SEC_09,CAP_SEC_10,CAP_SEC_11,CAP_TECH_01,CAP_TECH_01_02,CAP_TECH_05,CAP_TPRM_01,CAP_TPRM_02,CAP_TPRM_03,CAP_TPRM_03_01,CAP_TPRM_03_02,CAP_TPRM_04 s_capabilities__essential;
   classDef boundary1 fill:#e7ebf6,stroke:#8f9bb5,color:#3b4a6b;
   class grp_Govern__Organizational_Context__GV_OC_,grp_Govern__Oversight__GV_OV_,grp_Govern__Policy__GV_PO_,grp_Govern__Risk_Management_Strategy__GV_RM_,grp_Govern__Roles__Responsibilities__and_Authorities__GV_RR_,grp_Govern__Cybersecurity_Supply_Chain_Risk_Management__GV_SC_,grp_Identify__Asset_Management__ID_AM_,grp_Identify__Improvement__ID_IM_,grp_Identify__Risk_Assessment__ID_RA_,grp_Protect__Identity_Management__Authentication__and_Access_Control__PR_AA_,grp_Protect__Awareness_and_Training__PR_AT_,grp_Protect__Data_Security__PR_DS_,grp_Protect__Technology_Infrastructure_Resilience__PR_IR_,grp_Protect__Platform_Security__PR_PS_,grp_Detect__Adverse_Event_Analysis__DE_AE_,grp_Detect__Continuous_Monitoring__DE_CM_,grp_Respond__Incident_Analysis__RS_AN_,grp_Respond__Incident_Response_Reporting_and_Communication__RS_CO_,grp_Respond__Incident_Management__RS_MA_,grp_Respond__Incident_Mitigation__RS_MI_,grp_Recover__Incident_Recovery_Communication__RC_CO_,grp_Recover__Incident_Recovery_Plan_Execution__RC_RP_,grp_Extend__EX_CN,grp_Extend__EX_DD,grp_Extend__EX_MM,grp_Extend__EX_TR boundary1;
@@ -160,3 +160,5 @@ The same view as the app draws it, written beside the Mermaid by `terrane render
 30 entities, 0 relationships. Generated from the model; edit the model, not this file.
 
 > No edges connected the selected entities.
+
+> Extend's categories go by their codes: the CRI Profile names them in its own text, which is not copied here.

@@ -1,289 +1,223 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="1293.5" viewBox="0 0 1100 1293.5" font-family="Geist, system-ui, sans-serif" data-layout="elk">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="1217.9" viewBox="0 0 1100 1217.9" font-family="Geist, system-ui, sans-serif" data-layout="elk">
 <title>Rewards ledger — Processes and Capabilities</title>
 <rect width="100%" height="100%" fill="#ffffff"/>
 <g class="head"><text x="28" y="52" font-size="24" font-weight="600" fill="#101828">Rewards ledger — Processes and Capabilities</text>
-<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   19 nodes · 22 edges</text>
-<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One system, every process that uses it and in what role, and the capabilities those processes support. This shows the business impact of changing the system. A</text>
-<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">long list against a low criticality rating is worth a second look.</text>
+<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   19 nodes · 14 edges</text>
+<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One system, every process that uses it grouped by its role, Primary or Supporting, and the capabilities those processes support: what changing the system would</text>
+<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">touch.</text>
 <line x1="28" y1="112" x2="1072" y2="112" stroke="#d2dae5" stroke-width="1"/></g>
-<g class="drawing" transform="translate(100.22 110)">
+<g class="drawing" transform="translate(248.17 99.2)">
 <g class="boundary" data-id="grp::Capability">
-<rect x="409.72" y="207.3" width="212.57" height="751.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="451.72" y="224.71" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Capability</text>
+<rect x="382.72" y="202.3" width="212.57" height="751.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="424.72" y="219.71" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Capability</text>
 </g>
 <g class="boundary" data-id="grp::Process">
-<rect x="9.87" y="134.26" width="212.27" height="735.44" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="42.72" y="151.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Process</text>
+<rect x="8.37" y="152.76" width="263.27" height="848.44" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="41.22" y="170.17" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Process</text>
 </g>
 <g class="boundary" data-id="grp::System">
-<rect x="705.3" y="54.3" width="184.4" height="135.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="735.1" y="71.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
+<rect x="52.8" y="24.3" width="184.4" height="87.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="82.6" y="41.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
 </g>
-<g class="edge" data-id="e0::P-REWARDS-001::SYS-REWARDS">
-<title>Primary</title>
-<path d="M196 353 L225 353 L251 353 A10 10 0 0 0 261 343 L261 92 A10 10 0 0 1 271 82 L626 82 A10 10 0 0 1 636 92 L636 97.07 A10 10 0 0 0 645.93 107.07 L681.96 107.33 A10 10 0 0 0 682.04 107.33 L720.67 107.33 A0.33 0.33 0 0 1 721 107.67 L721 107.67 A0.33 0.33 0 0 0 721.33 108 L727.48 108" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M731 108 L721.43 112.78 L721.43 103.21 Z" fill="#7b8798"/>
+<g class="boundary" data-id="grp::Process::Primary">
+<rect x="33.87" y="592.26" width="212.27" height="383.44" rx="8" fill="#e7ebf6" stroke="#8f9bb5" stroke-width="1"/>
+<text x="66.72" y="609.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Primary</text>
 </g>
-<g class="edge-label" data-edge="e0::P-REWARDS-001::SYS-REWARDS">
-<rect x="462.32" y="88.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="483.5" y="100.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
+<g class="boundary" data-id="grp::Process::Supporting">
+<rect x="33.87" y="178.26" width="212.27" height="383.44" rx="8" fill="#e7ebf6" stroke="#8f9bb5" stroke-width="1"/>
+<text x="75.87" y="195.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Supporting</text>
 </g>
-<g class="edge" data-id="e1::P-REWARDS-002::SYS-REWARDS">
-<title>Primary</title>
-<path d="M196 529 L225 529 L311 529 A10 10 0 0 0 321 519 L321 162 A10 10 0 0 1 331 152 L626 152 A10 10 0 0 0 636 142 L636 137.07 A10 10 0 0 1 646.07 127.07 L681.96 127.33 A10 10 0 0 0 682.04 127.33 L720.67 127.33 A0.33 0.33 0 0 0 721 127 L721 127 A0.33 0.33 0 0 1 721.33 126.67 L727.48 126.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M731 126.67 L721.43 131.45 L721.43 121.88 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e1::P-REWARDS-002::SYS-REWARDS">
-<rect x="462.32" y="158.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="483.5" y="170.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
-</g>
-<g class="edge" data-id="e2::P-REWARDS-003::SYS-REWARDS">
-<title>Primary</title>
-<path d="M196 617 L225 617 L251 617 A10 10 0 0 1 261 627 L261 965 A10 10 0 0 0 271 975 L636 975 A10 10 0 0 0 646 965 L646 147.09 A10 10 0 0 1 656.09 137.09 L681.95 137.33 A10 10 0 0 0 682.05 137.33 L720.33 137.33 A0.67 0.67 0 0 0 721 136.67 L721 136.67 A0.67 0.67 0 0 1 721.67 136 L727.48 136" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M731 136 L721.43 140.78 L721.43 131.22 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e2::P-REWARDS-003::SYS-REWARDS">
-<rect x="462.32" y="981.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="483.5" y="993.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
-</g>
-<g class="edge" data-id="e3::P-SERVICING-013::SYS-REWARDS">
-<title>Supporting</title>
-<path d="M196 182.67 L224.94 183 A10 10 0 0 0 225.06 183 L233 183 A8 8 0 0 0 241 175 L241 22 A10 10 0 0 1 251 12 L646 12 A10 10 0 0 1 656 22 L656 77.13 A10 10 0 0 0 665.87 87.13 L681.94 87.33 A10 10 0 0 0 682.06 87.33 L720 87.33 A1 1 0 0 1 721 88.33 L721 88.33 A1 1 0 0 0 722 89.33 L727.48 89.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M731 89.33 L721.43 94.12 L721.43 84.55 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e3::P-SERVICING-013::SYS-REWARDS">
-<rect x="454.46" y="18.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="483.5" y="30.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e4::P-SERVICING-015::SYS-REWARDS">
-<title>Supporting</title>
-<path d="M196 733.33 L224.94 733 A10 10 0 0 1 225.06 733 L241 733 A10 10 0 0 1 251 743 L251 1000 A10 10 0 0 0 261 1010 L646 1010 A10 10 0 0 0 656 1000 L656 157.13 A10 10 0 0 1 666.13 147.13 L681.94 147.33 A10 10 0 0 0 682.06 147.33 L720 147.33 A1 1 0 0 0 721 146.33 L721 146.33 A1 1 0 0 1 722 145.33 L727.48 145.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M731 145.33 L721.43 150.12 L721.43 140.55 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e4::P-SERVICING-015::SYS-REWARDS">
-<rect x="454.46" y="1016.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="483.5" y="1028.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e5::P-REWARDS-004::SYS-REWARDS">
-<title>Supporting</title>
-<path d="M196 830.4 L224.93 830 A10 10 0 0 1 225.07 830 L233 830 A8 8 0 0 1 241 838 L241 1035 A10 10 0 0 0 251 1045 L656 1045 A10 10 0 0 0 666 1035 L666 165 A7.84 7.84 0 0 1 674 157.17 L681.9 157.33 A10 10 0 0 0 682.1 157.33 L719.67 157.33 A1.33 1.33 0 0 0 721 156 L721 156 A1.33 1.33 0 0 1 722.33 154.67 L727.48 154.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M731 154.67 L721.43 159.45 L721.43 149.88 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e5::P-REWARDS-004::SYS-REWARDS">
-<rect x="454.46" y="1051.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="483.5" y="1063.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e6::P-PRODUCT-005::SYS-REWARDS">
-<title>Primary</title>
-<path d="M196 270.67 L224.94 271 A10 10 0 0 0 225.06 271 L241 271 A10 10 0 0 0 251 261 L251 57 A10 10 0 0 1 261 47 L636 47 A10 10 0 0 1 646 57 L646 87.09 A10 10 0 0 0 655.91 97.09 L681.95 97.33 A10 10 0 0 0 682.05 97.33 L720.33 97.33 A0.67 0.67 0 0 1 721 98 L721 98 A0.67 0.67 0 0 0 721.67 98.67 L727.48 98.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M731 98.67 L721.43 103.45 L721.43 93.88 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e6::P-PRODUCT-005::SYS-REWARDS">
-<rect x="462.32" y="53.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="483.5" y="65.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
-</g>
-<g class="edge" data-id="e7::P-PARTNERSHIPS-003::SYS-REWARDS">
-<title>Supporting</title>
-<path d="M196 475 L225 475 L261 475 A10 10 0 0 0 271 465 L271 127.01 A10 10 0 0 1 281.01 117.01 L682 117.33 A10 10 0 0 0 682 117.33 L727.48 117.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M731 117.33 L721.43 122.12 L721.43 112.55 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e7::P-PARTNERSHIPS-003::SYS-REWARDS">
-<rect x="454.46" y="123.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="483.5" y="135.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e8::P-REWARDS-001::CAP-BILL-04">
+<g class="edge" data-id="e0::P-REWARDS-001::CAP-BILL-04">
 <title>supports</title>
-<path d="M196 387 L225 387 L301 387 A10 10 0 0 1 311 397 L311 455 A10 10 0 0 0 321 465 L347 465 L376 465 A10 10 0 0 1 386 475 L386 593.4 A10 10 0 0 0 396 603.4 L432.48 603.4" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M436 603.4 L426.43 608.18 L426.43 598.62 Z" fill="#7b8798"/>
+<path d="M220 904.67 L248.94 904.67 A10 10 0 0 1 249.06 904.67 L277.94 905 A10 10 0 0 0 278.06 905 L286 905 A8 8 0 0 0 294 897 L294 850 A10 10 0 0 1 304 840 L330 840 L359 840 A10 10 0 0 0 369 830 L369 783.6 A10 10 0 0 1 379 773.6 L405.48 773.6" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M409 773.6 L399.43 778.38 L399.43 768.82 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e9::P-REWARDS-002::CAP-BILL-04">
+<g class="edge" data-id="e1::P-REWARDS-002::CAP-BILL-04">
 <title>supports</title>
-<path d="M196 546 L225 546 L271 546 A10 10 0 0 1 281 556 L281 603.97 A10 10 0 0 0 291.03 613.97 L346.98 613.8 A10 10 0 0 1 347.02 613.8 L432.48 613.8" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M436 613.8 L426.43 618.58 L426.43 609.01 Z" fill="#7b8798"/>
+<path d="M220 751.33 L248.94 751.33 A10 10 0 0 0 249.06 751.33 L277.94 751 A10 10 0 0 1 278.06 751 L288 751 A6 6 0 0 1 294 757 L294 757 A6.03 6.03 0 0 0 300 763.03 L329.97 763.2 A10 10 0 0 0 330.03 763.2 L405.48 763.2" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M409 763.2 L399.43 767.99 L399.43 758.42 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e10::P-REWARDS-003::CAP-BILL-04">
+<g class="edge" data-id="e2::P-REWARDS-003::CAP-BILL-04">
 <title>supports</title>
-<path d="M196 634 L224.99 634 A10 10 0 0 0 225.01 634 L346.99 633.8 A10 10 0 0 1 347.01 633.8 L411.2 633.8 A4.8 4.8 0 0 0 416 629 L416 629 A4.8 4.8 0 0 1 420.8 624.2 L432.48 624.2" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M436 624.2 L426.43 628.99 L426.43 619.42 Z" fill="#7b8798"/>
+<path d="M220 663.33 L248.94 663.33 A10 10 0 0 0 249.06 663.33 L277.94 663 A10 10 0 0 1 278.06 663 L294 663 A10 10 0 0 0 304 653 L304 622.87 A10 10 0 0 1 313.87 612.87 L329.94 612.67 A10 10 0 0 1 330.06 612.67 L359 612.67 A10 10 0 0 1 369 622.67 L369 742.8 A10 10 0 0 0 379 752.8 L405.48 752.8" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M409 752.8 L399.43 757.58 L399.43 748.01 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e11::P-REWARDS-003::CAP-FIN-02">
+<g class="edge" data-id="e3::P-REWARDS-003::CAP-FIN-02">
 <title>supports</title>
-<path d="M196 651 L225 651 L261 651 A10 10 0 0 1 271 661 L271 681 A10 10 0 0 0 281 691 L347 691 L432.48 691" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M436 691 L426.43 695.78 L426.43 686.22 Z" fill="#7b8798"/>
+<path d="M220 640.67 L248.94 640.67 A10 10 0 0 1 249.06 640.67 L277.94 641 A10 10 0 0 0 278.06 641 L286 641 A8 8 0 0 0 294 633 L294 572 A10 10 0 0 1 304 562 L330 562 L369 562 A10 10 0 0 1 379 572 L379 676 A10 10 0 0 0 389 686 L405.48 686" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M409 686 L399.43 690.78 L399.43 681.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e12::P-SERVICING-013::CAP-SERV-10">
+<g class="edge" data-id="e4::P-SERVICING-013::CAP-SERV-10">
 <title>supports</title>
-<path d="M196 205.33 L224.94 205 A10 10 0 0 1 225.06 205 L321 205 A10 10 0 0 1 331 215 L331 251 A8 8 0 0 0 339 259 L347 259 L432.48 259" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M436 259 L426.43 263.79 L426.43 254.22 Z" fill="#7b8798"/>
+<path d="M220 326 L249 326 L278 326 L330 326 L405.48 326" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M409 326 L399.43 330.79 L399.43 321.21 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e13::P-SERVICING-015::CAP-SERV-11">
+<g class="edge" data-id="e5::P-SERVICING-015::CAP-SERV-11">
 <title>supports</title>
-<path d="M196 710.67 L224.94 711 A10 10 0 0 0 225.06 711 L236 711 A5 5 0 0 0 241 706 L241 706 A5 5 0 0 1 246 701 L347 701 L386 701 A10 10 0 0 1 396 711 L396 825 A10 10 0 0 0 406 835 L432.48 835" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M436 835 L426.43 839.78 L426.43 830.22 Z" fill="#7b8798"/>
+<path d="M220 238 L249 238 L278 238 L286 238 A8 8 0 0 1 294 246 L294 246 A8 8 0 0 0 302 254 L330 254 L405.48 254" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M409 254 L399.43 258.79 L399.43 249.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e14::P-REWARDS-004::CAP-BILL-04-02">
+<g class="edge" data-id="e6::P-REWARDS-004::CAP-BILL-04-02">
 <title>supports</title>
-<path d="M196 816.8 L224.97 817 A10 10 0 0 0 225.03 817 L281 817 A10 10 0 0 0 291 807 L291 781.94 A10 10 0 0 1 300.94 771.94 L346.97 771.67 A10 10 0 0 1 347.03 771.67 L432.48 771.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M436 771.67 L426.43 776.45 L426.43 766.88 Z" fill="#7b8798"/>
+<path d="M220 485 L249 485 L278 485 L304 485 A10 10 0 0 1 314 495 L314 524 A8 8 0 0 0 322 532 L330 532 L389 532 A10 10 0 0 1 399 542 L399 602.09 A3.24 3.24 0 0 0 402.24 605.33 L405.48 605.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M409 605.33 L399.43 610.12 L399.43 600.55 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e15::P-REWARDS-004::CAP-BILL-04-03">
+<g class="edge" data-id="e7::P-REWARDS-004::CAP-BILL-04-03">
 <title>supports</title>
-<path d="M196 789.6 L224.93 790 A10 10 0 0 0 225.07 790 L261 790 A10 10 0 0 0 271 780 L271 721 A10 10 0 0 1 281 711 L347 711 L376 711 A10 10 0 0 1 386 721 L386 897 A10 10 0 0 0 396 907 L432.48 907" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M436 907 L426.43 911.78 L426.43 902.22 Z" fill="#7b8798"/>
+<path d="M220 502 L249 502 L278 502 L294 502 A10 10 0 0 1 304 512 L304 532 A10 10 0 0 0 314 542 L330 542 L405.48 542" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M409 542 L399.43 546.78 L399.43 537.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e16::P-PRODUCT-005::CAP-PROD-04">
+<g class="edge" data-id="e8::P-PRODUCT-005::CAP-PROD-04">
 <title>supports</title>
-<path d="M196 293.33 L224.94 293 A10 10 0 0 1 225.06 293 L321 293 A10 10 0 0 1 331 303 L331 323 A8 8 0 0 0 339 331 L347 331 L432.48 331" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M436 331 L426.43 335.79 L426.43 326.21 Z" fill="#7b8798"/>
+<path d="M220 828 L249 828 L278 828 L293 828 A1 1 0 0 1 294 829 L294 829 A1 1 0 0 0 295 830 L330 830 L405.48 830" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M409 830 L399.43 834.78 L399.43 825.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e17::P-PARTNERSHIPS-003::CAP-PART-05-02">
+<g class="edge" data-id="e9::P-PARTNERSHIPS-003::CAP-PART-05-02">
 <title>supports</title>
-<path d="M196 458 L225 458 L281 458 A10 10 0 0 1 291 468 L291 537 A10 10 0 0 0 301 547 L347 547 L432.48 547" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M436 547 L426.43 551.78 L426.43 542.22 Z" fill="#7b8798"/>
+<path d="M220 425.33 L248.94 425.33 A10 10 0 0 0 249.06 425.33 L277.94 425 A10 10 0 0 1 278.06 425 L286 425 A8 8 0 0 1 294 433 L294 460 A10 10 0 0 0 304 470 L330 470 L405.48 470" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M409 470 L399.43 474.79 L399.43 465.21 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e18::P-REWARDS-001::CAP-BILL-04-01">
+<g class="edge" data-id="e10::P-REWARDS-001::CAP-BILL-04-01">
 <title>supports</title>
-<path d="M196 370 L225 370 L321 370 A10 10 0 0 1 331 380 L331 395 A8 8 0 0 0 339 403 L347 403 L432.48 403" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M436 403 L426.43 407.79 L426.43 398.21 Z" fill="#7b8798"/>
+<path d="M220 927.33 L248.94 927.33 A10 10 0 0 0 249.06 927.33 L277.94 927 A10 10 0 0 1 278.06 927 L294 927 A10 10 0 0 0 304 917 L304 912 A10 10 0 0 1 314 902 L330 902 L405.48 902" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M409 902 L399.43 906.78 L399.43 897.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e19::P-REWARDS-002::CAP-BILL-04-02">
+<g class="edge" data-id="e11::P-REWARDS-002::CAP-BILL-04-02">
 <title>supports</title>
-<path d="M196 563 L225 563 L261 563 A10 10 0 0 1 271 573 L271 613.97 A10 10 0 0 0 281.03 623.97 L346.99 623.8 A10 10 0 0 1 347.01 623.8 L396 623.8 A10 10 0 0 1 406 633.8 L406 744.33 A10 10 0 0 0 416 754.33 L432.48 754.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M436 754.33 L426.43 759.12 L426.43 749.55 Z" fill="#7b8798"/>
+<path d="M220 728.67 L248.94 728.67 A10 10 0 0 1 249.06 728.67 L277.94 729 A10 10 0 0 0 278.06 729 L304 729 A10 10 0 0 0 314 719 L314 631 A8.17 8.17 0 0 1 322 622.83 L329.9 622.67 A10 10 0 0 1 330.1 622.67 L405.48 622.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M409 622.67 L399.43 627.45 L399.43 617.88 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e20::P-REWARDS-004::CAP-BILL-04">
+<g class="edge" data-id="e12::P-REWARDS-004::CAP-BILL-04">
 <title>supports</title>
-<path d="M196 803.2 L224.97 803 A10 10 0 0 1 225.03 803 L271 803 A10 10 0 0 0 281 793 L281 731 A10 10 0 0 1 291 721 L347 721 L416 721 A10 10 0 0 0 426 711 L426 637.84 A3.24 3.24 0 0 1 429.24 634.6 L432.48 634.6" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M436 634.6 L426.43 639.38 L426.43 629.82 Z" fill="#7b8798"/>
+<path d="M220 519 L249 519 L278 519 L286 519 A8 8 0 0 1 294 527 L294 542 A10 10 0 0 0 304 552 L330 552 L379 552 A10 10 0 0 1 389 562 L389 734.16 A8.24 8.24 0 0 0 397.24 742.4 L405.48 742.4" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M409 742.4 L399.43 747.18 L399.43 737.62 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e21::P-PARTNERSHIPS-003::CAP-PART-05">
+<g class="edge" data-id="e13::P-PARTNERSHIPS-003::CAP-PART-05">
 <title>supports</title>
-<path d="M196 441 L225 441 L291 441 A10 10 0 0 1 301 451 L301 465 A10 10 0 0 0 311 475 L347 475 L432.48 475" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M436 475 L426.43 479.79 L426.43 470.21 Z" fill="#7b8798"/>
+<path d="M220 402.67 L248.94 402.67 A10 10 0 0 1 249.06 402.67 L277.94 403 A10 10 0 0 0 278.06 403 L291.5 403 A2.5 2.5 0 0 0 294 400.5 L294 400.5 A2.5 2.5 0 0 1 296.5 398 L330 398 L405.48 398" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M409 398 L399.43 402.79 L399.43 393.21 Z" fill="#7b8798"/>
 </g>
 <g class="node" data-id="CAP-BILL-04" data-type="capabilities">
 <title>Rewards Account Management</title>
-<path d="M476 593 L436 619 L476 645 L556 645 L596 619 L556 593 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="516" y="617.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Rewards Account</text>
-<text x="516" y="629.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
+<path d="M449 732 L409 758 L449 784 L529 784 L569 758 L529 732 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="489" y="756.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Rewards Account</text>
+<text x="489" y="768.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
 </g>
 <g class="node" data-id="CAP-BILL-04-01" data-type="capabilities">
 <title>Rewards Accrual</title>
-<path d="M476 377 L436 403 L476 429 L556 429 L596 403 L556 377 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="516" y="407.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Rewards Accrual</text>
+<path d="M449 876 L409 902 L449 928 L529 928 L569 902 L529 876 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="489" y="906.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Rewards Accrual</text>
 </g>
 <g class="node" data-id="CAP-BILL-04-02" data-type="capabilities">
 <title>Rewards Redemption</title>
-<path d="M476 737 L436 763 L476 789 L556 789 L596 763 L556 737 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="516" y="767.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Rewards Redemption</text>
+<path d="M449 588 L409 614 L449 640 L529 640 L569 614 L529 588 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="489" y="618.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Rewards Redemption</text>
 </g>
 <g class="node" data-id="CAP-BILL-04-03" data-type="capabilities">
 <title>Rewards Delivery</title>
-<path d="M476 881 L436 907 L476 933 L556 933 L596 907 L556 881 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="516" y="911.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Rewards Delivery</text>
+<path d="M449 516 L409 542 L449 568 L529 568 L569 542 L529 516 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="489" y="546.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Rewards Delivery</text>
 </g>
 <g class="node" data-id="CAP-FIN-02" data-type="capabilities">
 <title>Revenue Accounting</title>
-<path d="M476 665 L436 691 L476 717 L556 717 L596 691 L556 665 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="516" y="695.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Revenue Accounting</text>
+<path d="M449 660 L409 686 L449 712 L529 712 L569 686 L529 660 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="489" y="690.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Revenue Accounting</text>
 </g>
 <g class="node" data-id="CAP-PART-05" data-type="capabilities">
 <title>Co-Brand Partner Management</title>
-<path d="M476 449 L436 475 L476 501 L556 501 L596 475 L556 449 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="516" y="473.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Co-Brand Partner</text>
-<text x="516" y="485.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
+<path d="M449 372 L409 398 L449 424 L529 424 L569 398 L529 372 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="489" y="396.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Co-Brand Partner</text>
+<text x="489" y="408.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
 </g>
 <g class="node" data-id="CAP-PART-05-02" data-type="capabilities">
 <title>Partner Revenue Share Settlement</title>
-<path d="M476 521 L436 547 L476 573 L556 573 L596 547 L556 521 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="516" y="545.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Partner Revenue</text>
-<text x="516" y="557.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Share Settlement</text>
+<path d="M449 444 L409 470 L449 496 L529 496 L569 470 L529 444 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="489" y="468.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Partner Revenue</text>
+<text x="489" y="480.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Share Settlement</text>
 </g>
 <g class="node" data-id="CAP-PROD-04" data-type="capabilities">
 <title>Rewards Program Design</title>
-<path d="M476 305 L436 331 L476 357 L556 357 L596 331 L556 305 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="516" y="329.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Rewards Program</text>
-<text x="516" y="341.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Design</text>
+<path d="M449 804 L409 830 L449 856 L529 856 L569 830 L529 804 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="489" y="828.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Rewards Program</text>
+<text x="489" y="840.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Design</text>
 </g>
 <g class="node" data-id="CAP-SERV-10" data-type="capabilities">
 <title>Account Product Change</title>
-<path d="M476 233 L436 259 L476 285 L556 285 L596 259 L556 233 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="516" y="257.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Account Product</text>
-<text x="516" y="269.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Change</text>
+<path d="M449 300 L409 326 L449 352 L529 352 L569 326 L529 300 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="489" y="324.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Account Product</text>
+<text x="489" y="336.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Change</text>
 </g>
 <g class="node" data-id="CAP-SERV-11" data-type="capabilities">
 <title>Account Closure</title>
-<path d="M476 809 L436 835 L476 861 L556 861 L596 835 L556 809 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="516" y="839.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Account Closure</text>
+<path d="M449 228 L409 254 L449 280 L529 280 L569 254 L529 228 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="489" y="258.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Account Closure</text>
 </g>
 <g class="node" data-id="P-PARTNERSHIPS-003" data-type="processes">
 <title>Calculate and settle partner revenue share</title>
-<path d="M116 424 L36 449.97 L66.56 492 L165.44 492 L196 449.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="456.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Calculate and settle</text>
-<text x="116" y="468.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">partner revenue share</text>
+<path d="M140 380 L60 405.97 L90.56 448 L189.44 448 L220 405.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="412.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Calculate and settle</text>
+<text x="140" y="424.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">partner revenue share</text>
 </g>
 <g class="node" data-id="P-PRODUCT-005" data-type="processes">
 <title>Design rewards program and earn structure</title>
-<path d="M116 248 L36 273.97 L66.56 316 L165.44 316 L196 273.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="274.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Design rewards</text>
-<text x="116" y="286.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">program and earn</text>
-<text x="116" y="298.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">structure</text>
+<path d="M140 794 L60 819.97 L90.56 862 L189.44 862 L220 819.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="820.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Design rewards</text>
+<text x="140" y="832.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">program and earn</text>
+<text x="140" y="844.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">structure</text>
 </g>
 <g class="node" data-id="P-REWARDS-001" data-type="processes">
 <title>Accrue rewards earn</title>
-<path d="M116 336 L36 361.97 L66.56 404 L165.44 404 L196 361.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="374.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Accrue rewards earn</text>
+<path d="M140 882 L60 907.97 L90.56 950 L189.44 950 L220 907.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="920.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Accrue rewards earn</text>
 </g>
 <g class="node" data-id="P-REWARDS-002" data-type="processes">
 <title>Process rewards redemption</title>
-<path d="M116 512 L36 537.97 L66.56 580 L165.44 580 L196 537.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="544.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Process rewards</text>
-<text x="116" y="556.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">redemption</text>
+<path d="M140 706 L60 731.97 L90.56 774 L189.44 774 L220 731.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="738.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Process rewards</text>
+<text x="140" y="750.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">redemption</text>
 </g>
 <g class="node" data-id="P-REWARDS-003" data-type="processes">
 <title>Reconcile rewards liability</title>
-<path d="M116 600 L36 625.97 L66.56 668 L165.44 668 L196 625.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="632.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Reconcile rewards</text>
-<text x="116" y="644.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">liability</text>
+<path d="M140 618 L60 643.97 L90.56 686 L189.44 686 L220 643.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="650.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Reconcile rewards</text>
+<text x="140" y="662.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">liability</text>
 </g>
 <g class="node" data-id="P-REWARDS-004" data-type="processes">
 <title>Serve redemption catalog and fulfill orders</title>
-<path d="M116 776 L36 801.97 L66.56 844 L165.44 844 L196 801.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="802.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Serve redemption</text>
-<text x="116" y="814.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">catalog and fulfill</text>
-<text x="116" y="826.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">orders</text>
+<path d="M140 468 L60 493.97 L90.56 536 L189.44 536 L220 493.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="494.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Serve redemption</text>
+<text x="140" y="506.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">catalog and fulfill</text>
+<text x="140" y="518.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">orders</text>
 </g>
 <g class="node" data-id="P-SERVICING-013" data-type="processes">
 <title>Process product change or upgrade</title>
-<path d="M116 160 L36 185.97 L66.56 228 L165.44 228 L196 185.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="192.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Process product</text>
-<text x="116" y="204.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">change or upgrade</text>
+<path d="M140 292 L60 317.97 L90.56 360 L189.44 360 L220 317.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="324.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Process product</text>
+<text x="140" y="336.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">change or upgrade</text>
 </g>
 <g class="node" data-id="P-SERVICING-015" data-type="processes">
 <title>Close account and settle final balance</title>
-<path d="M116 688 L36 713.97 L66.56 756 L165.44 756 L196 713.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="720.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Close account and</text>
-<text x="116" y="732.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">settle final balance</text>
+<path d="M140 204 L60 229.97 L90.56 272 L189.44 272 L220 229.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="236.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Close account and</text>
+<text x="140" y="248.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">settle final balance</text>
 </g>
 <g class="node" data-id="SYS-REWARDS" data-type="systems">
 <title>Rewards ledger</title>
-<rect x="731" y="80" width="133" height="84" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
-<text x="793.5" y="126.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Rewards ledger</text>
-<svg x="846" y="85" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
+<rect x="78.5" y="50" width="133" height="36" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
+<text x="141" y="72.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Rewards ledger</text>
+<svg x="193.5" y="55" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
 </g>
 </g>
-<g class="foot"><line x1="28" y1="1191.5" x2="1072" y2="1191.5" stroke="#d2dae5" stroke-width="1"/>
-<text x="28" y="1215.5" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">TYPE</text>
-<g transform="translate(67.2 1204.5)" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"><path d="M5 1h10l4 6-4 6H5L1 7z"/></g>
-<text x="93.2" y="1215.5" font-size="12" font-weight="400" fill="#343d50">capability · 10</text>
-<g transform="translate(185.34 1204.5)" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"><path d="M10 1l9 5.5-3.5 6.5h-11L1 6.5z"/></g>
-<text x="211.34" y="1215.5" font-size="12" font-weight="400" fill="#343d50">process · 8</text>
-<g transform="translate(288.24 1204.5)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
-<text x="314.24" y="1215.5" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
-<text x="28" y="1237.5" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">LINES</text>
-<g transform="translate(73.5 1226.5)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
-<text x="99.5" y="1237.5" font-size="12" font-weight="400" fill="#343d50">supports</text>
-<g transform="translate(166.02 1226.5)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
-<text x="192.02" y="1237.5" font-size="12" font-weight="400" fill="#343d50">uses</text>
-<text x="28" y="1271.5" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-processes--sys-rewards · edit the model, not the picture</text></g>
+<g class="foot"><line x1="28" y1="1115.9" x2="1072" y2="1115.9" stroke="#d2dae5" stroke-width="1"/>
+<text x="28" y="1139.9" font-size="11" font-weight="600" fill="#6b7489">Type</text>
+<g transform="translate(67.26 1128.9)" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"><path d="M5 1h10l4 6-4 6H5L1 7z"/></g>
+<text x="93.26" y="1139.9" font-size="12" font-weight="400" fill="#343d50">capability · 10</text>
+<g transform="translate(185.39 1128.9)" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"><path d="M10 1l9 5.5-3.5 6.5h-11L1 6.5z"/></g>
+<text x="211.39" y="1139.9" font-size="12" font-weight="400" fill="#343d50">process · 8</text>
+<g transform="translate(288.3 1128.9)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
+<text x="314.3" y="1139.9" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
+<text x="28" y="1161.9" font-size="11" font-weight="600" fill="#6b7489">Lines</text>
+<g transform="translate(70 1150.9)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="96" y="1161.9" font-size="12" font-weight="400" fill="#343d50">supports</text>
+<text x="28" y="1195.9" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-processes--sys-rewards · edit the model, not the picture</text></g>
 </svg>

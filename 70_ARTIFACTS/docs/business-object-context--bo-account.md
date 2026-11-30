@@ -83,7 +83,7 @@ flowchart LR
   SYS_CUST360_PIPELINE -->|"Read"| DA_CARD_ACCOUNT
   SYS_STATEMENTS -->|"Read"| DA_CARD_ACCOUNT
 
-  classDef s_business_objects__confidential fill:#ace8cf,stroke:#059669,color:#0f172a,stroke-width:1.9px;
+  classDef s_business_objects__confidential fill:#baefd7,stroke:#059669,color:#0f172a,stroke-width:1.9px;
   classDef s_business_objects__restricted fill:#8cd8bb,stroke:#059669,color:#0f172a,stroke-width:2.6px;
   classDef s_data_assets__restricted fill:#70c9a7,stroke:#047857,color:#0f172a,stroke-width:2.6px;
   classDef s_systems__default fill:#c7d6ff,stroke:#4338ca,color:#0f172a,stroke-width:1.1px;

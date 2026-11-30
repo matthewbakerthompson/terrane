@@ -49,8 +49,8 @@ flowchart LR
   SYS_MDM -.->|"masters"| DA_PARTY_MASTER
   SYS_MDM -->|"ReadWrite"| DA_PARTY_MASTER
 
-  classDef s_business_objects__confidential fill:#ace8cf,stroke:#059669,color:#0f172a,stroke-width:1.9px;
-  classDef s_business_objects__internal fill:#d1fae5,stroke:#059669,color:#0f172a,stroke-width:1.1px;
+  classDef s_business_objects__confidential fill:#baefd7,stroke:#059669,color:#0f172a,stroke-width:1.9px;
+  classDef s_business_objects__internal fill:#dafbea,stroke:#059669,color:#0f172a,stroke-width:1.1px;
   classDef s_business_objects__restricted fill:#8cd8bb,stroke:#059669,color:#0f172a,stroke-width:2.6px;
   classDef s_capabilities__default fill:#ddd6fe,stroke:#6d28d9,color:#0f172a,stroke-width:1.1px;
   classDef s_data_assets__restricted fill:#70c9a7,stroke:#047857,color:#0f172a,stroke-width:2.6px;

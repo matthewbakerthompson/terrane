@@ -5,13 +5,11 @@ section: Capabilities
 kind: map
 up: capability-map
 description: >
-  The capability map as the company sees itself: a band for each of its own
-  business domains, in the order model.yaml lists them, the capability map's
-  domains in each, and their capabilities. A capability is in its domain's
-  business domain unless it says another, so a domain can sit in more than
-  one band.
-  It opens on BIAN, as the capability map does; pick another framework to
-  see where each capability sits in it.
+  The capability map regrouped the way the company describes itself: a band
+  for each of its business domains, in its order, holding the map's domains
+  with only the capabilities that belong there, so a domain split between
+  two business domains appears in both. A band of one domain is where the
+  company's words and the map's agree; it opens on BIAN, as the map does.
 layout: TB
 node_label: name
 renderers: [mermaid]
@@ -33,6 +31,9 @@ style:
   color_by: strategic_importance
   marks: capability_references_framework
   lens: FW-BIAN
+  # Every listed business domain drawn, one nothing sits in as an empty band
+  # that says why, rather than left out without a word.
+  empty_lanes: true
 
 limits:
   max_nodes: 200

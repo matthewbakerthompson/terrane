@@ -161,13 +161,15 @@ class TestWhatIsNotAPlace(unittest.TestCase):
         self.assertTrue(payload["marks"])
         self.assertTrue(all(not d["places"] for d in _nodes(payload).values()))
 
-    def test_a_map_drawn_for_a_subject_opens_on_no_lens(self) -> None:
+    def test_a_map_drawn_for_a_subject_keeps_its_lens(self) -> None:
+        # The framework landscape's `lens: "{framework}"`, filled by its
+        # subject, was dropped here and drew on the sheet alone (the review
+        # of 2026-11-30); a lens nothing carries is still no lens.
         view = {v.view_id: v for v in seeded_views()}["capability-map"]
-        bound = view._replace(parameters=[object()]) if hasattr(view, "_replace") else None
-        if bound is None:
-            self.skipTest("View is not a named tuple")
+        bound = view._replace(parameters=[object()])
         from terrane.payload import _lens
-        self.assertIsNone(_lens(bound, [{"key": "FW-BIAN"}]))
+        self.assertEqual(_lens(bound, [{"key": "FW-BIAN"}]), "FW-BIAN")
+        self.assertIsNone(_lens(bound, [{"key": "FW-CRI"}]))
 
     def test_a_packed_picture_has_no_lens_row(self) -> None:
         view = {v.view_id: v for v in seeded_views()}["capability-map"]

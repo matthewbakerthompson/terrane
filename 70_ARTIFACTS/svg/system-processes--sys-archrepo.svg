@@ -1,566 +1,450 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1447.42" height="944.4" viewBox="0 0 1447.42 944.4" font-family="Geist, system-ui, sans-serif" data-layout="dagre">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1312.92" height="1143.44" viewBox="0 0 1312.92 1143.44" font-family="Geist, system-ui, sans-serif" data-layout="dagre">
 <title>Architecture repository — Processes and Capabilities</title>
 <rect width="100%" height="100%" fill="#ffffff"/>
 <g class="head"><text x="28" y="52" font-size="24" font-weight="600" fill="#101828">Architecture repository — Processes and Capabilities</text>
-<text x="1419.42" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   41 nodes · 51 edges</text>
-<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One system, every process that uses it and in what role, and the capabilities those processes support. This shows the business impact of changing the system. A long list against a low criticality rating is worth a second</text>
-<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">look.</text>
-<line x1="28" y1="112" x2="1419.42" y2="112" stroke="#d2dae5" stroke-width="1"/></g>
-<g class="drawing" transform="translate(31.63 118.7)">
+<text x="1284.92" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   41 nodes · 30 edges</text>
+<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One system, every process that uses it grouped by its role, Primary or Supporting, and the capabilities those processes support: what changing the system would touch.</text>
+<line x1="28" y1="92" x2="1284.92" y2="92" stroke="#d2dae5" stroke-width="1"/></g>
+<g class="drawing" transform="translate(33.13 106.74)">
 <g class="boundary" data-id="grp::Capability">
-<rect x="805.72" y="172.8" width="580.57" height="535.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="847.72" y="190.21" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Capability</text>
+<rect x="669.72" y="258.8" width="580.57" height="535.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="711.72" y="276.2" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Capability</text>
 </g>
 <g class="boundary" data-id="grp::Process">
-<rect x="-2.13" y="81.76" width="764.27" height="559.44" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="30.72" y="99.17" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Process</text>
+<rect x="-3.63" y="-3.24" width="631.27" height="922.44" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="29.22" y="14.17" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Process</text>
 </g>
 <g class="boundary" data-id="grp::System">
-<rect x="806.3" y="14.8" width="221.4" height="135.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="836.1" y="32.2" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
+<rect x="670.3" y="121.8" width="221.4" height="114.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="700.1" y="139.21" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
 </g>
-<g class="edge" data-id="e0::P-EA-001::SYS-ARCHREPO">
-<title>Primary</title>
-<path d="M546.81 229.5 L555.47 229.5 A8.66 8.66 0 0 0 564.13 220.84 L564.13 98.76 A10 10 0 0 1 574.13 88.76 L810.03 88.76 A10 10 0 0 0 820.03 78.76 L820.03 61.21 A0.13 0.13 0 0 1 820.17 61.08 L820.3 61.08 L827.78 61.08" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 61.08 L821.73 65.87 L821.73 56.3 Z" fill="#7b8798"/>
+<g class="boundary" data-id="grp::Process::Primary">
+<rect x="21.87" y="22.26" width="580.27" height="471.44" rx="8" fill="#e7ebf6" stroke="#8f9bb5" stroke-width="1"/>
+<text x="54.72" y="39.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Primary</text>
 </g>
-<g class="edge" data-id="e1::P-EA-002::SYS-ARCHREPO">
-<title>Primary</title>
-<path d="M730.81 229.5 L748.13 229.5 L791.8 229.5 A10 10 0 0 0 801.8 219.5 L801.8 81.04 A9.25 9.25 0 0 1 811.05 71.79 L820.3 71.79 L827.78 71.79" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 71.79 L821.73 76.58 L821.73 67.01 Z" fill="#7b8798"/>
+<g class="boundary" data-id="grp::Process::Supporting">
+<rect x="21.87" y="510.26" width="396.27" height="383.44" rx="8" fill="#e7ebf6" stroke="#8f9bb5" stroke-width="1"/>
+<text x="63.87" y="527.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Supporting</text>
 </g>
-<g class="edge" data-id="e2::P-EA-003::SYS-ARCHREPO">
-<title>Primary</title>
-<path d="M178.81 317.5 L187.47 317.5 A8.66 8.66 0 0 0 196.13 308.84 L196.13 112.76 A10 10 0 0 1 206.13 102.76 L735.8 102.76 A10 10 0 0 0 745.8 92.76 L745.8 85.36 A10 10 0 0 1 755.8 75.36 L820.3 75.36 L827.78 75.36" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 75.36 L821.73 80.15 L821.73 70.58 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e2::P-EA-003::SYS-ARCHREPO">
-<rect x="724.62" y="71.06" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="745.8" y="82.61" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
-</g>
-<g class="edge" data-id="e3::P-EA-004::SYS-ARCHREPO">
-<title>Primary</title>
-<path d="M362.81 317.5 L371.47 317.5 A8.66 8.66 0 0 0 380.13 308.84 L380.13 103.21 A10 10 0 0 1 390.13 93.21 L812.58 93.21 A7.14 7.14 0 0 0 819.72 86.07 L819.72 79.22 A0.29 0.29 0 0 1 820.01 78.93 L820.3 78.93 L827.78 78.93" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 78.93 L821.73 83.71 L821.73 74.14 Z" fill="#7b8798"/>
-</g>
-<g class="edge" data-id="e4::P-EA-005::SYS-ARCHREPO">
-<title>Primary</title>
-<path d="M546.81 317.5 L555.47 317.5 A8.66 8.66 0 0 0 564.13 308.84 L564.13 281.7 A10 10 0 0 1 574.13 271.7 L787.72 271.7 A10 10 0 0 0 797.72 261.7 L797.72 92.5 A10 10 0 0 1 807.72 82.5 L820.3 82.5 L827.78 82.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 82.5 L821.73 87.28 L821.73 77.72 Z" fill="#7b8798"/>
-</g>
-<g class="edge" data-id="e5::P-EA-006::SYS-ARCHREPO">
-<title>Primary</title>
-<path d="M730.81 317.5 L748.13 317.5 L765.97 317.5 A10 10 0 0 0 775.97 307.5 L775.97 96.07 A10 10 0 0 1 785.97 86.07 L820.3 86.07 L827.78 86.07" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 86.07 L821.73 90.86 L821.73 81.29 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e5::P-EA-006::SYS-ARCHREPO">
-<rect x="754.79" y="193.79" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="775.97" y="205.34" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
-</g>
-<g class="edge" data-id="e6::P-EA-007::SYS-ARCHREPO">
-<title>Primary</title>
-<path d="M178.81 405.5 L196.13 405.5 L199.5 405.5 A3.37 3.37 0 0 0 202.87 402.13 L202.87 103.21 A10 10 0 0 1 212.87 93.21 L820.3 93.21 L827.78 93.21" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 93.21 L821.73 97.99 L821.73 88.42 Z" fill="#7b8798"/>
-</g>
-<g class="edge" data-id="e7::P-EA-008::SYS-ARCHREPO">
-<title>Primary</title>
-<path d="M362.81 405.5 L371.47 405.5 A8.66 8.66 0 0 1 380.13 414.16 L380.13 522.2 A10 10 0 0 0 390.13 532.2 L736.63 532.2 A10 10 0 0 0 746.63 522.2 L746.63 106.78 A10 10 0 0 1 756.63 96.78 L820.3 96.78 L827.78 96.78" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 96.78 L821.73 101.57 L821.73 92 Z" fill="#7b8798"/>
-</g>
-<g class="edge" data-id="e8::P-EA-009::SYS-ARCHREPO">
-<title>Primary</title>
-<path d="M546.81 405.5 L555.47 405.5 A8.66 8.66 0 0 0 564.13 396.84 L564.13 378.5 A10 10 0 0 1 574.13 368.5 L745.13 368.5 A10 10 0 0 0 755.13 358.5 L755.13 110.35 A10 10 0 0 1 765.13 100.35 L820.3 100.35 L827.78 100.35" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 100.35 L821.73 105.13 L821.73 95.56 Z" fill="#7b8798"/>
-</g>
-<g class="edge" data-id="e9::P-APPDEV-006::SYS-ARCHREPO">
-<title>Supporting</title>
-<path d="M178.81 141.5 L187.47 141.5 A8.66 8.66 0 0 0 196.13 132.84 L196.13 96.76 A10 10 0 0 1 206.13 86.76 L799.45 86.76 A10 10 0 0 0 809.45 76.76 L809.45 62.94 A5.43 5.43 0 0 1 814.87 57.51 L820.3 57.51 L827.78 57.51" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 57.51 L821.73 62.29 L821.73 52.72 Z" fill="#7b8798"/>
-</g>
-<g class="edge" data-id="e10::P-APPDEV-009::SYS-ARCHREPO">
-<title>Primary</title>
-<path d="M362.81 141.5 L380.13 141.5 L381.75 141.5 A1.62 1.62 0 0 0 383.37 139.88 L383.37 56.8 A10 10 0 0 1 393.37 46.8 L820.3 46.8 L827.78 46.8" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 46.8 L821.73 51.58 L821.73 42.01 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e10::P-APPDEV-009::SYS-ARCHREPO">
-<rect x="508.66" y="38.8" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="529.83" y="50.35" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
-</g>
-<g class="edge" data-id="e11::P-APPDEV-010::SYS-ARCHREPO">
-<title>Supporting</title>
-<path d="M546.81 141.5 L564.13 141.5 L564 141.5 A0.13 0.13 0 0 1 563.87 141.37 L563.87 60.37 A10 10 0 0 1 573.87 50.37 L820.3 50.37 L827.78 50.37" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 50.37 L821.73 55.16 L821.73 45.59 Z" fill="#7b8798"/>
-</g>
-<g class="edge" data-id="e12::P-APPDEV-011::SYS-ARCHREPO">
-<title>Primary</title>
-<path d="M730.81 141.5 L748.13 141.5 L804.8 141.5 A10 10 0 0 0 814.8 131.5 L814.8 56.69 A2.75 2.75 0 0 1 817.55 53.94 L820.3 53.94 L827.78 53.94" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 53.94 L821.73 58.73 L821.73 49.16 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e12::P-APPDEV-011::SYS-ARCHREPO">
-<rect x="760.29" y="133.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="781.47" y="145.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
-</g>
-<g class="edge" data-id="e13::P-DATAGOV-005::SYS-ARCHREPO">
-<title>Primary</title>
-<path d="M178.81 229.5 L196.13 229.5 L196 229.5 A0.13 0.13 0 0 1 195.87 229.37 L195.87 74.65 A10 10 0 0 1 205.87 64.65 L820.3 64.65 L827.78 64.65" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 64.65 L821.73 69.44 L821.73 59.87 Z" fill="#7b8798"/>
-</g>
-<g class="edge" data-id="e14::P-DATAGOV-006::SYS-ARCHREPO">
-<title>Primary</title>
-<path d="M362.81 229.5 L380.13 229.5 L378.25 229.5 A1.88 1.88 0 0 1 376.37 227.62 L376.37 105.76 A10 10 0 0 1 386.37 95.76 L743.63 95.76 A10 10 0 0 0 753.63 85.76 L753.63 78.22 A10 10 0 0 1 763.63 68.22 L820.3 68.22 L827.78 68.22" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 68.22 L821.73 73 L821.73 63.43 Z" fill="#7b8798"/>
-</g>
-<g class="edge" data-id="e15::P-INFOSEC-009::SYS-ARCHREPO">
-<title>Supporting</title>
-<path d="M730.81 405.5 L748.13 405.5 L806.45 405.5 A10 10 0 0 0 816.45 395.5 L816.45 91.57 A1.93 1.93 0 0 1 818.37 89.64 L820.3 89.64 L827.78 89.64" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 89.64 L821.73 94.42 L821.73 84.85 Z" fill="#7b8798"/>
-</g>
-<g class="edge" data-id="e16::P-INFOSEC-011::SYS-ARCHREPO">
-<title>Supporting</title>
-<path d="M178.81 493.5 L187.47 493.5 A8.66 8.66 0 0 1 196.13 502.16 L196.13 529.2 A10 10 0 0 0 206.13 539.2 L797.8 539.2 A10 10 0 0 0 807.8 529.2 L807.8 147.62 A6.12 6.12 0 0 1 813.92 141.5 L813.92 141.5 A6.12 6.12 0 0 0 820.03 135.38 L820.03 104.05 A0.13 0.13 0 0 1 820.17 103.92 L820.3 103.92 L827.78 103.92" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 103.92 L821.73 108.7 L821.73 99.13 Z" fill="#7b8798"/>
-</g>
-<g class="edge" data-id="e17::P-INFOSEC-013::SYS-ARCHREPO">
-<title>Supporting</title>
-<path d="M362.81 493.5 L380.13 493.5 L376.5 493.5 A3.63 3.63 0 0 0 372.87 497.13 L372.87 531 A10 10 0 0 0 382.87 541 L804.22 541 A10 10 0 0 0 814.22 531 L814.22 110.53 A3.04 3.04 0 0 1 817.26 107.49 L820.3 107.49 L827.78 107.49" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 107.49 L821.73 112.28 L821.73 102.71 Z" fill="#7b8798"/>
-</g>
-<g class="edge" data-id="e18::P-INFOSEC-016::SYS-ARCHREPO">
-<title>Supporting</title>
-<path d="M546.81 493.5 L555.47 493.5 A8.66 8.66 0 0 1 564.13 502.16 L564.13 529.8 A10 10 0 0 0 574.13 539.8 L805.25 539.8 A10 10 0 0 0 815.25 529.8 L815.25 113.59 A2.53 2.53 0 0 1 817.77 111.06 L820.3 111.06 L827.78 111.06" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 111.06 L821.73 115.84 L821.73 106.27 Z" fill="#7b8798"/>
-</g>
-<g class="edge" data-id="e19::P-TECH-018::SYS-ARCHREPO">
-<title>Supporting</title>
-<path d="M730.81 493.5 L748.13 493.5 L784.8 493.5 A10 10 0 0 0 794.8 483.5 L794.8 178.7 A10 10 0 0 1 804.8 168.7 L816.72 168.7 A10 10 0 0 0 826.72 158.7 L826.72 117.84 A3.21 3.21 0 0 0 823.51 114.63 L820.3 114.63 L827.78 114.63" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 114.63 L821.73 119.41 L821.73 109.84 Z" fill="#7b8798"/>
-</g>
-<g class="edge" data-id="e20::P-TECH-020::SYS-ARCHREPO">
-<title>Supporting</title>
-<path d="M178.81 581.5 L196.13 581.5 L780.72 581.5 A10 10 0 0 0 790.72 571.5 L790.72 128.2 A10 10 0 0 1 800.72 118.2 L820.3 118.2 L827.78 118.2" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 118.2 L821.73 122.99 L821.73 113.42 Z" fill="#7b8798"/>
-</g>
-<g class="edge" data-id="e21::P-EA-001::CAP-STRAT-04">
+<g class="edge" data-id="e0::P-EA-001::CAP-STRAT-04">
 <title>supports</title>
-<path d="M546.81 229.5 L555.47 229.5 A8.66 8.66 0 0 1 564.13 238.16 L564.13 261.76 A10 10 0 0 0 574.13 271.76 L802.72 271.76 A10 10 0 0 1 812.72 281.76 L812.72 452.84 A3.66 3.66 0 0 0 816.37 456.5 L820.03 456.5 L827.78 456.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 456.5 L821.73 461.29 L821.73 451.71 Z" fill="#7b8798"/>
+<path d="M386.81 170 L395.47 170 A8.66 8.66 0 0 1 404.13 178.66 L404.13 478.8 A10 10 0 0 0 414.13 488.8 L671.38 488.8 A10 10 0 0 1 681.38 498.8 L681.38 541.17 A1.33 1.33 0 0 0 682.71 542.5 L684.03 542.5 L691.78 542.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M695.3 542.5 L685.73 547.28 L685.73 537.72 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e22::P-EA-001::CAP-STRAT-02">
+<g class="edge" data-id="e1::P-EA-001::CAP-STRAT-02">
 <title>supports</title>
-<path d="M546.81 229.5 L555.47 229.5 A8.66 8.66 0 0 0 564.13 220.84 L564.13 203.3 A10 10 0 0 1 574.13 193.3 L875.74 193.3 A3.25 3.25 0 0 0 878.99 190.05 L878.99 190.05 A3.25 3.25 0 0 1 882.24 186.8 L1177.72 186.8 A10 10 0 0 1 1187.72 196.8 L1187.72 364.47 A4.03 4.03 0 0 0 1191.75 368.5 L1195.78 368.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M1199.3 368.5 L1189.73 373.29 L1189.73 363.71 Z" fill="#7b8798"/>
+<path d="M386.81 170 L404.13 170 L406.88 170 A2.75 2.75 0 0 1 409.63 172.75 L409.63 202.26 A10 10 0 0 0 419.63 212.26 L648.8 212.26 A10 10 0 0 1 658.8 222.26 L658.8 237.7 A10 10 0 0 0 668.8 247.7 L1041.72 247.7 A10 10 0 0 1 1051.72 257.7 L1051.72 450.47 A4.03 4.03 0 0 0 1055.75 454.5 L1059.78 454.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M1063.3 454.5 L1053.73 459.29 L1053.73 449.71 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e23::P-EA-002::CAP-STRAT-04">
+<g class="edge" data-id="e2::P-EA-002::CAP-STRAT-04">
 <title>supports</title>
-<path d="M730.81 229.5 L748.13 229.5 L761.3 229.5 A10 10 0 0 1 771.3 239.5 L771.3 446.5 A10 10 0 0 0 781.3 456.5 L820.03 456.5 L827.78 456.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 456.5 L821.73 461.29 L821.73 451.71 Z" fill="#7b8798"/>
+<path d="M570.81 170 L588.13 170 L648.22 170 A10 10 0 0 1 658.22 180 L658.22 532.5 A10 10 0 0 0 668.22 542.5 L684.03 542.5 L691.78 542.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M695.3 542.5 L685.73 547.28 L685.73 537.72 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e24::P-EA-003::CAP-STRAT-04">
+<g class="edge" data-id="e3::P-EA-003::CAP-STRAT-04">
 <title>supports</title>
-<path d="M178.81 317.5 L187.47 317.5 A8.66 8.66 0 0 1 196.13 326.16 L196.13 538 A10 10 0 0 0 206.13 548 L734.63 548 A10 10 0 0 0 744.63 538 L744.63 484.8 A10 10 0 0 1 754.63 474.8 L810.57 474.8 A9.15 9.15 0 0 0 819.72 465.65 L819.72 456.66 A0.16 0.16 0 0 1 819.87 456.5 L820.03 456.5 L827.78 456.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 456.5 L821.73 461.29 L821.73 451.71 Z" fill="#7b8798"/>
+<path d="M202.81 258 L211.47 258 A8.66 8.66 0 0 1 220.13 266.66 L220.13 475.2 A10 10 0 0 0 230.13 485.2 L666.95 485.2 A10 10 0 0 1 676.95 495.2 L676.95 538.96 A3.54 3.54 0 0 0 680.49 542.5 L684.03 542.5 L691.78 542.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M695.3 542.5 L685.73 547.28 L685.73 537.72 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e25::P-EA-003::CAP-RGOV-04">
+<g class="edge" data-id="e4::P-EA-003::CAP-RGOV-04">
 <title>supports</title>
-<path d="M178.81 317.5 L187.47 317.5 A8.66 8.66 0 0 0 196.13 308.84 L196.13 288.7 A10 10 0 0 1 206.13 278.7 L732.23 278.7 A8.9 8.9 0 0 1 741.13 287.6 L741.13 287.6 A8.9 8.9 0 0 0 750.03 296.5 L819.72 296.5 L827.78 296.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 296.5 L821.73 301.29 L821.73 291.71 Z" fill="#7b8798"/>
+<path d="M202.81 258 L220.13 258 L220 258 A0.13 0.13 0 0 0 219.87 258.13 L219.87 381.7 A10 10 0 0 0 229.87 391.7 L675.85 391.7 A4.6 4.6 0 0 0 680.45 387.1 L680.45 384.14 A1.64 1.64 0 0 1 682.08 382.5 L683.72 382.5 L691.78 382.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M695.3 382.5 L685.73 387.29 L685.73 377.71 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e26::P-EA-004::CAP-STRAT-04">
+<g class="edge" data-id="e5::P-EA-004::CAP-STRAT-04">
 <title>supports</title>
-<path d="M362.81 317.5 L380.13 317.5 L380 317.5 A0.13 0.13 0 0 0 379.87 317.63 L379.87 536.8 A10 10 0 0 0 389.87 546.8 L802.72 546.8 A10 10 0 0 0 812.72 536.8 L812.72 460.16 A3.66 3.66 0 0 1 816.37 456.5 L820.03 456.5 L827.78 456.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 456.5 L821.73 461.29 L821.73 451.71 Z" fill="#7b8798"/>
+<path d="M386.81 258 L404.13 258 L406.88 258 A2.75 2.75 0 0 1 409.63 260.75 L409.63 469.7 A10 10 0 0 0 419.63 479.7 L661.8 479.7 A10 10 0 0 1 671.8 489.7 L671.8 536.38 A6.12 6.12 0 0 0 677.92 542.5 L684.03 542.5 L691.78 542.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M695.3 542.5 L685.73 547.28 L685.73 537.72 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e27::P-EA-005::CAP-STRAT-04">
+<g class="edge" data-id="e6::P-EA-005::CAP-STRAT-04">
 <title>supports</title>
-<path d="M546.81 317.5 L555.47 317.5 A8.66 8.66 0 0 1 564.13 326.16 L564.13 353.2 A10 10 0 0 0 574.13 363.2 L804.11 363.2 A10 10 0 0 1 814.11 373.2 L814.11 453.54 A2.96 2.96 0 0 0 817.07 456.5 L820.03 456.5 L827.78 456.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 456.5 L821.73 461.29 L821.73 451.71 Z" fill="#7b8798"/>
+<path d="M570.81 258 L588.13 258 L652.3 258 A10 10 0 0 1 662.3 268 L662.3 520.76 A10 10 0 0 0 672.3 530.76 L684.85 530.76 A5.87 5.87 0 0 1 690.72 536.63 L690.72 539.16 A3.34 3.34 0 0 1 687.37 542.5 L684.03 542.5 L691.78 542.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M695.3 542.5 L685.73 547.28 L685.73 537.72 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e28::P-EA-005::CAP-TECH-02">
+<g class="edge" data-id="e7::P-EA-005::CAP-TECH-02">
 <title>supports</title>
-<path d="M546.81 317.5 L564.13 317.5 L564 317.5 A0.13 0.13 0 0 0 563.87 317.63 L563.87 684.2 A10 10 0 0 0 573.87 694.2 L1178.28 694.2 A10 10 0 0 0 1188.28 684.2 L1188.28 512.78 A0.28 0.28 0 0 0 1188 512.5 L1187.72 512.5 L1195.78 512.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M1199.3 512.5 L1189.73 517.28 L1189.73 507.71 Z" fill="#7b8798"/>
+<path d="M570.81 258 L579.47 258 A8.66 8.66 0 0 1 588.13 266.66 L588.13 770.2 A10 10 0 0 0 598.13 780.2 L1038.78 780.2 A10 10 0 0 0 1048.78 770.2 L1048.78 599.97 A1.47 1.47 0 0 1 1050.25 598.5 L1051.72 598.5 L1059.78 598.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M1063.3 598.5 L1053.73 603.28 L1053.73 593.72 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e29::P-EA-006::CAP-STRAT-04">
+<g class="edge" data-id="e8::P-EA-006::CAP-STRAT-04">
 <title>supports</title>
-<path d="M730.81 317.5 L739.47 317.5 A8.66 8.66 0 0 1 748.13 326.16 L748.13 441.2 A10 10 0 0 0 758.13 451.2 L819.4 451.2 A2.65 2.65 0 0 1 822.05 453.85 L822.05 455.49 A1.01 1.01 0 0 1 821.04 456.5 L820.03 456.5 L827.78 456.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 456.5 L821.73 461.29 L821.73 451.71 Z" fill="#7b8798"/>
+<path d="M202.81 346 L211.47 346 A8.66 8.66 0 0 1 220.13 354.66 L220.13 381.72 A10 10 0 0 0 230.13 391.72 L668.22 391.72 A10 10 0 0 1 678.22 401.72 L678.22 539.59 A2.91 2.91 0 0 0 681.12 542.5 L684.03 542.5 L691.78 542.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M695.3 542.5 L685.73 547.28 L685.73 537.72 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e30::P-EA-007::CAP-STRAT-04">
+<g class="edge" data-id="e9::P-EA-007::CAP-STRAT-04">
 <title>supports</title>
-<path d="M178.81 405.5 L196.13 405.5 L197.75 405.5 A1.62 1.62 0 0 1 199.37 407.12 L199.37 540.2 A10 10 0 0 0 209.37 550.2 L806.45 550.2 A10 10 0 0 0 816.45 540.2 L816.45 458.29 A1.79 1.79 0 0 1 818.24 456.5 L820.03 456.5 L827.78 456.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 456.5 L821.73 461.29 L821.73 451.71 Z" fill="#7b8798"/>
+<path d="M312 380.7 L312 391.72 L312 444.5 A10 10 0 0 0 322 454.5 L665.75 454.5 A10 10 0 0 1 675.75 464.5 L675.75 555.06 A5.74 5.74 0 0 0 681.48 560.8 L681.48 560.8 A5.74 5.74 0 0 0 687.22 555.06 L687.22 544.09 A1.59 1.59 0 0 0 685.62 542.5 L684.03 542.5 L691.78 542.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M695.3 542.5 L685.73 547.28 L685.73 537.72 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e31::P-EA-007::CAP-TECH-04">
+<g class="edge" data-id="e10::P-EA-007::CAP-TECH-04">
 <title>supports</title>
-<path d="M178.81 405.5 L187.47 405.5 A8.66 8.66 0 0 1 196.13 414.16 L196.13 534.5 A10 10 0 0 0 206.13 544.5 L819.72 544.5 L827.78 544.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 544.5 L821.73 549.28 L821.73 539.72 Z" fill="#7b8798"/>
+<path d="M312 380.7 L312 391.72 L312 406.8 A10 10 0 0 0 322 416.8 L629.13 416.8 A10 10 0 0 1 639.13 426.8 L639.13 620.5 A10 10 0 0 0 649.13 630.5 L683.72 630.5 L691.78 630.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M695.3 630.5 L685.73 635.28 L685.73 625.72 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e32::P-EA-008::CAP-STRAT-04">
+<g class="edge" data-id="e11::P-EA-008::CAP-STRAT-04">
 <title>supports</title>
-<path d="M362.81 405.5 L371.47 405.5 A8.66 8.66 0 0 1 380.13 414.16 L380.13 568.8 A10 10 0 0 0 390.13 578.8 L763.63 578.8 A10 10 0 0 0 773.63 568.8 L773.63 488.2 A10 10 0 0 1 783.63 478.2 L816.72 478.2 A10 10 0 0 0 826.72 468.2 L826.72 459.84 A3.34 3.34 0 0 0 823.37 456.5 L820.03 456.5 L827.78 456.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 456.5 L821.73 461.29 L821.73 451.71 Z" fill="#7b8798"/>
+<path d="M570.81 346 L588.13 346 L609.13 346 A10 10 0 0 1 619.13 356 L619.13 516.5 A10 10 0 0 0 629.13 526.5 L678.05 526.5 A8 8 0 0 1 686.05 534.5 L686.05 541.49 A1.01 1.01 0 0 1 685.04 542.5 L684.03 542.5 L691.78 542.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M695.3 542.5 L685.73 547.28 L685.73 537.72 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e33::P-EA-008::CAP-TPRM-01">
+<g class="edge" data-id="e12::P-EA-008::CAP-TPRM-01">
 <title>supports</title>
-<path d="M362.81 405.5 L380.13 405.5 L383.5 405.5 A3.37 3.37 0 0 1 386.87 408.87 L386.87 646.5 A10 10 0 0 0 396.87 656.5 L1003.72 656.5 L1011.78 656.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M1015.3 656.5 L1005.73 661.28 L1005.73 651.72 Z" fill="#7b8798"/>
+<path d="M570.81 346 L588.13 346 L590.88 346 A2.75 2.75 0 0 1 593.63 348.75 L593.63 732.5 A10 10 0 0 0 603.63 742.5 L867.72 742.5 L875.78 742.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M879.3 742.5 L869.73 747.28 L869.73 737.72 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e34::P-EA-009::CAP-STRAT-04">
+<g class="edge" data-id="e13::P-EA-009::CAP-STRAT-04">
 <title>supports</title>
-<path d="M546.81 405.5 L555.47 405.5 A8.66 8.66 0 0 1 564.13 414.16 L564.13 437.76 A10 10 0 0 0 574.13 447.76 L813.01 447.76 A4.37 4.37 0 0 1 817.38 452.13 L817.38 455.17 A1.33 1.33 0 0 0 818.71 456.5 L820.03 456.5 L827.78 456.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 456.5 L821.73 461.29 L821.73 451.71 Z" fill="#7b8798"/>
+<path d="M202.81 434 L220.13 434 L600.13 434 A10 10 0 0 1 610.13 444 L610.13 554.2 A10 10 0 0 0 620.13 564.2 L670.22 564.2 A10 10 0 0 0 680.22 554.2 L680.22 544.41 A1.91 1.91 0 0 1 682.12 542.5 L684.03 542.5 L691.78 542.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M695.3 542.5 L685.73 547.28 L685.73 537.72 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e35::P-EA-009::CAP-TECH-07">
+<g class="edge" data-id="e14::P-EA-009::CAP-TECH-07">
 <title>supports</title>
-<path d="M546.81 405.5 L555.47 405.5 A8.66 8.66 0 0 1 564.13 414.16 L564.13 574.5 A10 10 0 0 0 574.13 584.5 L1003.72 584.5 L1011.78 584.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M1015.3 584.5 L1005.73 589.28 L1005.73 579.72 Z" fill="#7b8798"/>
+<path d="M202.81 434 L220.13 434 L419.63 434 A10 10 0 0 1 429.63 444 L429.63 660.5 A10 10 0 0 0 439.63 670.5 L867.72 670.5 L875.78 670.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M879.3 670.5 L869.73 675.28 L869.73 665.72 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e36::P-APPDEV-006::CAP-TECH-01">
+<g class="edge" data-id="e15::P-APPDEV-006::CAP-TECH-01">
 <title>supports</title>
-<path d="M178.81 141.5 L187.47 141.5 A8.66 8.66 0 0 0 196.13 132.84 L196.13 80.26 A10 10 0 0 1 206.13 70.26 L810.3 70.26 A10 10 0 0 1 820.3 80.26 L820.3 151.7 A10 10 0 0 0 830.3 161.7 L993.72 161.7 A10 10 0 0 1 1003.72 171.7 L1003.72 436.47 A4.03 4.03 0 0 0 1007.75 440.5 L1011.78 440.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M1015.3 440.5 L1005.73 445.29 L1005.73 435.71 Z" fill="#7b8798"/>
+<path d="M202.81 570 L211.47 570 A8.66 8.66 0 0 0 220.13 561.34 L220.13 534.26 A10 10 0 0 1 230.13 524.26 L670.53 524.26 A10 10 0 0 0 680.53 514.26 L680.53 508.76 A10 10 0 0 1 690.53 498.76 L857.72 498.76 A10 10 0 0 1 867.72 508.76 L867.72 522.47 A4.03 4.03 0 0 0 871.75 526.5 L875.78 526.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M879.3 526.5 L869.73 531.28 L869.73 521.72 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e37::P-APPDEV-006::CAP-STRAT-04">
+<g class="edge" data-id="e16::P-APPDEV-006::CAP-STRAT-04">
 <title>supports</title>
-<path d="M178.81 141.5 L196.13 141.5 L192.5 141.5 A3.63 3.63 0 0 1 188.87 137.87 L188.87 99.64 A10 10 0 0 1 198.87 89.64 L798.25 89.64 A10 10 0 0 1 808.25 99.64 L808.25 215.26 A9.24 9.24 0 0 0 817.48 224.5 L817.48 224.5 A9.24 9.24 0 0 1 826.72 233.74 L826.72 453.16 A3.34 3.34 0 0 1 823.37 456.5 L820.03 456.5 L827.78 456.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 456.5 L821.73 461.29 L821.73 451.71 Z" fill="#7b8798"/>
+<path d="M202.81 570 L220.13 570 L220 570 A0.13 0.13 0 0 1 219.87 569.87 L219.87 528.76 A10 10 0 0 1 229.87 518.76 L666.72 518.76 A10 10 0 0 1 676.72 528.76 L676.72 538.84 A3.66 3.66 0 0 0 680.37 542.5 L684.03 542.5 L691.78 542.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M695.3 542.5 L685.73 547.28 L685.73 537.72 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e38::P-APPDEV-009::CAP-TECH-01">
+<g class="edge" data-id="e17::P-APPDEV-009::CAP-TECH-01">
 <title>supports</title>
-<path d="M362.81 141.5 L371.47 141.5 A8.66 8.66 0 0 0 380.13 132.84 L380.13 103.76 A10 10 0 0 1 390.13 93.76 L740.47 93.76 A10 10 0 0 1 750.47 103.76 L750.47 151.3 A10 10 0 0 0 760.47 161.3 L994.28 161.3 A10 10 0 0 1 1004.28 171.3 L1004.28 440.22 A0.28 0.28 0 0 1 1004 440.5 L1003.72 440.5 L1011.78 440.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M1015.3 440.5 L1005.73 445.29 L1005.73 435.71 Z" fill="#7b8798"/>
+<path d="M202.81 82 L211.47 82 A8.66 8.66 0 0 0 220.13 73.34 L220.13 49.76 A10 10 0 0 1 230.13 39.76 L607.13 39.76 A10 10 0 0 1 617.13 49.76 L617.13 482.2 A10 10 0 0 0 627.13 492.2 L857.97 492.2 A10 10 0 0 1 867.97 502.2 L867.97 526.37 A0.13 0.13 0 0 1 867.84 526.5 L867.72 526.5 L875.78 526.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M879.3 526.5 L869.73 531.28 L869.73 521.72 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e39::P-APPDEV-009::CAP-STRAT-04">
+<g class="edge" data-id="e18::P-APPDEV-009::CAP-STRAT-04">
 <title>supports</title>
-<path d="M362.81 141.5 L371.47 141.5 A8.66 8.66 0 0 0 380.13 132.84 L380.13 71.08 A10 10 0 0 1 390.13 61.08 L797.22 61.08 A10 10 0 0 1 807.22 71.08 L807.22 450.09 A6.41 6.41 0 0 0 813.62 456.5 L820.03 456.5 L827.78 456.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 456.5 L821.73 461.29 L821.73 451.71 Z" fill="#7b8798"/>
+<path d="M202.81 82 L211.47 82 A8.66 8.66 0 0 0 220.13 73.34 L220.13 44.26 A10 10 0 0 1 230.13 34.26 L629.13 34.26 A10 10 0 0 1 639.13 44.26 L639.13 406.8 A10 10 0 0 0 649.13 416.8 L673.95 416.8 A10 10 0 0 1 683.95 426.8 L683.95 542.46 A0.04 0.04 0 0 0 683.99 542.5 L684.03 542.5 L691.78 542.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M695.3 542.5 L685.73 547.28 L685.73 537.72 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e40::P-APPDEV-009::CAP-DATA-07">
+<g class="edge" data-id="e19::P-APPDEV-009::CAP-DATA-07">
 <title>supports</title>
-<path d="M362.81 141.5 L371.47 141.5 A8.66 8.66 0 0 1 380.13 150.16 L380.13 171.3 A10 10 0 0 0 390.13 181.3 L801.78 181.3 A10 10 0 0 1 811.78 191.3 L811.78 220.53 A3.97 3.97 0 0 0 815.75 224.5 L819.72 224.5 L827.78 224.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 224.5 L821.73 229.28 L821.73 219.72 Z" fill="#7b8798"/>
+<path d="M202.81 82 L220.13 82 L218.25 82 A1.88 1.88 0 0 1 216.37 80.12 L216.37 42.76 A10 10 0 0 1 226.37 32.76 L578.13 32.76 A10 10 0 0 1 588.13 42.76 L588.13 233.8 A10 10 0 0 0 598.13 243.8 L670.45 243.8 A10 10 0 0 1 680.45 253.8 L680.45 308.86 A1.64 1.64 0 0 0 682.08 310.5 L683.72 310.5 L691.78 310.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M695.3 310.5 L685.73 315.29 L685.73 305.71 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e41::P-APPDEV-010::CAP-TECH-01-01">
+<g class="edge" data-id="e20::P-APPDEV-010::CAP-TECH-01-01">
 <title>supports</title>
-<path d="M546.81 141.5 L555.47 141.5 A8.66 8.66 0 0 0 564.13 132.84 L564.13 13.3 A10 10 0 0 1 574.13 3.3 L1178.28 3.3 A10 10 0 0 1 1188.28 13.3 L1188.28 440.22 A0.28 0.28 0 0 1 1188 440.5 L1187.72 440.5 L1195.78 440.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M1199.3 440.5 L1189.73 445.29 L1189.73 435.71 Z" fill="#7b8798"/>
+<path d="M386.81 570 L404.13 570 L673.72 570 A10 10 0 0 1 683.72 580 L683.72 775.7 A10 10 0 0 0 693.72 785.7 L1045.78 785.7 A10 10 0 0 0 1055.78 775.7 L1055.78 710.23 A2.03 2.03 0 0 0 1053.75 708.2 L1053.75 708.2 A2.03 2.03 0 0 1 1051.72 706.17 L1051.72 530.53 A4.03 4.03 0 0 1 1055.75 526.5 L1059.78 526.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M1063.3 526.5 L1053.73 531.28 L1053.73 521.72 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e42::P-APPDEV-011::CAP-TECH-01-02">
+<g class="edge" data-id="e21::P-APPDEV-011::CAP-TECH-01-02">
 <title>supports</title>
-<path d="M730.81 141.5 L748.13 141.5 L750.88 141.5 A2.75 2.75 0 0 1 753.63 144.25 L753.63 392.8 A10 10 0 0 0 763.63 402.8 L810.03 402.8 A10 10 0 0 1 820.03 412.8 L820.03 502.5 A10 10 0 0 0 830.03 512.5 L1003.72 512.5 L1011.78 512.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M1015.3 512.5 L1005.73 517.28 L1005.73 507.71 Z" fill="#7b8798"/>
+<path d="M386.81 82 L395.47 82 A8.66 8.66 0 0 0 404.13 73.34 L404.13 20.76 A10 10 0 0 1 414.13 10.76 L609.13 10.76 A10 10 0 0 1 619.13 20.76 L619.13 336 A10 10 0 0 0 629.13 346 L673.72 346 A10 10 0 0 1 683.72 356 L683.72 486.89 A1.91 1.91 0 0 0 685.62 488.8 L685.62 488.8 A1.91 1.91 0 0 1 687.53 490.71 L687.53 588.5 A10 10 0 0 0 697.53 598.5 L867.72 598.5 L875.78 598.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M879.3 598.5 L869.73 603.28 L869.73 593.72 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e43::P-DATAGOV-005::CAP-DATA-08">
+<g class="edge" data-id="e22::P-DATAGOV-005::CAP-DATA-08">
 <title>supports</title>
-<path d="M178.81 229.5 L187.47 229.5 A8.66 8.66 0 0 0 196.13 220.84 L196.13 203.3 A10 10 0 0 0 186.13 193.3 L14.98 193.3 A10 10 0 0 1 4.98 183.3 L4.98 67.51 A10 10 0 0 1 14.98 57.51 L802.72 57.51 A10 10 0 0 1 812.72 67.51 L812.72 126.2 A10 10 0 0 0 822.72 136.2 L1003.7 136.2 A10 10 0 0 1 1013.7 146.2 L1013.7 219.51 A4.99 4.99 0 0 1 1008.71 224.5 L1003.72 224.5 L1011.78 224.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M1015.3 224.5 L1005.73 229.28 L1005.73 219.72 Z" fill="#7b8798"/>
+<path d="M570.81 82 L588.13 82 L950 82 A10 10 0 0 1 960 92 L960 272.8 L960 280.28" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M960 283.8 L955.22 274.23 L964.78 274.23 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e44::P-DATAGOV-006::CAP-DATA-09">
+<g class="edge" data-id="e23::P-DATAGOV-006::CAP-DATA-09">
 <title>supports</title>
-<path d="M362.81 229.5 L371.47 229.5 A8.66 8.66 0 0 0 380.13 220.84 L380.13 197.2 A10 10 0 0 1 390.13 187.2 L804.8 187.2 A10 10 0 0 0 814.8 177.2 L814.8 164.7 A10 10 0 0 1 824.8 154.7 L1177.72 154.7 A10 10 0 0 1 1187.72 164.7 L1187.72 220.47 A4.03 4.03 0 0 0 1191.75 224.5 L1195.78 224.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M1199.3 224.5 L1189.73 229.28 L1189.73 219.72 Z" fill="#7b8798"/>
+<path d="M202.81 170 L220.13 170 L221.75 170 A1.62 1.62 0 0 0 223.37 168.38 L223.37 37.26 A10 10 0 0 1 233.37 27.26 L1134 27.26 A10 10 0 0 1 1144 37.26 L1144 272.8 L1144 280.28" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M1144 283.8 L1139.21 274.23 L1148.79 274.23 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e45::P-INFOSEC-009::CAP-SEC-03-01">
+<g class="edge" data-id="e24::P-INFOSEC-009::CAP-SEC-03-01">
 <title>supports</title>
-<path d="M730.81 405.5 L748.13 405.5 L770.63 405.5 A10 10 0 0 0 780.63 395.5 L780.63 340.8 A10 10 0 0 1 790.63 330.8 L993.72 330.8 A10 10 0 0 0 1003.72 320.8 L1003.72 300.53 A4.03 4.03 0 0 1 1007.75 296.5 L1011.78 296.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M1015.3 296.5 L1005.73 301.29 L1005.73 291.71 Z" fill="#7b8798"/>
+<path d="M202.81 658 L211.47 658 A8.66 8.66 0 0 0 220.13 649.34 L220.13 430.2 A10 10 0 0 1 230.13 420.2 L857.72 420.2 A10 10 0 0 0 867.72 410.2 L867.72 386.53 A4.03 4.03 0 0 1 871.75 382.5 L875.78 382.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M879.3 382.5 L869.73 387.29 L869.73 377.71 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e46::P-INFOSEC-011::CAP-SEC-04-02">
+<g class="edge" data-id="e25::P-INFOSEC-011::CAP-SEC-04-02">
 <title>supports</title>
-<path d="M178.81 493.5 L196.13 493.5 L194.25 493.5 A1.88 1.88 0 0 0 192.37 495.38 L192.37 536.2 A10 10 0 0 0 202.37 546.2 L777.8 546.2 A10 10 0 0 0 787.8 536.2 L787.8 344.2 A10 10 0 0 1 797.8 334.2 L1177.72 334.2 A10 10 0 0 0 1187.72 324.2 L1187.72 300.53 A4.03 4.03 0 0 1 1191.75 296.5 L1195.78 296.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M1199.3 296.5 L1189.73 301.29 L1189.73 291.71 Z" fill="#7b8798"/>
+<path d="M386.81 658 L404.13 658 L668.8 658 A10 10 0 0 0 678.8 648 L678.8 260.8 A10 10 0 0 1 688.8 250.8 L1042.28 250.8 A10 10 0 0 1 1052.28 260.8 L1052.28 382.22 A0.28 0.28 0 0 1 1052 382.5 L1051.72 382.5 L1059.78 382.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M1063.3 382.5 L1053.73 387.29 L1053.73 377.71 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e47::P-INFOSEC-013::CAP-SEC-06">
+<g class="edge" data-id="e26::P-INFOSEC-013::CAP-SEC-06">
 <title>supports</title>
-<path d="M362.81 493.5 L371.47 493.5 A8.66 8.66 0 0 1 380.13 502.16 L380.13 543.8 A10 10 0 0 0 390.13 553.8 L741.63 553.8 A10 10 0 0 0 751.63 543.8 L751.63 378.5 A10 10 0 0 1 761.63 368.5 L819.72 368.5 L827.78 368.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 368.5 L821.73 373.29 L821.73 363.71 Z" fill="#7b8798"/>
+<path d="M202.81 746 L211.47 746 A8.66 8.66 0 0 0 220.13 737.34 L220.13 718.2 A10 10 0 0 1 230.13 708.2 L645.3 708.2 A10 10 0 0 0 655.3 698.2 L655.3 464.5 A10 10 0 0 1 665.3 454.5 L683.72 454.5 L691.78 454.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M695.3 454.5 L685.73 459.29 L685.73 449.71 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e48::P-INFOSEC-016::CAP-SEC-09">
+<g class="edge" data-id="e27::P-INFOSEC-016::CAP-SEC-09">
 <title>supports</title>
-<path d="M546.81 493.5 L555.47 493.5 A8.66 8.66 0 0 0 564.13 484.84 L564.13 466.5 A10 10 0 0 1 574.13 456.5 L756.63 456.5 A10 10 0 0 0 766.63 446.5 L766.63 416.2 A10 10 0 0 1 776.63 406.2 L993.72 406.2 A10 10 0 0 0 1003.72 396.2 L1003.72 372.53 A4.03 4.03 0 0 1 1007.75 368.5 L1011.78 368.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M1015.3 368.5 L1005.73 373.29 L1005.73 363.71 Z" fill="#7b8798"/>
+<path d="M386.81 746 L404.13 746 L406.88 746 A2.75 2.75 0 0 0 409.63 743.25 L409.63 515.2 A10 10 0 0 1 419.63 505.2 L674.3 505.2 A10 10 0 0 0 684.3 495.2 L684.3 495.2 A10 10 0 0 1 694.3 485.2 L857.72 485.2 A10 10 0 0 0 867.72 475.2 L867.72 458.53 A4.03 4.03 0 0 1 871.75 454.5 L875.78 454.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M879.3 454.5 L869.73 459.29 L869.73 449.71 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e49::P-TECH-018::CAP-TECH-09">
+<g class="edge" data-id="e28::P-TECH-018::CAP-TECH-09">
 <title>supports</title>
-<path d="M730.81 493.5 L748.13 493.5 L754.38 493.5 A6.25 6.25 0 0 1 760.63 499.75 L760.63 689.7 A10 10 0 0 0 770.63 699.7 L1177.72 699.7 A10 10 0 0 0 1187.72 689.7 L1187.72 588.53 A4.03 4.03 0 0 1 1191.75 584.5 L1195.78 584.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M1199.3 584.5 L1189.73 589.28 L1189.73 579.72 Z" fill="#7b8798"/>
+<path d="M202.81 834 L211.47 834 A8.66 8.66 0 0 1 220.13 842.66 L220.13 869.7 A10 10 0 0 0 230.13 879.7 L1134 879.7 A10 10 0 0 0 1144 869.7 L1144 708.2 L1144 700.72" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M1144 697.2 L1148.79 706.77 L1139.21 706.77 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e50::P-TECH-020::CAP-TECH-11">
+<g class="edge" data-id="e29::P-TECH-020::CAP-TECH-11">
 <title>supports</title>
-<path d="M178.81 581.5 L196.13 581.5 L738.13 581.5 A10 10 0 0 1 748.13 591.5 L748.13 606.5 A10 10 0 0 0 758.13 616.5 L819.72 616.5 L827.78 616.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M831.3 616.5 L821.73 621.28 L821.73 611.72 Z" fill="#7b8798"/>
+<path d="M386.81 834 L404.13 834 L670.45 834 A10 10 0 0 0 680.45 824 L680.45 704.14 A1.64 1.64 0 0 1 682.08 702.5 L683.72 702.5 L691.78 702.5" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M695.3 702.5 L685.73 707.28 L685.73 697.72 Z" fill="#7b8798"/>
 </g>
 <g class="node" data-id="CAP-DATA-07" data-type="capabilities">
 <title>Records Management</title>
-<path d="M872 198.5 L832 224.5 L872 250.5 L952 250.5 L992 224.5 L952 198.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="912" y="228.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Records Management</text>
+<path d="M736 284.5 L696 310.5 L736 336.5 L816 336.5 L856 310.5 L816 284.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="776" y="314.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Records Management</text>
 </g>
 <g class="node" data-id="CAP-DATA-08" data-type="capabilities">
 <title>Data Architecture Management</title>
-<path d="M1056 198.5 L1016 224.5 L1056 250.5 L1136 250.5 L1176 224.5 L1136 198.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="1096" y="222.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Data Architecture</text>
-<text x="1096" y="234.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
+<path d="M920 284.5 L880 310.5 L920 336.5 L1000 336.5 L1040 310.5 L1000 284.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="960" y="308.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Data Architecture</text>
+<text x="960" y="320.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
 </g>
 <g class="node" data-id="CAP-DATA-09" data-type="capabilities">
 <title>Data Model Management</title>
-<path d="M1240 198.5 L1200 224.5 L1240 250.5 L1320 250.5 L1360 224.5 L1320 198.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="1280" y="222.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Data Model</text>
-<text x="1280" y="234.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
+<path d="M1104 284.5 L1064 310.5 L1104 336.5 L1184 336.5 L1224 310.5 L1184 284.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="1144" y="308.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Data Model</text>
+<text x="1144" y="320.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
 </g>
 <g class="node" data-id="CAP-RGOV-04" data-type="capabilities">
 <title>Issue Management</title>
-<path d="M872 270.5 L832 296.5 L872 322.5 L952 322.5 L992 296.5 L952 270.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="912" y="300.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Issue Management</text>
+<path d="M736 356.5 L696 382.5 L736 408.5 L816 408.5 L856 382.5 L816 356.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="776" y="386.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Issue Management</text>
 </g>
 <g class="node" data-id="CAP-SEC-03-01" data-type="capabilities">
 <title>Vulnerability Identification</title>
-<path d="M1056 270.5 L1016 296.5 L1056 322.5 L1136 322.5 L1176 296.5 L1136 270.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="1096" y="294.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Vulnerability</text>
-<text x="1096" y="306.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Identification</text>
+<path d="M920 356.5 L880 382.5 L920 408.5 L1000 408.5 L1040 382.5 L1000 356.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="960" y="380.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Vulnerability</text>
+<text x="960" y="392.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Identification</text>
 </g>
 <g class="node" data-id="CAP-SEC-04-02" data-type="capabilities">
 <title>Data-in-Transit Protection</title>
-<path d="M1240 270.5 L1200 296.5 L1240 322.5 L1320 322.5 L1360 296.5 L1320 270.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="1280" y="294.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Data-in-Transit</text>
-<text x="1280" y="306.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Protection</text>
+<path d="M1104 356.5 L1064 382.5 L1104 408.5 L1184 408.5 L1224 382.5 L1184 356.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="1144" y="380.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Data-in-Transit</text>
+<text x="1144" y="392.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Protection</text>
 </g>
 <g class="node" data-id="CAP-SEC-06" data-type="capabilities">
 <title>Cyber Risk Management</title>
-<path d="M872 342.5 L832 368.5 L872 394.5 L952 394.5 L992 368.5 L952 342.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="912" y="366.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Cyber Risk</text>
-<text x="912" y="378.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
+<path d="M736 428.5 L696 454.5 L736 480.5 L816 480.5 L856 454.5 L816 428.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="776" y="452.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Cyber Risk</text>
+<text x="776" y="464.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
 </g>
 <g class="node" data-id="CAP-SEC-09" data-type="capabilities">
 <title>Network Security</title>
-<path d="M1056 342.5 L1016 368.5 L1056 394.5 L1136 394.5 L1176 368.5 L1136 342.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="1096" y="372.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Network Security</text>
+<path d="M920 428.5 L880 454.5 L920 480.5 L1000 480.5 L1040 454.5 L1000 428.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="960" y="458.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Network Security</text>
 </g>
 <g class="node" data-id="CAP-STRAT-02" data-type="capabilities">
 <title>Investment Planning</title>
-<path d="M1240 342.5 L1200 368.5 L1240 394.5 L1320 394.5 L1360 368.5 L1320 342.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="1280" y="372.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Investment Planning</text>
+<path d="M1104 428.5 L1064 454.5 L1104 480.5 L1184 480.5 L1224 454.5 L1184 428.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="1144" y="458.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Investment Planning</text>
 </g>
 <g class="node" data-id="CAP-STRAT-04" data-type="capabilities">
 <title>Enterprise Architecture Management</title>
-<path d="M872 414.5 L832 456.5 L872 498.5 L952 498.5 L992 456.5 L952 414.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="912" y="448.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Enterprise</text>
-<text x="912" y="460.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Architecture</text>
-<text x="912" y="472.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
+<path d="M736 500.5 L696 542.5 L736 584.5 L816 584.5 L856 542.5 L816 500.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="776" y="534.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Enterprise</text>
+<text x="776" y="546.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Architecture</text>
+<text x="776" y="558.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
 </g>
 <g class="node" data-id="CAP-TECH-01" data-type="capabilities">
 <title>Solution Delivery</title>
-<path d="M1056 414.5 L1016 440.5 L1056 466.5 L1136 466.5 L1176 440.5 L1136 414.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="1096" y="444.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Solution Delivery</text>
+<path d="M920 500.5 L880 526.5 L920 552.5 L1000 552.5 L1040 526.5 L1000 500.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="960" y="530.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Solution Delivery</text>
 </g>
 <g class="node" data-id="CAP-TECH-01-01" data-type="capabilities">
 <title>Software Development</title>
-<path d="M1240 414.5 L1200 440.5 L1240 466.5 L1320 466.5 L1360 440.5 L1320 414.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="1280" y="438.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Software</text>
-<text x="1280" y="450.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Development</text>
+<path d="M1104 500.5 L1064 526.5 L1104 552.5 L1184 552.5 L1224 526.5 L1184 500.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="1144" y="524.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Software</text>
+<text x="1144" y="536.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Development</text>
 </g>
 <g class="node" data-id="CAP-TECH-01-02" data-type="capabilities">
 <title>Secure Development</title>
-<path d="M1056 486.5 L1016 512.5 L1056 538.5 L1136 538.5 L1176 512.5 L1136 486.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="1096" y="516.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Secure Development</text>
+<path d="M920 572.5 L880 598.5 L920 624.5 L1000 624.5 L1040 598.5 L1000 572.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="960" y="602.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Secure Development</text>
 </g>
 <g class="node" data-id="CAP-TECH-02" data-type="capabilities">
 <title>Infrastructure Management</title>
-<path d="M1240 486.5 L1200 512.5 L1240 538.5 L1320 538.5 L1360 512.5 L1320 486.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="1280" y="510.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Infrastructure</text>
-<text x="1280" y="522.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
+<path d="M1104 572.5 L1064 598.5 L1104 624.5 L1184 624.5 L1224 598.5 L1184 572.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="1144" y="596.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Infrastructure</text>
+<text x="1144" y="608.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
 </g>
 <g class="node" data-id="CAP-TECH-04" data-type="capabilities">
 <title>Technology Change Management</title>
-<path d="M872 518.5 L832 544.5 L872 570.5 L952 570.5 L992 544.5 L952 518.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="912" y="542.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Technology Change</text>
-<text x="912" y="554.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
+<path d="M736 604.5 L696 630.5 L736 656.5 L816 656.5 L856 630.5 L816 604.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="776" y="628.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Technology Change</text>
+<text x="776" y="640.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
 </g>
 <g class="node" data-id="CAP-TECH-07" data-type="capabilities">
 <title>Workplace Technology Management</title>
-<path d="M1056 558.5 L1016 584.5 L1056 610.5 L1136 610.5 L1176 584.5 L1136 558.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="1096" y="582.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Workplace Technology</text>
-<text x="1096" y="594.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
+<path d="M920 644.5 L880 670.5 L920 696.5 L1000 696.5 L1040 670.5 L1000 644.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="960" y="668.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Workplace Technology</text>
+<text x="960" y="680.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
 </g>
 <g class="node" data-id="CAP-TECH-09" data-type="capabilities">
 <title>Service Configuration Management</title>
-<path d="M1240 558.5 L1200 584.5 L1240 610.5 L1320 610.5 L1360 584.5 L1320 558.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="1280" y="582.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Service Configuration</text>
-<text x="1280" y="594.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
+<path d="M1104 644.5 L1064 670.5 L1104 696.5 L1184 696.5 L1224 670.5 L1184 644.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="1144" y="668.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Service Configuration</text>
+<text x="1144" y="680.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
 </g>
 <g class="node" data-id="CAP-TECH-11" data-type="capabilities">
 <title>Availability Management</title>
-<path d="M872 590.5 L832 616.5 L872 642.5 L952 642.5 L992 616.5 L952 590.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="912" y="614.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Availability</text>
-<text x="912" y="626.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
+<path d="M736 676.5 L696 702.5 L736 728.5 L816 728.5 L856 702.5 L816 676.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="776" y="700.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Availability</text>
+<text x="776" y="712.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
 </g>
 <g class="node" data-id="CAP-TPRM-01" data-type="capabilities">
 <title>Vendor Due Diligence</title>
-<path d="M1056 630.5 L1016 656.5 L1056 682.5 L1136 682.5 L1176 656.5 L1136 630.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="1096" y="660.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Vendor Due Diligence</text>
+<path d="M920 716.5 L880 742.5 L920 768.5 L1000 768.5 L1040 742.5 L1000 716.5 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="960" y="746.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Vendor Due Diligence</text>
 </g>
 <g class="node" data-id="P-APPDEV-006" data-type="processes">
 <title>Manage technical debt</title>
-<path d="M104 107.5 L24 133.47 L54.56 175.5 L153.44 175.5 L184 133.47 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="104" y="145.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Manage technical debt</text>
+<path d="M128 536 L48 561.97 L78.56 604 L177.44 604 L208 561.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="128" y="574.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Manage technical debt</text>
 </g>
 <g class="node" data-id="P-APPDEV-009" data-type="processes">
 <title>Decommission an application</title>
-<path d="M288 107.5 L208 133.47 L238.56 175.5 L337.44 175.5 L368 133.47 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="288" y="139.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Decommission an</text>
-<text x="288" y="151.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">application</text>
+<path d="M128 48 L48 73.97 L78.56 116 L177.44 116 L208 73.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="128" y="80.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Decommission an</text>
+<text x="128" y="92.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">application</text>
 </g>
 <g class="node" data-id="P-APPDEV-010" data-type="processes">
 <title>Upgrade application runtimes and frameworks</title>
-<path d="M472 107.5 L392 133.47 L422.56 175.5 L521.44 175.5 L552 133.47 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="472" y="133.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Upgrade application</text>
-<text x="472" y="145.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">runtimes and</text>
-<text x="472" y="157.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">frameworks</text>
+<path d="M312 536 L232 561.97 L262.56 604 L361.44 604 L392 561.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="312" y="562.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Upgrade application</text>
+<text x="312" y="574.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">runtimes and</text>
+<text x="312" y="586.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">frameworks</text>
 </g>
 <g class="node" data-id="P-APPDEV-011" data-type="processes">
 <title>Threat-model a design before build</title>
-<path d="M656 107.5 L576 133.47 L606.56 175.5 L705.44 175.5 L736 133.47 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="656" y="139.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Threat-model a design</text>
-<text x="656" y="151.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">before build</text>
+<path d="M312 48 L232 73.97 L262.56 116 L361.44 116 L392 73.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="312" y="80.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Threat-model a design</text>
+<text x="312" y="92.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">before build</text>
 </g>
 <g class="node" data-id="P-DATAGOV-005" data-type="processes">
 <title>Review proposed data flows against domain standards and target state</title>
-<path d="M104 195.5 L24 221.47 L54.56 263.5 L153.44 263.5 L184 221.47 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="104" y="215.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Review proposed data</text>
-<text x="104" y="227.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">flows against domain</text>
-<text x="104" y="239.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">standards and target</text>
-<text x="104" y="251.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">state</text>
+<path d="M496 48 L416 73.97 L446.56 116 L545.44 116 L576 73.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="496" y="68.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Review proposed data</text>
+<text x="496" y="80.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">flows against domain</text>
+<text x="496" y="92.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">standards and target</text>
+<text x="496" y="104.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">state</text>
 </g>
 <g class="node" data-id="P-DATAGOV-006" data-type="processes">
 <title>Extend and approve logical data model changes</title>
-<path d="M288 195.5 L208 221.47 L238.56 263.5 L337.44 263.5 L368 221.47 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="288" y="221.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Extend and approve</text>
-<text x="288" y="233.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">logical data model</text>
-<text x="288" y="245.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">changes</text>
+<path d="M128 136 L48 161.97 L78.56 204 L177.44 204 L208 161.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="128" y="162.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Extend and approve</text>
+<text x="128" y="174.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">logical data model</text>
+<text x="128" y="186.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">changes</text>
 </g>
 <g class="node" data-id="P-EA-001" data-type="processes">
 <title>Maintain target-state architecture and roadmap</title>
-<path d="M472 195.5 L392 221.47 L422.56 263.5 L521.44 263.5 L552 221.47 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="472" y="221.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Maintain target-state</text>
-<text x="472" y="233.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">architecture and</text>
-<text x="472" y="245.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">roadmap</text>
+<path d="M312 136 L232 161.97 L262.56 204 L361.44 204 L392 161.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="312" y="162.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Maintain target-state</text>
+<text x="312" y="174.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">architecture and</text>
+<text x="312" y="186.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">roadmap</text>
 </g>
 <g class="node" data-id="P-EA-002" data-type="processes">
 <title>Review solution architecture for an initiative</title>
-<path d="M656 195.5 L576 221.47 L606.56 263.5 L705.44 263.5 L736 221.47 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="656" y="221.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Review solution</text>
-<text x="656" y="233.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">architecture for an</text>
-<text x="656" y="245.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">initiative</text>
+<path d="M496 136 L416 161.97 L446.56 204 L545.44 204 L576 161.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="496" y="162.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Review solution</text>
+<text x="496" y="174.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">architecture for an</text>
+<text x="496" y="186.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">initiative</text>
 </g>
 <g class="node" data-id="P-EA-003" data-type="processes">
 <title>Grant or decline an architecture exception</title>
-<path d="M104 283.5 L24 309.47 L54.56 351.5 L153.44 351.5 L184 309.47 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="104" y="315.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Grant or decline an</text>
-<text x="104" y="327.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">architecture exception</text>
+<path d="M128 224 L48 249.97 L78.56 292 L177.44 292 L208 249.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="128" y="256.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Grant or decline an</text>
+<text x="128" y="268.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">architecture exception</text>
 </g>
 <g class="node" data-id="P-EA-004" data-type="processes">
 <title>Maintain architecture standards and reference models</title>
-<path d="M288 283.5 L208 309.47 L238.56 351.5 L337.44 351.5 L368 309.47 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="288" y="309.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Maintain architecture</text>
-<text x="288" y="321.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">standards and</text>
-<text x="288" y="333.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">reference models</text>
+<path d="M312 224 L232 249.97 L262.56 292 L361.44 292 L392 249.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="312" y="250.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Maintain architecture</text>
+<text x="312" y="262.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">standards and</text>
+<text x="312" y="274.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">reference models</text>
 </g>
 <g class="node" data-id="P-EA-005" data-type="processes">
 <title>Assess technology lifecycle and rationalization</title>
-<path d="M472 283.5 L392 309.47 L422.56 351.5 L521.44 351.5 L552 309.47 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="472" y="309.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Assess technology</text>
-<text x="472" y="321.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">lifecycle and</text>
-<text x="472" y="333.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">rationalization</text>
+<path d="M496 224 L416 249.97 L446.56 292 L545.44 292 L576 249.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="496" y="250.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Assess technology</text>
+<text x="496" y="262.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">lifecycle and</text>
+<text x="496" y="274.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">rationalization</text>
 </g>
 <g class="node" data-id="P-EA-006" data-type="processes">
 <title>Maintain the capability map and process inventory</title>
-<path d="M656 283.5 L576 309.47 L606.56 351.5 L705.44 351.5 L736 309.47 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="656" y="309.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Maintain the capability</text>
-<text x="656" y="321.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">map and process</text>
-<text x="656" y="333.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">inventory</text>
+<path d="M128 312 L48 337.97 L78.56 380 L177.44 380 L208 337.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="128" y="338.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Maintain the capability</text>
+<text x="128" y="350.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">map and process</text>
+<text x="128" y="362.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">inventory</text>
 </g>
 <g class="node" data-id="P-EA-007" data-type="processes">
 <title>Assess change impact of a proposed system change</title>
-<path d="M104 371.5 L24 397.47 L54.56 439.5 L153.44 439.5 L184 397.47 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="104" y="397.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Assess change impact</text>
-<text x="104" y="409.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">of a proposed system</text>
-<text x="104" y="421.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">change</text>
+<path d="M312 312 L232 337.97 L262.56 380 L361.44 380 L392 337.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="312" y="338.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Assess change impact</text>
+<text x="312" y="350.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">of a proposed system</text>
+<text x="312" y="362.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">change</text>
 </g>
 <g class="node" data-id="P-EA-008" data-type="processes">
 <title>Evaluate and select a technology or platform</title>
-<path d="M288 371.5 L208 397.47 L238.56 439.5 L337.44 439.5 L368 397.47 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="288" y="403.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Evaluate and select a</text>
-<text x="288" y="415.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">technology or platform</text>
+<path d="M496 312 L416 337.97 L446.56 380 L545.44 380 L576 337.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="496" y="344.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Evaluate and select a</text>
+<text x="496" y="356.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">technology or platform</text>
 </g>
 <g class="node" data-id="P-EA-009" data-type="processes">
 <title>Maintain the application and technology inventory</title>
-<path d="M472 371.5 L392 397.47 L422.56 439.5 L521.44 439.5 L552 397.47 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="472" y="397.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Maintain the</text>
-<text x="472" y="409.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">application and</text>
-<text x="472" y="421.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">technology inventory</text>
+<path d="M128 400 L48 425.97 L78.56 468 L177.44 468 L208 425.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="128" y="426.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Maintain the</text>
+<text x="128" y="438.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">application and</text>
+<text x="128" y="450.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">technology inventory</text>
 </g>
 <g class="node" data-id="P-INFOSEC-009" data-type="processes">
 <title>Scan the estate and risk-rate vulnerability findings</title>
-<path d="M656 371.5 L576 397.47 L606.56 439.5 L705.44 439.5 L736 397.47 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="656" y="397.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Scan the estate and</text>
-<text x="656" y="409.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">risk-rate vulnerability</text>
-<text x="656" y="421.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">findings</text>
+<path d="M128 624 L48 649.97 L78.56 692 L177.44 692 L208 649.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="128" y="650.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Scan the estate and</text>
+<text x="128" y="662.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">risk-rate vulnerability</text>
+<text x="128" y="674.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">findings</text>
 </g>
 <g class="node" data-id="P-INFOSEC-011" data-type="processes">
 <title>Issue and renew TLS certificates for internal and partner connections</title>
-<path d="M104 459.5 L24 485.47 L54.56 527.5 L153.44 527.5 L184 485.47 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="104" y="479.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Issue and renew TLS</text>
-<text x="104" y="491.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">certificates for</text>
-<text x="104" y="503.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">internal and partner</text>
-<text x="104" y="515.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">connections</text>
+<path d="M312 624 L232 649.97 L262.56 692 L361.44 692 L392 649.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="312" y="644.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Issue and renew TLS</text>
+<text x="312" y="656.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">certificates for</text>
+<text x="312" y="668.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">internal and partner</text>
+<text x="312" y="680.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">connections</text>
 </g>
 <g class="node" data-id="P-INFOSEC-013" data-type="processes">
 <title>Assess cyber risk scenarios against the board's appetite</title>
-<path d="M288 459.5 L208 485.47 L238.56 527.5 L337.44 527.5 L368 485.47 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="288" y="485.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Assess cyber risk</text>
-<text x="288" y="497.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">scenarios against the</text>
-<text x="288" y="509.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">board's appetite</text>
+<path d="M128 712 L48 737.97 L78.56 780 L177.44 780 L208 737.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="128" y="738.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Assess cyber risk</text>
+<text x="128" y="750.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">scenarios against the</text>
+<text x="128" y="762.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">board's appetite</text>
 </g>
 <g class="node" data-id="P-INFOSEC-016" data-type="processes">
 <title>Recertify firewall and segmentation rules</title>
-<path d="M472 459.5 L392 485.47 L422.56 527.5 L521.44 527.5 L552 485.47 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="472" y="491.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Recertify firewall and</text>
-<text x="472" y="503.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">segmentation rules</text>
+<path d="M312 712 L232 737.97 L262.56 780 L361.44 780 L392 737.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="312" y="744.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Recertify firewall and</text>
+<text x="312" y="756.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">segmentation rules</text>
 </g>
 <g class="node" data-id="P-TECH-018" data-type="processes">
 <title>Map business services to their configuration items</title>
-<path d="M656 459.5 L576 485.47 L606.56 527.5 L705.44 527.5 L736 485.47 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="656" y="485.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Map business services</text>
-<text x="656" y="497.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">to their configuration</text>
-<text x="656" y="509.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">items</text>
+<path d="M128 800 L48 825.97 L78.56 868 L177.44 868 L208 825.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="128" y="826.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Map business services</text>
+<text x="128" y="838.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">to their configuration</text>
+<text x="128" y="850.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">items</text>
 </g>
 <g class="node" data-id="P-TECH-020" data-type="processes">
 <title>Review critical services against availability targets</title>
-<path d="M104 547.5 L24 573.47 L54.56 615.5 L153.44 615.5 L184 573.47 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="104" y="573.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Review critical</text>
-<text x="104" y="585.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">services against</text>
-<text x="104" y="597.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">availability targets</text>
+<path d="M312 800 L232 825.97 L262.56 868 L361.44 868 L392 825.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="312" y="826.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Review critical</text>
+<text x="312" y="838.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">services against</text>
+<text x="312" y="850.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">availability targets</text>
 </g>
 <g class="node" data-id="SYS-ARCHREPO" data-type="systems">
 <title>Architecture repository</title>
-<rect x="832" y="40.5" width="170" height="84" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
-<text x="913" y="75.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Architecture</text>
-<text x="913" y="87.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">repository</text>
-<text x="917" y="119" font-size="8" font-weight="500" fill="#5b6577" text-anchor="middle">SaaS</text>
-<svg x="984" y="45.5" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
+<rect x="696" y="147.5" width="170" height="63" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
+<text x="777" y="171.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Architecture</text>
+<text x="777" y="183.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">repository</text>
+<text x="781" y="205" font-size="8" font-weight="500" fill="#5b6577" text-anchor="middle">SaaS</text>
+<svg x="848" y="152.5" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
 </g>
 </g>
-<g class="foot"><line x1="28" y1="842.4" x2="1419.42" y2="842.4" stroke="#d2dae5" stroke-width="1"/>
-<text x="28" y="866.4" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">TYPE</text>
-<g transform="translate(67.2 855.4)" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"><path d="M5 1h10l4 6-4 6H5L1 7z"/></g>
-<text x="93.2" y="866.4" font-size="12" font-weight="400" fill="#343d50">capability · 19</text>
-<g transform="translate(184.62 855.4)" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"><path d="M10 1l9 5.5-3.5 6.5h-11L1 6.5z"/></g>
-<text x="210.62" y="866.4" font-size="12" font-weight="400" fill="#343d50">process · 21</text>
-<g transform="translate(292.19 855.4)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
-<text x="318.19" y="866.4" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
-<text x="28" y="888.4" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">LINES</text>
-<g transform="translate(73.5 877.4)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
-<text x="99.5" y="888.4" font-size="12" font-weight="400" fill="#343d50">supports</text>
-<g transform="translate(166.02 877.4)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
-<text x="192.02" y="888.4" font-size="12" font-weight="400" fill="#343d50">uses</text>
-<text x="28" y="922.4" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-processes--sys-archrepo · edit the model, not the picture</text></g>
+<g class="foot"><line x1="28" y1="1041.44" x2="1284.92" y2="1041.44" stroke="#d2dae5" stroke-width="1"/>
+<text x="28" y="1065.44" font-size="11" font-weight="600" fill="#6b7489">Type</text>
+<g transform="translate(67.26 1054.44)" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"><path d="M5 1h10l4 6-4 6H5L1 7z"/></g>
+<text x="93.26" y="1065.44" font-size="12" font-weight="400" fill="#343d50">capability · 19</text>
+<g transform="translate(184.67 1054.44)" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"><path d="M10 1l9 5.5-3.5 6.5h-11L1 6.5z"/></g>
+<text x="210.67" y="1065.44" font-size="12" font-weight="400" fill="#343d50">process · 21</text>
+<g transform="translate(292.25 1054.44)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
+<text x="318.25" y="1065.44" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
+<text x="28" y="1087.44" font-size="11" font-weight="600" fill="#6b7489">Lines</text>
+<g transform="translate(70 1076.44)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="96" y="1087.44" font-size="12" font-weight="400" fill="#343d50">supports</text>
+<text x="28" y="1121.44" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-processes--sys-archrepo · edit the model, not the picture</text></g>
 </svg>

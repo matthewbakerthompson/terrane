@@ -18,24 +18,22 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_ORIG_08: company_domain="Originations"
 }
 Boundary(b_Process, "Process") {
-  System(P_PAYMENTS_004, "Manage token and credential lifecycle", "Issue, update, suspend, and delete payment tokens and credentials. Token lifecycle events flow between networks, wallets, and the account of record; a stale token strands the cardholder's wallet, so lifecycle sync is monitored.", $tags="processes")
-  ' aac P_PAYMENTS_004: company_domain=""
-  System(P_ORIG_008, "Provision credential to digital wallet", "Provision the card credential into a digital wallet or tokenized environment. Wallet provisioning runs the network token flows with step-up verification where risk requires; weak provisioning is a known fraud vector the strategy watches.", $tags="processes")
-  ' aac P_ORIG_008: company_domain=""
-  System(P_INFOSEC_012, "Rotate and retire cardholder data encryption keys", "Generate replacement keys in the hardware security modules under dual control and split knowledge, re-encrypt or re-wrap what they protect (the card ledger's stored card numbers, the authorization switch's PIN and card verification keys, the token vault, and the keys shared with the card personalization bureau), and destroy retired keys on schedule. Each ceremony leaves a signed key log that PCI DSS assessors and the card networks' PIN security reviews ask for; a key past its cryptoperiod is an open finding.", $tags="processes")
-  ' aac P_INFOSEC_012: company_domain=""
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_PAYMENTS_004, "Manage token and credential lifecycle", "Issue, update, suspend, and delete payment tokens and credentials. Token lifecycle events flow between networks, wallets, and the account of record; a stale token strands the cardholder's wallet, so lifecycle sync is monitored.", $tags="processes")
+    ' aac P_PAYMENTS_004: company_domain=""
+    System(P_ORIG_008, "Provision credential to digital wallet", "Provision the card credential into a digital wallet or tokenized environment. Wallet provisioning runs the network token flows with step-up verification where risk requires; weak provisioning is a known fraud vector the strategy watches.", $tags="processes")
+    ' aac P_ORIG_008: company_domain=""
+  }
+  Boundary(b_Process__Supporting, "Supporting") {
+    System(P_INFOSEC_012, "Rotate and retire cardholder data encryption keys", "Generate replacement keys in the hardware security modules under dual control and split knowledge, re-encrypt or re-wrap what they protect (the card ledger's stored card numbers, the authorization switch's PIN and card verification keys, the token vault, and the keys shared with the card personalization bureau), and destroy retired keys on schedule. Each ceremony leaves a signed key log that PCI DSS assessors and the card networks' PIN security reviews ask for; a key past its cryptoperiod is an open finding.", $tags="processes")
+    ' aac P_INFOSEC_012: company_domain=""
+  }
 }
 Boundary(b_System, "System") {
   System(SYS_TOKEN, "Tokenization and credential management", "Token and credential lifecycle management.", $tags="systems")
   ' aac SYS_TOKEN: company_domain="Payments"
 }
 
-Rel(P_ORIG_008, SYS_TOKEN, "Primary")
-' aac rel: source="P_ORIG_008"; target="SYS_TOKEN"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_PAYMENTS_004, SYS_TOKEN, "Primary")
-' aac rel: source="P_PAYMENTS_004"; target="SYS_TOKEN"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_INFOSEC_012, SYS_TOKEN, "Supporting")
-' aac rel: source="P_INFOSEC_012"; target="SYS_TOKEN"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_ORIG_008, CAP_ORIG_08, "supports")
 ' aac rel: source="P_ORIG_008"; target="CAP_ORIG_08"; label="supports"; relation="process_supports_capability"
 Rel(P_ORIG_008, CAP_PAY_07, "supports")

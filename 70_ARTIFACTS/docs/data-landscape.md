@@ -103,8 +103,8 @@ flowchart TB
   DA_STATEMENTS[("Statement archive")]
 
 
-  classDef s_data_assets__confidential fill:#8addba,stroke:#047857,color:#0f172a,stroke-width:1.9px;
-  classDef s_data_assets__internal fill:#a7f3d0,stroke:#047857,color:#0f172a,stroke-width:1.1px;
+  classDef s_data_assets__confidential fill:#95e5c2,stroke:#047857,color:#0f172a,stroke-width:1.9px;
+  classDef s_data_assets__internal fill:#b9f5d9,stroke:#047857,color:#0f172a,stroke-width:1.1px;
   classDef s_data_assets__restricted fill:#70c9a7,stroke:#047857,color:#0f172a,stroke-width:2.6px;
   class DA_ACCESS_ENTITLEMENT,DA_CAMPAIGN,DA_CLIENT_SERV,DA_COLLATERAL,DA_COLLECT_ACT,DA_COMPLAINT_REGISTER,DA_CONTRACT_REPOSITORY,DA_CORRESPONDENCE_ARCHIVE,DA_DEALER,DA_DISPUTE_CASE,DA_INCIDENT_REGISTER,DA_LENDPERF_CURATED,DA_MERCH_SETTLE,DA_MERCHANT,DA_MERCHANT_OPERATIONAL,DA_MODEL_FEAT,DA_OBLIGATION_REGISTER,DA_PARTNER_PROGRAM,DA_POSFIN_OPERATIONAL,DA_PROSPECT,DA_REGULATORY_FILINGS,DA_REWARDS_OPERATIONAL,DA_RISK_REGISTER,DA_STATEMENTS,DA_STRATEGY_PLAN,DA_TRAINING_RECORD,DA_VENDOR_INVENTORY s_data_assets__confidential;
   class DA_CMDB,DA_GL,DA_PRODUCT_CATALOG,DA_REFERENCE_DATA,DA_SITE_LEASE s_data_assets__internal;

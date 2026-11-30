@@ -1,0 +1,45 @@
+@startuml
+' Security Monitoring — Processes and Capabilities
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Security Monitoring — Processes and Capabilities
+
+AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
+AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColor="#0f172a", $legendText="process")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Capability, "Capability") {
+  System(CAP_SEC_10, "Cyber Incident Recovery", "Restore systems and data affected by a cybersecurity incident, and confirm their integrity.", $tags="capabilities")
+  ' aac CAP_SEC_10: company_domain=""
+  System(CAP_SEC_02_02, "Security Incident Response", "Manage detected security events through containment and recovery.", $tags="capabilities")
+  ' aac CAP_SEC_02_02: company_domain=""
+  System(CAP_SEC_02_01, "Security Monitoring", "Continuous monitoring of networks and systems for adverse events.", $tags="capabilities")
+  ' aac CAP_SEC_02_01: company_domain=""
+}
+Boundary(b_Process, "Process") {
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_INFOSEC_008, "Contain and eradicate a declared security incident", "Isolate affected hosts, disable compromised accounts and block the attacker's indicators, then remove the cause and preserve the evidence under chain of custody. The incident record that leaves this process carries the timeline and scope Legal, Privacy and Compliance need to decide on card network, sponsor bank, customer and regulator notices, including the 36-hour notice to the primary federal regulator.", $tags="processes")
+    ' aac P_INFOSEC_008: company_domain=""
+    System(P_INFOSEC_007, "Triage security alerts and declare incidents", "Review the alerts the security monitoring platform raises from network, endpoint, identity and application logs, rule out false positives, and enrich the rest with asset and user context. An alert that holds up leaves as a declared security incident with a severity, which is what starts incident response; notes from the false positives go back into the detection rules.", $tags="processes")
+    ' aac P_INFOSEC_007: company_domain=""
+  }
+  Boundary(b_Process__Supporting, "Supporting") {
+    System(P_TECH_007, "Restore systems from clean backups after a cyber incident", "Choose a restore point from before the compromise, rebuild the affected systems and data from isolated backups, and check them for integrity and for the attacker's persistence before they return to service. A system goes back into production only on InfoSec's sign-off, so the restore does not reopen the way the attacker came in.", $tags="processes")
+    ' aac P_TECH_007: company_domain=""
+  }
+}
+Boundary(b_System, "System") {
+  System_Ext(SYS_SIEM, "Security Monitoring", "Security information and event management: the audit trails of the estate and of every bought service, correlated in one place, and the console the incident response playbook runs from. Built with Microsoft Sentinel.", $tags="systems")
+  ' aac SYS_SIEM: company_domain="Enterprise Platform"; hosting="SaaS"; technology="Microsoft Sentinel"
+}
+
+Rel(P_INFOSEC_007, CAP_SEC_02_01, "supports")
+' aac rel: source="P_INFOSEC_007"; target="CAP_SEC_02_01"; label="supports"; relation="process_supports_capability"
+Rel(P_INFOSEC_008, CAP_SEC_02_02, "supports")
+' aac rel: source="P_INFOSEC_008"; target="CAP_SEC_02_02"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_007, CAP_SEC_10, "supports")
+' aac rel: source="P_TECH_007"; target="CAP_SEC_10"; label="supports"; relation="process_supports_capability"
+
+SHOW_LEGEND()
+@enduml

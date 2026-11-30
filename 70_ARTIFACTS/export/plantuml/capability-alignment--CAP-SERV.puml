@@ -8,7 +8,6 @@ title Customer Management — Frameworks, Controls, Systems
 AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
 AddElementTag("controls", $bgColor="#fca5a5", $borderColor="#b91c1c", $fontColor="#0f172a", $legendText="control")
 AddElementTag("frameworks", $bgColor="#d9f99d", $borderColor="#4d7c0f", $fontColor="#0f172a", $legendText="framework")
-AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColor="#0f172a", $legendText="process")
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
@@ -41,43 +40,17 @@ Boundary(b_Framework, "Framework") {
   System(FW_BIAN, "BIAN", "The Banking Industry Architecture Network's service landscape. A reference model of banking service domains, organized into business areas. Strong on what a bank does and deliberately silent on how it is run.", $tags="frameworks")
   ' aac FW_BIAN: company_domain=""
 }
-Boundary(b_Process, "Process") {
-  System(P_SERVICING_006, "Capture and resolve complaint", "Capture, classify, resolve, and evidence a cardholder complaint. Complaint handling runs intake through evidenced resolution with regulatory routing where required; the taxonomy feeds UDAAP analysis, so classification is not clerical.", $tags="processes")
-  ' aac P_SERVICING_006: company_domain=""
-  System(P_DIGITAL_001, "Enroll cardholder in digital servicing", "Register and authenticate a cardholder for web and mobile self-service. Enrollment binds the cardholder to a verified identity with step-up options; weak enrollment is the account-takeover front door, so identity proofing follows the fraud strategy.", $tags="processes")
-  ' aac P_DIGITAL_001: company_domain=""
-  System(P_DISPUTE_004, "Finalize dispute determination and notify", "Make the final dispute determination, adjust the account, and issue the compliant notice. The determination closes the Reg E or Reg Z clock: account adjustment, provisional credit disposition, and the written explanation must all land within the window.", $tags="processes")
-  ' aac P_DISPUTE_004: company_domain=""
-  System(P_SERVICING_007, "Generate and deliver required notice", "Generate and deliver a regulatory or contractual notice to the cardholder. Notice generation is driven by account events with content owned by legal and compliance; proof of delivery and version are retained per notice.", $tags="processes")
-  ' aac P_SERVICING_007: company_domain=""
-  System(P_CUST_INQ_001, "Handle cardholder inquiry", "Receive, understand, and resolve a cardholder inquiry across any servicing channel. First-contact resolution is the design goal across phone, chat, and secure message; anything unresolved routes to a case with ownership and a promise date.", $tags="processes")
-  ' aac P_CUST_INQ_001: company_domain=""
-  System(P_SERVICING_009, "Maintain servicing knowledge content", "Author, review, and publish agent-facing knowledge and guidance. Knowledge content is the agent's authority in the moment; review cadence and ownership keep it aligned with policy, because stale guidance becomes wrong answers at scale.", $tags="processes")
-  ' aac P_SERVICING_009: company_domain=""
-  System(P_SERVICING_010, "Monitor and score servicing interactions", "Sample, monitor, score, and calibrate servicing interactions for quality and regulatory compliance signal.", $tags="processes")
-  ' aac P_SERVICING_010: company_domain=""
-  System(P_SERVICING_014, "Retain account at closure request", "When a cardholder asks to close, find the reason, offer what the retention strategy allows, such as a fee waiver, a rate review or a product change, and record the outcome. Offers follow the approved matrix, or two cardholders in the same position get different treatment.", $tags="processes")
-  ' aac P_SERVICING_014: company_domain=""
-  System(P_DIGITAL_002, "Serve digital self-service transaction", "Execute a cardholder self-service action in web or mobile without agent involvement. Self-service actions execute against the same core services as agent actions, with the same entitlements; the channel changes, the control does not.", $tags="processes")
-  ' aac P_DIGITAL_002: company_domain=""
-}
 Boundary(b_System, "System") {
-  System(SYS_CARDSVC_API, "Card Servicing Service", "The service behind the Card Servicing API, backing the channel. Built with AKS · Card Servicing Cache.", $tags="systems")
-  ' aac SYS_CARDSVC_API: company_domain="Servicing"; hosting="Azure"; technology="AKS · Card Servicing Cache"
   System(SYS_CARDSVC_WEB, "Card Servicing Web", "Browser front end for Card Servicing. Built with AKS.", $tags="systems")
   ' aac SYS_CARDSVC_WEB: company_domain="Servicing"; hosting="Azure"; technology="AKS"
   System(SYS_CONTACT, "Contact center platform", "Contact center routing, voice, and digital channels.", $tags="systems")
   ' aac SYS_CONTACT: company_domain="Servicing"
-  System(SYS_CORE_LEDGER, "Core Card Ledger", "The mainframe card ledger holding balances, limits, postings and interest. Everything else in the estate is downstream of this.", $tags="systems")
-  ' aac SYS_CORE_LEDGER: company_domain="Card Issuing"; hosting="On-prem"
   System(SYS_DOC, "Document management and archive", "Document generation, management, and archive.", $tags="systems")
   ' aac SYS_DOC: company_domain="Enterprise Platform"
   System_Ext(SYS_CRM, "Dynamics 365 Customer Service", "Contact center desktop and case management for servicing agents. Built with Microsoft.", $tags="systems")
   ' aac SYS_CRM: company_domain="Servicing"; hosting="SaaS"; technology="Microsoft"
   System_Ext(SYS_DISPUTES_SAAS, "Pega Smart Dispute", "Dispute Management Platform, provided by Pegasystems and running in the vendor tenancy. Built with Pegasystems.", $tags="systems")
   ' aac SYS_DISPUTES_SAAS: company_domain="Servicing"; hosting="SaaS"; technology="Pegasystems"
-  System(SYS_STATEMENTS, "Statement Generation", "Composes, renders and dispatches customer statements.", $tags="systems")
-  ' aac SYS_STATEMENTS: company_domain="Servicing"; hosting="On-prem"
 }
 
 Rel(CAP_SERV_01, CAP_SERV, "part of")
@@ -87,40 +60,22 @@ Rel(CAP_SERV_05, CAP_SERV, "part of")
 Rel(CAP_SERV_06, CAP_SERV, "part of")
 Rel(CAP_SERV_08, CAP_SERV, "part of")
 Rel(CAP_SERV_09, CAP_SERV, "part of")
-Rel(CAP_SERV, FW_BIAN, "Aligned to")
-' aac rel: source="CAP_SERV"; target="FW_BIAN"; label="Aligned to"; relation="capability_aligns_to_framework"; alignment="Aligned to"
-Rel(CAP_SERV_01, FW_BIAN, "Sales and Service > Channel Specific > Contact Center Operations")
-' aac rel: source="CAP_SERV_01"; target="FW_BIAN"; label="Sales and Service > Channel Specific > Contact Center Operations"; relation="capability_references_framework"; ref="Sales and Service > Channel Specific > Contact Center Operations"
-Rel(CAP_SERV_03, FW_BIAN, "Sales and Service > Channel Specific > eBranch Operations")
-' aac rel: source="CAP_SERV_03"; target="FW_BIAN"; label="Sales and Service > Channel Specific > eBranch Operations"; relation="capability_references_framework"; ref="Sales and Service > Channel Specific > eBranch Operations"
-Rel(CAP_SERV_04, FW_BIAN, "Business Support > Document Management and Archive > Document Services")
-' aac rel: source="CAP_SERV_04"; target="FW_BIAN"; label="Business Support > Document Management and Archive > Document Services"; relation="capability_references_framework"; ref="Business Support > Document Management and Archive > Document Services"
-Rel(CAP_SERV_05, FW_BIAN, "Sales and Service > Servicing > Customer Case Management")
-' aac rel: source="CAP_SERV_05"; target="FW_BIAN"; label="Sales and Service > Servicing > Customer Case Management"; relation="capability_references_framework"; ref="Sales and Service > Servicing > Customer Case Management"
-Rel(CAP_SERV_06, FW_BIAN, "Sales and Service > Cross Channel > Interactive Help")
-' aac rel: source="CAP_SERV_06"; target="FW_BIAN"; label="Sales and Service > Cross Channel > Interactive Help"; relation="capability_references_framework"; ref="Sales and Service > Cross Channel > Interactive Help"
-Rel(CAP_SERV_08, FW_BIAN, "Sales and Service > Channel Specific > Contact Center Operations")
-' aac rel: source="CAP_SERV_08"; target="FW_BIAN"; label="Sales and Service > Channel Specific > Contact Center Operations"; relation="capability_references_framework"; ref="Sales and Service > Channel Specific > Contact Center Operations"
-Rel(CAP_SERV_09, FW_BIAN, "Sales and Service > Customer Management > Customer Relationship Management")
-' aac rel: source="CAP_SERV_09"; target="FW_BIAN"; label="Sales and Service > Customer Management > Customer Relationship Management"; relation="capability_references_framework"; ref="Sales and Service > Customer Management > Customer Relationship Management"
-Rel(P_CUST_INQ_001, CAP_SERV_01, "supported by")
-' aac rel: source="P_CUST_INQ_001"; target="CAP_SERV_01"; label="supported by"; relation="process_supports_capability"
-Rel(P_SERVICING_006, CAP_SERV_05, "supported by")
-' aac rel: source="P_SERVICING_006"; target="CAP_SERV_05"; label="supported by"; relation="process_supports_capability"
-Rel(P_SERVICING_007, CAP_SERV_04, "supported by")
-' aac rel: source="P_SERVICING_007"; target="CAP_SERV_04"; label="supported by"; relation="process_supports_capability"
-Rel(P_SERVICING_009, CAP_SERV_06, "supported by")
-' aac rel: source="P_SERVICING_009"; target="CAP_SERV_06"; label="supported by"; relation="process_supports_capability"
-Rel(P_SERVICING_010, CAP_SERV_08, "supported by")
-' aac rel: source="P_SERVICING_010"; target="CAP_SERV_08"; label="supported by"; relation="process_supports_capability"
-Rel(P_DIGITAL_001, CAP_SERV_03, "supported by")
-' aac rel: source="P_DIGITAL_001"; target="CAP_SERV_03"; label="supported by"; relation="process_supports_capability"
-Rel(P_DIGITAL_002, CAP_SERV_03, "supported by")
-' aac rel: source="P_DIGITAL_002"; target="CAP_SERV_03"; label="supported by"; relation="process_supports_capability"
-Rel(P_DISPUTE_004, CAP_SERV_04, "supported by")
-' aac rel: source="P_DISPUTE_004"; target="CAP_SERV_04"; label="supported by"; relation="process_supports_capability"
-Rel(P_SERVICING_014, CAP_SERV_09, "supported by")
-' aac rel: source="P_SERVICING_014"; target="CAP_SERV_09"; label="supported by"; relation="process_supports_capability"
+Rel(CAP_SERV, FW_BIAN, "stance: Aligned to")
+' aac rel: source="CAP_SERV"; target="FW_BIAN"; label="stance: Aligned to"; relation="capability_aligns_to_framework"; alignment="Aligned to"
+Rel(CAP_SERV_01, FW_BIAN, "Contact Center Operations")
+' aac rel: source="CAP_SERV_01"; target="FW_BIAN"; label="Contact Center Operations"; relation="capability_references_framework"; ref="Sales and Service > Channel Specific > Contact Center Operations"
+Rel(CAP_SERV_03, FW_BIAN, "eBranch Operations")
+' aac rel: source="CAP_SERV_03"; target="FW_BIAN"; label="eBranch Operations"; relation="capability_references_framework"; ref="Sales and Service > Channel Specific > eBranch Operations"
+Rel(CAP_SERV_04, FW_BIAN, "Document Services")
+' aac rel: source="CAP_SERV_04"; target="FW_BIAN"; label="Document Services"; relation="capability_references_framework"; ref="Business Support > Document Management and Archive > Document Services"
+Rel(CAP_SERV_05, FW_BIAN, "Customer Case Management")
+' aac rel: source="CAP_SERV_05"; target="FW_BIAN"; label="Customer Case Management"; relation="capability_references_framework"; ref="Sales and Service > Servicing > Customer Case Management"
+Rel(CAP_SERV_06, FW_BIAN, "Interactive Help")
+' aac rel: source="CAP_SERV_06"; target="FW_BIAN"; label="Interactive Help"; relation="capability_references_framework"; ref="Sales and Service > Cross Channel > Interactive Help"
+Rel(CAP_SERV_08, FW_BIAN, "Contact Center Operations")
+' aac rel: source="CAP_SERV_08"; target="FW_BIAN"; label="Contact Center Operations"; relation="capability_references_framework"; ref="Sales and Service > Channel Specific > Contact Center Operations"
+Rel(CAP_SERV_09, FW_BIAN, "Customer Relationship Management")
+' aac rel: source="CAP_SERV_09"; target="FW_BIAN"; label="Customer Relationship Management"; relation="capability_references_framework"; ref="Sales and Service > Customer Management > Customer Relationship Management"
 Rel(CAP_SERV, CTL_COMPLAINT_REG, "governed by")
 ' aac rel: source="CAP_SERV"; target="CTL_COMPLAINT_REG"; label="governed by"; relation="capability_governed_by_control"; basis="Descendant"
 Rel(CAP_SERV, CTL_NOTICE_CONTENT, "governed by")
@@ -133,16 +88,10 @@ Rel(CAP_SERV_04, CTL_REGE_DETERM, "governed by")
 ' aac rel: source="CAP_SERV_04"; target="CTL_REGE_DETERM"; label="governed by"; relation="capability_governed_by_control"; basis="Process"
 Rel(CAP_SERV_05, CTL_COMPLAINT_REG, "governed by")
 ' aac rel: source="CAP_SERV_05"; target="CTL_COMPLAINT_REG"; label="governed by"; relation="capability_governed_by_control"; basis="Process"
-Rel(SYS_CARDSVC_API, CAP_SERV, "realizes")
-' aac rel: source="SYS_CARDSVC_API"; target="CAP_SERV"; label="realizes"; relation="system_realizes_capability"
 Rel(SYS_CARDSVC_WEB, CAP_SERV, "realizes")
 ' aac rel: source="SYS_CARDSVC_WEB"; target="CAP_SERV"; label="realizes"; relation="system_realizes_capability"
-Rel(SYS_CORE_LEDGER, CAP_SERV, "realizes")
-' aac rel: source="SYS_CORE_LEDGER"; target="CAP_SERV"; label="realizes"; relation="system_realizes_capability"
 Rel(SYS_CRM, CAP_SERV, "realizes")
 ' aac rel: source="SYS_CRM"; target="CAP_SERV"; label="realizes"; relation="system_realizes_capability"
-Rel(SYS_STATEMENTS, CAP_SERV, "realizes")
-' aac rel: source="SYS_STATEMENTS"; target="CAP_SERV"; label="realizes"; relation="system_realizes_capability"
 Rel(SYS_CARDSVC_WEB, CAP_SERV_03, "realizes")
 ' aac rel: source="SYS_CARDSVC_WEB"; target="CAP_SERV_03"; label="realizes"; relation="system_realizes_capability"
 Rel(SYS_CONTACT, CAP_SERV_01, "realizes")

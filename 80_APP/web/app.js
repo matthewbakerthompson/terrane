@@ -1881,13 +1881,34 @@
     // `name` is the key, and the CSV's header; `label` is what a reader of
     // the table sees. A report is read by people, and "from_id" is a column
     // name from a dump rather than a heading.
+    // The ends named for what they hold, "System" and "Capability", where
+    // every row runs from one type to one other (end_words in table.py).
+    var srcTypes = {}, dstTypes = {};
+    edges.forEach(function (e) {
+      srcTypes[(byKey[e.data.source] || {}).entityType] = true;
+      dstTypes[(byKey[e.data.target] || {}).entityType] = true;
+    });
+    var oneSrc = Object.keys(srcTypes), oneDst = Object.keys(dstTypes);
+    var named = oneSrc.length === 1 && oneDst.length === 1 && oneSrc[0] !== oneDst[0] && oneSrc[0] !== "undefined";
+    var nounOf = function (t) {
+      var spec = state.schema && state.schema.entities && state.schema.entities[t];
+      var label = spec ? spec.label : String(t).replace(/_/g, " ");
+      return label.charAt(0).toUpperCase() + label.slice(1);
+    };
     var columns = [
-      { name: "from", label: "From", filled: edges.length },
+      { name: "from", label: named ? nounOf(oneSrc[0]) : "From", filled: edges.length },
       { name: "relationship", label: "Relationship", filled: edges.length },
-      { name: "to", label: "To", filled: edges.length },
+      { name: "to", label: named ? nounOf(oneDst[0]) : "To", filled: edges.length },
       { name: "detail", label: "Detail", filled: edges.filter(function (e) { return e.data.label; }).length },
-      { name: "from_id", label: "From id", filled: edges.length },
-      { name: "to_id", label: "To id", filled: edges.length },
+      { name: "from_id", label: (named ? nounOf(oneSrc[0]) : "From") + " id", filled: edges.length },
+      { name: "to_id", label: (named ? nounOf(oneDst[0]) : "To") + " id", filled: edges.length },
+      // A capability's level, at either end that is one (`side` in
+      // draw/table.py): the same coverage at three levels read as three
+      // findings.
+      { name: "from_level", label: (named ? nounOf(oneSrc[0]) : "From") + " level",
+        filled: edges.filter(function (e) { return (byKey[e.data.source] || {}).capabilityLevel; }).length },
+      { name: "to_level", label: (named ? nounOf(oneDst[0]) : "To") + " level",
+        filled: edges.filter(function (e) { return (byKey[e.data.target] || {}).capabilityLevel; }).length },
     ];
 
     function nameOf(id) { return (byKey[id] && byKey[id].label) || id; }
@@ -1900,6 +1921,8 @@
         detail: e.data.label || "",
         from_id: e.data.source,
         to_id: e.data.target,
+        from_level: (byKey[e.data.source] || {}).capabilityLevel || "",
+        to_level: (byKey[e.data.target] || {}).capabilityLevel || "",
       };
     });
     // A column that says the same thing on every row says it once, above
@@ -1911,6 +1934,15 @@
         var values = Object.keys(seen);
         if (values.length === 1 && values[0] !== "") c.constant = values[0];
       });
+      // A Detail that only repeats the relationship is said once already.
+      var rel = columns.filter(function (c) { return c.name === "relationship"; })[0];
+      var det = columns.filter(function (c) { return c.name === "detail"; })[0];
+      // Matched against the relationship's words, whole, as table.py does.
+      if (rel && det && rel.constant && det.constant
+          && (" " + rel.constant + " ").indexOf(" " + det.constant + " ") !== -1) {
+        // Dropped, not emptied: "Show every column" listed it as 0 of N.
+        det.dropped = true;
+      }
     }
 
     // A report whose question has no relationships is still a report: the set
@@ -2184,7 +2216,8 @@
       };
     }
     var hasLandscape = (state.overview && state.overview.views || []).some(function (v) { return v.viewId === "framework-landscape"; });
-    var head = el("tr", {}, [el("th", { class: "mx-name", text: "Capability domain" })]);
+    var words = m.words || {};
+    var head = el("tr", {}, [el("th", { class: "mx-name", text: words.rows || "" })]);
     m.columns.forEach(function (c) {
       var label = [el("span", { class: "mx-col", text: c.label }), c.detail ? el("span", { class: "mx-kind", text: c.detail }) : null];
       head.appendChild(el("th", { class: "mx-head" }, [
@@ -2192,7 +2225,7 @@
           : el("span", {}, label),
       ]));
     });
-    head.appendChild(el("th", { class: "mx-total", text: "Placed" }));
+    head.appendChild(el("th", { class: "mx-total", text: words.total || "", title: words.total_why || "" }));
     var body = el("tbody");
     m.groups.forEach(function (g) {
       if (g.name) {
@@ -2219,7 +2252,7 @@
           if (cell.count) {
             var chip = el(hasLandscape ? "button" : "span", { class: "mx-count" + (cell.count >= 10 ? " is-deep" : cell.count >= 4 ? " is-mid" : ""),
               type: hasLandscape ? "button" : null, text: String(cell.count),
-              title: cell.count + " " + plural(cell.count, "capability") + " placed in " + c.label });
+              title: cell.count + " " + (words.count || "") + " (" + c.label + ")" });
             if (hasLandscape) chip.addEventListener("click", landscape(c.key));
             td.appendChild(chip);
             said.push(cell.count + " placed");
@@ -2231,21 +2264,25 @@
         body.appendChild(tr);
       });
     });
-    var foot = el("tr", { class: "mx-foot" }, [el("td", { class: "mx-name", text: "Placed in each" })]);
+    var foot = el("tr", { class: "mx-foot" }, [el("td", { class: "mx-name", text: words.foot || "" })]);
     m.columns.forEach(function (c) { foot.appendChild(el("td", { class: "mx-cell", text: c.total ? String(c.total) : "\u2014" })); });
     foot.appendChild(el("td"));
     // How much of each framework the map reaches, counted against its
     // outline: "76 of 341" over "service domains". A framework with no
-    // outline (PCI DSS, BIZBOK) is followed, not placed in, and says nothing.
+    // outline (PCI DSS, BIZBOK) says none is held, where a dot had read as
+    // nothing reached (the audit of 2026-11-30).
     var feet = [foot];
     if (m.columns.some(function (c) { return c.coverage; })) {
-      var reach = el("tr", { class: "mx-foot mx-reach" }, [el("td", { class: "mx-name", text: "Of the framework" })]);
+      var reach = el("tr", { class: "mx-foot mx-reach" }, [el("td", { class: "mx-name", text: words.reach || "" })]);
       m.columns.forEach(function (c) {
         var split = /^(\d+) of (\d+) (.*)$/.exec(c.coverage || "");
         reach.appendChild(split
           ? el("td", { class: "mx-cell mx-cover", title: split[1] + " of " + c.outline + "'s " + split[2] + " " + split[3] + " have a capability placed in them" }, [
             el("span", { class: "mx-of", text: split[1] + " of " + split[2] }), el("span", { class: "mx-kind", text: split[3] })])
-          : el("td", { class: "mx-cell" }, [el("span", { class: "mx-none", "aria-hidden": "true" })]));
+          : words.no_outline
+            ? el("td", { class: "mx-cell mx-cover", title: words.no_outline_why || "" }, [
+              el("span", { class: "mx-kind", text: words.no_outline })])
+            : el("td", { class: "mx-cell" }, [el("span", { class: "mx-none", "aria-hidden": "true" })]));
       });
       reach.appendChild(el("td"));
       feet.push(reach);
@@ -2254,7 +2291,8 @@
       el("span", { class: "mx-mark is-governed" }), " Governed by ",
       el("span", { class: "mx-mark is-aligned" }), " Aligned to ",
       el("span", { class: "mx-mark is-informed" }), " Informed by ",
-      el("span", { class: "mx-count is-mid", text: "8" }), " capabilities placed in it",
+      el("span", { class: "mx-count is-mid", text: "8" }), " " + (words.count || ""),
+      words.explain ? el("br") : null, words.explain || "",
     ]);
     return el("div", { class: "matrix-host" }, [
       el("table", { class: "matrix" }, [el("thead", {}, [head]), body, el("tfoot", {}, feet)]),
@@ -2330,6 +2368,12 @@
     Array.prototype.forEach.call(document.querySelectorAll("#subjectBar .lens-pill"), function (p) {
       p.setAttribute("aria-pressed", p.getAttribute("data-lens") === lens ? "true" : "false");
     });
+    // The legend's lens row follows the pill pressed.
+    var legendBox = $("legend"), oldRow = legendBox && legendBox.querySelector(".lg-lens");
+    var newRow = lensLegendRow(g);
+    if (oldRow && newRow) legendBox.replaceChild(newRow, oldRow);
+    else if (oldRow) oldRow.parentNode.removeChild(oldRow);
+    else if (newRow && legendBox) legendBox.insertBefore(newRow, legendBox.querySelector(".note"));
   }
 
   function lensBar(bar, payload) {
@@ -2519,7 +2563,13 @@
       var picker = el("select", { "aria-label": param.description || param.name });
       // A subject that is a value of a field (a business domain) has no
       // records to list; the server says which values the view is drawn for.
-      var candidates = param.choices ? param.choices.map(function (value) { return { id: value, name: value }; })
+      // A record's picker offers what the view is drawn for when the server
+      // says (the frameworks something is placed in), in its order.
+      var byId = {};
+      state.index.forEach(function (item) { byId[item.id] = item; });
+      var candidates = param.choices && param.type && !param.field
+        ? param.choices.map(function (id) { return byId[id] || { id: id, name: id }; })
+        : param.choices ? param.choices.map(function (value) { return { id: value, name: value }; })
         : state.index.filter(function (item) {
           return !param.type || item.type === param.type;
         });
@@ -2559,6 +2609,9 @@
     } else if (params[0] && params[0].description) {
       bar.appendChild(el("span", { class: "subject-why", text: params[0].description }));
     }
+    // A map drawn for a subject is read through its lens too: the framework
+    // landscape's tiles say where each sits in the framework drawn.
+    if (lens) applyLens();
   }
 
   function drawGraph(payload) {
@@ -3229,6 +3282,13 @@
 
   function tilesShown() { return !$("tiles").hidden; }
 
+  // A tile map's legend keys are tiles, at the border a tile draws (its
+  // --tw), where a capability's hexagon sat under rectangles (the audit of
+  // 2026-11-30). `legend_rows(tiles=True)` in terrane/draw/svg.py says the
+  // same on the sheet.
+  function tileKeyed(payload) { return !!payload && isTileMap(payload) && tilesShown(); }
+  function tileBorder(w) { return 1 + Math.max(0, Math.min(1, ((w || 1) - 1) / 1.6)); }
+
   //: A line under a band's name, where the field is one everybody reads the
   //: same way.
   var BAND_GLOSS = {
@@ -3251,9 +3311,22 @@
     var leaves = payload.elements.filter(function (e) { return e.data.isGroup && !parents[e.data.id]; }).length;
     // A landscape drawn from an outline says how much of the framework it
     // reaches; its boxes, gaps among them, are not what is worth counting.
+    // The outer boxes by their own word, "29 domains" (GROUP_WORDS in
+    // terrane/draw/tiles.py), where every one is a value of one such field.
+    var roots = payload.elements.filter(function (e) { return e.data.isGroup && !e.data.parent; });
+    var kinds = {};
+    roots.forEach(function (e) { kinds[e.data.kind || ""] = true; });
+    var kind = Object.keys(kinds).length === 1 ? Object.keys(kinds)[0] : "";
+    var word = GROUP_WORDS[kind];
+    // The band of capabilities with no importance is not a level.
+    roots = roots.filter(function (e) { return e.data.label !== "Importance not set"; });
     return payload.counts.nodes + " " + plural(payload.counts.nodes, typeLabel)
-      + (payload.coverage ? " \u00b7 " + payload.coverage : leaves ? " \u00b7 " + leaves + " " + plural(leaves, "group") : "");
+      + (payload.coverage ? " \u00b7 " + payload.coverage
+        : word && roots.length ? " \u00b7 " + roots.length + " " + plural(roots.length, word)
+        : leaves ? " \u00b7 " + leaves + " " + plural(leaves, "group") : "");
   }
+  var GROUP_WORDS = { parent_capability_id: "domain", company_domain: "business domain",
+    strategic_importance: "importance level", importance_row: "importance level" };
 
   function sentence(text) {
     var t = String(text || "").replace(/_/g, " ");
@@ -3322,7 +3395,9 @@
     }
     function tile(d) {
       var b = el("button", { class: "tile" + (d.faded ? " is-faded" : ""), type: "button", "data-id": d.id,
-        title: d.label + (d.styleKey && d.styleKey !== "default" ? " \u00b7 " + d.styleKey : "") }, [
+        title: d.label + (d.styleKey && d.styleKey !== "default" ? " \u00b7 " + d.styleKey : "")
+          // The investment map's packages, by name (the audit of 2026-11-30).
+          + (d.packages && d.packages.length ? " \u00b7 " + d.packages.join(", ") : "") }, [
         el("span", { class: "tile-name", text: d.label }),
         d.tech ? el("span", { class: "tile-sub", text: d.tech }) : null,
       ]);
@@ -3428,12 +3503,37 @@
     renderSketchBar();
     renderSubjectBar(payload);
     renderLegend(payload);
+    keepFootRoom();
     if (state.selectedId) {
       highlight(state.selectedId);
     } else {
       $("inspBody").hidden = true;
       $("inspIdle").hidden = false;
       renderBrief();
+    }
+  }
+
+  /* Room at the end of a tile map's scroll for the legend floating over its
+   * foot, measured as clearSheet measures it: the tallest thing in the
+   * foot, its 14px inset and a 14px gap. Kept current as the legend wraps
+   * with the window or the inspector folding. */
+  var footWatch = null;
+  function keepFootRoom() {
+    var foot = $("mapSheet").querySelector(".sheet-foot");
+    if (!foot) return;
+    var footH = 0;
+    Array.prototype.forEach.call(foot.children, function (c) {
+      if (c.offsetHeight && getComputedStyle(c).display !== "none") footH = Math.max(footH, c.offsetHeight);
+    });
+    // In the tiles' own pixels: CSS zoom scales their padding, so at 33%
+    // the room shrank to a third under a legend that stays full size (the
+    // review of 2026-11-30).
+    var z = state.tileZoom || 1;
+    $("tiles").style.setProperty("--foot-room", ((footH ? footH + 28 : 80) / z) + "px");
+    if (!footWatch && window.ResizeObserver) {
+      footWatch = new ResizeObserver(function () { if (tilesShown()) keepFootRoom(); });
+      footWatch.observe(foot);
+      Array.prototype.forEach.call(foot.children, function (c) { footWatch.observe(c); });
     }
   }
 
@@ -3459,6 +3559,8 @@
     state.tileZoom = z;
     $("tiles").style.zoom = String(z);
     $("zoomPct").textContent = Math.round(z * 100) + "%";
+    // The room under the tiles is zoomed with them; the legend is not.
+    if (tilesShown()) keepFootRoom();
   }
 
   function tileOf(id) {
@@ -3487,10 +3589,15 @@
     var S = scale || 2;
     var host = $("tiles");
     var was = state.tileZoom || 1;
+    // Measured without the legend's room: the export has no floating
+    // legend, and the room divided by the zoom ended the PNG in white.
+    var room = host.style.getPropertyValue("--foot-room");
+    host.style.setProperty("--foot-room", "0px");
     host.style.zoom = "1";
     var w = host.clientWidth, h = host.scrollHeight;
     var clone = host.cloneNode(true);
     host.style.zoom = String(was);
+    host.style.setProperty("--foot-room", room);
     clone.hidden = false;
     clone.classList.add("is-export");
     clone.style.cssText = "width:" + w + "px;height:" + h + "px;zoom:1;overflow:visible";
@@ -4918,8 +5025,50 @@
   // A dimension's legend row: two values or more, or one on a heat map,
   // where every tile "not rated" is what the picture says.
   function dimensionRow(dim) {
-    return !!(dim.name && dim.keys && (dim.keys.length > 1 || (dim.heat && dim.keys.length)) &&
+    // One value keeps its row, as the sheet's legend does.
+    return !!(dim.name && dim.keys && dim.keys.length &&
       (dim.role === "ordinal" || dim.role === "status"));
+  }
+
+  // The framework a tile map is read through, in the legend beside it: the
+  // gray line under a name and the tiles with none went unexplained in the
+  // app while the sheet's legend said them (the diagram audit, 2026-11-30).
+  function lensLegendRow(payload) {
+    var row = lensKeys(payload);
+    if (!row) return null;
+    return el("div", { class: "lg-row lg-lens" }, [el("span", { class: "cap", text: row.cap })].concat(
+      row.keys.map(function (k) {
+        var sw = el("span", { class: "place-key" + (k.bare ? " is-bare" : ""), "aria-hidden": "true" });
+        if (k.fill) sw.style.background = k.fill;
+        if (k.stroke) sw.style.borderColor = k.stroke;
+        return el("span", { class: "key" }, [sw, el("span", { text: k.text })]);
+      })));
+  }
+
+  // The lens's row of the legend, in the words `lens_rows` in
+  // terrane/draw/svg.py says on the sheet: the screen and the picture said
+  // it two ways (the review, 2026-11-30). A map drawn for a subject keeps
+  // its lens (the framework landscape's), and a lens no tile has a line
+  // under, every place being the box it sits in, says nothing.
+  function lensKeys(graph) {
+    // Only where the tiles are drawn: a map laid out as a graph draws no
+    // line under a name (the second review, 2026-11-30).
+    if (!graph || !graph.marks || !isTileMap(graph) || !tilesShown()) return null;
+    var lens = lensOf(graph.viewId);
+    if (lens === "all" || lens === "none") return null;
+    var nodes = (graph.elements || []).map(function (e) { return e.data; })
+      .filter(function (d) { return !d.source && !d.isGroup && d.marks; });
+    var placed = nodes.filter(function (d) { return d.marks.indexOf(lens) !== -1; });
+    var lined = nodes.filter(function (d) { return placeLine(d, lens); });
+    if (!lined.length) return null;
+    var sample = placed[0] || {}, name = markName(graph, lens);
+    var keys = [{ kind: "place", fill: sample.fill, stroke: sample.stroke,
+      text: "under each name, where it sits in " + name + " \u00b7 " + lined.length }];
+    if (nodes.length > placed.length) {
+      keys.push({ kind: "place", bare: true, fill: sample.fill, stroke: sample.stroke,
+        text: "no line, not placed in " + name + " \u00b7 " + (nodes.length - placed.length) });
+    }
+    return { cap: name, keys: keys };
   }
 
   function renderLegend(payload) {
@@ -4932,7 +5081,7 @@
     legend.types.forEach(function (t) {
       var key = el("button", { class: "key as-key", type: "button", "aria-pressed": "false",
         title: legend.types.length > 1 ? "Fade every " + t.label + " on the map" : "" }, [
-        shapeKey(t.key, t.fill, t.stroke, 1.4, "solid"),
+        tileKeyed(payload) ? shapeKey("", t.fill, t.stroke, 1, "solid") : shapeKey(t.key, t.fill, t.stroke, 1.4, "solid"),
         el("span", { text: t.label + (legend.types.length > 1 ? " · " + t.count : "") }),
       ]);
       // A legend that filters: click a type to fade it, so a mixed picture
@@ -4959,7 +5108,8 @@
       var sample = legend.types[0] ? legend.types[0].key : "systems";
       dim.keys.forEach(function (k) {
         var key = el("span", { class: "key" + (k.faded ? " is-faded" : "") }, [
-          shapeKey(sample, k.fill, k.stroke, k.width, k.dash),
+          tileKeyed(payload) ? shapeKey("", k.fill, k.stroke, tileBorder(k.width), k.dash)
+            : shapeKey(sample, k.fill, k.stroke, k.width, k.dash),
           el("span", { text: keyText(k) + " · " + k.count }),
         ]);
         row.appendChild(key);
@@ -4994,6 +5144,8 @@
       box.appendChild(edges);
     }
 
+    var lensRow = lensLegendRow(payload);
+    if (lensRow) box.appendChild(lensRow);
     visibleNotes(payload).forEach(function (note) {
       box.appendChild(el("span", { class: "note", text: note }));
     });
@@ -5037,7 +5189,7 @@
       box.appendChild(el("h3", { class: "brief-h", text: "Items shown" }));
       legend.types.forEach(function (t) {
         box.appendChild(el("div", { class: "brief-row" }, [
-          shapeKey(t.key, t.fill, t.stroke, 1.4, "solid"),
+          tileKeyed(g) ? shapeKey("", t.fill, t.stroke, 1, "solid") : shapeKey(t.key, t.fill, t.stroke, 1.4, "solid"),
           t.label,
           el("span", { class: "brief-count", text: String(t.count) }),
         ]));
@@ -5054,7 +5206,8 @@
       var sample = legend.types[0] ? legend.types[0].key : "systems";
       dim.keys.forEach(function (k) {
         var swatchEl = (dim.role === "ordinal" || dim.role === "status")
-          ? shapeKey(sample, k.fill, k.stroke, k.width, k.dash)
+          ? (tileKeyed(g) ? shapeKey("", k.fill, k.stroke, tileBorder(k.width), k.dash)
+            : shapeKey(sample, k.fill, k.stroke, k.width, k.dash))
           : el("span", { class: "sw-blank" });
         box.appendChild(el("div", { class: "brief-row" + (k.faded ? " is-faded" : "") }, [
           swatchEl, keyText(k), el("span", { class: "brief-count", text: String(k.count) }),
@@ -5365,10 +5518,13 @@
       y += 10 * S;
       legendRows.forEach(function (row) {
         var x = pad;
-        ctx.font = "500 " + (10.5 * S) + "px " + mono;
-        ctx.fillStyle = "#2841b9";
-        ctx.fillText(row.cap.toUpperCase(), x, y + 14 * S);
-        x += ctx.measureText(row.cap.toUpperCase()).width + 14 * S;
+        // Sentence case in the sans, as the legend on screen (the audit
+        // of 2026-11-30); the sheet's frame_sheet says it the same way.
+        var cap = row.cap.charAt(0).toUpperCase() + row.cap.slice(1);
+        ctx.font = "600 " + (11 * S) + "px " + sans;
+        ctx.fillStyle = "#6b7489";
+        ctx.fillText(cap, x, y + 14 * S);
+        x += ctx.measureText(cap).width + 14 * S;
         row.keys.forEach(function (key) {
           drawKey(ctx, key, x, y + 3 * S, S);
           x += 26 * S;
@@ -5408,14 +5564,15 @@
     var rows = [];
     if (legend.types && legend.types.length) {
       rows.push({ cap: "type", keys: legend.types.map(function (t) {
-        return { kind: "shape", type: t.key, fill: t.fill, stroke: t.stroke, dash: "solid", text: t.label + " \u00b7 " + t.count };
+        return { kind: "shape", type: t.key, fill: t.fill, stroke: t.stroke, dash: "solid",
+          width: tileKeyed(graph) ? 1 : 1.4, text: t.label + " \u00b7 " + t.count };
       }) });
     }
     var dim = legend.dimension || {};
     if (dimensionRow(dim)) {
       rows.push({ cap: dim.label || dim.name.replace(/_/g, " "), keys: dim.keys.map(function (k) {
         return { kind: "shape", type: legend.types[0] ? legend.types[0].key : "systems", fill: k.fill, stroke: k.stroke,
-          dash: k.dash, width: k.width, text: keyText(k) + " \u00b7 " + k.count };
+          dash: k.dash, width: tileKeyed(graph) ? tileBorder(k.width) : k.width, text: keyText(k) + " \u00b7 " + k.count };
       }) });
     }
     if (legend.boundaries && legend.boundaries.length) {
@@ -5437,21 +5594,8 @@
     // A tile map exported under one framework says which: the pill is not
     // in the picture, and a gray line under a name would be nobody's
     // (`lens_rows` in terrane/draw/svg.py says the same on the sheet).
-    var lens = graph && graph.marks && isTileMap(graph) && !(graph.parameters && graph.parameters.length)
-      ? lensOf(graph.viewId) : "all";
-    if (lens !== "all" && lens !== "none") {
-      var nodes = (graph.elements || []).map(function (e) { return e.data; })
-        .filter(function (d) { return !d.source && !d.isGroup && d.marks; });
-      var placed = nodes.filter(function (d) { return d.marks.indexOf(lens) !== -1; });
-      var sample = placed[0] || {}, name = markName(graph, lens);
-      var lensKeys = [{ kind: "place", fill: sample.fill, stroke: sample.stroke,
-        text: "under each name, where it sits in " + name + " \u00b7 " + placed.length }];
-      if (nodes.length > placed.length) {
-        lensKeys.push({ kind: "place", faded: true, fill: sample.fill, stroke: sample.stroke,
-          text: "faded, not placed in " + name + " \u00b7 " + (nodes.length - placed.length) });
-      }
-      rows.push({ cap: name, keys: lensKeys });
-    }
+    var lensRow = lensKeys(graph);
+    if (lensRow) rows.push(lensRow);
     return rows;
   }
 
@@ -5481,8 +5625,10 @@
         ctx.setLineDash([]);
         ctx.strokeStyle = DRAW.ink; ctx.lineWidth = 1.6 * S;
         ctx.beginPath(); ctx.moveTo(x + 3.5 * S, y + 4.5 * S); ctx.lineTo(x + 13.5 * S, y + 4.5 * S); ctx.stroke();
-        ctx.strokeStyle = DRAW.ink3; ctx.lineWidth = 1.2 * S;
-        ctx.beginPath(); ctx.moveTo(x + 3.5 * S, y + 8.5 * S); ctx.lineTo(x + 10.5 * S, y + 8.5 * S); ctx.stroke();
+        if (!key.bare) {
+          ctx.strokeStyle = DRAW.ink3; ctx.lineWidth = 1.2 * S;
+          ctx.beginPath(); ctx.moveTo(x + 3.5 * S, y + 8.5 * S); ctx.lineTo(x + 10.5 * S, y + 8.5 * S); ctx.stroke();
+        }
       }
     }
     ctx.restore();
@@ -9673,6 +9819,7 @@
     if (v.parameters && v.parameters.length) {
       return "pick a " + String(v.parameters[0]).replace(/_/g, " ");
     }
+    if (v.facts) return v.facts;
     if (v.kind === "report") return v.nodes + " " + plural(v.nodes, "row");
     var types = v.types || {};
     var keys = Object.keys(types).sort(function (a, b) { return types[b] - types[a]; });
@@ -10110,7 +10257,9 @@
     host.appendChild(scroll);
 
     function visibleColumns() {
-      return data.columns.filter(function (c) { return showEmpty || (c.filled > 0 && c.constant === undefined); });
+      return data.columns.filter(function (c) {
+        return !c.dropped && (showEmpty || (c.filled > 0 && c.constant === undefined));
+      });
     }
 
     function currentRows() {
@@ -10148,7 +10297,8 @@
       var table = el("table", { class: "data-table" });
       var headRow = el("tr", {});
       columns.forEach(function (c) {
-        var th = el("th", { class: sort.column === c.name ? "is-sorted" : "" }, [
+        // What the column holds, from the data dictionary, on hover.
+        var th = el("th", { class: sort.column === c.name ? "is-sorted" : "", title: c.help || "" }, [
           el("button", { type: "button", class: "th-btn", onclick: function () {
             if (sort.column === c.name) sort.dir = -sort.dir;
             else { sort.column = c.name; sort.dir = 1; }
@@ -14320,11 +14470,28 @@
    * many records at once through the save that changes one, each record
    * where it lives. */
   var NEED_ROLES = { selects: "selects", groups: "boxes", lines: "lines", shades: "shade", orders: "order" };
+  // Every relation, so none reaches the needs list as its table's name
+  // (the review of 2026-11-30 found eleven that did); a test holds this
+  // to the schema's relations.
   var RELATION_WORDS = {
     interfaces: "Connections", system_realizes_capability: "Capabilities realized",
     system_reads_writes: "Data read and written", system_uses_tech_service: "Technology it runs on",
     tech_service_connects_to: "Network connections", work_package_affects_system: "Work packages",
     actor_uses_system: "People and channels", product_includes_system: "Products",
+    capability_references_framework: "Placement in the framework",
+    capability_aligns_to_framework: "Stance toward a framework",
+    interface_transports_data_asset: "Data carried",
+    system_governed_by_control: "Controls that govern it", data_governed_by_control: "Controls that govern it",
+    process_governed_by_control: "Controls that govern it", capability_governed_by_control: "Controls that govern it",
+    system_subject_to_policy: "Policies it is subject to", data_subject_to_policy: "Policies it is subject to",
+    process_subject_to_policy: "Policies it is subject to", capability_subject_to_policy: "Policies it is subject to",
+    process_supports_capability: "Capabilities supported", process_uses_system: "Systems used",
+    process_uses_data_asset: "Data used", stage_crosses_capability: "Capabilities the stage needs",
+    capability_manages_business_object: "Business objects managed",
+    system_uses_business_object: "Business objects used", data_asset_holds_business_object: "Business objects held",
+    interface_carries_business_object: "Business objects carried", flow_step: "Steps of the flow",
+    product_realizes_capability: "Capabilities the product realizes",
+    change_request_affects_system: "Change requests",
   };
 
   function oneOr(n, one, many) { return n === 1 ? one : many; }
@@ -14354,6 +14521,13 @@
         : "None of the " + n.asked + " " + types + " carries the tag, so none is drawn.";
     }
     if (n.kind === "relation") {
+      // A relation that chooses what is drawn asks of every one in the
+      // estate, so those lacking it are left off, not drawn: the framework
+      // landscape said "108 of 266 drawn have none" with 158 drawn (the
+      // audit of 2026-11-30). The field branch below says it the same way.
+      if ((n.byRole || {}).selects && n.lacking) {
+        return n.lacking + " of " + n.asked + " " + types + " have none, so they are left off.";
+      }
       if (!n.lacking) return "Every one drawn has one.";
       return n.lacking === n.asked ? "None of the " + n.asked + " drawn has one yet."
         : n.lacking + " of " + n.asked + " drawn have none.";

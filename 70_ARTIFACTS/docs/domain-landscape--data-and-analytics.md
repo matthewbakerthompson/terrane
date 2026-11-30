@@ -53,7 +53,7 @@ flowchart LR
   SYS_SCREENING_VENDOR -->|"SFTP"| SYS_DATA_INGEST
 
   classDef s_systems__high fill:#9aa0ed,stroke:#4338ca,color:#0f172a,stroke-width:2.6px;
-  classDef s_systems__medium fill:#becbfb,stroke:#4338ca,color:#0f172a,stroke-width:1.4px;
+  classDef s_systems__medium fill:#b1bbf6,stroke:#4338ca,color:#0f172a,stroke-width:1.4px;
   class SYS_CORE_LEDGER,SYS_REG_REPORTING,SYS_SCREENING_VENDOR s_systems__high;
   class SYS_CARDSVC_EVENTS,SYS_CATALOG,SYS_CREDIT_DATA,SYS_CUST360_PIPELINE,SYS_CUST360_SEMANTIC,SYS_DATA_INGEST,SYS_DISPUTES_SAAS,SYS_LENDING_WORKER,SYS_MODEL s_systems__medium;
   classDef boundary1 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;

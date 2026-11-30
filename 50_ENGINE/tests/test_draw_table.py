@@ -25,7 +25,9 @@ class TestTable(unittest.TestCase):
         self.assertEqual(said, [])
         self.assertEqual(rows[0].cells[0][1][:3], "ACR")  # the id under the name
         columns, rows, said = table_of(_graph("platform-dependencies"))
-        self.assertEqual(columns, ["From", "To"])
+        # Named for what they hold, where every row runs from one type to one
+        # other (the diagram audit, 2026-11-30).
+        self.assertEqual(columns, ["System", "Technology service"])
         self.assertEqual(said, ["Relationship, on every row: system uses tech service"])
 
     def test_pages_cut_the_rows_for_a_deck(self) -> None:

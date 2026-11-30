@@ -543,7 +543,7 @@ def render_svg(payload: dict, layout: Optional[object] = None, *, sheet_width: f
         extent = lay.content if sheet else (0.0, 0.0, lay.width, lay.height)
         return _frame(payload, m, paint_tiles(lay, m), extent, "tiles", tile_meta(payload), sheet=sheet,
                       pad=28 if sheet else 0, font_loader=font_loader, font_url_prefix=font_url_prefix,
-                      model_name=model_name, date=date)
+                      model_name=model_name, date=date, legend=legend_rows(payload, tiles=True))
     own = list(payload.get("annotations") or [])
     own_look = str(payload.get("look") or "illustrated")
     if own and not any(not (e.get("data") or {}).get("source") for e in payload.get("elements") or []):
@@ -972,7 +972,19 @@ def frame_sheet(payload: dict, m: Metrics, drawing: str, extent: Box, drawn_by: 
             desc_lines = []
         head_h = pad + 30 + (len(desc_lines) * 20 + 6 if desc_lines else 0) + 18
         rows = legend if legend is not None else legend_rows(payload)
-        foot_h = (len(rows) * 22 + 14 if rows else 0) + 30 + pad
+        # What the app says beside a drawing, said on the sheet too: a view
+        # cut at its limit, a heat map that reads one value everywhere. A
+        # committed picture cut silently at 80 boxes was the audit's finding.
+        # Only what a reader needs: a cut, and why a heat map reads one value.
+        # The author's advice (past about forty boxes, no edges connected)
+        # stays in the app beside the drawing.
+        # And why a framework's boxes go by code (CRI's Extend), which the
+        # reader would otherwise take for a fault.
+        notes = [str(n).split(" Narrow the scope")[0] for n in payload.get("notes") or []
+                 if str(n).startswith("Every one of the") or "entities matched; showing" in str(n)
+                 or "go by their codes" in str(n)]
+        note_lines = [line for n in notes for line in m.wrap(str(n), width - 2 * pad, "Geist", 400, 12)]
+        foot_h = (len(rows) * 22 + 14 if rows else 0) + (len(note_lines) * 18 + 8 if note_lines else 0) + 30 + pad
         height = head_h + draw_h + foot_h
         parts = [text(pad, pad + 24, title, 24, 600, "#101828")]
         said = "   ·   ".join(f for f in (model_name, date, facts) if f)
@@ -989,15 +1001,21 @@ def frame_sheet(payload: dict, m: Metrics, drawing: str, extent: Box, drawn_by: 
         y += 10
         for row in rows:
             x = pad
-            cap = row["cap"].upper()
-            parts.append(text(x, y + 14, cap, 10.5, 500, "#2841b9", MONO))
-            x += m.width(cap, "Geist Mono", 500, 10.5) + 14
+            # Sentence case in the sans, as the app's own legend says it:
+            # "TYPE" and "LINES" in blue mono read as code, not words (the
+            # audit of 2026-11-30). A framework's name keeps its case.
+            cap = row["cap"][:1].upper() + row["cap"][1:]
+            parts.append(text(x, y + 14, cap, 11, 600, "#6b7489"))
+            x += m.width(cap, "Geist", 600, 11) + 14
             for key in row["keys"]:
                 parts.append(legend_key(key, x, y + 3))
                 x += 26
                 parts.append(text(x, y + 14, key["text"], 12, 400, "#343d50"))
                 x += m.width(key["text"], "Geist", 400, 12) + 18
             y += 22
+        for line in note_lines:
+            parts.append(text(pad, y + 14, line, 12, 400, "#7c2d12"))
+            y += 18
         parts.append(text(pad, height - pad + 6,
                           "Generated from the model by Terrane · %s · edit the model, not the picture"
                           % str(payload.get("viewId") or ""), 11, 400, "#495366", MONO))
@@ -1053,9 +1071,10 @@ def paint_tiles(lay: TileLayout, m: Metrics) -> str:
         for tl in g.tiles:
             d = tl.data
             b = tl.border
-            # Faded as the app fades it: `.is-lens-off` for a tile the
-            # framework the map opens on has no place for, `.is-faded` else.
-            fade = ' opacity="0.25"' if d.get("lensOff") else ' opacity="0.6"' if d.get("faded") else ""
+            # A tile a framework has no place for keeps its shade: a lens
+            # that faded it hid the importance shading of 57 capabilities,
+            # all of Technology and Security among them (2026-11-30).
+            fade = ' opacity="0.6"' if d.get("faded") else ""
             out.append('<g class="tile" data-id="%s" data-type="%s"%s>' % (
                 attr(tl.id), attr(d.get("entityType") or ""), fade))
             key = str(d.get("styleKey") or "")
@@ -1149,22 +1168,34 @@ def font_face_urls(prefix: str, drawing: str = "") -> str:
                    % (family, weight, prefix, name) for (family, weight), name in _faces(drawing).items())
 
 
-def legend_rows(payload: dict) -> List[dict]:
-    """The export's legend: type, the dimension, boundaries, lines."""
+def legend_rows(payload: dict, tiles: bool = False) -> List[dict]:
+    """The export's legend: type, the dimension, boundaries, lines. `tiles`
+    when the drawing is the tile map: its keys are then tiles, a rounded
+    box at the border a tile draws, where the hexagon of a capability's
+    shape sat under rectangles and claimed Essential a heavier border than
+    the tiles gave it (the audit of 2026-11-30). A packed or ranked
+    picture of the same payload keeps the entity's own shape."""
+    from .tiles import border_px
+
     legend = payload.get("legend") or {}
     rows = []
     types = legend.get("types") or []
     if types:
         rows.append({"cap": "type", "keys": [
             {"kind": "shape", "type": t["key"], "fill": t["fill"], "stroke": t["stroke"], "dash": "solid",
-             "width": 1.4, "text": "%s · %d" % (t["label"], t["count"])} for t in types]})
+             "width": 1.0 if tiles else 1.4, "text": "%s · %d" % (t["label"], t["count"]),
+             "shape": "round-rectangle" if tiles else ""} for t in types]})
     dim = legend.get("dimension") or {}
     keys = dim.get("keys") or []
-    if dim.get("name") and (len(keys) > 1 or (keys and dim.get("heat"))) and dim.get("role") in ("ordinal", "status"):
+    # One value keeps its row: every tile Essential is something the picture
+    # says, and dropping the row left a uniform shade unexplained.
+    if dim.get("name") and keys and dim.get("role") in ("ordinal", "status"):
         sample = types[0]["key"] if types else "systems"
         rows.append({"cap": dim.get("label") or str(dim["name"]).replace("_", " "), "keys": [
             {"kind": "shape", "type": sample, "fill": k["fill"], "stroke": k["stroke"], "dash": k.get("dash") or "solid",
-             "width": k.get("width") or 1.4, "text": "%s · %d" % (k.get("label") or key_label(k["value"]), k["count"])}
+             "width": border_px(k.get("width") or 1) if tiles else (k.get("width") or 1.4),
+             "text": "%s · %d" % (k.get("label") or key_label(k["value"]), k["count"]),
+             "shape": "round-rectangle" if tiles else ""}
             for k in keys]})
     bounds = legend.get("boundaries") or []
     if bounds:
@@ -1202,13 +1233,18 @@ def lens_rows(payload: dict) -> List[dict]:
     nodes = [e["data"] for e in payload.get("elements", [])
              if not e["data"].get("source") and not e["data"].get("isGroup") and e["data"].get("marks") is not None]
     placed = sum(1 for d in nodes if lens in (d.get("marks") or []))
+    # The tiles that carry a line: a place the tile's box already names
+    # draws none, and a lens no tile has a line under says nothing.
+    lined = sum(1 for d in nodes if (d.get("places") or {}).get(lens))
+    if not lined:
+        return []
     sample = next((d for d in nodes if lens in (d.get("marks") or [])), {})
     fill, stroke = sample.get("fill") or PANEL, sample.get("stroke") or "#9aa3b5"
     keys = [{"kind": "place", "fill": fill, "stroke": stroke,
-             "text": "under each name, where it sits in %s · %d" % (label, placed)}]
+             "text": "under each name, where it sits in %s · %d" % (label, lined)}]
     if len(nodes) > placed:
-        keys.append({"kind": "place", "fill": fill, "stroke": stroke, "faded": True,
-                     "text": "faded, not placed in %s · %d" % (label, len(nodes) - placed)})
+        keys.append({"kind": "place", "fill": fill, "stroke": stroke, "bare": True,
+                     "text": "no line, not placed in %s · %d" % (label, len(nodes) - placed)})
     return [{"cap": label, "keys": keys}]
 
 
@@ -1221,12 +1257,11 @@ def legend_key(key: dict, x: float, y: float) -> str:
         return ('<g transform="translate(%s %s)"><path d="M0 7h20" fill="none" stroke="%s" stroke-width="1.6"%s/>'
                 '%s</g>' % (fmt(x), fmt(y), EDGE, dash(key["dash"], True), head))
     if key["kind"] == "place":
-        # A tile in small: its name, and the gray line under it.
-        return ('<g transform="translate(%s %s)"%s><rect x="0.7" y="0.7" width="18.6" height="12.6" rx="2" fill="%s" '
-                'stroke="%s" stroke-width="1.4"/><path d="M3.5 5h10" stroke="%s" stroke-width="1.6"/>'
-                '<path d="M3.5 9h7" stroke="%s" stroke-width="1.2"/></g>' % (
-                    fmt(x), fmt(y), ' opacity="0.25"' if key.get("faded") else "", key["fill"], key["stroke"],
-                    INK, INK_3))
+        # A tile in small: its name, and the gray line under it unless bare.
+        line = "" if key.get("bare") else '<path d="M3.5 9h7" stroke="%s" stroke-width="1.2"/>' % INK_3
+        return ('<g transform="translate(%s %s)"><rect x="0.7" y="0.7" width="18.6" height="12.6" rx="2" fill="%s" '
+                'stroke="%s" stroke-width="1.4"/><path d="M3.5 5h10" stroke="%s" stroke-width="1.6"/>%s</g>' % (
+                    fmt(x), fmt(y), key["fill"], key["stroke"], INK, line))
     if key["kind"] == "dot":
         return ('<g transform="translate(%s %s)"><circle cx="10" cy="7" r="4" fill="%s" stroke="%s" '
                 'stroke-width="1.5"/></g>' % (fmt(x), fmt(y), key["fill"], key["stroke"]))
@@ -1235,7 +1270,7 @@ def legend_key(key: dict, x: float, y: float) -> str:
                 'stroke="%s" stroke-width="1.4"%s/></g>' % (fmt(x), fmt(y), key["fill"], key["stroke"],
                                                             dash(key["dash"], False)))
     from .shapes import shape_of
-    shape = SHAPE_KEYS.get(shape_of(key["type"])) or SHAPE_KEYS["round-rectangle"]
+    shape = SHAPE_KEYS.get(key.get("shape") or shape_of(key["type"])) or SHAPE_KEYS["round-rectangle"]
     return '<g transform="translate(%s %s)" fill="%s" stroke="%s" stroke-width="%s"%s>%s</g>' % (
         fmt(x), fmt(y), key["fill"], key["stroke"], fmt(float(key.get("width") or 1.4)), dash(key["dash"], False),
         shape)

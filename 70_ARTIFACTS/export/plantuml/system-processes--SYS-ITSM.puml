@@ -98,156 +98,102 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_TECH_07: company_domain=""
 }
 Boundary(b_Process, "Process") {
-  System(P_TECH_013, "Assess and authorize a normal change", "Assess a proposed production change for risk, impact, test evidence, and back-out plan, then approve, reject, or reschedule it through the change advisory board or a delegated approver. Standard changes run on pre-approved models; anything that touches cardholder data, payments processing, or a freeze window needs the board's recorded decision.", $tags="processes")
-  ' aac P_TECH_013: company_domain=""
-  System(P_EA_007, "Assess change impact of a proposed system change", "Trace a proposed system or interface change to the processes, capabilities, and clients it affects, and brief the change authority.", $tags="processes")
-  ' aac P_EA_007: company_domain=""
-  System(P_QE_008, "Certify a release for production", "Assess test results, open defects, and exit criteria, and issue or withhold the quality certification the change authority relies on.", $tags="processes")
-  ' aac P_QE_008: company_domain=""
-  System(P_INFOSEC_015, "Check configurations against hardening baselines and fix drift", "Compare servers, endpoints, databases and network devices with the approved hardening baselines, and send each deviation to its owner to fix or to document as an exception. PCI DSS requires configuration standards for every system in the cardholder data environment; the drift report this process produces is how the bank shows they are applied.", $tags="processes")
-  ' aac P_INFOSEC_015: company_domain=""
-  System(P_TECH_011, "Command a major incident and its communications", "Declare a major incident when a customer-facing or critical service degrades, open the bridge under a named incident commander, and send timed updates to business leaders, servicing, and the card networks where they are affected. The timeline kept here is the record for the post-incident review and for the 36-hour regulator notification clock when it applies.", $tags="processes")
-  ' aac P_TECH_011: company_domain=""
-  System(P_INFOSEC_008, "Contain and eradicate a declared security incident", "Isolate affected hosts, disable compromised accounts and block the attacker's indicators, then remove the cause and preserve the evidence under chain of custody. The incident record that leaves this process carries the timeline and scope Legal, Privacy and Compliance need to decide on card network, sponsor bank, customer and regulator notices, including the 36-hour notice to the primary federal regulator.", $tags="processes")
-  ' aac P_INFOSEC_008: company_domain=""
-  System(P_TECH_001, "Deliver software change", "Design, build, test, and release a software change into production. The umbrella delivery flow from approved demand to production release; the engineering-level decomposition lives in the P-APPDEV and P-QE processes it coordinates.", $tags="processes")
-  ' aac P_TECH_001: company_domain=""
-  System(P_TECH_006, "Deploy security patches within severity service levels", "Package, test and deploy operating system and software patches through change control, with critical fixes due within days and lower severities on the monthly cycle. A patch that misses its service level needs a documented exception with compensating controls, and the rescan that follows is the proof the vulnerability is closed.", $tags="processes")
-  ' aac P_TECH_006: company_domain=""
-  System(P_INFOSEC_002, "Detect and respond to security event", "Detect, investigate, contain, and remediate a security event. Detection through containment runs the incident playbook with severity-driven escalation; the timeline is evidence for both the CRI assessment and any notification duty.", $tags="processes")
-  ' aac P_INFOSEC_002: company_domain=""
-  System(P_TECH_003, "Execute disaster recovery test", "Plan and execute a recovery test against committed recovery objectives. The annual test exercises recovery against committed RTO and RPO with business participation; misses become tracked remediation, and the evidence supports the CRI assessment.", $tags="processes")
-  ' aac P_TECH_003: company_domain=""
-  System(P_TECH_017, "Fulfill a standard technology request", "Take a catalog request such as a laptop, a software install, or a shared mailbox, collect the approvals it needs, and fulfill it through the item's defined task flow, automated where the item allows. Requests for access go through access provisioning rather than around it; delivery time against the catalog's promise is the part of technology most employees see every day.", $tags="processes")
-  ' aac P_TECH_017: company_domain=""
-  System(P_TECH_012, "Investigate root cause and track the permanent fix", "Open a problem record for each major incident and each recurring incident pattern, find the underlying cause, publish the known error and workaround to the service desk, and track the permanent fix through change. A problem closes on evidence that the incidents stopped, not on the day the fix ships.", $tags="processes")
-  ' aac P_TECH_012: company_domain=""
-  System(P_INFOSEC_011, "Issue and renew TLS certificates for internal and partner connections", "Issue certificates for internal services and for connections to card networks, bureaus and vendors, track their expiry, and renew or revoke them before they lapse or are compromised. An expired certificate on a network or bureau link stops traffic, and a weak protocol fails the PCI DSS scan; the certificate inventory this process keeps is the evidence for both.", $tags="processes")
-  ' aac P_INFOSEC_011: company_domain=""
-  System(P_TECH_010, "Log and route a user contact", "Take a contact from an employee or contractor by phone, chat, or portal, record it, classify it as an incident or a request, and resolve it at first touch or route it to the right resolver group. Every contact leaves with a ticket and an expected time; the classification made here decides which process and service level apply downstream.", $tags="processes")
-  ' aac P_TECH_010: company_domain=""
-  System(P_PAYMENTS_007, "Maintain authorization routing and network connectivity", "Maintain the switch's routing tables, network keys and message specifications, apply the networks' release changes, and test connectivity with each network. A routing or key error declines every transaction on that path until it is fixed.", $tags="processes")
-  ' aac P_PAYMENTS_007: company_domain=""
-  System(P_INFOSEC_004, "Maintain cardholder data scope and evidence", "Maintain the cardholder data environment scope and the supporting compliance evidence. PCI scope is maintained continuously: network segmentation, asset inventory, and evidence collection, so assessment is a report, not a scramble.", $tags="processes")
-  ' aac P_INFOSEC_004: company_domain=""
-  System(P_EA_009, "Maintain the application and technology inventory", "Keep the inventory of applications, platforms, and interfaces complete and attributed, including owner, tier, hosting, and lifecycle state.", $tags="processes")
-  ' aac P_EA_009: company_domain=""
-  System(P_APPDEV_007, "Manage application configuration and feature flags", "Control configuration and feature-flag changes so behavior can be changed or reverted without a code release, with an audit trail.", $tags="processes")
-  ' aac P_APPDEV_007: company_domain=""
-  System(P_TECH_004, "Onboard and operate integration", "Design, register, and operate an interface between systems. Integration onboarding registers the interface, its data, and its owners before traffic flows; unregistered interfaces are how impact analysis goes blind.", $tags="processes")
-  ' aac P_TECH_004: company_domain=""
-  System(P_TECH_005, "Plan and dispatch site maintenance", "Schedule preventive maintenance on each site's critical building systems (power, generators, cooling, fire suppression) and dispatch technicians or contractors to the requests employees raise. Operations and contact centers run around the clock, so a failed generator test or a cooling fault is worked as an incident, not left as a ticket in a queue.", $tags="processes")
-  ' aac P_TECH_005: company_domain=""
-  System(P_INFOSEC_005, "Process employee hires, transfers and terminations", "Record each hire, transfer and termination in the HR system on its effective date, with background screening cleared before a start date and final pay and equipment return settled on exit. The HR record is what access provisioning and payroll read, so a termination recorded late leaves a former employee with live access and a paycheck.", $tags="processes")
-  ' aac P_INFOSEC_005: company_domain=""
-  System(P_TECH_008, "Provision a hosting environment from standard patterns", "Build the compute, storage, network, and managed platform services a new workload needs from approved infrastructure-as-code patterns, with tagging, backup, and logging in place before handover. An environment that leaves this process is registered, monitored, and owned; hand-built infrastructure is where configuration drift and orphaned cost begin.", $tags="processes")
-  ' aac P_TECH_008: company_domain=""
-  System(P_INFOSEC_001, "Provision and certify access", "Grant, review, and certify access to systems and data. Access follows least privilege with owner approval; the quarterly certification and automatic revocation of uncertified access are the controls CRI assesses.", $tags="processes")
-  ' aac P_INFOSEC_001: company_domain=""
-  System(P_INFOSEC_016, "Recertify firewall and segmentation rules", "Have each firewall and segmentation rule confirmed by its business owner, remove the ones no longer needed, and test that the cardholder data environment is still isolated from the rest of the network. PCI DSS asks for the rule review at least every six months, and segmentation that holds is what keeps the assessment's scope small.", $tags="processes")
-  ' aac P_INFOSEC_016: company_domain=""
-  System(P_TECH_016, "Reconcile the asset register against discovery and entitlements", "Compare the hardware and software asset register with what discovery finds on the network and in the cloud and with purchase and license entitlements, then resolve missing, unowned, and over-deployed assets. The reconciled register is what license true-ups, refresh budgets, and the certified disposal of end-of-life equipment are worked from.", $tags="processes")
-  ' aac P_TECH_016: company_domain=""
-  System(P_INFOSEC_003, "Remediate vulnerability", "Triage and remediate an identified vulnerability within the applicable service level. Severity sets the remediation SLA; breaches escalate rather than languish, and closure requires verification, not just a patch record.", $tags="processes")
-  ' aac P_INFOSEC_003: company_domain=""
-  System(P_TECH_002, "Respond to service incident", "Detect, triage, resolve, and review a service incident. Incident response runs detect, triage, resolve, and review with severity-driven communication; customer-impacting incidents feed problem management and the resilience picture.", $tags="processes")
-  ' aac P_TECH_002: company_domain=""
-  System(P_TECH_007, "Restore systems from clean backups after a cyber incident", "Choose a restore point from before the compromise, rebuild the affected systems and data from isolated backups, and check them for integrity and for the attacker's persistence before they return to service. A system goes back into production only on InfoSec's sign-off, so the restore does not reopen the way the attacker came in.", $tags="processes")
-  ' aac P_TECH_007: company_domain=""
-  System(P_CLIENTMGMT_002, "Review client service levels and performance", "Report each client's service levels, portfolio performance and open issues, hold the monthly service review, and agree remediation and credits where a service level was missed. Missed service levels carry contractual credits, and a run of them can end a client relationship.", $tags="processes")
-  ' aac P_CLIENTMGMT_002: company_domain=""
-  System(P_TECH_015, "Roll out a release to production in stages", "Move an approved release into production during its change window through a canary or staged rollout, watching health signals at each stage and rolling back when an agreed threshold is breached. The deployment record that leaves this process ties what is running in production to the change that authorized it.", $tags="processes")
-  ' aac P_TECH_015: company_domain=""
-  System(P_INFOSEC_012, "Rotate and retire cardholder data encryption keys", "Generate replacement keys in the hardware security modules under dual control and split knowledge, re-encrypt or re-wrap what they protect (the card ledger's stored card numbers, the authorization switch's PIN and card verification keys, the token vault, and the keys shared with the card personalization bureau), and destroy retired keys on schedule. Each ceremony leaves a signed key log that PCI DSS assessors and the card networks' PIN security reviews ask for; a key past its cryptoperiod is an open finding.", $tags="processes")
-  ' aac P_INFOSEC_012: company_domain=""
-  System(P_INFOSEC_009, "Scan the estate and risk-rate vulnerability findings", "Scan servers, endpoints, network devices, containers and internet-facing applications on a schedule, and rate each finding by severity, known exploitation and the asset's exposure. The rated findings that leave this process set each fix's due date under the patch service levels; the quarterly internal scans of the cardholder data environment, and the quarterly external scans an Approved Scanning Vendor runs, are PCI DSS evidence.", $tags="processes")
-  ' aac P_INFOSEC_009: company_domain=""
-  System(P_TECH_014, "Set the release calendar and freeze windows", "Group approved changes into scheduled releases, set the calendar around business events such as the holiday peak, statement cycles, and the card networks' twice-yearly mandate dates, and agree go and no-go criteria with the business. The calendar that leaves this process is published as the change calendar, so a change scheduled into a freeze is stopped at approval, and it tells operations, servicing, and marketing what changes when.", $tags="processes")
-  ' aac P_TECH_014: company_domain=""
-  System(P_APPDEV_008, "Support a production application", "Diagnose and fix application defects escalated from service management, and feed root causes back into the backlog.", $tags="processes")
-  ' aac P_APPDEV_008: company_domain=""
-  System(P_DATAENG_004, "Test database restores against recovery objectives", "Each month, restore a rotating sample of production database backups into an isolated environment, check them against the source for completeness, and record the recovery time achieved. A backup that has never been restored is only an assumption; the restore record from this process is the evidence behind the recovery objectives quoted to auditors and examiners.", $tags="processes")
-  ' aac P_DATAENG_004: company_domain=""
-  System(P_INFOSEC_007, "Triage security alerts and declare incidents", "Review the alerts the security monitoring platform raises from network, endpoint, identity and application logs, rule out false positives, and enrich the rest with asset and user context. An alert that holds up leaves as a declared security incident with a severity, which is what starts incident response; notes from the false positives go back into the detection rules.", $tags="processes")
-  ' aac P_INFOSEC_007: company_domain=""
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_TECH_022, "Add, change, or retire a catalog offering", "Define a new self-service offering with the team that will deliver it, or change or retire an existing one; scope, options, price, approvals, fulfillment task flow, and promised delivery time are agreed before the item is published. Each quarter the offerings are reviewed with their owners, and one no team will stand behind is retired rather than left to fail the people who order it; every published item has an owner, a price, and a fulfillment path.", $tags="processes")
+    ' aac P_TECH_022: company_domain=""
+    System(P_TECH_013, "Assess and authorize a normal change", "Assess a proposed production change for risk, impact, test evidence, and back-out plan, then approve, reject, or reschedule it through the change advisory board or a delegated approver. Standard changes run on pre-approved models; anything that touches cardholder data, payments processing, or a freeze window needs the board's recorded decision.", $tags="processes")
+    ' aac P_TECH_013: company_domain=""
+    System(P_TECH_011, "Command a major incident and its communications", "Declare a major incident when a customer-facing or critical service degrades, open the bridge under a named incident commander, and send timed updates to business leaders, servicing, and the card networks where they are affected. The timeline kept here is the record for the post-incident review and for the 36-hour regulator notification clock when it applies.", $tags="processes")
+    ' aac P_TECH_011: company_domain=""
+    System(P_INFOSEC_002, "Detect and respond to security event", "Detect, investigate, contain, and remediate a security event. Detection through containment runs the incident playbook with severity-driven escalation; the timeline is evidence for both the CRI assessment and any notification duty.", $tags="processes")
+    ' aac P_INFOSEC_002: company_domain=""
+    System(P_TECH_003, "Execute disaster recovery test", "Plan and execute a recovery test against committed recovery objectives. The annual test exercises recovery against committed RTO and RPO with business participation; misses become tracked remediation, and the evidence supports the CRI assessment.", $tags="processes")
+    ' aac P_TECH_003: company_domain=""
+    System(P_TECH_017, "Fulfill a standard technology request", "Take a catalog request such as a laptop, a software install, or a shared mailbox, collect the approvals it needs, and fulfill it through the item's defined task flow, automated where the item allows. Requests for access go through access provisioning rather than around it; delivery time against the catalog's promise is the part of technology most employees see every day.", $tags="processes")
+    ' aac P_TECH_017: company_domain=""
+    System(P_TECH_012, "Investigate root cause and track the permanent fix", "Open a problem record for each major incident and each recurring incident pattern, find the underlying cause, publish the known error and workaround to the service desk, and track the permanent fix through change. A problem closes on evidence that the incidents stopped, not on the day the fix ships.", $tags="processes")
+    ' aac P_TECH_012: company_domain=""
+    System(P_TECH_010, "Log and route a user contact", "Take a contact from an employee or contractor by phone, chat, or portal, record it, classify it as an incident or a request, and resolve it at first touch or route it to the right resolver group. Every contact leaves with a ticket and an expected time; the classification made here decides which process and service level apply downstream.", $tags="processes")
+    ' aac P_TECH_010: company_domain=""
+    System(P_TECH_018, "Map business services to their configuration items", "Tie each business and technology service in the configuration database to the applications, infrastructure, and interfaces it runs on, using discovery for infrastructure and the application inventory for ownership, and have service owners certify their maps. Incident impact, change risk, and recovery order all read these maps; a service with no map is one nobody can assess.", $tags="processes")
+    ' aac P_TECH_018: company_domain=""
+    System(P_TECH_004, "Onboard and operate integration", "Design, register, and operate an interface between systems. Integration onboarding registers the interface, its data, and its owners before traffic flows; unregistered interfaces are how impact analysis goes blind.", $tags="processes")
+    ' aac P_TECH_004: company_domain=""
+    System(P_TECH_016, "Reconcile the asset register against discovery and entitlements", "Compare the hardware and software asset register with what discovery finds on the network and in the cloud and with purchase and license entitlements, then resolve missing, unowned, and over-deployed assets. The reconciled register is what license true-ups, refresh budgets, and the certified disposal of end-of-life equipment are worked from.", $tags="processes")
+    ' aac P_TECH_016: company_domain=""
+    System(P_INFOSEC_003, "Remediate vulnerability", "Triage and remediate an identified vulnerability within the applicable service level. Severity sets the remediation SLA; breaches escalate rather than languish, and closure requires verification, not just a patch record.", $tags="processes")
+    ' aac P_INFOSEC_003: company_domain=""
+    System(P_TECH_002, "Respond to service incident", "Detect, triage, resolve, and review a service incident. Incident response runs detect, triage, resolve, and review with severity-driven communication; customer-impacting incidents feed problem management and the resilience picture.", $tags="processes")
+    ' aac P_TECH_002: company_domain=""
+    System(P_TECH_021, "Review service level results with business owners", "Compile each technology service's availability, response, and fulfillment results against its agreed targets into a monthly scorecard, review breaches and trends with the business owner, and reset targets where the business need has changed. Breaches that repeat become service improvement actions with an owner and a date.", $tags="processes")
+    ' aac P_TECH_021: company_domain=""
+    System(P_TECH_014, "Set the release calendar and freeze windows", "Group approved changes into scheduled releases, set the calendar around business events such as the holiday peak, statement cycles, and the card networks' twice-yearly mandate dates, and agree go and no-go criteria with the business. The calendar that leaves this process is published as the change calendar, so a change scheduled into a freeze is stopped at approval, and it tells operations, servicing, and marketing what changes when.", $tags="processes")
+    ' aac P_TECH_014: company_domain=""
+    System(P_APPDEV_008, "Support a production application", "Diagnose and fix application defects escalated from service management, and feed root causes back into the backlog.", $tags="processes")
+    ' aac P_APPDEV_008: company_domain=""
+  }
+  Boundary(b_Process__Supporting, "Supporting") {
+    System(P_TECH_023, "Allocate technology cost to business lines", "Gather technology spend from the general ledger, cloud bills, and vendor contracts, map it to services and applications, and allocate it to the business lines that consume them under the agreed chargeback model. The monthly allocation feeds product profitability and the next year's technology budget; every dollar traces to a service and an owner.", $tags="processes")
+    ' aac P_TECH_023: company_domain=""
+    System(P_EA_007, "Assess change impact of a proposed system change", "Trace a proposed system or interface change to the processes, capabilities, and clients it affects, and brief the change authority.", $tags="processes")
+    ' aac P_EA_007: company_domain=""
+    System(P_QE_008, "Certify a release for production", "Assess test results, open defects, and exit criteria, and issue or withhold the quality certification the change authority relies on.", $tags="processes")
+    ' aac P_QE_008: company_domain=""
+    System(P_INFOSEC_015, "Check configurations against hardening baselines and fix drift", "Compare servers, endpoints, databases and network devices with the approved hardening baselines, and send each deviation to its owner to fix or to document as an exception. PCI DSS requires configuration standards for every system in the cardholder data environment; the drift report this process produces is how the bank shows they are applied.", $tags="processes")
+    ' aac P_INFOSEC_015: company_domain=""
+    System(P_INFOSEC_008, "Contain and eradicate a declared security incident", "Isolate affected hosts, disable compromised accounts and block the attacker's indicators, then remove the cause and preserve the evidence under chain of custody. The incident record that leaves this process carries the timeline and scope Legal, Privacy and Compliance need to decide on card network, sponsor bank, customer and regulator notices, including the 36-hour notice to the primary federal regulator.", $tags="processes")
+    ' aac P_INFOSEC_008: company_domain=""
+    System(P_TECH_019, "Correlate monitoring events and route actionable alerts", "Filter and correlate the events that monitoring raises across applications and infrastructure, suppress the noise, and turn the ones that threaten a service into incidents routed to the owning team with context attached. Alert rules are tuned against what actually caused past incidents, so on-call engineers are paged for what matters and nothing that matters goes unseen.", $tags="processes")
+    ' aac P_TECH_019: company_domain=""
+    System(P_TECH_001, "Deliver software change", "Design, build, test, and release a software change into production. The umbrella delivery flow from approved demand to production release; the engineering-level decomposition lives in the P-APPDEV and P-QE processes it coordinates.", $tags="processes")
+    ' aac P_TECH_001: company_domain=""
+    System(P_TECH_006, "Deploy security patches within severity service levels", "Package, test and deploy operating system and software patches through change control, with critical fixes due within days and lower severities on the monthly cycle. A patch that misses its service level needs a documented exception with compensating controls, and the rescan that follows is the proof the vulnerability is closed.", $tags="processes")
+    ' aac P_TECH_006: company_domain=""
+    System(P_INFOSEC_011, "Issue and renew TLS certificates for internal and partner connections", "Issue certificates for internal services and for connections to card networks, bureaus and vendors, track their expiry, and renew or revoke them before they lapse or are compromised. An expired certificate on a network or bureau link stops traffic, and a weak protocol fails the PCI DSS scan; the certificate inventory this process keeps is the evidence for both.", $tags="processes")
+    ' aac P_INFOSEC_011: company_domain=""
+    System(P_PAYMENTS_007, "Maintain authorization routing and network connectivity", "Maintain the switch's routing tables, network keys and message specifications, apply the networks' release changes, and test connectivity with each network. A routing or key error declines every transaction on that path until it is fixed.", $tags="processes")
+    ' aac P_PAYMENTS_007: company_domain=""
+    System(P_INFOSEC_004, "Maintain cardholder data scope and evidence", "Maintain the cardholder data environment scope and the supporting compliance evidence. PCI scope is maintained continuously: network segmentation, asset inventory, and evidence collection, so assessment is a report, not a scramble.", $tags="processes")
+    ' aac P_INFOSEC_004: company_domain=""
+    System(P_EA_009, "Maintain the application and technology inventory", "Keep the inventory of applications, platforms, and interfaces complete and attributed, including owner, tier, hosting, and lifecycle state.", $tags="processes")
+    ' aac P_EA_009: company_domain=""
+    System(P_APPDEV_007, "Manage application configuration and feature flags", "Control configuration and feature-flag changes so behavior can be changed or reverted without a code release, with an audit trail.", $tags="processes")
+    ' aac P_APPDEV_007: company_domain=""
+    System(P_TECH_005, "Plan and dispatch site maintenance", "Schedule preventive maintenance on each site's critical building systems (power, generators, cooling, fire suppression) and dispatch technicians or contractors to the requests employees raise. Operations and contact centers run around the clock, so a failed generator test or a cooling fault is worked as an incident, not left as a ticket in a queue.", $tags="processes")
+    ' aac P_TECH_005: company_domain=""
+    System(P_INFOSEC_005, "Process employee hires, transfers and terminations", "Record each hire, transfer and termination in the HR system on its effective date, with background screening cleared before a start date and final pay and equipment return settled on exit. The HR record is what access provisioning and payroll read, so a termination recorded late leaves a former employee with live access and a paycheck.", $tags="processes")
+    ' aac P_INFOSEC_005: company_domain=""
+    System(P_TECH_008, "Provision a hosting environment from standard patterns", "Build the compute, storage, network, and managed platform services a new workload needs from approved infrastructure-as-code patterns, with tagging, backup, and logging in place before handover. An environment that leaves this process is registered, monitored, and owned; hand-built infrastructure is where configuration drift and orphaned cost begin.", $tags="processes")
+    ' aac P_TECH_008: company_domain=""
+    System(P_INFOSEC_001, "Provision and certify access", "Grant, review, and certify access to systems and data. Access follows least privilege with owner approval; the quarterly certification and automatic revocation of uncertified access are the controls CRI assesses.", $tags="processes")
+    ' aac P_INFOSEC_001: company_domain=""
+    System(P_INFOSEC_016, "Recertify firewall and segmentation rules", "Have each firewall and segmentation rule confirmed by its business owner, remove the ones no longer needed, and test that the cardholder data environment is still isolated from the rest of the network. PCI DSS asks for the rule review at least every six months, and segmentation that holds is what keeps the assessment's scope small.", $tags="processes")
+    ' aac P_INFOSEC_016: company_domain=""
+    System(P_TECH_007, "Restore systems from clean backups after a cyber incident", "Choose a restore point from before the compromise, rebuild the affected systems and data from isolated backups, and check them for integrity and for the attacker's persistence before they return to service. A system goes back into production only on InfoSec's sign-off, so the restore does not reopen the way the attacker came in.", $tags="processes")
+    ' aac P_TECH_007: company_domain=""
+    System(P_CLIENTMGMT_002, "Review client service levels and performance", "Report each client's service levels, portfolio performance and open issues, hold the monthly service review, and agree remediation and credits where a service level was missed. Missed service levels carry contractual credits, and a run of them can end a client relationship.", $tags="processes")
+    ' aac P_CLIENTMGMT_002: company_domain=""
+    System(P_TECH_020, "Review critical services against availability targets", "Measure each critical service's availability against its agreed target, review its single points of failure and failover design, and plan the redundancy work that closes the gaps. The availability report that leaves this process is the evidence business owners and examiners see, and each gap it shows becomes funded remediation with an owner.", $tags="processes")
+    ' aac P_TECH_020: company_domain=""
+    System(P_TECH_015, "Roll out a release to production in stages", "Move an approved release into production during its change window through a canary or staged rollout, watching health signals at each stage and rolling back when an agreed threshold is breached. The deployment record that leaves this process ties what is running in production to the change that authorized it.", $tags="processes")
+    ' aac P_TECH_015: company_domain=""
+    System(P_INFOSEC_012, "Rotate and retire cardholder data encryption keys", "Generate replacement keys in the hardware security modules under dual control and split knowledge, re-encrypt or re-wrap what they protect (the card ledger's stored card numbers, the authorization switch's PIN and card verification keys, the token vault, and the keys shared with the card personalization bureau), and destroy retired keys on schedule. Each ceremony leaves a signed key log that PCI DSS assessors and the card networks' PIN security reviews ask for; a key past its cryptoperiod is an open finding.", $tags="processes")
+    ' aac P_INFOSEC_012: company_domain=""
+    System(P_INFOSEC_009, "Scan the estate and risk-rate vulnerability findings", "Scan servers, endpoints, network devices, containers and internet-facing applications on a schedule, and rate each finding by severity, known exploitation and the asset's exposure. The rated findings that leave this process set each fix's due date under the patch service levels; the quarterly internal scans of the cardholder data environment, and the quarterly external scans an Approved Scanning Vendor runs, are PCI DSS evidence.", $tags="processes")
+    ' aac P_INFOSEC_009: company_domain=""
+    System(P_VENDORMGMT_005, "Score supplier service levels and claim service credits", "Each quarter, score every critical supplier against its contracted service levels and obligations from incident and service-level data, review the scorecard with the business owner and the supplier, claim the service credits the contract gives for each miss, and put a supplier with repeated misses on a remediation plan or forward it to the exit decision. Risk posture, financial condition and control assessments stay with ongoing supplier risk monitoring; this review asks only whether the supplier delivered what the contract says.", $tags="processes")
+    ' aac P_VENDORMGMT_005: company_domain=""
+    System(P_DATAENG_004, "Test database restores against recovery objectives", "Each month, restore a rotating sample of production database backups into an isolated environment, check them against the source for completeness, and record the recovery time achieved. A backup that has never been restored is only an assumption; the restore record from this process is the evidence behind the recovery objectives quoted to auditors and examiners.", $tags="processes")
+    ' aac P_DATAENG_004: company_domain=""
+    System(P_INFOSEC_007, "Triage security alerts and declare incidents", "Review the alerts the security monitoring platform raises from network, endpoint, identity and application logs, rule out false positives, and enrich the rest with asset and user context. An alert that holds up leaves as a declared security incident with a severity, which is what starts incident response; notes from the false positives go back into the detection rules.", $tags="processes")
+    ' aac P_INFOSEC_007: company_domain=""
+  }
 }
 Boundary(b_System, "System") {
   System_Ext(SYS_ITSM, "IT service management", "Incident, change, and service management. Built with SaaS.", $tags="systems")
   ' aac SYS_ITSM: company_domain="Enterprise Platform"; hosting="SaaS"; technology="SaaS"
 }
 
-Rel(P_TECH_001, SYS_ITSM, "Supporting")
-' aac rel: source="P_TECH_001"; target="SYS_ITSM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_TECH_002, SYS_ITSM, "Primary")
-' aac rel: source="P_TECH_002"; target="SYS_ITSM"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_TECH_003, SYS_ITSM, "Primary")
-' aac rel: source="P_TECH_003"; target="SYS_ITSM"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_TECH_004, SYS_ITSM, "Primary")
-' aac rel: source="P_TECH_004"; target="SYS_ITSM"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_INFOSEC_001, SYS_ITSM, "Supporting")
-' aac rel: source="P_INFOSEC_001"; target="SYS_ITSM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_INFOSEC_002, SYS_ITSM, "Primary")
-' aac rel: source="P_INFOSEC_002"; target="SYS_ITSM"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_INFOSEC_003, SYS_ITSM, "Primary")
-' aac rel: source="P_INFOSEC_003"; target="SYS_ITSM"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_INFOSEC_004, SYS_ITSM, "Supporting")
-' aac rel: source="P_INFOSEC_004"; target="SYS_ITSM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_EA_007, SYS_ITSM, "Supporting")
-' aac rel: source="P_EA_007"; target="SYS_ITSM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_EA_009, SYS_ITSM, "Supporting")
-' aac rel: source="P_EA_009"; target="SYS_ITSM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_QE_008, SYS_ITSM, "Supporting")
-' aac rel: source="P_QE_008"; target="SYS_ITSM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_APPDEV_007, SYS_ITSM, "Supporting")
-' aac rel: source="P_APPDEV_007"; target="SYS_ITSM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_APPDEV_008, SYS_ITSM, "Primary")
-' aac rel: source="P_APPDEV_008"; target="SYS_ITSM"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_PAYMENTS_007, SYS_ITSM, "Supporting")
-' aac rel: source="P_PAYMENTS_007"; target="SYS_ITSM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_CLIENTMGMT_002, SYS_ITSM, "Supporting")
-' aac rel: source="P_CLIENTMGMT_002"; target="SYS_ITSM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_DATAENG_004, SYS_ITSM, "Supporting")
-' aac rel: source="P_DATAENG_004"; target="SYS_ITSM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_INFOSEC_005, SYS_ITSM, "Supporting")
-' aac rel: source="P_INFOSEC_005"; target="SYS_ITSM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_INFOSEC_007, SYS_ITSM, "Supporting")
-' aac rel: source="P_INFOSEC_007"; target="SYS_ITSM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_INFOSEC_008, SYS_ITSM, "Supporting")
-' aac rel: source="P_INFOSEC_008"; target="SYS_ITSM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_INFOSEC_009, SYS_ITSM, "Supporting")
-' aac rel: source="P_INFOSEC_009"; target="SYS_ITSM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_INFOSEC_011, SYS_ITSM, "Supporting")
-' aac rel: source="P_INFOSEC_011"; target="SYS_ITSM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_INFOSEC_012, SYS_ITSM, "Supporting")
-' aac rel: source="P_INFOSEC_012"; target="SYS_ITSM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_INFOSEC_015, SYS_ITSM, "Supporting")
-' aac rel: source="P_INFOSEC_015"; target="SYS_ITSM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_INFOSEC_016, SYS_ITSM, "Supporting")
-' aac rel: source="P_INFOSEC_016"; target="SYS_ITSM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_TECH_005, SYS_ITSM, "Supporting")
-' aac rel: source="P_TECH_005"; target="SYS_ITSM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_TECH_006, SYS_ITSM, "Supporting")
-' aac rel: source="P_TECH_006"; target="SYS_ITSM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_TECH_007, SYS_ITSM, "Supporting")
-' aac rel: source="P_TECH_007"; target="SYS_ITSM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_TECH_008, SYS_ITSM, "Supporting")
-' aac rel: source="P_TECH_008"; target="SYS_ITSM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_TECH_010, SYS_ITSM, "Primary")
-' aac rel: source="P_TECH_010"; target="SYS_ITSM"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_TECH_011, SYS_ITSM, "Primary")
-' aac rel: source="P_TECH_011"; target="SYS_ITSM"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_TECH_012, SYS_ITSM, "Primary")
-' aac rel: source="P_TECH_012"; target="SYS_ITSM"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_TECH_013, SYS_ITSM, "Primary")
-' aac rel: source="P_TECH_013"; target="SYS_ITSM"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_TECH_014, SYS_ITSM, "Primary")
-' aac rel: source="P_TECH_014"; target="SYS_ITSM"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_TECH_015, SYS_ITSM, "Supporting")
-' aac rel: source="P_TECH_015"; target="SYS_ITSM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_TECH_016, SYS_ITSM, "Primary")
-' aac rel: source="P_TECH_016"; target="SYS_ITSM"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_TECH_017, SYS_ITSM, "Primary")
-' aac rel: source="P_TECH_017"; target="SYS_ITSM"; label="Primary"; relation="process_uses_system"; role="Primary"
 Rel(P_TECH_001, CAP_TECH_01, "supports")
 ' aac rel: source="P_TECH_001"; target="CAP_TECH_01"; label="supports"; relation="process_supports_capability"
 Rel(P_TECH_001, CAP_TECH_04, "supports")
@@ -334,6 +280,20 @@ Rel(P_TECH_016, CAP_TECH_07_01, "supports")
 ' aac rel: source="P_TECH_016"; target="CAP_TECH_07_01"; label="supports"; relation="process_supports_capability"
 Rel(P_TECH_017, CAP_TECH_07_02, "supports")
 ' aac rel: source="P_TECH_017"; target="CAP_TECH_07_02"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_018, CAP_TECH_09, "supports")
+' aac rel: source="P_TECH_018"; target="CAP_TECH_09"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_019, CAP_TECH_10, "supports")
+' aac rel: source="P_TECH_019"; target="CAP_TECH_10"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_020, CAP_TECH_11, "supports")
+' aac rel: source="P_TECH_020"; target="CAP_TECH_11"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_021, CAP_TECH_12, "supports")
+' aac rel: source="P_TECH_021"; target="CAP_TECH_12"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_022, CAP_TECH_13, "supports")
+' aac rel: source="P_TECH_022"; target="CAP_TECH_13"; label="supports"; relation="process_supports_capability"
+Rel(P_TECH_023, CAP_TECH_14, "supports")
+' aac rel: source="P_TECH_023"; target="CAP_TECH_14"; label="supports"; relation="process_supports_capability"
+Rel(P_VENDORMGMT_005, CAP_TPRM_03_02, "supports")
+' aac rel: source="P_VENDORMGMT_005"; target="CAP_TPRM_03_02"; label="supports"; relation="process_supports_capability"
 
 SHOW_LEGEND()
 @enduml

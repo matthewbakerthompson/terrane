@@ -1,151 +1,121 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="734.7" viewBox="0 0 1100 734.7" font-family="Geist, system-ui, sans-serif" data-layout="elk">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="723.44" viewBox="0 0 1100 723.44" font-family="Geist, system-ui, sans-serif" data-layout="packed">
 <title>Vulnerability management — Processes and Capabilities</title>
 <rect width="100%" height="100%" fill="#ffffff"/>
 <g class="head"><text x="28" y="52" font-size="24" font-weight="600" fill="#101828">Vulnerability management — Processes and Capabilities</text>
-<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   9 nodes · 8 edges</text>
-<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One system, every process that uses it and in what role, and the capabilities those processes support. This shows the business impact of changing the system. A</text>
-<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">long list against a low criticality rating is worth a second look.</text>
+<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   9 nodes · 4 edges</text>
+<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One system, every process that uses it grouped by its role, Primary or Supporting, and the capabilities those processes support: what changing the system would</text>
+<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">touch.</text>
 <line x1="28" y1="112" x2="1072" y2="112" stroke="#d2dae5" stroke-width="1"/></g>
-<g class="drawing" transform="translate(155.72 99.2)">
+<g class="drawing" transform="translate(301.97 126.74)">
 <g class="boundary" data-id="grp::Capability">
-<rect x="299.72" y="126.3" width="212.57" height="319.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="341.72" y="143.71" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Capability</text>
+<rect x="277.72" y="-1.7" width="212.57" height="319.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="319.72" y="15.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Capability</text>
 </g>
 <g class="boundary" data-id="grp::Process">
-<rect x="9.87" y="81.26" width="212.27" height="383.44" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="42.72" y="98.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Process</text>
+<rect x="-3.63" y="-3.24" width="263.27" height="482.44" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="29.22" y="14.17" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Process</text>
 </g>
 <g class="boundary" data-id="grp::System">
-<rect x="557.3" y="24.3" width="221.4" height="103.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="587.1" y="41.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
+<rect x="278.3" y="334.3" width="221.4" height="103.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="308.1" y="351.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
 </g>
-<g class="edge" data-id="e0::P-INFOSEC-009::SYS-VULN">
-<title>Primary</title>
-<path d="M196 416.33 L244.97 416 A10 10 0 0 1 245.03 416 L253 416 A8 8 0 0 1 261 424 L261 487 A10 10 0 0 0 271 497 L526 497 A10 10 0 0 0 536 487 L536 101 A9.2 9.2 0 0 1 545 91.8 L553.89 91.6 A10 10 0 0 1 554.11 91.6 L579.48 91.6" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M583 91.6 L573.43 96.39 L573.43 86.82 Z" fill="#7b8798"/>
+<g class="boundary" data-id="grp::Process::Primary">
+<rect x="21.87" y="22.26" width="212.27" height="119.44" rx="8" fill="#e7ebf6" stroke="#8f9bb5" stroke-width="1"/>
+<text x="54.72" y="39.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Primary</text>
 </g>
-<g class="edge-label" data-edge="e0::P-INFOSEC-009::SYS-VULN">
-<rect x="382.32" y="503.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="403.5" y="515.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
+<g class="boundary" data-id="grp::Process::Supporting">
+<rect x="21.87" y="158.26" width="212.27" height="295.44" rx="8" fill="#e7ebf6" stroke="#8f9bb5" stroke-width="1"/>
+<text x="63.87" y="175.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Supporting</text>
 </g>
-<g class="edge" data-id="e1::P-INFOSEC-013::SYS-VULN">
-<title>Supporting</title>
-<path d="M196 217.67 L244.97 218 A10 10 0 0 0 245.03 218 L261 218 A10 10 0 0 0 271 208 L271 80.99 A10 10 0 0 1 280.99 70.99 L554 70.8 A10 10 0 0 1 554 70.8 L579.48 70.8" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M583 70.8 L573.43 75.59 L573.43 66.02 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e1::P-INFOSEC-013::SYS-VULN">
-<rect x="374.46" y="77.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="403.5" y="89.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e2::P-INFOSEC-017::SYS-VULN">
-<title>Supporting</title>
-<path d="M196 129.67 L244.97 130 A10 10 0 0 0 245.03 130 L253 130 A8 8 0 0 0 261 122 L261 70.01 A10 10 0 0 1 271.01 60.01 L553.99 60.4 A10 10 0 0 0 554.01 60.4 L579.48 60.4" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M583 60.4 L573.43 65.19 L573.43 55.62 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e2::P-INFOSEC-017::SYS-VULN">
-<rect x="374.46" y="37.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="403.5" y="49.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e3::P-TECH-006::SYS-VULN">
-<title>Supporting</title>
-<path d="M196 328.33 L201 328.33 A5 5 0 0 1 206 333.33 L206 393.75 A10 10 0 0 0 215.91 403.75 L244.96 404 A10 10 0 0 0 245.04 404 L261 404 A10 10 0 0 1 271 414 L271 476 A10 10 0 0 0 281 486 L516 486 A10 10 0 0 0 526 476 L526 91.07 A10 10 0 0 1 536.07 81.07 L553.96 81.2 A10 10 0 0 0 554.04 81.2 L579.48 81.2" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M583 81.2 L573.43 85.99 L573.43 76.42 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e3::P-TECH-006::SYS-VULN">
-<rect x="374.46" y="463.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="403.5" y="475.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e4::P-INFOSEC-009::CAP-SEC-03-01">
+<g class="edge" data-id="e0::P-INFOSEC-009::CAP-SEC-03-01" opacity="0.45">
 <title>supports</title>
-<path d="M196 393.67 L244.97 394 A10 10 0 0 0 245.03 394 L297 394 L322.48 394" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M326 394 L316.43 398.79 L316.43 389.21 Z" fill="#7b8798"/>
+<path d="M204.52 72.44 L313.28 58.84" fill="none" stroke="#7b8798" stroke-width="1.3"/>
+<path d="M316.12 58.48 L307.22 64.42 L306.03 54.92 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e5::P-INFOSEC-013::CAP-SEC-06">
+<g class="edge" data-id="e1::P-INFOSEC-013::CAP-SEC-06" opacity="0.45">
 <title>supports</title>
-<path d="M196 240.33 L244.97 240 A10 10 0 0 1 245.03 240 L256 240 A5 5 0 0 1 261 245 L261 245 A5 5 0 0 0 266 250 L297 250 L322.48 250" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M326 250 L316.43 254.78 L316.43 245.22 Z" fill="#7b8798"/>
+<path d="M208.22 210.48 L310.47 200.89" fill="none" stroke="#7b8798" stroke-width="1.3"/>
+<path d="M313.31 200.63 L304.23 206.28 L303.34 196.76 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e6::P-INFOSEC-017::CAP-SEC-11">
+<g class="edge" data-id="e2::P-INFOSEC-017::CAP-SEC-11" opacity="0.45">
 <title>supports</title>
-<path d="M196 152.33 L201 152.33 A5 5 0 0 1 206 157.33 L206 217.75 A10 10 0 0 0 215.91 227.75 L244.96 228 A10 10 0 0 0 245.04 228 L271 228 A10 10 0 0 0 281 218 L281 186 A8 8 0 0 1 289 178 L297 178 L322.48 178" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M326 178 L316.43 182.78 L316.43 173.22 Z" fill="#7b8798"/>
+<path d="M199.59 294.81 L315.89 276.64" fill="none" stroke="#7b8798" stroke-width="1.3"/>
+<path d="M318.72 276.2 L310 282.41 L308.52 272.95 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e7::P-TECH-006::CAP-SEC-03-02">
+<g class="edge" data-id="e3::P-TECH-006::CAP-SEC-03-02" opacity="0.45">
 <title>supports</title>
-<path d="M196 305.67 L244.97 306 A10 10 0 0 0 245.03 306 L253 306 A8 8 0 0 1 261 314 L261 314 A8 8 0 0 0 269 322 L297 322 L322.48 322" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M326 322 L316.43 326.79 L316.43 317.21 Z" fill="#7b8798"/>
+<path d="M152.95 367.49 L356.91 150.78" fill="none" stroke="#7b8798" stroke-width="1.3"/>
+<path d="M358.87 148.7 L355.8 158.95 L348.83 152.39 Z" fill="#7b8798"/>
 </g>
 <g class="node" data-id="CAP-SEC-03-01" data-type="capabilities">
 <title>Vulnerability Identification</title>
-<path d="M366 368 L326 394 L366 420 L446 420 L486 394 L446 368 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="406" y="392.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Vulnerability</text>
-<text x="406" y="404.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Identification</text>
+<path d="M344 24 L304 50 L344 76 L424 76 L464 50 L424 24 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="384" y="48.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Vulnerability</text>
+<text x="384" y="60.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Identification</text>
 </g>
 <g class="node" data-id="CAP-SEC-03-02" data-type="capabilities">
 <title>Patch Management</title>
-<path d="M366 296 L326 322 L366 348 L446 348 L486 322 L446 296 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="406" y="326.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Patch Management</text>
+<path d="M344 96 L304 122 L344 148 L424 148 L464 122 L424 96 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="384" y="126.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Patch Management</text>
 </g>
 <g class="node" data-id="CAP-SEC-06" data-type="capabilities">
 <title>Cyber Risk Management</title>
-<path d="M366 224 L326 250 L366 276 L446 276 L486 250 L446 224 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="406" y="248.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Cyber Risk</text>
-<text x="406" y="260.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
+<path d="M344 168 L304 194 L344 220 L424 220 L464 194 L424 168 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="384" y="192.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Cyber Risk</text>
+<text x="384" y="204.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
 </g>
 <g class="node" data-id="CAP-SEC-11" data-type="capabilities">
 <title>Security Assessment</title>
-<path d="M366 152 L326 178 L366 204 L446 204 L486 178 L446 152 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="406" y="182.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Security Assessment</text>
+<path d="M344 240 L304 266 L344 292 L424 292 L464 266 L424 240 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="384" y="270.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Security Assessment</text>
 </g>
 <g class="node" data-id="P-INFOSEC-009" data-type="processes">
 <title>Scan the estate and risk-rate vulnerability findings</title>
-<path d="M116 371 L36 396.97 L66.56 439 L165.44 439 L196 396.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="397.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Scan the estate and</text>
-<text x="116" y="409.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">risk-rate vulnerability</text>
-<text x="116" y="421.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">findings</text>
+<path d="M128 48 L48 73.97 L78.56 116 L177.44 116 L208 73.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="128" y="74.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Scan the estate and</text>
+<text x="128" y="86.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">risk-rate vulnerability</text>
+<text x="128" y="98.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">findings</text>
 </g>
 <g class="node" data-id="P-INFOSEC-013" data-type="processes">
 <title>Assess cyber risk scenarios against the board's appetite</title>
-<path d="M116 195 L36 220.97 L66.56 263 L165.44 263 L196 220.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="221.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Assess cyber risk</text>
-<text x="116" y="233.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">scenarios against the</text>
-<text x="116" y="245.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">board's appetite</text>
+<path d="M128 184 L48 209.97 L78.56 252 L177.44 252 L208 209.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="128" y="210.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Assess cyber risk</text>
+<text x="128" y="222.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">scenarios against the</text>
+<text x="128" y="234.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">board's appetite</text>
 </g>
 <g class="node" data-id="P-INFOSEC-017" data-type="processes">
 <title>Commission penetration tests and track findings to closure</title>
-<path d="M116 107 L36 132.97 L66.56 175 L165.44 175 L196 132.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="127.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Commission</text>
-<text x="116" y="139.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">penetration tests and</text>
-<text x="116" y="151.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">track findings to</text>
-<text x="116" y="163.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">closure</text>
+<path d="M128 272 L48 297.97 L78.56 340 L177.44 340 L208 297.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="128" y="292.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Commission</text>
+<text x="128" y="304.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">penetration tests and</text>
+<text x="128" y="316.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">track findings to</text>
+<text x="128" y="328.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">closure</text>
 </g>
 <g class="node" data-id="P-TECH-006" data-type="processes">
 <title>Deploy security patches within severity service levels</title>
-<path d="M116 283 L36 308.97 L66.56 351 L165.44 351 L196 308.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="309.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Deploy security</text>
-<text x="116" y="321.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">patches within</text>
-<text x="116" y="333.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">severity service levels</text>
+<path d="M128 360 L48 385.97 L78.56 428 L177.44 428 L208 385.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="128" y="386.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Deploy security</text>
+<text x="128" y="398.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">patches within</text>
+<text x="128" y="410.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">severity service levels</text>
 </g>
 <g class="node" data-id="SYS-VULN" data-type="systems">
 <title>Vulnerability management</title>
-<rect x="583" y="50" width="170" height="52" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
-<text x="664" y="74.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Vulnerability</text>
-<text x="664" y="86.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">management</text>
-<svg x="735" y="55" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
+<rect x="304" y="360" width="170" height="52" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
+<text x="385" y="384.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Vulnerability</text>
+<text x="385" y="396.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">management</text>
+<svg x="456" y="365" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
 </g>
 </g>
-<g class="foot"><line x1="28" y1="632.7" x2="1072" y2="632.7" stroke="#d2dae5" stroke-width="1"/>
-<text x="28" y="656.7" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">TYPE</text>
-<g transform="translate(67.2 645.7)" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"><path d="M5 1h10l4 6-4 6H5L1 7z"/></g>
-<text x="93.2" y="656.7" font-size="12" font-weight="400" fill="#343d50">capability · 4</text>
-<g transform="translate(180.27 645.7)" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"><path d="M10 1l9 5.5-3.5 6.5h-11L1 6.5z"/></g>
-<text x="206.27" y="656.7" font-size="12" font-weight="400" fill="#343d50">process · 4</text>
-<g transform="translate(283.31 645.7)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
-<text x="309.31" y="656.7" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
-<text x="28" y="678.7" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">LINES</text>
-<g transform="translate(73.5 667.7)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
-<text x="99.5" y="678.7" font-size="12" font-weight="400" fill="#343d50">supports</text>
-<g transform="translate(166.02 667.7)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
-<text x="192.02" y="678.7" font-size="12" font-weight="400" fill="#343d50">uses</text>
-<text x="28" y="712.7" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-processes--sys-vuln · edit the model, not the picture</text></g>
+<g class="foot"><line x1="28" y1="621.44" x2="1072" y2="621.44" stroke="#d2dae5" stroke-width="1"/>
+<text x="28" y="645.44" font-size="11" font-weight="600" fill="#6b7489">Type</text>
+<g transform="translate(67.26 634.44)" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"><path d="M5 1h10l4 6-4 6H5L1 7z"/></g>
+<text x="93.26" y="645.44" font-size="12" font-weight="400" fill="#343d50">capability · 4</text>
+<g transform="translate(180.33 634.44)" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"><path d="M10 1l9 5.5-3.5 6.5h-11L1 6.5z"/></g>
+<text x="206.33" y="645.44" font-size="12" font-weight="400" fill="#343d50">process · 4</text>
+<g transform="translate(283.37 634.44)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
+<text x="309.37" y="645.44" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
+<text x="28" y="667.44" font-size="11" font-weight="600" fill="#6b7489">Lines</text>
+<g transform="translate(70 656.44)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="96" y="667.44" font-size="12" font-weight="400" fill="#343d50">supports</text>
+<text x="28" y="701.44" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-processes--sys-vuln · edit the model, not the picture</text></g>
 </svg>

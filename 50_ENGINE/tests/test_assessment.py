@@ -283,7 +283,8 @@ class TestTheHeatMaps(unittest.TestCase):
             with self.subTest(view=view_id):
                 graph = resolve(self.model, view)
                 self.assertTrue(graph.nodes)
-                self.assertEqual(set(view.style), {"color_by"})
+                # And `empty_lanes` on the grid, which draws its seven bands.
+                self.assertLessEqual(set(view.style), {"color_by", "empty_lanes"})
                 for node in graph.nodes:
                     self.assertFalse(set(node.record) & set(assessment.DIMENSIONS))
 
@@ -302,9 +303,14 @@ class TestTheHeatMaps(unittest.TestCase):
         self.assertEqual(value_label("maturity_level", "0"), "0 None")
         self.assertEqual(value_label("maturity_level", "default"), "not rated")
 
-    def test_the_grid_groups_by_the_guidance(self) -> None:
+    def test_the_grid_is_importance_against_maturity(self) -> None:
+        # Importance as the rows, maturity's low and high as the cells, the
+        # unrated below them in their row (the diagram audit, 2026-11-30).
         graph = resolve(self.model, self.views["capability-assessment"])
-        self.assertEqual({n.groups[0] for n in graph.nodes}, {"Not rated"})
+        self.assertEqual({n.groups[0] for n in graph.nodes}, {"Differentiating", "Essential", "Commodity"})
+        self.assertTrue(all(len(n.groups) == 1 for n in graph.nodes))
+        self.assertEqual(graph.covers[("Differentiating", "Low maturity (0-2)")],
+                         "Invest; no capability here yet")
 
     def test_every_step_of_a_heat_map_has_its_own_fill_in_every_tone(self) -> None:
         # The ordinal channel spread five tints over the steps, so a rating's

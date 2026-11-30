@@ -34,64 +34,42 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_SEC_03: company_domain=""
 }
 Boundary(b_Process, "Process") {
-  System(P_QE_002, "Build and maintain the automated regression suite", "Author, review, and prune automated tests so the regression suite stays fast, trusted, and aligned to current behavior.", $tags="processes")
-  ' aac P_QE_002: company_domain=""
-  System(P_APPDEV_002, "Design and build a software increment", "Design, implement, and unit-test a work item to its acceptance criteria within the agreed architecture and standards.", $tags="processes")
-  ' aac P_APPDEV_002: company_domain=""
-  System(P_QE_003, "Execute functional and regression testing", "Run planned functional tests and the regression suite against a candidate build, and record results against the plan.", $tags="processes")
-  ' aac P_QE_003: company_domain=""
-  System(P_DATAGOV_006, "Extend and approve logical data model changes", "Extend the conceptual and logical models when a new product, source or regulatory requirement brings in data the enterprise does not model yet, and approve the physical design that implements it. The approved model is kept in the architecture repository and its business definitions are published to the catalog, so new tables arrive with names and meanings that already agree with the rest of the estate.", $tags="processes")
-  ' aac P_DATAGOV_006: company_domain=""
-  System(P_APPDEV_007, "Manage application configuration and feature flags", "Control configuration and feature-flag changes so behavior can be changed or reverted without a code release, with an audit trail.", $tags="processes")
-  ' aac P_APPDEV_007: company_domain=""
-  System(P_TECH_008, "Provision a hosting environment from standard patterns", "Build the compute, storage, network, and managed platform services a new workload needs from approved infrastructure-as-code patterns, with tagging, backup, and logging in place before handover. An environment that leaves this process is registered, monitored, and owned; hand-built infrastructure is where configuration drift and orphaned cost begin.", $tags="processes")
-  ' aac P_TECH_008: company_domain=""
-  System(P_QE_007, "Provision test environments and masked data", "Stand up and refresh non-production environments with representative, masked data, and retire them on schedule.", $tags="processes")
-  ' aac P_QE_007: company_domain=""
-  System(P_APPDEV_003, "Review and merge code", "Peer-review a change for correctness, security, and standards before it is merged to the main line. Merge rights sit with reviewers, not authors, which is the segregation the change-control audit tests; review evidence stays on the pull request.", $tags="processes")
-  ' aac P_APPDEV_003: company_domain=""
-  System(P_TECH_015, "Roll out a release to production in stages", "Move an approved release into production during its change window through a canary or staged rollout, watching health signals at each stage and rolling back when an agreed threshold is breached. The deployment record that leaves this process ties what is running in production to the change that authorized it.", $tags="processes")
-  ' aac P_TECH_015: company_domain=""
-  System(P_APPDEV_004, "Run the build and deployment pipeline", "Build, package, scan, and promote a change through environments automatically, with gates that stop a failing build.", $tags="processes")
-  ' aac P_APPDEV_004: company_domain=""
-  System(P_APPDEV_005, "Scan code and dependencies for security defects", "Run static, dependency, and secret scanning on every change and remediate findings within the applicable service level.", $tags="processes")
-  ' aac P_APPDEV_005: company_domain=""
-  System(P_APPDEV_008, "Support a production application", "Diagnose and fix application defects escalated from service management, and feed root causes back into the backlog.", $tags="processes")
-  ' aac P_APPDEV_008: company_domain=""
-  System(P_APPDEV_010, "Upgrade application runtimes and frameworks", "Plan and carry out upgrades of the language runtimes, frameworks, and libraries an application depends on before vendor support ends. An application left on an unsupported runtime stops getting security fixes; the upgrade plan that leaves this process goes into the backlog and the lifecycle view EA keeps.", $tags="processes")
-  ' aac P_APPDEV_010: company_domain=""
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_APPDEV_002, "Design and build a software increment", "Design, implement, and unit-test a work item to its acceptance criteria within the agreed architecture and standards.", $tags="processes")
+    ' aac P_APPDEV_002: company_domain=""
+    System(P_APPDEV_007, "Manage application configuration and feature flags", "Control configuration and feature-flag changes so behavior can be changed or reverted without a code release, with an audit trail.", $tags="processes")
+    ' aac P_APPDEV_007: company_domain=""
+    System(P_APPDEV_003, "Review and merge code", "Peer-review a change for correctness, security, and standards before it is merged to the main line. Merge rights sit with reviewers, not authors, which is the segregation the change-control audit tests; review evidence stays on the pull request.", $tags="processes")
+    ' aac P_APPDEV_003: company_domain=""
+    System(P_TECH_015, "Roll out a release to production in stages", "Move an approved release into production during its change window through a canary or staged rollout, watching health signals at each stage and rolling back when an agreed threshold is breached. The deployment record that leaves this process ties what is running in production to the change that authorized it.", $tags="processes")
+    ' aac P_TECH_015: company_domain=""
+    System(P_APPDEV_004, "Run the build and deployment pipeline", "Build, package, scan, and promote a change through environments automatically, with gates that stop a failing build.", $tags="processes")
+    ' aac P_APPDEV_004: company_domain=""
+    System(P_APPDEV_005, "Scan code and dependencies for security defects", "Run static, dependency, and secret scanning on every change and remediate findings within the applicable service level.", $tags="processes")
+    ' aac P_APPDEV_005: company_domain=""
+    System(P_APPDEV_010, "Upgrade application runtimes and frameworks", "Plan and carry out upgrades of the language runtimes, frameworks, and libraries an application depends on before vendor support ends. An application left on an unsupported runtime stops getting security fixes; the upgrade plan that leaves this process goes into the backlog and the lifecycle view EA keeps.", $tags="processes")
+    ' aac P_APPDEV_010: company_domain=""
+  }
+  Boundary(b_Process__Supporting, "Supporting") {
+    System(P_QE_002, "Build and maintain the automated regression suite", "Author, review, and prune automated tests so the regression suite stays fast, trusted, and aligned to current behavior.", $tags="processes")
+    ' aac P_QE_002: company_domain=""
+    System(P_QE_003, "Execute functional and regression testing", "Run planned functional tests and the regression suite against a candidate build, and record results against the plan.", $tags="processes")
+    ' aac P_QE_003: company_domain=""
+    System(P_DATAGOV_006, "Extend and approve logical data model changes", "Extend the conceptual and logical models when a new product, source or regulatory requirement brings in data the enterprise does not model yet, and approve the physical design that implements it. The approved model is kept in the architecture repository and its business definitions are published to the catalog, so new tables arrive with names and meanings that already agree with the rest of the estate.", $tags="processes")
+    ' aac P_DATAGOV_006: company_domain=""
+    System(P_TECH_008, "Provision a hosting environment from standard patterns", "Build the compute, storage, network, and managed platform services a new workload needs from approved infrastructure-as-code patterns, with tagging, backup, and logging in place before handover. An environment that leaves this process is registered, monitored, and owned; hand-built infrastructure is where configuration drift and orphaned cost begin.", $tags="processes")
+    ' aac P_TECH_008: company_domain=""
+    System(P_QE_007, "Provision test environments and masked data", "Stand up and refresh non-production environments with representative, masked data, and retire them on schedule.", $tags="processes")
+    ' aac P_QE_007: company_domain=""
+    System(P_APPDEV_008, "Support a production application", "Diagnose and fix application defects escalated from service management, and feed root causes back into the backlog.", $tags="processes")
+    ' aac P_APPDEV_008: company_domain=""
+  }
 }
 Boundary(b_System, "System") {
   System_Ext(SYS_SCM, "Source control and CI/CD pipeline", "Source repositories, build, and deployment pipeline. Built with SaaS.", $tags="systems")
   ' aac SYS_SCM: company_domain="Enterprise Platform"; hosting="SaaS"; technology="SaaS"
 }
 
-Rel(P_QE_002, SYS_SCM, "Supporting")
-' aac rel: source="P_QE_002"; target="SYS_SCM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_QE_003, SYS_SCM, "Supporting")
-' aac rel: source="P_QE_003"; target="SYS_SCM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_QE_007, SYS_SCM, "Supporting")
-' aac rel: source="P_QE_007"; target="SYS_SCM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_APPDEV_002, SYS_SCM, "Primary")
-' aac rel: source="P_APPDEV_002"; target="SYS_SCM"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_APPDEV_003, SYS_SCM, "Primary")
-' aac rel: source="P_APPDEV_003"; target="SYS_SCM"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_APPDEV_004, SYS_SCM, "Primary")
-' aac rel: source="P_APPDEV_004"; target="SYS_SCM"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_APPDEV_005, SYS_SCM, "Primary")
-' aac rel: source="P_APPDEV_005"; target="SYS_SCM"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_APPDEV_007, SYS_SCM, "Primary")
-' aac rel: source="P_APPDEV_007"; target="SYS_SCM"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_APPDEV_008, SYS_SCM, "Supporting")
-' aac rel: source="P_APPDEV_008"; target="SYS_SCM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_APPDEV_010, SYS_SCM, "Primary")
-' aac rel: source="P_APPDEV_010"; target="SYS_SCM"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_DATAGOV_006, SYS_SCM, "Supporting")
-' aac rel: source="P_DATAGOV_006"; target="SYS_SCM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_TECH_008, SYS_SCM, "Supporting")
-' aac rel: source="P_TECH_008"; target="SYS_SCM"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_TECH_015, SYS_SCM, "Primary")
-' aac rel: source="P_TECH_015"; target="SYS_SCM"; label="Primary"; relation="process_uses_system"; role="Primary"
 Rel(P_QE_002, CAP_TECH_08, "supports")
 ' aac rel: source="P_QE_002"; target="CAP_TECH_08"; label="supports"; relation="process_supports_capability"
 Rel(P_QE_003, CAP_TECH_08, "supports")

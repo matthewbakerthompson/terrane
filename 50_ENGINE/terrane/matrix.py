@@ -85,6 +85,10 @@ class Matrix(NamedTuple):
     #: The relation kinds, for a legend: what a mark is and what is counted.
     mark: str
     count: str
+    #: The grid's own words: its row head, total head, foot, count key and
+    #: what its marks mean, said once here for the sheet, the app and the
+    #: Markdown (`words_of`).
+    words: Dict[str, str]
 
     def as_dict(self) -> dict:
         return {
@@ -94,6 +98,7 @@ class Matrix(NamedTuple):
                       for (r, c), cell in sorted(self.cells.items())],
             "mark": self.mark,
             "count": self.count,
+            "words": dict(self.words),
             "marks": sorted({cell.mark for cell in self.cells.values() if cell.mark}),
         }
 
@@ -222,7 +227,49 @@ def matrix_of(graph) -> Optional[Matrix]:
         grouped.setdefault(name, []).append(Row(node.key, node.label, size.get(node.key, 0), total))
     groups = [Group(name, sorted(grouped[name], key=lambda r: r.label.lower()))
               for name in _group_order(group_field, list(grouped))]
-    return Matrix(columns, groups, cells, mark_kind, count_kind)
+    return Matrix(columns, groups, cells, mark_kind, count_kind,
+                  words_of(columns_type, row_nodes[0].entity_type if row_nodes else ""))
+
+
+def words_of(columns_type: str, row_type: str) -> Dict[str, str]:
+    """What a grid's heads, foot and key say. The frameworks report's words
+    are about capabilities placed in frameworks; another grid had them too,
+    hard-coded in the renderer (the review of 2026-11-30), so a grid of
+    anything else says plain totals."""
+    if columns_type == "frameworks" and row_type == "capabilities":
+        return {
+            "rows": "Capability domain (capabilities)",
+            "total": "Placements",
+            "total_why": "A capability counts once per framework it is placed in, so this can pass the "
+                         "domain's size",
+            # A column's total is a set of capabilities, each rolled up to
+            # one row, so it counts capabilities, not placements; only the
+            # row total counts a capability once per framework.
+            "foot": "Capabilities placed",
+            # The head counts what the rows and columns are: "29 rows · 11
+            # columns" was the tool's words, as "29 groups" was the map's.
+            "facts": ("domain", "framework"),
+            "reach": "Framework covered",
+            # Under a framework whose outline is not held here (PCI DSS,
+            # BIZBOK): the blank had read as nothing reached (the audit of
+            # 2026-11-30), and "No outline held" was the method's word.
+            "no_outline": "Not counted",
+            "no_outline_why": "Not counted is a framework whose structure is not recorded here, so how much of it "
+                              "the map reaches can't be counted.",
+            "count": "capabilities placed in it",
+            "key": "A word is how firmly the domain follows the framework (%(mark)s). A number is how many "
+                   "capabilities under the domain are placed in it (%(count)s).",
+            "explain": "A ring is the domain's stated stance toward the framework; a number is how many of its "
+                       "capabilities are placed in the framework's own structure, so either can stand without "
+                       "the other. Beside a domain's name, how many capabilities it has. Placements count a "
+                       "capability once per framework it is placed in, so they can pass the domain's size.",
+        }
+    label = ENTITY_TYPES[row_type].label if row_type in ENTITY_TYPES else ""
+    return {"rows": label[:1].upper() + label[1:], "total": "Total", "total_why": "", "foot": "Total in each",
+            "reach": "Covered", "no_outline": "", "no_outline_why": "", "facts": ("row", "column"),
+            "count": "counted in it", "explain": "",
+            "key": "A word is the row's mark against the column (%(mark)s). A number is how many are counted "
+                   "(%(count)s)."}
 
 
 #: How a mark reads in a key, strongest first. A mark the model holds that is

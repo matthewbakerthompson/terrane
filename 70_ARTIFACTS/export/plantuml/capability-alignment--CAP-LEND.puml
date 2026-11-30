@@ -8,7 +8,6 @@ title Loan Management — Frameworks, Controls, Systems
 AddElementTag("capabilities", $bgColor="#ddd6fe", $borderColor="#6d28d9", $fontColor="#0f172a", $legendText="capability")
 AddElementTag("controls", $bgColor="#fca5a5", $borderColor="#b91c1c", $fontColor="#0f172a", $legendText="control")
 AddElementTag("frameworks", $bgColor="#d9f99d", $borderColor="#4d7c0f", $fontColor="#0f172a", $legendText="framework")
-AddElementTag("processes", $bgColor="#bae6fd", $borderColor="#0369a1", $fontColor="#0f172a", $legendText="process")
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Capability, "Capability") {
@@ -61,42 +60,6 @@ Boundary(b_Framework, "Framework") {
   System(FW_BIAN, "BIAN", "The Banking Industry Architecture Network's service landscape. A reference model of banking service domains, organized into business areas. Strong on what a bank does and deliberately silent on how it is run.", $tags="frameworks")
   ' aac FW_BIAN: company_domain=""
 }
-Boundary(b_Process, "Process") {
-  System(P_LENDING_012, "Assign repossession and send required notices", "Assign a licensed repossession agent, confirm the recovery and the personal property found inside, and send the notices of redemption rights and intended sale each state requires. A repossession done or noticed outside state law voids the deficiency and invites a claim, so the notice timeline is controlled state by state.", $tags="processes")
-  ' aac P_LENDING_012: company_domain=""
-  System(P_LENDING_009, "Bill installment loan and post payments", "Send the monthly bill, take payments by ACH, debit card, check and automatic payment, and post them to interest, principal and fees in the order the contract says. Posting drives the delinquency that collections and bureau reporting read, so a misposted payment shows up as a wrong late fee, a wrong call and a wrong bureau line.", $tags="processes")
-  ' aac P_LENDING_009: company_domain=""
-  System(P_LENDING_006, "Board loan and fund dealer", "Create the loan on the servicing platform with its terms, payment schedule and collateral, pay the dealer the amount financed with its reserve, and post the entries. Boarding errors surface months later as wrong payment amounts or payoff quotes, and a funding paid twice or to the wrong dealer is cash out of the door.", $tags="processes")
-  ' aac P_LENDING_006: company_domain=""
-  System(P_LENDING_015, "Calculate and settle dealer reserve", "Calculate the dealer's participation on each funded loan, pay it, and charge back the unearned part when a loan pays off or defaults inside the chargeback window. Reserve is the dealer's pay for the rate it sets, so its calculation is also what the markup review reads.", $tags="processes")
-  ' aac P_LENDING_015: company_domain=""
-  System(P_LENDING_014, "Cancel ancillary products and refund unearned premium", "When a loan pays off early, is charged off, or its collateral is repossessed or destroyed, cancel the gap coverage, service contract and credit insurance sold with it and refund the unearned part. Missed refunds are a recurring supervisory finding in indirect lending, and they are owed whether or not the borrower asks.", $tags="processes")
-  ' aac P_LENDING_014: company_domain=""
-  System(P_LENDING_011, "Collect delinquent installment loan", "Work past-due installment loans through calls, letters and digital contact, take promises and arrangements, and decide when a loan goes to repossession. Recreation loans are secured and seasonal, so treatment weighs the collateral and the season as well as the days past due; the contact limits that apply to cards apply here too.", $tags="processes")
-  ' aac P_LENDING_011: company_domain=""
-  System(P_LENDING_004, "Decide indirect loan and return terms", "Score the application against the recreation lending credit policy, price it, and return an approval, a counteroffer with conditions, or a decline to the dealer while the buyer waits. Counteroffers and declines carry adverse action obligations, and the collateral's value sets the advance, so the decision reads the asset's value guide as well as the bureau.", $tags="processes")
-  ' aac P_LENDING_004: company_domain=""
-  System(P_LENDING_002, "Monitor dealer performance and program compliance", "Review each dealer's volume, early payment defaults, funding exceptions, complaints and rate markup against program limits, and put dealers on watch, retrain or end them. Dealer markup is where indirect lending meets fair lending exposure, so the review evidences the markup cap as well as credit quality.", $tags="processes")
-  ' aac P_LENDING_002: company_domain=""
-  System(P_LENDING_016, "Originate point-of-sale installment loan", "Take a financing application started in a retailer's checkout, check affordability from the shopper's bank data with consent, decide it, and book the installment loan with disbursement through the card ledger. The point-of-sale products run on platforms of their own, apart from the dealer channel, and share its credit policy and adverse action rules.", $tags="processes")
-  ' aac P_LENDING_016: company_domain=""
-  System(P_LENDING_007, "Perfect lien with titling state", "Record the bank as lienholder with the titling state, electronically where the state allows and on paper where it does not, and chase the title until it is in custody. An unperfected lien leaves the loan unsecured in a bankruptcy, so anything aging past the policy window is reported weekly by state and by dealer.", $tags="processes")
-  ' aac P_LENDING_007: company_domain=""
-  System(P_LENDING_008, "Quote payoff and release title", "Give the borrower or a refinancing lender a payoff quote, apply the payoff, and release the lien and send the title within the state's deadline. Late releases carry statutory penalties and complaints, and a release sent before the payoff funds clear is collateral given away.", $tags="processes")
-  ' aac P_LENDING_008: company_domain=""
-  System(P_LENDING_003, "Receive and validate dealer-submitted application", "Accept a credit application keyed by the dealer's finance office, check it is complete, verify the applicant's identity and screen it for application fraud before it reaches the decision. The buyer is at the dealership, so intake runs against a point-of-sale clock; an incomplete or unverified application that slips through becomes a funding exception later.", $tags="processes")
-  ' aac P_LENDING_003: company_domain=""
-  System(P_LENDING_001, "Recruit, vet, and contract dealer", "Recruit a dealer, check its licensing, ownership and complaint history, and sign the dealer agreement and program terms. A dealer takes credit applications in the bank's name, so diligence before the first application is the control that matters; an unvetted dealer is a fair lending and fraud exposure on every loan it sends.", $tags="processes")
-  ' aac P_LENDING_001: company_domain=""
-  System(P_LENDING_013, "Remarket recovered collateral and pursue deficiency", "Recondition and sell the recovered vehicle or boat at auction or retail, apply the proceeds, cancel the ancillary products for refund, and collect, place or sell the deficiency balance. The sale must be commercially reasonable and properly noticed, or the deficiency cannot be collected at all.", $tags="processes")
-  ' aac P_LENDING_013: company_domain=""
-  System(P_LENDING_005, "Review contract package and clear stipulations", "Check the signed retail installment contract, the title application and the proofs of income, insurance and identity the approval was conditioned on, and send back what is missing or wrong. A contract funded with an open stipulation is a loan the bank may not be able to enforce or perfect, which is why funding waits on this review.", $tags="processes")
-  ' aac P_LENDING_005: company_domain=""
-  System(P_LENDING_010, "Service installment loan account requests", "Handle borrower requests on a loan: due-date changes, payment deferrals and extensions, insurance and address updates, and statements of account. A deferral changes the payment schedule and the interest earned, so it is approved to policy and recorded where collections and finance will see it.", $tags="processes")
-  ' aac P_LENDING_010: company_domain=""
-  System(P_LENDING_017, "Service point-of-sale installment loan", "Collect the scheduled installments on point-of-sale loans, handle early settlement and missed payments, and keep the shopper informed by message and statement. These loans repay over months rather than years and are serviced on the installment lending platform, not on the recreation loan system.", $tags="processes")
-  ' aac P_LENDING_017: company_domain=""
-}
 Boundary(b_System, "System") {
   System(SYS_COLLECT_API, "Collections Workspace Service", "The service behind the Collections Workspace API, backing the channel. Built with AKS · Collections Workspace Cache.", $tags="systems")
   ' aac SYS_COLLECT_API: company_domain="Collections"; hosting="Azure"; technology="AKS · Collections Workspace Cache"
@@ -125,56 +88,22 @@ Rel(CAP_LEND_04, CAP_LEND, "part of")
 Rel(CAP_LEND_05, CAP_LEND, "part of")
 Rel(CAP_LEND_06, CAP_LEND, "part of")
 Rel(CAP_LEND_07, CAP_LEND, "part of")
-Rel(CAP_LEND, FW_BIAN, "Aligned to")
-' aac rel: source="CAP_LEND"; target="FW_BIAN"; label="Aligned to"; relation="capability_aligns_to_framework"; alignment="Aligned to"
-Rel(CAP_LEND_01, FW_BIAN, "Reference Data > External Agency > Partner Administration")
-' aac rel: source="CAP_LEND_01"; target="FW_BIAN"; label="Reference Data > External Agency > Partner Administration"; relation="capability_references_framework"; ref="Reference Data > External Agency > Partner Administration"
-Rel(CAP_LEND_02, FW_BIAN, "Operations and Execution > Loans and Deposits > Consumer Loan")
-' aac rel: source="CAP_LEND_02"; target="FW_BIAN"; label="Operations and Execution > Loans and Deposits > Consumer Loan"; relation="capability_references_framework"; ref="Operations and Execution > Loans and Deposits > Consumer Loan"
-Rel(CAP_LEND_03, FW_BIAN, "Operations and Execution > Loans and Deposits > Merchandising Loan")
-' aac rel: source="CAP_LEND_03"; target="FW_BIAN"; label="Operations and Execution > Loans and Deposits > Merchandising Loan"; relation="capability_references_framework"; ref="Operations and Execution > Loans and Deposits > Merchandising Loan"
-Rel(CAP_LEND_04, FW_BIAN, "Operations and Execution > Collateral Administration > Collateral Asset Administration")
-' aac rel: source="CAP_LEND_04"; target="FW_BIAN"; label="Operations and Execution > Collateral Administration > Collateral Asset Administration"; relation="capability_references_framework"; ref="Operations and Execution > Collateral Administration > Collateral Asset Administration"
-Rel(CAP_LEND_05, FW_BIAN, "Operations and Execution > Loans and Deposits > Consumer Loan")
-' aac rel: source="CAP_LEND_05"; target="FW_BIAN"; label="Operations and Execution > Loans and Deposits > Consumer Loan"; relation="capability_references_framework"; ref="Operations and Execution > Loans and Deposits > Consumer Loan"
-Rel(CAP_LEND_06, FW_BIAN, "Sales and Service > Customer Management > Account Recovery")
-' aac rel: source="CAP_LEND_06"; target="FW_BIAN"; label="Sales and Service > Customer Management > Account Recovery"; relation="capability_references_framework"; ref="Sales and Service > Customer Management > Account Recovery"
-Rel(CAP_LEND_07, FW_BIAN, "Operations and Execution > Account Management > Product Combination")
-' aac rel: source="CAP_LEND_07"; target="FW_BIAN"; label="Operations and Execution > Account Management > Product Combination"; relation="capability_references_framework"; ref="Operations and Execution > Account Management > Product Combination"
-Rel(P_LENDING_001, CAP_LEND_01, "supported by")
-' aac rel: source="P_LENDING_001"; target="CAP_LEND_01"; label="supported by"; relation="process_supports_capability"
-Rel(P_LENDING_002, CAP_LEND_01, "supported by")
-' aac rel: source="P_LENDING_002"; target="CAP_LEND_01"; label="supported by"; relation="process_supports_capability"
-Rel(P_LENDING_005, CAP_LEND_03, "supported by")
-' aac rel: source="P_LENDING_005"; target="CAP_LEND_03"; label="supported by"; relation="process_supports_capability"
-Rel(P_LENDING_006, CAP_LEND_03, "supported by")
-' aac rel: source="P_LENDING_006"; target="CAP_LEND_03"; label="supported by"; relation="process_supports_capability"
-Rel(P_LENDING_009, CAP_LEND_05, "supported by")
-' aac rel: source="P_LENDING_009"; target="CAP_LEND_05"; label="supported by"; relation="process_supports_capability"
-Rel(P_LENDING_010, CAP_LEND_05, "supported by")
-' aac rel: source="P_LENDING_010"; target="CAP_LEND_05"; label="supported by"; relation="process_supports_capability"
-Rel(P_LENDING_011, CAP_LEND_05, "supported by")
-' aac rel: source="P_LENDING_011"; target="CAP_LEND_05"; label="supported by"; relation="process_supports_capability"
-Rel(P_LENDING_014, CAP_LEND_07, "supported by")
-' aac rel: source="P_LENDING_014"; target="CAP_LEND_07"; label="supported by"; relation="process_supports_capability"
-Rel(P_LENDING_015, CAP_LEND_07, "supported by")
-' aac rel: source="P_LENDING_015"; target="CAP_LEND_07"; label="supported by"; relation="process_supports_capability"
-Rel(P_LENDING_017, CAP_LEND_05, "supported by")
-' aac rel: source="P_LENDING_017"; target="CAP_LEND_05"; label="supported by"; relation="process_supports_capability"
-Rel(P_LENDING_003, CAP_LEND_02, "supported by")
-' aac rel: source="P_LENDING_003"; target="CAP_LEND_02"; label="supported by"; relation="process_supports_capability"
-Rel(P_LENDING_004, CAP_LEND_02, "supported by")
-' aac rel: source="P_LENDING_004"; target="CAP_LEND_02"; label="supported by"; relation="process_supports_capability"
-Rel(P_LENDING_007, CAP_LEND_04, "supported by")
-' aac rel: source="P_LENDING_007"; target="CAP_LEND_04"; label="supported by"; relation="process_supports_capability"
-Rel(P_LENDING_008, CAP_LEND_04, "supported by")
-' aac rel: source="P_LENDING_008"; target="CAP_LEND_04"; label="supported by"; relation="process_supports_capability"
-Rel(P_LENDING_012, CAP_LEND_06, "supported by")
-' aac rel: source="P_LENDING_012"; target="CAP_LEND_06"; label="supported by"; relation="process_supports_capability"
-Rel(P_LENDING_013, CAP_LEND_06, "supported by")
-' aac rel: source="P_LENDING_013"; target="CAP_LEND_06"; label="supported by"; relation="process_supports_capability"
-Rel(P_LENDING_016, CAP_LEND_02, "supported by")
-' aac rel: source="P_LENDING_016"; target="CAP_LEND_02"; label="supported by"; relation="process_supports_capability"
+Rel(CAP_LEND, FW_BIAN, "stance: Aligned to")
+' aac rel: source="CAP_LEND"; target="FW_BIAN"; label="stance: Aligned to"; relation="capability_aligns_to_framework"; alignment="Aligned to"
+Rel(CAP_LEND_01, FW_BIAN, "Partner Administration")
+' aac rel: source="CAP_LEND_01"; target="FW_BIAN"; label="Partner Administration"; relation="capability_references_framework"; ref="Reference Data > External Agency > Partner Administration"
+Rel(CAP_LEND_02, FW_BIAN, "Consumer Loan")
+' aac rel: source="CAP_LEND_02"; target="FW_BIAN"; label="Consumer Loan"; relation="capability_references_framework"; ref="Operations and Execution > Loans and Deposits > Consumer Loan"
+Rel(CAP_LEND_03, FW_BIAN, "Merchandising Loan")
+' aac rel: source="CAP_LEND_03"; target="FW_BIAN"; label="Merchandising Loan"; relation="capability_references_framework"; ref="Operations and Execution > Loans and Deposits > Merchandising Loan"
+Rel(CAP_LEND_04, FW_BIAN, "Collateral Asset Administration")
+' aac rel: source="CAP_LEND_04"; target="FW_BIAN"; label="Collateral Asset Administration"; relation="capability_references_framework"; ref="Operations and Execution > Collateral Administration > Collateral Asset Administration"
+Rel(CAP_LEND_05, FW_BIAN, "Consumer Loan")
+' aac rel: source="CAP_LEND_05"; target="FW_BIAN"; label="Consumer Loan"; relation="capability_references_framework"; ref="Operations and Execution > Loans and Deposits > Consumer Loan"
+Rel(CAP_LEND_06, FW_BIAN, "Account Recovery")
+' aac rel: source="CAP_LEND_06"; target="FW_BIAN"; label="Account Recovery"; relation="capability_references_framework"; ref="Sales and Service > Customer Management > Account Recovery"
+Rel(CAP_LEND_07, FW_BIAN, "Product Combination")
+' aac rel: source="CAP_LEND_07"; target="FW_BIAN"; label="Product Combination"; relation="capability_references_framework"; ref="Operations and Execution > Account Management > Product Combination"
 Rel(CAP_LEND, CTL_ADVERSE_ACT, "governed by")
 ' aac rel: source="CAP_LEND"; target="CTL_ADVERSE_ACT"; label="governed by"; relation="capability_governed_by_control"; basis="Descendant"
 Rel(CAP_LEND, CTL_ANCILLARY_REFUND, "governed by")

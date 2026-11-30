@@ -1,268 +1,202 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="1221.5" viewBox="0 0 1100 1221.5" font-family="Geist, system-ui, sans-serif" data-layout="elk">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="1219.94" viewBox="0 0 1100 1219.94" font-family="Geist, system-ui, sans-serif" data-layout="elk">
 <title>Servicing client portal — Processes and Capabilities</title>
 <rect width="100%" height="100%" fill="#ffffff"/>
 <g class="head"><text x="28" y="52" font-size="24" font-weight="600" fill="#101828">Servicing client portal — Processes and Capabilities</text>
-<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   18 nodes · 18 edges</text>
-<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One system, every process that uses it and in what role, and the capabilities those processes support. This shows the business impact of changing the system. A</text>
-<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">long list against a low criticality rating is worth a second look.</text>
+<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   18 nodes · 10 edges</text>
+<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One system, every process that uses it grouped by its role, Primary or Supporting, and the capabilities those processes support: what changing the system would</text>
+<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">touch.</text>
 <line x1="28" y1="112" x2="1072" y2="112" stroke="#d2dae5" stroke-width="1"/></g>
-<g class="drawing" transform="translate(111.72 110)">
+<g class="drawing" transform="translate(273.17 86.74)">
 <g class="boundary" data-id="grp::Capability">
-<rect x="349.72" y="137.3" width="212.57" height="679.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="391.72" y="154.71" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Capability</text>
+<rect x="332.72" y="124.3" width="212.57" height="679.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="374.72" y="141.71" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Capability</text>
 </g>
 <g class="boundary" data-id="grp::Process">
-<rect x="9.87" y="116.26" width="212.27" height="735.44" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="42.72" y="133.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Process</text>
+<rect x="8.37" y="36.76" width="263.27" height="848.44" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="41.22" y="54.17" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Process</text>
 </g>
 <g class="boundary" data-id="grp::System">
-<rect x="645.3" y="770.3" width="221.4" height="135.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="675.1" y="787.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
+<rect x="34.3" y="912.3" width="221.4" height="103.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="64.1" y="929.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
 </g>
-<g class="edge" data-id="e0::P-TPS-004::SYS-CLIENT-PORTAL">
-<title>Primary</title>
-<path d="M196 627.33 L224.94 627 A10 10 0 0 1 225.06 627 L251 627 A10 10 0 0 1 261 637 L261 893 A10 10 0 0 0 271 903 L576 903 A10 10 0 0 0 586 893 L586 863.09 A10 10 0 0 1 596.09 853.09 L621.95 853.33 A10 10 0 0 0 622.05 853.33 L660.33 853.33 A0.67 0.67 0 0 0 661 852.67 L661 852.67 A0.67 0.67 0 0 1 661.67 852 L667.48 852" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M671 852 L661.43 856.78 L661.43 847.22 Z" fill="#7b8798"/>
+<g class="boundary" data-id="grp::Process::Primary">
+<rect x="33.87" y="476.26" width="212.27" height="383.44" rx="8" fill="#e7ebf6" stroke="#8f9bb5" stroke-width="1"/>
+<text x="66.72" y="493.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Primary</text>
 </g>
-<g class="edge-label" data-edge="e0::P-TPS-004::SYS-CLIENT-PORTAL">
-<rect x="412.32" y="909.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="433.5" y="921.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
+<g class="boundary" data-id="grp::Process::Supporting">
+<rect x="33.87" y="62.26" width="212.27" height="383.44" rx="8" fill="#e7ebf6" stroke="#8f9bb5" stroke-width="1"/>
+<text x="75.87" y="79.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Supporting</text>
 </g>
-<g class="edge" data-id="e1::P-TPS-005::SYS-CLIENT-PORTAL">
-<title>Primary</title>
-<path d="M196 335 L225 335 L251 335 A10 10 0 0 0 261 325 L261 92 A10 10 0 0 1 271 82 L566 82 A10 10 0 0 1 576 92 L576 813.07 A10 10 0 0 0 585.93 823.07 L621.96 823.33 A10 10 0 0 0 622.04 823.33 L660.67 823.33 A0.33 0.33 0 0 1 661 823.67 L661 823.67 A0.33 0.33 0 0 0 661.33 824 L667.48 824" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M671 824 L661.43 828.78 L661.43 819.22 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e1::P-TPS-005::SYS-CLIENT-PORTAL">
-<rect x="412.32" y="88.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="433.5" y="100.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
-</g>
-<g class="edge" data-id="e2::P-TPS-006::SYS-CLIENT-PORTAL">
-<title>Supporting</title>
-<path d="M196 715.33 L224.94 715 A10 10 0 0 1 225.06 715 L241 715 A10 10 0 0 1 251 725 L251 928 A10 10 0 0 0 261 938 L586 938 A10 10 0 0 0 596 928 L596 873.13 A10 10 0 0 1 606.13 863.13 L621.94 863.33 A10 10 0 0 0 622.06 863.33 L660 863.33 A1 1 0 0 0 661 862.33 L661 862.33 A1 1 0 0 1 662 861.33 L667.48 861.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M671 861.33 L661.43 866.12 L661.43 856.55 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e2::P-TPS-006::SYS-CLIENT-PORTAL">
-<rect x="404.46" y="944.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="433.5" y="956.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e3::P-TPS-007::SYS-CLIENT-PORTAL">
-<title>Supporting</title>
-<path d="M196 187.33 L224.94 187 A10 10 0 0 1 225.06 187 L233 187 A8 8 0 0 0 241 179 L241 22 A10 10 0 0 1 251 12 L586 12 A10 10 0 0 1 596 22 L596 793.13 A10 10 0 0 0 605.87 803.13 L621.94 803.33 A10 10 0 0 0 622.06 803.33 L660 803.33 A1 1 0 0 1 661 804.33 L661 804.33 A1 1 0 0 0 662 805.33 L667.48 805.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M671 805.33 L661.43 810.12 L661.43 800.55 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e3::P-TPS-007::SYS-CLIENT-PORTAL">
-<rect x="404.46" y="18.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="433.5" y="30.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e4::P-TPS-008::SYS-CLIENT-PORTAL">
-<title>Supporting</title>
-<path d="M196 516.67 L224.94 517 A10 10 0 0 0 225.06 517 L261 517 A10 10 0 0 1 271 527 L271 858 A10 10 0 0 0 281 868 L566 868 A10 10 0 0 0 576 858 L576 853.07 A10 10 0 0 1 586.07 843.07 L621.96 843.33 A10 10 0 0 0 622.04 843.33 L660.67 843.33 A0.33 0.33 0 0 0 661 843 L661 843 A0.33 0.33 0 0 1 661.33 842.67 L667.48 842.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M671 842.67 L661.43 847.45 L661.43 837.88 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e4::P-TPS-008::SYS-CLIENT-PORTAL">
-<rect x="404.46" y="874.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="433.5" y="886.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e5::P-COLLECTIONS-010::SYS-CLIENT-PORTAL">
-<title>Supporting</title>
-<path d="M196 457 L225 457 L281 457 A10 10 0 0 1 291 467 L291 823.01 A10 10 0 0 0 300.99 833.01 L621.99 833.33 A10 10 0 0 0 622.01 833.33 L667.48 833.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M671 833.33 L661.43 838.12 L661.43 828.55 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e5::P-COLLECTIONS-010::SYS-CLIENT-PORTAL">
-<rect x="404.46" y="839.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="433.5" y="851.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e6::P-CLIENTMGMT-001::SYS-CLIENT-PORTAL">
-<title>Primary</title>
-<path d="M196 275.33 L224.94 275 A10 10 0 0 1 225.06 275 L241 275 A10 10 0 0 0 251 265 L251 57 A10 10 0 0 1 261 47 L576 47 A10 10 0 0 1 586 57 L586 803.09 A10 10 0 0 0 595.91 813.09 L621.95 813.33 A10 10 0 0 0 622.05 813.33 L660.33 813.33 A0.67 0.67 0 0 1 661 814 L661 814 A0.67 0.67 0 0 0 661.67 814.67 L667.48 814.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M671 814.67 L661.43 819.45 L661.43 809.88 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e6::P-CLIENTMGMT-001::SYS-CLIENT-PORTAL">
-<rect x="412.32" y="53.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="433.5" y="65.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
-</g>
-<g class="edge" data-id="e7::P-CLIENTMGMT-002::SYS-CLIENT-PORTAL">
-<title>Primary</title>
-<path d="M196 803.33 L224.94 803 A10 10 0 0 1 225.06 803 L233 803 A8 8 0 0 1 241 811 L241 963 A10 10 0 0 0 251 973 L596 973 A10 10 0 0 0 606 963 L606 881 A7.84 7.84 0 0 1 614 873.17 L621.9 873.33 A10 10 0 0 0 622.1 873.33 L659.67 873.33 A1.33 1.33 0 0 0 661 872 L661 872 A1.33 1.33 0 0 1 662.33 870.67 L667.48 870.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M671 870.67 L661.43 875.45 L661.43 865.88 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e7::P-CLIENTMGMT-002::SYS-CLIENT-PORTAL">
-<rect x="412.32" y="979.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="433.5" y="991.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
-</g>
-<g class="edge" data-id="e8::P-TPS-004::CAP-TPS-03">
+<g class="edge" data-id="e0::P-TPS-004::CAP-TPS-03">
 <title>supports</title>
-<path d="M196 604.67 L224.94 605 A10 10 0 0 0 225.06 605 L271 605 A10 10 0 0 0 281 595 L281 495.87 A10 10 0 0 1 290.87 485.87 L306.94 485.67 A10 10 0 0 1 307.06 485.67 L372.48 485.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M376 485.67 L366.43 490.45 L366.43 480.88 Z" fill="#7b8798"/>
+<path d="M220 712 L249 712 L278 712 L286 712 A8 8 0 0 0 294 704 L294 681.09 A10 10 0 0 1 304.09 671.09 L329.95 671.33 A10 10 0 0 0 330.05 671.33 L355.48 671.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M359 671.33 L349.43 676.12 L349.43 666.55 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e9::P-TPS-005::CAP-TPS-03">
+<g class="edge" data-id="e1::P-TPS-005::CAP-TPS-03">
 <title>supports</title>
-<path d="M196 369 L225 369 L233 369 A8 8 0 0 1 241 377 L241 385 A10 10 0 0 0 251 395 L307 395 L356 395 A10 10 0 0 1 366 405 L366 465.09 A3.24 3.24 0 0 0 369.24 468.33 L372.48 468.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M376 468.33 L366.43 473.12 L366.43 463.55 Z" fill="#7b8798"/>
+<path d="M220 788.67 L248.94 788.67 A10 10 0 0 1 249.06 788.67 L277.94 789 A10 10 0 0 0 278.06 789 L294 789 A10 10 0 0 0 304 779 L304 698.87 A10 10 0 0 1 313.87 688.87 L329.94 688.67 A10 10 0 0 1 330.06 688.67 L355.48 688.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M359 688.67 L349.43 693.45 L349.43 683.88 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e10::P-TPS-005::CAP-DATA-02">
+<g class="edge" data-id="e2::P-TPS-005::CAP-DATA-02">
 <title>supports</title>
-<path d="M196 352 L225 352 L261.5 352 A9.5 9.5 0 0 0 271 342.5 L271 342.5 A9.5 9.5 0 0 1 280.5 333 L307 333 L372.48 333" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M376 333 L366.43 337.79 L366.43 328.21 Z" fill="#7b8798"/>
+<path d="M220 811.33 L248.94 811.33 A10 10 0 0 0 249.06 811.33 L277.94 811 A10 10 0 0 1 278.06 811 L304 811 A10 10 0 0 0 314 801 L314 760 A8 8 0 0 1 322 752 L330 752 L355.48 752" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M359 752 L349.43 756.78 L349.43 747.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e11::P-TPS-006::CAP-TPS-04">
+<g class="edge" data-id="e3::P-TPS-006::CAP-TPS-04">
 <title>supports</title>
-<path d="M196 692.67 L224.94 693 A10 10 0 0 0 225.06 693 L307 693 L372.48 693" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M376 693 L366.43 697.78 L366.43 688.22 Z" fill="#7b8798"/>
+<path d="M220 386 L249 386 L278 386 L286 386 A8 8 0 0 1 294 394 L294 454 A10 10 0 0 0 304 464 L330 464 L355.48 464" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M359 464 L349.43 468.79 L349.43 459.21 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e12::P-TPS-007::CAP-TPS-05">
+<g class="edge" data-id="e4::P-TPS-007::CAP-TPS-05">
 <title>supports</title>
-<path d="M196 164.67 L224.94 165 A10 10 0 0 0 225.06 165 L261 165 A10 10 0 0 1 271 175 L271 179 A10 10 0 0 0 281 189 L307 189 L372.48 189" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M376 189 L366.43 193.78 L366.43 184.22 Z" fill="#7b8798"/>
+<path d="M220 210 L249 210 L278 210 L286 210 A8 8 0 0 1 294 218 L294 238 A10 10 0 0 0 304 248 L330 248 L355.48 248" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M359 248 L349.43 252.78 L349.43 243.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e13::P-TPS-008::CAP-TPS-06">
+<g class="edge" data-id="e5::P-TPS-008::CAP-TPS-06">
 <title>supports</title>
-<path d="M196 539.33 L224.94 539 A10 10 0 0 1 225.06 539 L251 539 A10 10 0 0 0 261 529 L261 435 A10 10 0 0 1 271 425 L307 425 L336 425 A10 10 0 0 1 346 435 L346 611 A10 10 0 0 0 356 621 L372.48 621" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M376 621 L366.43 625.78 L366.43 616.22 Z" fill="#7b8798"/>
+<path d="M220 122 L249 122 L278 122 L286 122 A8 8 0 0 1 294 130 L294 166 A10 10 0 0 0 304 176 L330 176 L355.48 176" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M359 176 L349.43 180.78 L349.43 171.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e14::P-COLLECTIONS-010::CAP-COLL-02-02">
+<g class="edge" data-id="e6::P-COLLECTIONS-010::CAP-COLL-02-02">
 <title>supports</title>
-<path d="M196 423 L225 423 L233 423 A8 8 0 0 0 241 415 L241 414 A9 9 0 0 1 250 405 L307 405 L372.48 405" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M376 405 L366.43 409.79 L366.43 400.21 Z" fill="#7b8798"/>
+<path d="M220 309.33 L248.94 309.33 A10 10 0 0 0 249.06 309.33 L277.94 309 A10 10 0 0 1 278.06 309 L294 309 A10 10 0 0 1 304 319 L304 382 A10 10 0 0 0 314 392 L330 392 L355.48 392" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M359 392 L349.43 396.79 L349.43 387.21 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e15::P-CLIENTMGMT-001::CAP-PART-03">
+<g class="edge" data-id="e7::P-CLIENTMGMT-001::CAP-PART-03">
 <title>supports</title>
-<path d="M196 252.67 L224.94 253 A10 10 0 0 0 225.06 253 L267 253 A4 4 0 0 1 271 257 L271 257 A4 4 0 0 0 275 261 L307 261 L372.48 261" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M376 261 L366.43 265.79 L366.43 256.21 Z" fill="#7b8798"/>
+<path d="M220 624 L249 624 L278 624 L286 624 A8 8 0 0 0 294 616 L294 616 A8 8 0 0 1 302 608 L330 608 L355.48 608" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M359 608 L349.43 612.78 L349.43 603.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e16::P-CLIENTMGMT-002::CAP-PART-04">
+<g class="edge" data-id="e8::P-CLIENTMGMT-002::CAP-PART-04">
 <title>supports</title>
-<path d="M196 780.67 L224.94 781 A10 10 0 0 0 225.06 781 L273 781 A8 8 0 0 0 281 773 L281 773 A8 8 0 0 1 289 765 L307 765 L372.48 765" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M376 765 L366.43 769.78 L366.43 760.22 Z" fill="#7b8798"/>
+<path d="M220 536 L249 536 L278 536 L330 536 L355.48 536" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M359 536 L349.43 540.78 L349.43 531.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e17::P-COLLECTIONS-010::CAP-COLL-02">
+<g class="edge" data-id="e9::P-COLLECTIONS-010::CAP-COLL-02">
 <title>supports</title>
-<path d="M196 440 L225 440 L241 440 A10 10 0 0 0 251 430 L251 425 A10 10 0 0 1 261 415 L307 415 L346 415 A10 10 0 0 1 356 425 L356 540.76 A8.24 8.24 0 0 0 364.24 549 L372.48 549" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M376 549 L366.43 553.78 L366.43 544.22 Z" fill="#7b8798"/>
+<path d="M220 286.67 L248.94 286.67 A10 10 0 0 1 249.06 286.67 L277.94 287 A10 10 0 0 0 278.06 287 L304 287 A10 10 0 0 1 314 297 L314 312 A8 8 0 0 0 322 320 L330 320 L355.48 320" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M359 320 L349.43 324.79 L349.43 315.21 Z" fill="#7b8798"/>
 </g>
 <g class="node" data-id="CAP-COLL-02" data-type="capabilities">
 <title>Outbound Contact Operations</title>
-<path d="M416 523 L376 549 L416 575 L496 575 L536 549 L496 523 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="456" y="547.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Outbound Contact</text>
-<text x="456" y="559.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Operations</text>
+<path d="M399 294 L359 320 L399 346 L479 346 L519 320 L479 294 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="439" y="318.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Outbound Contact</text>
+<text x="439" y="330.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Operations</text>
 </g>
 <g class="node" data-id="CAP-COLL-02-02" data-type="capabilities">
 <title>Serviced-Portfolio Collections Contact</title>
-<path d="M416 379 L376 405 L416 431 L496 431 L536 405 L496 379 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="456" y="403.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Serviced-Portfolio</text>
-<text x="456" y="415.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Collections Contact</text>
+<path d="M399 366 L359 392 L399 418 L479 418 L519 392 L479 366 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="439" y="390.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Serviced-Portfolio</text>
+<text x="439" y="402.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Collections Contact</text>
 </g>
 <g class="node" data-id="CAP-DATA-02" data-type="capabilities">
 <title>Data Integration</title>
-<path d="M416 307 L376 333 L416 359 L496 359 L536 333 L496 307 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="456" y="337.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Data Integration</text>
+<path d="M399 726 L359 752 L399 778 L479 778 L519 752 L479 726 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="439" y="756.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Data Integration</text>
 </g>
 <g class="node" data-id="CAP-PART-03" data-type="capabilities">
 <title>Servicing Client Contracting</title>
-<path d="M416 235 L376 261 L416 287 L496 287 L536 261 L496 235 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="456" y="259.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Servicing Client</text>
-<text x="456" y="271.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Contracting</text>
+<path d="M399 582 L359 608 L399 634 L479 634 L519 608 L479 582 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="439" y="606.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Servicing Client</text>
+<text x="439" y="618.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Contracting</text>
 </g>
 <g class="node" data-id="CAP-PART-04" data-type="capabilities">
 <title>Client Service Level Management</title>
-<path d="M416 739 L376 765 L416 791 L496 791 L536 765 L496 739 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="456" y="763.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Client Service Level</text>
-<text x="456" y="775.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
+<path d="M399 510 L359 536 L399 562 L479 562 L519 536 L479 510 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="439" y="534.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Client Service Level</text>
+<text x="439" y="546.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
 </g>
 <g class="node" data-id="CAP-TPS-03" data-type="capabilities">
 <title>Client Reporting</title>
-<path d="M416 451 L376 477 L416 503 L496 503 L536 477 L496 451 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="456" y="481.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Client Reporting</text>
+<path d="M399 654 L359 680 L399 706 L479 706 L519 680 L479 654 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="439" y="684.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Client Reporting</text>
 </g>
 <g class="node" data-id="CAP-TPS-04" data-type="capabilities">
 <title>Client Billing</title>
-<path d="M416 667 L376 693 L416 719 L496 719 L536 693 L496 667 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="456" y="697.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Client Billing</text>
+<path d="M399 438 L359 464 L399 490 L479 490 L519 464 L479 438 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="439" y="468.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Client Billing</text>
 </g>
 <g class="node" data-id="CAP-TPS-05" data-type="capabilities">
 <title>Client Oversight Support</title>
-<path d="M416 163 L376 189 L416 215 L496 215 L536 189 L496 163 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="456" y="187.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Client Oversight</text>
-<text x="456" y="199.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Support</text>
+<path d="M399 222 L359 248 L399 274 L479 274 L519 248 L479 222 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="439" y="246.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Client Oversight</text>
+<text x="439" y="258.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Support</text>
 </g>
 <g class="node" data-id="CAP-TPS-06" data-type="capabilities">
 <title>Client-Directed Change Management</title>
-<path d="M416 595 L376 621 L416 647 L496 647 L536 621 L496 595 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="456" y="619.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Client-Directed</text>
-<text x="456" y="631.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Change Management</text>
+<path d="M399 150 L359 176 L399 202 L479 202 L519 176 L479 150 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="439" y="174.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Client-Directed</text>
+<text x="439" y="186.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Change Management</text>
 </g>
 <g class="node" data-id="P-CLIENTMGMT-001" data-type="processes">
 <title>Qualify, price, and contract servicing client</title>
-<path d="M116 230 L36 255.97 L66.56 298 L165.44 298 L196 255.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="256.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Qualify, price, and</text>
-<text x="116" y="268.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">contract servicing</text>
-<text x="116" y="280.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">client</text>
+<path d="M140 590 L60 615.97 L90.56 658 L189.44 658 L220 615.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="616.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Qualify, price, and</text>
+<text x="140" y="628.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">contract servicing</text>
+<text x="140" y="640.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">client</text>
 </g>
 <g class="node" data-id="P-CLIENTMGMT-002" data-type="processes">
 <title>Review client service levels and performance</title>
-<path d="M116 758 L36 783.97 L66.56 826 L165.44 826 L196 783.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="784.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Review client service</text>
-<text x="116" y="796.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">levels and</text>
-<text x="116" y="808.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">performance</text>
+<path d="M140 502 L60 527.97 L90.56 570 L189.44 570 L220 527.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="528.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Review client service</text>
+<text x="140" y="540.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">levels and</text>
+<text x="140" y="552.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">performance</text>
 </g>
 <g class="node" data-id="P-COLLECTIONS-010" data-type="processes">
 <title>Collect serviced client portfolio to client strategy</title>
-<path d="M116 406 L36 431.97 L66.56 474 L165.44 474 L196 431.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="432.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Collect serviced client</text>
-<text x="116" y="444.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">portfolio to client</text>
-<text x="116" y="456.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">strategy</text>
+<path d="M140 264 L60 289.97 L90.56 332 L189.44 332 L220 289.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="290.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Collect serviced client</text>
+<text x="140" y="302.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">portfolio to client</text>
+<text x="140" y="314.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">strategy</text>
 </g>
 <g class="node" data-id="P-TPS-004" data-type="processes">
 <title>Produce contracted client reporting</title>
-<path d="M116 582 L36 607.97 L66.56 650 L165.44 650 L196 607.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="614.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Produce contracted</text>
-<text x="116" y="626.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">client reporting</text>
+<path d="M140 678 L60 703.97 L90.56 746 L189.44 746 L220 703.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="710.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Produce contracted</text>
+<text x="140" y="722.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">client reporting</text>
 </g>
 <g class="node" data-id="P-TPS-005" data-type="processes">
 <title>Exchange client data feed</title>
-<path d="M116 318 L36 343.97 L66.56 386 L165.44 386 L196 343.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="350.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Exchange client data</text>
-<text x="116" y="362.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">feed</text>
+<path d="M140 766 L60 791.97 L90.56 834 L189.44 834 L220 791.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="798.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Exchange client data</text>
+<text x="140" y="810.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">feed</text>
 </g>
 <g class="node" data-id="P-TPS-006" data-type="processes">
 <title>Bill client servicing fees</title>
-<path d="M116 670 L36 695.97 L66.56 738 L165.44 738 L196 695.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="702.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Bill client servicing</text>
-<text x="116" y="714.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">fees</text>
+<path d="M140 352 L60 377.97 L90.56 420 L189.44 420 L220 377.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="384.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Bill client servicing</text>
+<text x="140" y="396.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">fees</text>
 </g>
 <g class="node" data-id="P-TPS-007" data-type="processes">
 <title>Support client audit or examination</title>
-<path d="M116 142 L36 167.97 L66.56 210 L165.44 210 L196 167.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="174.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Support client audit or</text>
-<text x="116" y="186.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">examination</text>
+<path d="M140 176 L60 201.97 L90.56 244 L189.44 244 L220 201.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="208.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Support client audit or</text>
+<text x="140" y="220.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">examination</text>
 </g>
 <g class="node" data-id="P-TPS-008" data-type="processes">
 <title>Intake and deliver client-directed change</title>
-<path d="M116 494 L36 519.97 L66.56 562 L165.44 562 L196 519.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="526.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Intake and deliver</text>
-<text x="116" y="538.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">client-directed change</text>
+<path d="M140 88 L60 113.97 L90.56 156 L189.44 156 L220 113.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="120.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Intake and deliver</text>
+<text x="140" y="132.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">client-directed change</text>
 </g>
 <g class="node" data-id="SYS-CLIENT-PORTAL" data-type="systems">
 <title>Servicing client portal</title>
-<rect x="671" y="796" width="170" height="84" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
-<text x="752" y="836.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Servicing client</text>
-<text x="752" y="848.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">portal</text>
-<svg x="823" y="801" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
+<rect x="60" y="938" width="170" height="52" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
+<text x="141" y="962.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Servicing client</text>
+<text x="141" y="974.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">portal</text>
+<svg x="212" y="943" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
 </g>
 </g>
-<g class="foot"><line x1="28" y1="1119.5" x2="1072" y2="1119.5" stroke="#d2dae5" stroke-width="1"/>
-<text x="28" y="1143.5" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">TYPE</text>
-<g transform="translate(67.2 1132.5)" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"><path d="M5 1h10l4 6-4 6H5L1 7z"/></g>
-<text x="93.2" y="1143.5" font-size="12" font-weight="400" fill="#343d50">capability · 9</text>
-<g transform="translate(180.01 1132.5)" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"><path d="M10 1l9 5.5-3.5 6.5h-11L1 6.5z"/></g>
-<text x="206.01" y="1143.5" font-size="12" font-weight="400" fill="#343d50">process · 8</text>
-<g transform="translate(282.92 1132.5)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
-<text x="308.92" y="1143.5" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
-<text x="28" y="1165.5" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">LINES</text>
-<g transform="translate(73.5 1154.5)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
-<text x="99.5" y="1165.5" font-size="12" font-weight="400" fill="#343d50">supports</text>
-<g transform="translate(166.02 1154.5)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
-<text x="192.02" y="1165.5" font-size="12" font-weight="400" fill="#343d50">uses</text>
-<text x="28" y="1199.5" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-processes--sys-client-portal · edit the model, not the picture</text></g>
+<g class="foot"><line x1="28" y1="1117.94" x2="1072" y2="1117.94" stroke="#d2dae5" stroke-width="1"/>
+<text x="28" y="1141.94" font-size="11" font-weight="600" fill="#6b7489">Type</text>
+<g transform="translate(67.26 1130.94)" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"><path d="M5 1h10l4 6-4 6H5L1 7z"/></g>
+<text x="93.26" y="1141.94" font-size="12" font-weight="400" fill="#343d50">capability · 9</text>
+<g transform="translate(180.06 1130.94)" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"><path d="M10 1l9 5.5-3.5 6.5h-11L1 6.5z"/></g>
+<text x="206.06" y="1141.94" font-size="12" font-weight="400" fill="#343d50">process · 8</text>
+<g transform="translate(282.97 1130.94)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
+<text x="308.97" y="1141.94" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
+<text x="28" y="1163.94" font-size="11" font-weight="600" fill="#6b7489">Lines</text>
+<g transform="translate(70 1152.94)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="96" y="1163.94" font-size="12" font-weight="400" fill="#343d50">supports</text>
+<text x="28" y="1197.94" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-processes--sys-client-portal · edit the model, not the picture</text></g>
 </svg>

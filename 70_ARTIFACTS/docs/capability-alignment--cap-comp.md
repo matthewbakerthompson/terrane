@@ -1,6 +1,6 @@
 # Compliance Management — Frameworks, Controls, Systems
 
-One capability domain and everything connected to it: its level-1 capabilities, the frameworks it aligns to, the controls that govern it, and the systems that realize it. Click any capability to continue from there.
+One capability domain and what it answers to and what does it: its level-1 capabilities, the frameworks it follows and is placed in, the controls that govern it, and the systems that realize it. Links to its level-2 capabilities are on their own drawings; a domain with no framework or control shows none. Click any capability to continue from there.
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}} }%%
@@ -34,21 +34,6 @@ flowchart LR
     FW_BIAN["BIAN"]
   end
 
-  subgraph grp_Process["Process"]
-    direction LR
-    P_COMPLIANCE_005[\"Analyze complaint signal<br/>for conduct risk"/]
-    P_COMPLIANCE_001[\"Assess and land regulatory<br/>change"/]
-    P_SERVICING_006[\"Capture and resolve<br/>complaint"/]
-    P_RISK_003[\"Coordinate regulatory<br/>examination"/]
-    P_COMPLIANCE_002[\"Execute compliance<br/>monitoring test"/]
-    P_COMPLIANCE_004[\"Investigate and file<br/>suspicious activity report"/]
-    P_COMPLIANCE_007[\"Monitor transactions for<br/>suspicious activity"/]
-    P_COMPLIANCE_003[\"Screen for sanctions and<br/>watchlists"/]
-    P_COMPLIANCE_008[\"Screen transactions and<br/>parties against sanctions<br/>in line"/]
-    P_COMPLIANCE_006[\"Test credit decisions and<br/>pricing for fair lending"/]
-    P_ORIG_002[\"Verify applicant identity<br/>and satisfy CIP"/]
-  end
-
   subgraph grp_System["System"]
     direction LR
     SYS_CREDIT_DATA["Credit data and<br/>decisioning environment<br/>[Snowflake Data Cloud]"]
@@ -65,24 +50,13 @@ flowchart LR
   CAP_RGOV_06 -->|"part of"| CAP_COMP
   CAP_RGOV_07 -->|"part of"| CAP_COMP
   CAP_RGOV_09 -->|"part of"| CAP_COMP
-  CAP_COMP -->|"Aligned to"| FW_BIAN
-  CAP_RGOV_02 -->|"Risk and Compliance #gt…"| FW_BIAN
-  CAP_RGOV_03 -->|"Risk and Compliance #gt…"| FW_BIAN
-  CAP_RGOV_05 -->|"Risk and Compliance #gt…"| FW_BIAN
-  CAP_RGOV_06 -->|"Sales and Service #gt;…"| FW_BIAN
-  CAP_RGOV_07 -->|"Risk and Compliance #gt…"| FW_BIAN
-  CAP_RGOV_09 -->|"Risk and Compliance #gt…"| FW_BIAN
-  P_ORIG_002 -->|"supported by"| CAP_RGOV_07
-  P_SERVICING_006 -->|"supported by"| CAP_RGOV_06
-  P_COMPLIANCE_001 -->|"supported by"| CAP_RGOV_02
-  P_COMPLIANCE_002 -->|"supported by"| CAP_RGOV_03
-  P_COMPLIANCE_003 -->|"supported by"| CAP_RGOV_07
-  P_COMPLIANCE_004 -->|"supported by"| CAP_RGOV_07
-  P_COMPLIANCE_005 -->|"supported by"| CAP_RGOV_06
-  P_RISK_003 -->|"supported by"| CAP_RGOV_05
-  P_COMPLIANCE_006 -->|"supported by"| CAP_RGOV_09
-  P_COMPLIANCE_007 -->|"supported by"| CAP_RGOV_07
-  P_COMPLIANCE_008 -->|"supported by"| CAP_RGOV_07
+  CAP_COMP -->|"stance: Aligned to"| FW_BIAN
+  CAP_RGOV_02 -->|"Regulatory Compliance"| FW_BIAN
+  CAP_RGOV_03 -->|"Compliance Reporting"| FW_BIAN
+  CAP_RGOV_05 -->|"Regulatory Compliance"| FW_BIAN
+  CAP_RGOV_06 -->|"Customer Case Management"| FW_BIAN
+  CAP_RGOV_07 -->|"Regulatory Compliance"| FW_BIAN
+  CAP_RGOV_09 -->|"Compliance Reporting"| FW_BIAN
   CAP_COMP -->|"governed by"| CTL_COMPLAINT_REG
   CAP_COMP -->|"governed by"| CTL_FAIR_LEND_TEST
   CAP_COMP -->|"governed by"| CTL_REGCHANGE_TRACK
@@ -108,15 +82,13 @@ flowchart LR
   classDef s_capabilities__capabilities fill:#ddd6fe,stroke:#6d28d9,color:#0f172a,stroke-width:1.4px;
   classDef s_controls__controls fill:#fca5a5,stroke:#b91c1c,color:#0f172a,stroke-width:1.4px;
   classDef s_frameworks__frameworks fill:#d9f99d,stroke:#4d7c0f,color:#0f172a,stroke-width:1.4px;
-  classDef s_processes__processes fill:#bae6fd,stroke:#0369a1,color:#0f172a,stroke-width:1.4px;
   classDef s_systems__systems fill:#c7d6ff,stroke:#4338ca,color:#0f172a,stroke-width:1.4px;
   class CAP_COMP,CAP_RGOV_02,CAP_RGOV_03,CAP_RGOV_05,CAP_RGOV_06,CAP_RGOV_07,CAP_RGOV_09 s_capabilities__capabilities;
   class CTL_COMPLAINT_REG,CTL_FAIR_LEND_TEST,CTL_REGCHANGE_TRACK,CTL_REGRPT_CERT,CTL_SANCTIONS,CTL_SAR_FILING s_controls__controls;
   class FW_BIAN s_frameworks__frameworks;
-  class P_COMPLIANCE_001,P_COMPLIANCE_002,P_COMPLIANCE_003,P_COMPLIANCE_004,P_COMPLIANCE_005,P_COMPLIANCE_006,P_COMPLIANCE_007,P_COMPLIANCE_008,P_ORIG_002,P_RISK_003,P_SERVICING_006 s_processes__processes;
   class SYS_AML,SYS_CREDIT_DATA,SYS_CRM,SYS_GRC,SYS_KYC,SYS_SCREENING_VENDOR s_systems__systems;
   classDef boundary1 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
-  class grp_Capability,grp_Control,grp_Framework,grp_Process,grp_System boundary1;
+  class grp_Capability,grp_Control,grp_Framework,grp_System boundary1;
 ```
 
 The same view as the app draws it, written beside the Mermaid by `terrane render`:
@@ -130,7 +102,6 @@ The same view as the app draws it, written beside the Mermaid by `terrane render
 | `#6d28d9` | capabilities |
 | `#b91c1c` | controls |
 | `#4d7c0f` | frameworks |
-| `#0369a1` | processes |
 | `#4338ca` | systems |
 
-31 entities, 45 relationships. Generated from the model; edit the model, not this file.
+20 entities, 34 relationships. Generated from the model; edit the model, not this file.

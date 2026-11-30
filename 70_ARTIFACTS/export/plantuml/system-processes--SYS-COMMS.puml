@@ -14,16 +14,16 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_CORP_05: company_domain=""
 }
 Boundary(b_Process, "Process") {
-  System(P_STRATEGY_002, "Prepare, approve and release corporate announcements", "Draft press statements, executive messages and employee announcements, route each one through legal and compliance review, and release it on the agreed date or when an event calls for it. Where the event requires it, regulators and affected client partners are told first; then one approved message goes to the press and staff together, so the bank never says two different things at once.", $tags="processes")
-  ' aac P_STRATEGY_002: company_domain=""
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_STRATEGY_002, "Prepare, approve and release corporate announcements", "Draft press statements, executive messages and employee announcements, route each one through legal and compliance review, and release it on the agreed date or when an event calls for it. Where the event requires it, regulators and affected client partners are told first; then one approved message goes to the press and staff together, so the bank never says two different things at once.", $tags="processes")
+    ' aac P_STRATEGY_002: company_domain=""
+  }
 }
 Boundary(b_System, "System") {
   System(SYS_COMMS, "Corporate communications publishing", "Corporate communications publishing: the employee intranet, the external newsroom and the hand-off to the press release wire service, with the review and approval trail behind each release.", $tags="systems")
   ' aac SYS_COMMS: company_domain="Enterprise Platform"
 }
 
-Rel(P_STRATEGY_002, SYS_COMMS, "Primary")
-' aac rel: source="P_STRATEGY_002"; target="SYS_COMMS"; label="Primary"; relation="process_uses_system"; role="Primary"
 Rel(P_STRATEGY_002, CAP_CORP_05, "supports")
 ' aac rel: source="P_STRATEGY_002"; target="CAP_CORP_05"; label="supports"; relation="process_supports_capability"
 

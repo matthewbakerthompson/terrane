@@ -36,60 +36,40 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_DATA_07: company_domain=""
 }
 Boundary(b_Process, "Process") {
-  System(P_EA_005, "Assess technology lifecycle and rationalization", "Rate each application and platform for tolerate, invest, migrate, or eliminate; identify duplication and end-of-support exposure.", $tags="processes")
-  ' aac P_EA_005: company_domain=""
-  System(P_DATAENG_003, "Build and certify management reports and dashboards", "Take reporting requests from the business, build reports and dashboards on certified data sets in the enterprise data platform, and reconcile each one to its source before release. Every certified report has an owner and a refresh schedule, so a number quoted in a business review traces back to one governed definition.", $tags="processes")
-  ' aac P_DATAENG_003: company_domain=""
-  System(P_INFOSEC_010, "Confirm encryption at rest for sensitive data stores", "Match the data stores the governance catalog classifies as holding cardholder or personal data against the keys under management, and get every store that is unencrypted, or encrypted under a key nobody manages, fixed or excepted. PCI DSS requires stored card numbers to be unreadable; the coverage report this process produces is the evidence, and each exception carries an owner and an end date.", $tags="processes")
-  ' aac P_INFOSEC_010: company_domain=""
-  System(P_DATAGOV_004, "Execute records retention and disposition", "Apply the retention schedule and execute defensible disposition of records. Disposition is defensible destruction: eligibility verified against holds, execution evidenced by certificate, and the retention schedule is the single authority.", $tags="processes")
-  ' aac P_DATAGOV_004: company_domain=""
-  System(P_DATAGOV_006, "Extend and approve logical data model changes", "Extend the conceptual and logical models when a new product, source or regulatory requirement brings in data the enterprise does not model yet, and approve the physical design that implements it. The approved model is kept in the architecture repository and its business definitions are published to the catalog, so new tables arrive with names and meanings that already agree with the rest of the estate.", $tags="processes")
-  ' aac P_DATAGOV_006: company_domain=""
-  System(P_PRIVACY_001, "Fulfill consumer privacy request", "Receive, verify, and fulfill a consumer privacy rights request within the required period. Identity verification precedes any disclosure; state privacy laws set the clocks and the evidence of fulfillment is retained per request.", $tags="processes")
-  ' aac P_PRIVACY_001: company_domain=""
-  System(P_EA_006, "Maintain the capability map and process inventory", "Keep the business architecture model current: harvest changes, run the quality gates, and publish the refreshed model to its consumers.", $tags="processes")
-  ' aac P_EA_006: company_domain=""
-  System(P_DATAGOV_007, "Match and steward party master records", "Match incoming customer, merchant and dealer records from the card, deposit, merchant acquiring and dealer lending systems to a single golden party record, and send suspected duplicates and conflicting attributes to data stewards to resolve. The golden record and its cross-reference are what downstream systems, reports and regulatory filings use to count one customer once.", $tags="processes")
-  ' aac P_DATAGOV_007: company_domain=""
-  System(P_DATAGOV_002, "Measure and remediate data quality", "Measure data quality against defined expectations and drive remediation. Quality rules run against critical data elements with published thresholds; breaches create remediation work with the data owner, not just a dashboard entry.", $tags="processes")
-  ' aac P_DATAGOV_002: company_domain=""
-  System(P_DATAGOV_001, "Onboard and classify data asset", "Register a data asset, assign ownership, and classify it for handling. Onboarding assigns owner, steward, classification, and retention up front; the Collibra registration is the system of record this model's stub points at.", $tags="processes")
-  ' aac P_DATAGOV_001: company_domain=""
-  System(P_DATAGOV_003, "Publish metadata and lineage to catalog", "Publish metadata, lineage, and ownership into the governance catalog. The catalog is where consumers discover data and its lineage; publication is part of change delivery, not an afterthought, so the catalog stays current by construction.", $tags="processes")
-  ' aac P_DATAGOV_003: company_domain=""
-  System(P_DATAGOV_005, "Review proposed data flows against domain standards and target state", "Check each proposed change that creates, moves or copies enterprise data against the data domain map, the authoritative-source rules and the target-state data architecture, and record the decision. Approved flows go into the architecture repository, so the lineage examiners ask about is drawn before the interface is built, not after.", $tags="processes")
-  ' aac P_DATAGOV_005: company_domain=""
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_DATAGOV_001, "Onboard and classify data asset", "Register a data asset, assign ownership, and classify it for handling. Onboarding assigns owner, steward, classification, and retention up front; the Collibra registration is the system of record this model's stub points at.", $tags="processes")
+    ' aac P_DATAGOV_001: company_domain=""
+    System(P_DATAGOV_003, "Publish metadata and lineage to catalog", "Publish metadata, lineage, and ownership into the governance catalog. The catalog is where consumers discover data and its lineage; publication is part of change delivery, not an afterthought, so the catalog stays current by construction.", $tags="processes")
+    ' aac P_DATAGOV_003: company_domain=""
+  }
+  Boundary(b_Process__Supporting, "Supporting") {
+    System(P_EA_005, "Assess technology lifecycle and rationalization", "Rate each application and platform for tolerate, invest, migrate, or eliminate; identify duplication and end-of-support exposure.", $tags="processes")
+    ' aac P_EA_005: company_domain=""
+    System(P_DATAENG_003, "Build and certify management reports and dashboards", "Take reporting requests from the business, build reports and dashboards on certified data sets in the enterprise data platform, and reconcile each one to its source before release. Every certified report has an owner and a refresh schedule, so a number quoted in a business review traces back to one governed definition.", $tags="processes")
+    ' aac P_DATAENG_003: company_domain=""
+    System(P_INFOSEC_010, "Confirm encryption at rest for sensitive data stores", "Match the data stores the governance catalog classifies as holding cardholder or personal data against the keys under management, and get every store that is unencrypted, or encrypted under a key nobody manages, fixed or excepted. PCI DSS requires stored card numbers to be unreadable; the coverage report this process produces is the evidence, and each exception carries an owner and an end date.", $tags="processes")
+    ' aac P_INFOSEC_010: company_domain=""
+    System(P_DATAGOV_004, "Execute records retention and disposition", "Apply the retention schedule and execute defensible disposition of records. Disposition is defensible destruction: eligibility verified against holds, execution evidenced by certificate, and the retention schedule is the single authority.", $tags="processes")
+    ' aac P_DATAGOV_004: company_domain=""
+    System(P_DATAGOV_006, "Extend and approve logical data model changes", "Extend the conceptual and logical models when a new product, source or regulatory requirement brings in data the enterprise does not model yet, and approve the physical design that implements it. The approved model is kept in the architecture repository and its business definitions are published to the catalog, so new tables arrive with names and meanings that already agree with the rest of the estate.", $tags="processes")
+    ' aac P_DATAGOV_006: company_domain=""
+    System(P_PRIVACY_001, "Fulfill consumer privacy request", "Receive, verify, and fulfill a consumer privacy rights request within the required period. Identity verification precedes any disclosure; state privacy laws set the clocks and the evidence of fulfillment is retained per request.", $tags="processes")
+    ' aac P_PRIVACY_001: company_domain=""
+    System(P_EA_006, "Maintain the capability map and process inventory", "Keep the business architecture model current: harvest changes, run the quality gates, and publish the refreshed model to its consumers.", $tags="processes")
+    ' aac P_EA_006: company_domain=""
+    System(P_DATAGOV_007, "Match and steward party master records", "Match incoming customer, merchant and dealer records from the card, deposit, merchant acquiring and dealer lending systems to a single golden party record, and send suspected duplicates and conflicting attributes to data stewards to resolve. The golden record and its cross-reference are what downstream systems, reports and regulatory filings use to count one customer once.", $tags="processes")
+    ' aac P_DATAGOV_007: company_domain=""
+    System(P_DATAGOV_002, "Measure and remediate data quality", "Measure data quality against defined expectations and drive remediation. Quality rules run against critical data elements with published thresholds; breaches create remediation work with the data owner, not just a dashboard entry.", $tags="processes")
+    ' aac P_DATAGOV_002: company_domain=""
+    System(P_DATAGOV_005, "Review proposed data flows against domain standards and target state", "Check each proposed change that creates, moves or copies enterprise data against the data domain map, the authoritative-source rules and the target-state data architecture, and record the decision. Approved flows go into the architecture repository, so the lineage examiners ask about is drawn before the interface is built, not after.", $tags="processes")
+    ' aac P_DATAGOV_005: company_domain=""
+  }
 }
 Boundary(b_System, "System") {
   System(SYS_CATALOG, "Governance catalog", "Governance catalog and metadata system of record. Built with Collibra Data Intelligence.", $tags="systems")
   ' aac SYS_CATALOG: company_domain="Data and Analytics"; technology="Collibra Data Intelligence"
 }
 
-Rel(P_DATAGOV_001, SYS_CATALOG, "Primary")
-' aac rel: source="P_DATAGOV_001"; target="SYS_CATALOG"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_DATAGOV_002, SYS_CATALOG, "Supporting")
-' aac rel: source="P_DATAGOV_002"; target="SYS_CATALOG"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_DATAGOV_003, SYS_CATALOG, "Primary")
-' aac rel: source="P_DATAGOV_003"; target="SYS_CATALOG"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_DATAGOV_004, SYS_CATALOG, "Supporting")
-' aac rel: source="P_DATAGOV_004"; target="SYS_CATALOG"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_PRIVACY_001, SYS_CATALOG, "Supporting")
-' aac rel: source="P_PRIVACY_001"; target="SYS_CATALOG"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_EA_005, SYS_CATALOG, "Supporting")
-' aac rel: source="P_EA_005"; target="SYS_CATALOG"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_EA_006, SYS_CATALOG, "Supporting")
-' aac rel: source="P_EA_006"; target="SYS_CATALOG"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_DATAENG_003, SYS_CATALOG, "Supporting")
-' aac rel: source="P_DATAENG_003"; target="SYS_CATALOG"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_DATAGOV_005, SYS_CATALOG, "Supporting")
-' aac rel: source="P_DATAGOV_005"; target="SYS_CATALOG"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_DATAGOV_006, SYS_CATALOG, "Supporting")
-' aac rel: source="P_DATAGOV_006"; target="SYS_CATALOG"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_DATAGOV_007, SYS_CATALOG, "Supporting")
-' aac rel: source="P_DATAGOV_007"; target="SYS_CATALOG"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_INFOSEC_010, SYS_CATALOG, "Supporting")
-' aac rel: source="P_INFOSEC_010"; target="SYS_CATALOG"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_DATAGOV_001, CAP_DATA_01, "supports")
 ' aac rel: source="P_DATAGOV_001"; target="CAP_DATA_01"; label="supports"; relation="process_supports_capability"
 Rel(P_DATAGOV_002, CAP_DATA_03, "supports")

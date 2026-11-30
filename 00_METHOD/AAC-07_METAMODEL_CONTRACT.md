@@ -13,6 +13,17 @@ The machine-readable version of all of this is `50_ENGINE/terrane/schema.py`, wh
 the engine enforces and what the JSON Schemas are generated from. This document
 explains the reasoning; where the two differ, the file is authoritative.
 
+## The data dictionary
+
+What every column holds is written once, in `50_ENGINE/terrane/dictionary.py`:
+each field of each type, each relation's qualifier, the columns the engine works
+out (a capability's assessment, its business domain and whence, the levels of its
+framework places) and the workbook's own. The estate workbook carries it as its
+Columns sheet, every column of every sheet with what it holds, its values and
+whether it is read-only, and the app's Model page shows it on each column
+heading. The tables below are the contract's view of the same fields;
+`tests/test_dictionary.py` fails on a field added without a definition.
+
 ## Entities used as-is
 
 | Entity | Primary key |

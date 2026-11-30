@@ -1,178 +1,148 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="936" viewBox="0 0 1100 936" font-family="Geist, system-ui, sans-serif" data-layout="elk">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="851.94" viewBox="0 0 1100 851.94" font-family="Geist, system-ui, sans-serif" data-layout="elk">
 <title>Campaign management — Processes and Capabilities</title>
 <rect width="100%" height="100%" fill="#ffffff"/>
 <g class="head"><text x="28" y="52" font-size="24" font-weight="600" fill="#101828">Campaign management — Processes and Capabilities</text>
-<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   12 nodes · 11 edges</text>
-<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One system, every process that uses it and in what role, and the capabilities those processes support. This shows the business impact of changing the system. A</text>
-<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">long list against a low criticality rating is worth a second look.</text>
+<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   12 nodes · 7 edges</text>
+<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One system, every process that uses it grouped by its role, Primary or Supporting, and the capabilities those processes support: what changing the system would</text>
+<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">touch.</text>
 <line x1="28" y1="112" x2="1072" y2="112" stroke="#d2dae5" stroke-width="1"/></g>
-<g class="drawing" transform="translate(147.22 108.5)">
+<g class="drawing" transform="translate(268.17 86.74)">
 <g class="boundary" data-id="grp::Capability">
-<rect x="299.72" y="67.3" width="212.57" height="535.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="341.72" y="84.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Capability</text>
+<rect x="342.72" y="47.3" width="212.57" height="535.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="384.72" y="64.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Capability</text>
 </g>
 <g class="boundary" data-id="grp::Process">
-<rect x="9.87" y="252.26" width="212.27" height="383.44" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="42.72" y="269.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Process</text>
+<rect x="8.37" y="36.76" width="263.27" height="496.44" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="41.22" y="54.17" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Process</text>
 </g>
 <g class="boundary" data-id="grp::System">
-<rect x="577.3" y="574.3" width="218.4" height="99.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="607.1" y="591.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
+<rect x="35.8" y="560.3" width="218.4" height="87.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="65.6" y="577.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
 </g>
-<g class="edge" data-id="e0::P-MARKETING-002::SYS-MARKETING">
-<title>Supporting</title>
-<path d="M196 420.4 L224.93 420 A10 10 0 0 1 225.07 420 L261 420 A10 10 0 0 1 271 430 L271 609.01 A10 10 0 0 0 280.99 619.01 L554 619.2 A10 10 0 0 0 554 619.2 L599.48 619.2" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M603 619.2 L593.43 623.99 L593.43 614.42 Z" fill="#7b8798"/>
+<g class="boundary" data-id="grp::Process::Primary">
+<rect x="33.87" y="62.26" width="212.27" height="119.44" rx="8" fill="#e7ebf6" stroke="#8f9bb5" stroke-width="1"/>
+<text x="66.72" y="79.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Primary</text>
 </g>
-<g class="edge-label" data-edge="e0::P-MARKETING-002::SYS-MARKETING">
-<rect x="374.46" y="625.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="403.5" y="637.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
+<g class="boundary" data-id="grp::Process::Supporting">
+<rect x="33.87" y="212.26" width="212.27" height="295.44" rx="8" fill="#e7ebf6" stroke="#8f9bb5" stroke-width="1"/>
+<text x="75.87" y="229.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Supporting</text>
 </g>
-<g class="edge" data-id="e1::P-MARKETING-003::SYS-MARKETING">
-<title>Primary</title>
-<path d="M196 587.33 L224.94 587 A10 10 0 0 1 225.06 587 L233 587 A8 8 0 0 1 241 595 L241 679 A10 10 0 0 0 251 689 L526 689 A10 10 0 0 0 536 679 L536 648 A8.9 8.9 0 0 1 545 639.1 L553.94 639.2 A10 10 0 0 0 554.06 639.2 L592.6 639.2 A0.4 0.4 0 0 0 593 638.8 L593 638.8 A0.4 0.4 0 0 1 593.4 638.4 L599.48 638.4" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M603 638.4 L593.43 643.19 L593.43 633.62 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e1::P-MARKETING-003::SYS-MARKETING">
-<rect x="382.32" y="695.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="403.5" y="707.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
-</g>
-<g class="edge" data-id="e2::P-PARTNERSHIPS-002::SYS-MARKETING">
-<title>Supporting</title>
-<path d="M196 295 L225 295 L233 295 A8 8 0 0 0 241 287 L241 46 A10 10 0 0 1 251 36 L516 36 A10 10 0 0 1 526 46 L526 599.07 A10 10 0 0 0 535.93 609.07 L553.96 609.2 A10 10 0 0 0 554.04 609.2 L592.8 609.2 A0.2 0.2 0 0 1 593 609.4 L593 609.4 A0.2 0.2 0 0 0 593.2 609.6 L599.48 609.6" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M603 609.6 L593.43 614.38 L593.43 604.82 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e2::P-PARTNERSHIPS-002::SYS-MARKETING">
-<rect x="374.46" y="13.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="403.5" y="25.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e3::P-MARKETING-006::SYS-MARKETING">
-<title>Supporting</title>
-<path d="M196 499.33 L224.94 499 A10 10 0 0 1 225.06 499 L241 499 A10 10 0 0 1 251 509 L251 644 A10 10 0 0 0 261 654 L516 654 A10 10 0 0 0 526 644 L526 639.07 A10 10 0 0 1 536.07 629.07 L553.96 629.2 A10 10 0 0 0 554.04 629.2 L592.8 629.2 A0.2 0.2 0 0 0 593 629 L593 629 A0.2 0.2 0 0 1 593.2 628.8 L599.48 628.8" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M603 628.8 L593.43 633.59 L593.43 624.02 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e3::P-MARKETING-006::SYS-MARKETING">
-<rect x="374.46" y="660.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="403.5" y="672.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e4::P-MARKETING-002::CAP-ACQ-02">
+<g class="edge" data-id="e0::P-MARKETING-002::CAP-ACQ-02">
 <title>supports</title>
-<path d="M196 406.8 L224.97 407 A10 10 0 0 0 225.03 407 L297 407 L322.48 407" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M326 407 L316.43 411.79 L316.43 402.21 Z" fill="#7b8798"/>
+<path d="M220 255 L249 255 L278 255 L286 255 A8 8 0 0 0 294 247 L294 109 A10 10 0 0 1 304 99 L340 99 L365.48 99" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M369 99 L359.43 103.78 L359.43 94.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e5::P-MARKETING-002::CAP-ACQ-04">
+<g class="edge" data-id="e1::P-MARKETING-002::CAP-ACQ-04">
 <title>supports</title>
-<path d="M196 393.2 L224.97 393 A10 10 0 0 1 225.03 393 L271 393 A10 10 0 0 0 281 383 L281 343 A8 8 0 0 1 289 335 L297 335 L322.48 335" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M326 335 L316.43 339.79 L316.43 330.21 Z" fill="#7b8798"/>
+<path d="M220 272 L249 272 L278 272 L286 272 A8 8 0 0 1 294 280 L294 377 A10 10 0 0 0 304 387 L340 387 L365.48 387" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M369 387 L359.43 391.79 L359.43 382.21 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e6::P-MARKETING-003::CAP-ACQ-03">
+<g class="edge" data-id="e2::P-MARKETING-003::CAP-ACQ-03">
 <title>supports</title>
-<path d="M196 564.67 L224.94 565 A10 10 0 0 0 225.06 565 L254 565 A7 7 0 0 0 261 558 L261 558 A7 7 0 0 1 268 551 L297 551 L322.48 551" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M326 551 L316.43 555.78 L316.43 546.22 Z" fill="#7b8798"/>
+<path d="M220 122 L249 122 L278 122 L314 122 A10 10 0 0 1 324 132 L324 307 A8 8 0 0 0 332 315 L340 315 L365.48 315" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M369 315 L359.43 319.79 L359.43 310.21 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e7::P-PARTNERSHIPS-002::CAP-PART-05-01">
+<g class="edge" data-id="e3::P-PARTNERSHIPS-002::CAP-PART-05-01">
 <title>supports</title>
-<path d="M196 329 L225 329 L251 329 A10 10 0 0 0 261 319 L261 201 A10 10 0 0 1 271 191 L297 191 L322.48 191" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M326 191 L316.43 195.78 L316.43 186.22 Z" fill="#7b8798"/>
+<path d="M220 436.67 L248.94 436.67 A10 10 0 0 1 249.06 436.67 L277.94 437 A10 10 0 0 0 278.06 437 L286 437 A8 8 0 0 1 294 445 L294 521 A10 10 0 0 0 304 531 L340 531 L365.48 531" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M369 531 L359.43 535.78 L359.43 526.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e8::P-MARKETING-002::CAP-ACQ-02-01">
+<g class="edge" data-id="e4::P-MARKETING-002::CAP-ACQ-02-01">
 <title>supports</title>
-<path d="M196 379.6 L224.93 380 A10 10 0 0 0 225.07 380 L261 380 A10 10 0 0 0 271 370 L271 273 A10 10 0 0 1 281 263 L297 263 L322.48 263" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M326 263 L316.43 267.79 L316.43 258.21 Z" fill="#7b8798"/>
+<path d="M220 289 L249 289 L278 289 L294 289 A10 10 0 0 0 304 279 L304 181 A10 10 0 0 1 314 171 L340 171 L365.48 171" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M369 171 L359.43 175.78 L359.43 166.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e9::P-PARTNERSHIPS-002::CAP-PART-05">
+<g class="edge" data-id="e5::P-PARTNERSHIPS-002::CAP-PART-05">
 <title>supports</title>
-<path d="M196 312 L225 312 L241 312 A10 10 0 0 0 251 302 L251 129 A10 10 0 0 1 261 119 L297 119 L322.48 119" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M326 119 L316.43 123.78 L316.43 114.22 Z" fill="#7b8798"/>
+<path d="M220 459.33 L248.94 459.33 A10 10 0 0 0 249.06 459.33 L277.94 459 A10 10 0 0 1 278.06 459 L340 459 L365.48 459" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M369 459 L359.43 463.79 L359.43 454.21 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e10::P-MARKETING-006::CAP-ACQ-02-02">
+<g class="edge" data-id="e6::P-MARKETING-006::CAP-ACQ-02-02">
 <title>supports</title>
-<path d="M196 476.67 L224.94 477 A10 10 0 0 0 225.06 477 L240 477 A1 1 0 0 1 241 478 L241 478 A1 1 0 0 0 242 479 L297 479 L322.48 479" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M326 479 L316.43 483.79 L316.43 474.21 Z" fill="#7b8798"/>
+<path d="M220 360 L249 360 L278 360 L304 360 A10 10 0 0 0 314 350 L314 253 A10 10 0 0 1 324 243 L340 243 L365.48 243" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M369 243 L359.43 247.78 L359.43 238.22 Z" fill="#7b8798"/>
 </g>
 <g class="node" data-id="CAP-ACQ-02" data-type="capabilities">
 <title>Offer Management</title>
-<path d="M366 381 L326 407 L366 433 L446 433 L486 407 L446 381 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="406" y="411.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Offer Management</text>
+<path d="M409 73 L369 99 L409 125 L489 125 L529 99 L489 73 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="449" y="103.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Offer Management</text>
 </g>
 <g class="node" data-id="CAP-ACQ-02-01" data-type="capabilities">
 <title>Offer Construction</title>
-<path d="M366 237 L326 263 L366 289 L446 289 L486 263 L446 237 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="406" y="267.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Offer Construction</text>
+<path d="M409 145 L369 171 L409 197 L489 197 L529 171 L489 145 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="449" y="175.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Offer Construction</text>
 </g>
 <g class="node" data-id="CAP-ACQ-02-02" data-type="capabilities">
 <title>Product Matching</title>
-<path d="M366 453 L326 479 L366 505 L446 505 L486 479 L446 453 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="406" y="483.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Product Matching</text>
+<path d="M409 217 L369 243 L409 269 L489 269 L529 243 L489 217 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="449" y="247.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Product Matching</text>
 </g>
 <g class="node" data-id="CAP-ACQ-03" data-type="capabilities">
 <title>Campaign Execution</title>
-<path d="M366 525 L326 551 L366 577 L446 577 L486 551 L446 525 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="406" y="555.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Campaign Execution</text>
+<path d="M409 289 L369 315 L409 341 L489 341 L529 315 L489 289 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="449" y="319.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Campaign Execution</text>
 </g>
 <g class="node" data-id="CAP-ACQ-04" data-type="capabilities">
 <title>Marketing Material Review</title>
-<path d="M366 309 L326 335 L366 361 L446 361 L486 335 L446 309 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="406" y="333.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Marketing Material</text>
-<text x="406" y="345.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Review</text>
+<path d="M409 361 L369 387 L409 413 L489 413 L529 387 L489 361 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="449" y="385.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Marketing Material</text>
+<text x="449" y="397.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Review</text>
 </g>
 <g class="node" data-id="CAP-PART-05" data-type="capabilities">
 <title>Co-Brand Partner Management</title>
-<path d="M366 93 L326 119 L366 145 L446 145 L486 119 L446 93 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="406" y="117.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Co-Brand Partner</text>
-<text x="406" y="129.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
+<path d="M409 433 L369 459 L409 485 L489 485 L529 459 L489 433 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="449" y="457.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Co-Brand Partner</text>
+<text x="449" y="469.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
 </g>
 <g class="node" data-id="CAP-PART-05-01" data-type="capabilities">
 <title>Partner Agreement Management</title>
-<path d="M366 165 L326 191 L366 217 L446 217 L486 191 L446 165 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="406" y="189.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Partner Agreement</text>
-<text x="406" y="201.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
+<path d="M409 505 L369 531 L409 557 L489 557 L529 531 L489 505 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="449" y="529.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Partner Agreement</text>
+<text x="449" y="541.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
 </g>
 <g class="node" data-id="P-MARKETING-002" data-type="processes">
 <title>Construct and approve firm offer of credit</title>
-<path d="M116 366 L36 391.97 L66.56 434 L165.44 434 L196 391.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="398.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Construct and approve</text>
-<text x="116" y="410.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">firm offer of credit</text>
+<path d="M140 238 L60 263.97 L90.56 306 L189.44 306 L220 263.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="270.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Construct and approve</text>
+<text x="140" y="282.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">firm offer of credit</text>
 </g>
 <g class="node" data-id="P-MARKETING-003" data-type="processes">
 <title>Execute acquisition campaign</title>
-<path d="M116 542 L36 567.97 L66.56 610 L165.44 610 L196 567.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="574.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Execute acquisition</text>
-<text x="116" y="586.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">campaign</text>
+<path d="M140 88 L60 113.97 L90.56 156 L189.44 156 L220 113.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="120.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Execute acquisition</text>
+<text x="140" y="132.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">campaign</text>
 </g>
 <g class="node" data-id="P-MARKETING-006" data-type="processes">
 <title>Assign each prospect the product and offer tier they qualify for</title>
-<path d="M116 454 L36 479.97 L66.56 522 L165.44 522 L196 479.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="480.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Assign each prospect</text>
-<text x="116" y="492.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">the product and offer</text>
-<text x="116" y="504.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">tier they qualify for</text>
+<path d="M140 326 L60 351.97 L90.56 394 L189.44 394 L220 351.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="352.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Assign each prospect</text>
+<text x="140" y="364.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">the product and offer</text>
+<text x="140" y="376.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">tier they qualify for</text>
 </g>
 <g class="node" data-id="P-PARTNERSHIPS-002" data-type="processes">
 <title>Manage co-brand program agreement</title>
-<path d="M116 278 L36 303.97 L66.56 346 L165.44 346 L196 303.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="310.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Manage co-brand</text>
-<text x="116" y="322.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">program agreement</text>
+<path d="M140 414 L60 439.97 L90.56 482 L189.44 482 L220 439.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="446.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Manage co-brand</text>
+<text x="140" y="458.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">program agreement</text>
 </g>
 <g class="node" data-id="SYS-MARKETING" data-type="systems">
 <title>Campaign management</title>
-<rect x="603" y="600" width="167" height="48" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
-<text x="682.5" y="622.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Campaign</text>
-<text x="682.5" y="634.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">management</text>
-<svg x="752" y="605" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
+<rect x="61.5" y="586" width="167" height="36" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
+<text x="141" y="602.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Campaign</text>
+<text x="141" y="614.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">management</text>
+<svg x="210.5" y="591" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
 </g>
 </g>
-<g class="foot"><line x1="28" y1="834" x2="1072" y2="834" stroke="#d2dae5" stroke-width="1"/>
-<text x="28" y="858" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">TYPE</text>
-<g transform="translate(67.2 847)" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"><path d="M5 1h10l4 6-4 6H5L1 7z"/></g>
-<text x="93.2" y="858" font-size="12" font-weight="400" fill="#343d50">capability · 7</text>
-<g transform="translate(179.18 847)" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"><path d="M10 1l9 5.5-3.5 6.5h-11L1 6.5z"/></g>
-<text x="205.18" y="858" font-size="12" font-weight="400" fill="#343d50">process · 4</text>
-<g transform="translate(282.22 847)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
-<text x="308.22" y="858" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
-<text x="28" y="880" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">LINES</text>
-<g transform="translate(73.5 869)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
-<text x="99.5" y="880" font-size="12" font-weight="400" fill="#343d50">supports</text>
-<g transform="translate(166.02 869)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
-<text x="192.02" y="880" font-size="12" font-weight="400" fill="#343d50">uses</text>
-<text x="28" y="914" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-processes--sys-marketing · edit the model, not the picture</text></g>
+<g class="foot"><line x1="28" y1="749.94" x2="1072" y2="749.94" stroke="#d2dae5" stroke-width="1"/>
+<text x="28" y="773.94" font-size="11" font-weight="600" fill="#6b7489">Type</text>
+<g transform="translate(67.26 762.94)" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"><path d="M5 1h10l4 6-4 6H5L1 7z"/></g>
+<text x="93.26" y="773.94" font-size="12" font-weight="400" fill="#343d50">capability · 7</text>
+<g transform="translate(179.24 762.94)" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"><path d="M10 1l9 5.5-3.5 6.5h-11L1 6.5z"/></g>
+<text x="205.24" y="773.94" font-size="12" font-weight="400" fill="#343d50">process · 4</text>
+<g transform="translate(282.28 762.94)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
+<text x="308.28" y="773.94" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
+<text x="28" y="795.94" font-size="11" font-weight="600" fill="#6b7489">Lines</text>
+<g transform="translate(70 784.94)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="96" y="795.94" font-size="12" font-weight="400" fill="#343d50">supports</text>
+<text x="28" y="829.94" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-processes--sys-marketing · edit the model, not the picture</text></g>
 </svg>

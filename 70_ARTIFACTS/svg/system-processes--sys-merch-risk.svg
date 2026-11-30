@@ -1,194 +1,155 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="899" viewBox="0 0 1100 899" font-family="Geist, system-ui, sans-serif" data-layout="elk">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="955.94" viewBox="0 0 1100 955.94" font-family="Geist, system-ui, sans-serif" data-layout="elk">
 <title>Merchant risk monitoring — Processes and Capabilities</title>
 <rect width="100%" height="100%" fill="#ffffff"/>
 <g class="head"><text x="28" y="52" font-size="24" font-weight="600" fill="#101828">Merchant risk monitoring — Processes and Capabilities</text>
-<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   12 nodes · 13 edges</text>
-<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One system, every process that uses it and in what role, and the capabilities those processes support. This shows the business impact of changing the system. A</text>
-<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">long list against a low criticality rating is worth a second look.</text>
+<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   12 nodes · 8 edges</text>
+<text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One system, every process that uses it grouped by its role, Primary or Supporting, and the capabilities those processes support: what changing the system would</text>
+<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">touch.</text>
 <line x1="28" y1="112" x2="1072" y2="112" stroke="#d2dae5" stroke-width="1"/></g>
-<g class="drawing" transform="translate(160.72 108.5)">
+<g class="drawing" transform="translate(267.17 86.74)">
 <g class="boundary" data-id="grp::Capability">
-<rect x="289.72" y="102.3" width="212.57" height="463.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="331.72" y="119.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Capability</text>
+<rect x="344.72" y="135.3" width="212.57" height="463.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="386.72" y="152.71" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Capability</text>
 </g>
 <g class="boundary" data-id="grp::Process">
-<rect x="9.87" y="150.26" width="212.27" height="471.44" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="42.72" y="167.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Process</text>
+<rect x="8.37" y="36.76" width="263.27" height="584.44" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="41.22" y="54.17" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Process</text>
 </g>
 <g class="boundary" data-id="grp::System">
-<rect x="547.3" y="526.3" width="221.4" height="111.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="577.1" y="543.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
+<rect x="34.3" y="648.3" width="221.4" height="103.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="64.1" y="665.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">System</text>
 </g>
-<g class="edge" data-id="e0::P-MERCHANT-003::SYS-MERCH-RISK">
-<title>Primary</title>
-<path d="M196 281 L225 281 L241 281 A10 10 0 0 0 251 271 L251 57 A10 10 0 0 1 261 47 L506 47 A10 10 0 0 1 516 57 L516 562 A10 10 0 0 0 526 572 L544 572 L569.48 572" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M573 572 L563.43 576.78 L563.43 567.22 Z" fill="#7b8798"/>
+<g class="boundary" data-id="grp::Process::Primary">
+<rect x="33.87" y="62.26" width="212.27" height="383.44" rx="8" fill="#e7ebf6" stroke="#8f9bb5" stroke-width="1"/>
+<text x="66.72" y="79.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Primary</text>
 </g>
-<g class="edge-label" data-edge="e0::P-MERCHANT-003::SYS-MERCH-RISK">
-<rect x="372.32" y="53.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="393.5" y="65.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
+<g class="boundary" data-id="grp::Process::Supporting">
+<rect x="33.87" y="476.26" width="212.27" height="119.44" rx="8" fill="#e7ebf6" stroke="#8f9bb5" stroke-width="1"/>
+<text x="75.87" y="493.67" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Supporting</text>
 </g>
-<g class="edge" data-id="e1::P-MERCHANT-004::SYS-MERCH-RISK">
-<title>Supporting</title>
-<path d="M196 369 L225 369 L261 369 A10 10 0 0 1 271 379 L271 572 A10 10 0 0 0 281 582 L544 582 L569.48 582" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M573 582 L563.43 586.78 L563.43 577.22 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e1::P-MERCHANT-004::SYS-MERCH-RISK">
-<rect x="364.46" y="588.5" width="58.08" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="393.5" y="600.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Supporting</text>
-</g>
-<g class="edge" data-id="e2::P-MERCHANT-007::SYS-MERCH-RISK">
-<title>Primary</title>
-<path d="M196 193 L225 193 L233 193 A8 8 0 0 0 241 185 L241 46 A10 10 0 0 1 251 36 L516 36 A10 10 0 0 1 526 46 L526 553 A9 9 0 0 0 535 562 L544 562 L569.48 562" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M573 562 L563.43 566.78 L563.43 557.22 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e2::P-MERCHANT-007::SYS-MERCH-RISK">
-<rect x="372.32" y="13.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="393.5" y="25.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
-</g>
-<g class="edge" data-id="e3::P-MERCHANT-009::SYS-MERCH-RISK">
-<title>Primary</title>
-<path d="M196 573.33 L224.94 573 A10 10 0 0 1 225.06 573 L233 573 A8 8 0 0 1 241 581 L241 642 A10 10 0 0 0 251 652 L516 652 A10 10 0 0 0 526 642 L526 611 A9 9 0 0 1 535 602 L544 602 L569.48 602" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M573 602 L563.43 606.78 L563.43 597.22 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e3::P-MERCHANT-009::SYS-MERCH-RISK">
-<rect x="372.32" y="658.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="393.5" y="670.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
-</g>
-<g class="edge" data-id="e4::P-MERCHANT-010::SYS-MERCH-RISK">
-<title>Primary</title>
-<path d="M196 485.33 L224.94 485 A10 10 0 0 1 225.06 485 L241 485 A10 10 0 0 1 251 495 L251 607 A10 10 0 0 0 261 617 L506 617 A10 10 0 0 0 516 607 L516 602 A10 10 0 0 1 526 592 L544 592 L569.48 592" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M573 592 L563.43 596.78 L563.43 587.22 Z" fill="#7b8798"/>
-</g>
-<g class="edge-label" data-edge="e4::P-MERCHANT-010::SYS-MERCH-RISK">
-<rect x="372.32" y="623.5" width="42.35" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
-<text x="393.5" y="635.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Primary</text>
-</g>
-<g class="edge" data-id="e5::P-MERCHANT-003::CAP-MERCH-02-01">
+<g class="edge" data-id="e0::P-MERCHANT-003::CAP-MERCH-02-01">
 <title>supports</title>
-<path d="M196 298 L225 298 L287 298 L312.48 298" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M316 298 L306.43 302.79 L306.43 293.21 Z" fill="#7b8798"/>
+<path d="M220 397.33 L248.94 397.33 A10 10 0 0 0 249.06 397.33 L277.94 397 A10 10 0 0 1 278.06 397 L286 397 A8 8 0 0 1 294 405 L294 465 A10 10 0 0 0 304 475 L322 475 L367.48 475" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M371 475 L361.43 479.79 L361.43 470.21 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e6::P-MERCHANT-004::CAP-MERCH-02-02">
+<g class="edge" data-id="e1::P-MERCHANT-004::CAP-MERCH-02-02">
 <title>supports</title>
-<path d="M196 403 L225 403 L233 403 A8 8 0 0 1 241 411 L241 432 A10 10 0 0 0 251 442 L287 442 L312.48 442" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M316 442 L306.43 446.79 L306.43 437.21 Z" fill="#7b8798"/>
+<path d="M220 547.33 L248.94 547.33 A10 10 0 0 0 249.06 547.33 L277.94 547 A10 10 0 0 1 278.06 547 L322 547 L367.48 547" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M371 547 L361.43 551.78 L361.43 542.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e7::P-MERCHANT-007::CAP-MERCH-04-02">
+<g class="edge" data-id="e2::P-MERCHANT-007::CAP-MERCH-04-02">
 <title>supports</title>
-<path d="M196 210 L225 210 L251 210 A10 10 0 0 0 261 200 L261 164 A10 10 0 0 1 271 154 L287 154 L312.48 154" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M316 154 L306.43 158.78 L306.43 149.22 Z" fill="#7b8798"/>
+<path d="M220 286.67 L248.94 286.67 A10 10 0 0 1 249.06 286.67 L277.94 287 A10 10 0 0 0 278.06 287 L286 287 A8 8 0 0 0 294 279 L294 269 A10 10 0 0 1 304 259 L322 259 L367.48 259" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M371 259 L361.43 263.79 L361.43 254.22 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e8::P-MERCHANT-009::CAP-MERCH-06">
+<g class="edge" data-id="e3::P-MERCHANT-009::CAP-MERCH-06">
 <title>supports</title>
-<path d="M196 550.67 L224.94 551 A10 10 0 0 0 225.06 551 L251 551 A10 10 0 0 0 261 541 L261 532.87 A10 10 0 0 1 270.87 522.87 L286.94 522.67 A10 10 0 0 1 287.06 522.67 L312.48 522.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M316 522.67 L306.43 527.45 L306.43 517.88 Z" fill="#7b8798"/>
+<path d="M220 122 L249 122 L278 122 L286 122 A8 8 0 0 1 294 130 L294 168.12 A10 10 0 0 0 303.88 178.12 L321.94 178.33 A10 10 0 0 0 322.06 178.33 L367.48 178.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M371 178.33 L361.43 183.12 L361.43 173.55 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e9::P-MERCHANT-010::CAP-MERCH-06">
+<g class="edge" data-id="e4::P-MERCHANT-010::CAP-MERCH-06">
 <title>supports</title>
-<path d="M196 462.67 L224.94 463 A10 10 0 0 0 225.06 463 L251 463 A10 10 0 0 1 261 473 L261 495.13 A10 10 0 0 0 270.87 505.13 L286.94 505.33 A10 10 0 0 0 287.06 505.33 L312.48 505.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M316 505.33 L306.43 510.12 L306.43 500.55 Z" fill="#7b8798"/>
+<path d="M220 210 L249 210 L278 210 L287 210 A7 7 0 0 0 294 203 L294 203 A7.08 7.08 0 0 1 301 195.92 L321.94 195.67 A10 10 0 0 1 322.06 195.67 L367.48 195.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M371 195.67 L361.43 200.45 L361.43 190.88 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e10::P-MERCHANT-003::CAP-MERCH-02">
+<g class="edge" data-id="e5::P-MERCHANT-003::CAP-MERCH-02">
 <title>supports</title>
-<path d="M196 315 L225 315 L233 315 A8 8 0 0 1 241 323 L241 351.07 A10 10 0 0 0 250.93 361.07 L286.96 361.33 A10 10 0 0 0 287.04 361.33 L312.48 361.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M316 361.33 L306.43 366.12 L306.43 356.55 Z" fill="#7b8798"/>
+<path d="M220 374.67 L248.94 374.67 A10 10 0 0 1 249.06 374.67 L277.94 375 A10 10 0 0 0 278.06 375 L294.5 375 A9.5 9.5 0 0 1 304 384.5 L304 385 A9.17 9.17 0 0 0 313 394.17 L321.91 394.33 A10 10 0 0 0 322.09 394.33 L367.48 394.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M371 394.33 L361.43 399.12 L361.43 389.55 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e11::P-MERCHANT-004::CAP-MERCH-02">
+<g class="edge" data-id="e6::P-MERCHANT-004::CAP-MERCH-02">
 <title>supports</title>
-<path d="M196 386 L225 386 L237.5 386 A3.5 3.5 0 0 0 241 382.5 L241 382.5 A3.53 3.53 0 0 1 244.5 378.97 L286.96 378.67 A10 10 0 0 1 287.04 378.67 L312.48 378.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M316 378.67 L306.43 383.45 L306.43 373.88 Z" fill="#7b8798"/>
+<path d="M220 524.67 L248.94 524.67 A10 10 0 0 1 249.06 524.67 L277.94 525 A10 10 0 0 0 278.06 525 L286 525 A8 8 0 0 0 294 517 L294 495 A10 10 0 0 1 304 485 L322 485 L351 485 A10 10 0 0 0 361 475 L361 414.91 A3.24 3.24 0 0 1 364.24 411.67 L367.48 411.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M371 411.67 L361.43 416.45 L361.43 406.88 Z" fill="#7b8798"/>
 </g>
-<g class="edge" data-id="e12::P-MERCHANT-007::CAP-MERCH-04">
+<g class="edge" data-id="e7::P-MERCHANT-007::CAP-MERCH-04">
 <title>supports</title>
-<path d="M196 227 L225 227 L260.5 227 A0.5 0.5 0 0 0 261 226.5 L261 226.5 A0.5 0.5 0 0 1 261.5 226 L287 226 L312.48 226" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M316 226 L306.43 230.78 L306.43 221.22 Z" fill="#7b8798"/>
+<path d="M220 309.33 L248.94 309.33 A10 10 0 0 0 249.06 309.33 L277.94 309 A10 10 0 0 1 278.06 309 L286 309 A8 8 0 0 1 294 317 L294 321 A10 10 0 0 0 304 331 L322 331 L367.48 331" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M371 331 L361.43 335.79 L361.43 326.21 Z" fill="#7b8798"/>
 </g>
 <g class="node" data-id="CAP-MERCH-02" data-type="capabilities">
 <title>Merchant Underwriting</title>
-<path d="M356 344 L316 370 L356 396 L436 396 L476 370 L436 344 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="396" y="368.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Merchant</text>
-<text x="396" y="380.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Underwriting</text>
+<path d="M411 377 L371 403 L411 429 L491 429 L531 403 L491 377 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="451" y="401.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Merchant</text>
+<text x="451" y="413.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Underwriting</text>
 </g>
 <g class="node" data-id="CAP-MERCH-02-01" data-type="capabilities">
 <title>Merchant Credit Underwriting</title>
-<path d="M356 272 L316 298 L356 324 L436 324 L476 298 L436 272 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="396" y="296.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Merchant Credit</text>
-<text x="396" y="308.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Underwriting</text>
+<path d="M411 449 L371 475 L411 501 L491 501 L531 475 L491 449 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="451" y="473.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Merchant Credit</text>
+<text x="451" y="485.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Underwriting</text>
 </g>
 <g class="node" data-id="CAP-MERCH-02-02" data-type="capabilities">
 <title>Merchant Screening</title>
-<path d="M356 416 L316 442 L356 468 L436 468 L476 442 L436 416 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="396" y="446.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Merchant Screening</text>
+<path d="M411 521 L371 547 L411 573 L491 573 L531 547 L491 521 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="451" y="551.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Merchant Screening</text>
 </g>
 <g class="node" data-id="CAP-MERCH-04" data-type="capabilities">
 <title>Merchant Settlement</title>
-<path d="M356 200 L316 226 L356 252 L436 252 L476 226 L436 200 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="396" y="230.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Merchant Settlement</text>
+<path d="M411 305 L371 331 L411 357 L491 357 L531 331 L491 305 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="451" y="335.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Merchant Settlement</text>
 </g>
 <g class="node" data-id="CAP-MERCH-04-02" data-type="capabilities">
 <title>Merchant Reserve Management</title>
-<path d="M356 128 L316 154 L356 180 L436 180 L476 154 L436 128 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="396" y="152.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Merchant Reserve</text>
-<text x="396" y="164.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
+<path d="M411 233 L371 259 L411 285 L491 285 L531 259 L491 233 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="451" y="257.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Merchant Reserve</text>
+<text x="451" y="269.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Management</text>
 </g>
 <g class="node" data-id="CAP-MERCH-06" data-type="capabilities">
 <title>Merchant Exposure Monitoring</title>
-<path d="M356 488 L316 514 L356 540 L436 540 L476 514 L436 488 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
-<text x="396" y="512.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Merchant Exposure</text>
-<text x="396" y="524.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Monitoring</text>
+<path d="M411 161 L371 187 L411 213 L491 213 L531 187 L491 161 Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"/>
+<text x="451" y="185.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Merchant Exposure</text>
+<text x="451" y="197.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Monitoring</text>
 </g>
 <g class="node" data-id="P-MERCHANT-003" data-type="processes">
 <title>Underwrite merchant</title>
-<path d="M116 264 L36 289.97 L66.56 332 L165.44 332 L196 289.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="302.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Underwrite merchant</text>
+<path d="M140 352 L60 377.97 L90.56 420 L189.44 420 L220 377.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="390.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Underwrite merchant</text>
 </g>
 <g class="node" data-id="P-MERCHANT-004" data-type="processes">
 <title>Screen merchant against sanctions and network lists</title>
-<path d="M116 352 L36 377.97 L66.56 420 L165.44 420 L196 377.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="378.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Screen merchant</text>
-<text x="116" y="390.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">against sanctions and</text>
-<text x="116" y="402.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">network lists</text>
+<path d="M140 502 L60 527.97 L90.56 570 L189.44 570 L220 527.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="528.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Screen merchant</text>
+<text x="140" y="540.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">against sanctions and</text>
+<text x="140" y="552.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">network lists</text>
 </g>
 <g class="node" data-id="P-MERCHANT-007" data-type="processes">
 <title>Set and adjust merchant reserve</title>
-<path d="M116 176 L36 201.97 L66.56 244 L165.44 244 L196 201.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="208.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Set and adjust</text>
-<text x="116" y="220.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">merchant reserve</text>
+<path d="M140 264 L60 289.97 L90.56 332 L189.44 332 L220 289.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="296.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Set and adjust</text>
+<text x="140" y="308.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">merchant reserve</text>
 </g>
 <g class="node" data-id="P-MERCHANT-009" data-type="processes">
 <title>Monitor merchant exposure and activity</title>
-<path d="M116 528 L36 553.97 L66.56 596 L165.44 596 L196 553.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="560.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Monitor merchant</text>
-<text x="116" y="572.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">exposure and activity</text>
+<path d="M140 88 L60 113.97 L90.56 156 L189.44 156 L220 113.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="120.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Monitor merchant</text>
+<text x="140" y="132.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">exposure and activity</text>
 </g>
 <g class="node" data-id="P-MERCHANT-010" data-type="processes">
 <title>Terminate merchant and report to network list</title>
-<path d="M116 440 L36 465.97 L66.56 508 L165.44 508 L196 465.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
-<text x="116" y="466.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Terminate merchant</text>
-<text x="116" y="478.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">and report to network</text>
-<text x="116" y="490.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">list</text>
+<path d="M140 176 L60 201.97 L90.56 244 L189.44 244 L220 201.97 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"/>
+<text x="140" y="202.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Terminate merchant</text>
+<text x="140" y="214.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">and report to network</text>
+<text x="140" y="226.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">list</text>
 </g>
 <g class="node" data-id="SYS-MERCH-RISK" data-type="systems">
 <title>Merchant risk monitoring</title>
-<rect x="573" y="552" width="170" height="60" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
-<text x="654" y="580.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Merchant risk</text>
-<text x="654" y="592.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">monitoring</text>
-<svg x="725" y="557" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
+<rect x="60" y="674" width="170" height="52" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
+<text x="141" y="698.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Merchant risk</text>
+<text x="141" y="710.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">monitoring</text>
+<svg x="212" y="679" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
 </g>
 </g>
-<g class="foot"><line x1="28" y1="797" x2="1072" y2="797" stroke="#d2dae5" stroke-width="1"/>
-<text x="28" y="821" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">TYPE</text>
-<g transform="translate(67.2 810)" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"><path d="M5 1h10l4 6-4 6H5L1 7z"/></g>
-<text x="93.2" y="821" font-size="12" font-weight="400" fill="#343d50">capability · 6</text>
-<g transform="translate(180.01 810)" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"><path d="M10 1l9 5.5-3.5 6.5h-11L1 6.5z"/></g>
-<text x="206.01" y="821" font-size="12" font-weight="400" fill="#343d50">process · 5</text>
-<g transform="translate(283.18 810)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
-<text x="309.18" y="821" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
-<text x="28" y="843" font-size="10.5" font-weight="500" fill="#2841b9" font-family="Geist Mono, ui-monospace, monospace">LINES</text>
-<g transform="translate(73.5 832)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
-<text x="99.5" y="843" font-size="12" font-weight="400" fill="#343d50">supports</text>
-<g transform="translate(166.02 832)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
-<text x="192.02" y="843" font-size="12" font-weight="400" fill="#343d50">uses</text>
-<text x="28" y="877" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-processes--sys-merch-risk · edit the model, not the picture</text></g>
+<g class="foot"><line x1="28" y1="853.94" x2="1072" y2="853.94" stroke="#d2dae5" stroke-width="1"/>
+<text x="28" y="877.94" font-size="11" font-weight="600" fill="#6b7489">Type</text>
+<g transform="translate(67.26 866.94)" fill="#ddd6fe" stroke="#6d28d9" stroke-width="1.4"><path d="M5 1h10l4 6-4 6H5L1 7z"/></g>
+<text x="93.26" y="877.94" font-size="12" font-weight="400" fill="#343d50">capability · 6</text>
+<g transform="translate(180.06 866.94)" fill="#bae6fd" stroke="#0369a1" stroke-width="1.4"><path d="M10 1l9 5.5-3.5 6.5h-11L1 6.5z"/></g>
+<text x="206.06" y="877.94" font-size="12" font-weight="400" fill="#343d50">process · 5</text>
+<g transform="translate(283.24 866.94)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
+<text x="309.24" y="877.94" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
+<text x="28" y="899.94" font-size="11" font-weight="600" fill="#6b7489">Lines</text>
+<g transform="translate(70 888.94)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="96" y="899.94" font-size="12" font-weight="400" fill="#343d50">supports</text>
+<text x="28" y="933.94" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-processes--sys-merch-risk · edit the model, not the picture</text></g>
 </svg>

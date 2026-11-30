@@ -259,7 +259,7 @@ class TestChromesRules(unittest.TestCase):
 
     def test_tile_meta_is_the_stage_heads(self) -> None:
         fixture = _load(FIXTURES / "capability-map.json")
-        self.assertEqual(tile_meta(fixture["payload"]), "169 capabilities · 29 groups")
+        self.assertEqual(tile_meta(fixture["payload"]), "169 capabilities · 29 domains")
 
 
 class TestPainter(unittest.TestCase):

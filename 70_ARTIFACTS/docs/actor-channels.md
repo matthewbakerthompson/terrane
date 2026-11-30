@@ -75,23 +75,23 @@ flowchart LR
   ACT_COLLECTIONS_AGENT -->|"Outbound campaigns"| SYS_DIALER
   ACT_UNDERWRITER -->|"Manual review queue"| SYS_ORIG_DECISION
   ACT_UNDERWRITER -->|"Strategy analysis"| SYS_CREDIT_DATA
-  ACT_DEALER -->|"Submits applications an…"| SYS_DEALER_PORTAL
+  ACT_DEALER -->|"Submits applications and<br/>contracts"| SYS_DEALER_PORTAL
   ACT_BORROWER -->|"Pays the loan"| SYS_PAYMENT_GW
   ACT_BORROWER -->|"Calls about the loan"| SYS_CONTACT
-  ACT_FUNDING_ANALYST -->|"Clears stipulations and…"| SYS_LOS
+  ACT_FUNDING_ANALYST -->|"Clears stipulations and<br/>funds"| SYS_LOS
   ACT_FUNDING_ANALYST -->|"Boards loans"| SYS_LOAN_SVC
-  ACT_UNDERWRITER -->|"Reviews referred dealer…"| SYS_LOS
-  ACT_ISO -->|"Submits merchant applic…"| SYS_MERCHANT_WEB
-  ACT_DEPOSITOR -->|"Opens and manages CDs a…"| SYS_DEPOSIT
-  ACT_DEPOSIT_BROKER -->|"Exchanges allocation an…"| SYS_BROKER_GW
-  ACT_SERVICING_CLIENT -->|"Receives reports and da…"| SYS_CLIENT_PORTAL
-  ACT_COBRAND_PARTNER -->|"Receives program perfor…"| SYS_CLIENT_PORTAL
-  ACT_COLLECTION_AGENCY -->|"Receives placements and…"| SYS_COLLECT_API
-  ACT_DEBT_BUYER -->|"Receives account docume…"| SYS_DOC
+  ACT_UNDERWRITER -->|"Reviews referred dealer<br/>applications"| SYS_LOS
+  ACT_ISO -->|"Submits merchant<br/>applications"| SYS_MERCHANT_WEB
+  ACT_DEPOSITOR -->|"Opens and manages CDs<br/>and savings"| SYS_DEPOSIT
+  ACT_DEPOSIT_BROKER -->|"Exchanges allocation and<br/>position files"| SYS_BROKER_GW
+  ACT_SERVICING_CLIENT -->|"Receives reports and<br/>data feeds"| SYS_CLIENT_PORTAL
+  ACT_COBRAND_PARTNER -->|"Receives program<br/>performance reports"| SYS_CLIENT_PORTAL
+  ACT_COLLECTION_AGENCY -->|"Receives placements and<br/>returns payments"| SYS_COLLECT_API
+  ACT_DEBT_BUYER -->|"Receives account<br/>documents after a sale"| SYS_DOC
 
   classDef s_actors__default fill:#fde68a,stroke:#b45309,color:#0f172a,stroke-width:1.1px;
   classDef s_systems__high fill:#9aa0ed,stroke:#4338ca,color:#0f172a,stroke-width:2.6px;
-  classDef s_systems__medium fill:#becbfb,stroke:#4338ca,color:#0f172a,stroke-width:1.4px;
+  classDef s_systems__medium fill:#b1bbf6,stroke:#4338ca,color:#0f172a,stroke-width:1.4px;
   class ACT_APPLICANT,ACT_BORROWER,ACT_CARD_SCHEME,ACT_CARDHOLDER,ACT_COBRAND_PARTNER,ACT_COLLECTION_AGENCY,ACT_COLLECTIONS_AGENT,ACT_DEALER,ACT_DEBT_BUYER,ACT_DEPOSIT_BROKER,ACT_DEPOSITOR,ACT_FUNDING_ANALYST,ACT_ISO,ACT_MERCHANT,ACT_REGULATOR,ACT_SERVICING_AGENT,ACT_SERVICING_CLIENT,ACT_UNDERWRITER s_actors__default;
   class SYS_AUTH_SWITCH,SYS_CARDSVC_WEB,SYS_LENDING_WEB,SYS_REG_REPORTING s_systems__high;
   class SYS_BROKER_GW,SYS_CLIENT_PORTAL,SYS_COLLECT_API,SYS_COLLECT_WEB,SYS_CONTACT,SYS_CREDIT_DATA,SYS_CRM,SYS_DEALER_PORTAL,SYS_DEPOSIT,SYS_DIALER,SYS_DISPUTES_SAAS,SYS_DOC,SYS_IVR,SYS_LOAN_SVC,SYS_LOS,SYS_MERCHANT_WEB,SYS_MOBILE,SYS_ORIG_DECISION,SYS_PAYMENT_GW,SYS_STATEMENTS s_systems__medium;

@@ -1,6 +1,6 @@
 # Patch and hardening management — Processes and Capabilities
 
-One system, every process that uses it and in what role, and the capabilities those processes support. This shows the business impact of changing the system. A long list against a low criticality rating is worth a second look.
+One system, every process that uses it grouped by its role, Primary or Supporting, and the capabilities those processes support: what changing the system would touch.
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}} }%%
@@ -16,8 +16,11 @@ flowchart LR
 
   subgraph grp_Process["Process"]
     direction LR
-    P_INFOSEC_015[\"Check configurations<br/>against hardening<br/>baselines and fix drift"/]
-    P_TECH_006[\"Deploy security patches<br/>within severity service<br/>levels"/]
+    subgraph grp_Process__Primary["Primary"]
+      direction LR
+      P_INFOSEC_015[\"Check configurations<br/>against hardening<br/>baselines and fix drift"/]
+      P_TECH_006[\"Deploy security patches<br/>within severity service<br/>levels"/]
+    end
   end
 
   subgraph grp_System["System"]
@@ -25,8 +28,6 @@ flowchart LR
     SYS_CONFIG["Patch and hardening<br/>management"]
   end
 
-  P_INFOSEC_015 -->|"Primary"| SYS_CONFIG
-  P_TECH_006 -->|"Primary"| SYS_CONFIG
   P_INFOSEC_015 -->|"supports"| CAP_SEC_08
   P_TECH_006 -->|"supports"| CAP_SEC_03_02
 
@@ -36,8 +37,10 @@ flowchart LR
   class CAP_SEC_03_02,CAP_SEC_08 s_capabilities__capabilities;
   class P_INFOSEC_015,P_TECH_006 s_processes__processes;
   class SYS_CONFIG s_systems__systems;
-  classDef boundary1 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
-  class grp_Capability,grp_Process,grp_System boundary1;
+  classDef boundary1 fill:#e7ebf6,stroke:#8f9bb5,color:#3b4a6b;
+  class grp_Process__Primary boundary1;
+  classDef boundary2 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
+  class grp_Capability,grp_Process,grp_System boundary2;
 ```
 
 The same view as the app draws it, written beside the Mermaid by `terrane render`:
@@ -52,4 +55,4 @@ The same view as the app draws it, written beside the Mermaid by `terrane render
 | `#0369a1` | processes |
 | `#4338ca` | systems |
 
-5 entities, 4 relationships. Generated from the model; edit the model, not this file.
+5 entities, 2 relationships. Generated from the model; edit the model, not this file.

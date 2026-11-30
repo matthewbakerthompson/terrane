@@ -22,24 +22,22 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_ACQ_01: company_domain=""
 }
 Boundary(b_Process, "Process") {
-  System(P_MARKETING_006, "Assign each prospect the product and offer tier they qualify for", "Apply each card product's approved prescreen credit criteria and eligibility rules to the permissioned prospect universe and give every prospect the single product and offer tier they qualify for. The assignment decides which firm offer and campaign cell each prospect falls into; the criteria themselves are fixed before the prescreen, as FCRA requires, and a prospect who matches no product is suppressed, not mailed.", $tags="processes")
-  ' aac P_MARKETING_006: company_domain=""
-  System(P_MARKETING_001, "Build and permission prospect list", "Source, screen, and permission prospect data for use in acquisition campaigns. Prospect data carries permissible-purpose and suppression obligations; the list that leaves this process is the compliant universe for everything downstream.", $tags="processes")
-  ' aac P_MARKETING_001: company_domain=""
-  System(P_MARKETING_002, "Construct and approve firm offer of credit", "Define offer criteria and terms, and obtain compliance approval before release. A firm offer of credit commits the bank under FCRA; criteria, terms, and the compliance sign-off are locked before any channel sees the offer.", $tags="processes")
-  ' aac P_MARKETING_002: company_domain=""
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_MARKETING_006, "Assign each prospect the product and offer tier they qualify for", "Apply each card product's approved prescreen credit criteria and eligibility rules to the permissioned prospect universe and give every prospect the single product and offer tier they qualify for. The assignment decides which firm offer and campaign cell each prospect falls into; the criteria themselves are fixed before the prescreen, as FCRA requires, and a prospect who matches no product is suppressed, not mailed.", $tags="processes")
+    ' aac P_MARKETING_006: company_domain=""
+    System(P_MARKETING_001, "Build and permission prospect list", "Source, screen, and permission prospect data for use in acquisition campaigns. Prospect data carries permissible-purpose and suppression obligations; the list that leaves this process is the compliant universe for everything downstream.", $tags="processes")
+    ' aac P_MARKETING_001: company_domain=""
+  }
+  Boundary(b_Process__Supporting, "Supporting") {
+    System(P_MARKETING_002, "Construct and approve firm offer of credit", "Define offer criteria and terms, and obtain compliance approval before release. A firm offer of credit commits the bank under FCRA; criteria, terms, and the compliance sign-off are locked before any channel sees the offer.", $tags="processes")
+    ' aac P_MARKETING_002: company_domain=""
+  }
 }
 Boundary(b_System, "System") {
   System(SYS_PROSPECT_DATA, "Prospect and marketing data services", "Prospect and marketing data services.", $tags="systems")
   ' aac SYS_PROSPECT_DATA: company_domain="Marketing"
 }
 
-Rel(P_MARKETING_001, SYS_PROSPECT_DATA, "Primary")
-' aac rel: source="P_MARKETING_001"; target="SYS_PROSPECT_DATA"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_MARKETING_002, SYS_PROSPECT_DATA, "Supporting")
-' aac rel: source="P_MARKETING_002"; target="SYS_PROSPECT_DATA"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_MARKETING_006, SYS_PROSPECT_DATA, "Primary")
-' aac rel: source="P_MARKETING_006"; target="SYS_PROSPECT_DATA"; label="Primary"; relation="process_uses_system"; role="Primary"
 Rel(P_MARKETING_001, CAP_ACQ_01, "supports")
 ' aac rel: source="P_MARKETING_001"; target="CAP_ACQ_01"; label="supports"; relation="process_supports_capability"
 Rel(P_MARKETING_002, CAP_ACQ_02, "supports")

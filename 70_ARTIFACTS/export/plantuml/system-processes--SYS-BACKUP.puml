@@ -16,20 +16,18 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_DATA_11: company_domain=""
 }
 Boundary(b_Process, "Process") {
-  System(P_TECH_007, "Restore systems from clean backups after a cyber incident", "Choose a restore point from before the compromise, rebuild the affected systems and data from isolated backups, and check them for integrity and for the attacker's persistence before they return to service. A system goes back into production only on InfoSec's sign-off, so the restore does not reopen the way the attacker came in.", $tags="processes")
-  ' aac P_TECH_007: company_domain=""
-  System(P_DATAENG_004, "Test database restores against recovery objectives", "Each month, restore a rotating sample of production database backups into an isolated environment, check them against the source for completeness, and record the recovery time achieved. A backup that has never been restored is only an assumption; the restore record from this process is the evidence behind the recovery objectives quoted to auditors and examiners.", $tags="processes")
-  ' aac P_DATAENG_004: company_domain=""
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_TECH_007, "Restore systems from clean backups after a cyber incident", "Choose a restore point from before the compromise, rebuild the affected systems and data from isolated backups, and check them for integrity and for the attacker's persistence before they return to service. A system goes back into production only on InfoSec's sign-off, so the restore does not reopen the way the attacker came in.", $tags="processes")
+    ' aac P_TECH_007: company_domain=""
+    System(P_DATAENG_004, "Test database restores against recovery objectives", "Each month, restore a rotating sample of production database backups into an isolated environment, check them against the source for completeness, and record the recovery time achieved. A backup that has never been restored is only an assumption; the restore record from this process is the evidence behind the recovery objectives quoted to auditors and examiners.", $tags="processes")
+    ' aac P_DATAENG_004: company_domain=""
+  }
 }
 Boundary(b_System, "System") {
   System(SYS_BACKUP, "Backup and recovery", "Backup and recovery: takes immutable, isolated copies of systems and data on a schedule, and restores them to a chosen point in time after an outage or a cyberattack.", $tags="systems")
   ' aac SYS_BACKUP: company_domain="Enterprise Platform"
 }
 
-Rel(P_DATAENG_004, SYS_BACKUP, "Primary")
-' aac rel: source="P_DATAENG_004"; target="SYS_BACKUP"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_TECH_007, SYS_BACKUP, "Primary")
-' aac rel: source="P_TECH_007"; target="SYS_BACKUP"; label="Primary"; relation="process_uses_system"; role="Primary"
 Rel(P_DATAENG_004, CAP_DATA_11, "supports")
 ' aac rel: source="P_DATAENG_004"; target="CAP_DATA_11"; label="supports"; relation="process_supports_capability"
 Rel(P_TECH_007, CAP_SEC_10, "supports")

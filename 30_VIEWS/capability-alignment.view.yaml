@@ -5,9 +5,11 @@ section: Capabilities
 kind: diagram
 up: capability-map
 description: >
-  One capability domain and everything connected to it: its level-1
-  capabilities, the frameworks it aligns to, the controls that govern it, and
-  the systems that realize it. Click any capability to continue from there.
+  One capability domain and what it answers to and what does it: its
+  level-1 capabilities, the frameworks it follows and is placed in, the
+  controls that govern it, and the systems that realize it. Links to its
+  level-2 capabilities are on their own drawings; a domain with no framework
+  or control shows none. Click any capability to continue from there.
 layout: LR
 node_label: name
 renderers: [mermaid]
@@ -38,11 +40,6 @@ scope:
     - relation: system_realizes_capability
       depth: 1
       types: [systems]
-    # The processes that support the capabilities: how the capability is
-    # actually done, today.
-    - relation: process_supports_capability
-      depth: 1
-      types: [processes]
     # What in each framework the level-1 capabilities correspond to.
     - relation: capability_references_framework
       depth: 1
@@ -51,12 +48,14 @@ scope:
 edges:
   - via: parent_capability_id
     text: part of
+  # The stance said as one, so "Governed by" on a framework is not read as
+  # a control's "governed by" (the audit of 2026-11-30).
   - via: capability_aligns_to_framework
-    label: alignment
+    text: "stance: {label}"
+  # Where in the framework, said as its tile says it: BIAN's service
+  # domain, not its whole path three times (the audit of 2026-11-30).
   - via: capability_references_framework
-    label: ref
-  - via: process_supports_capability
-    text: supported by
+    text: "{place}"
   - via: capability_governed_by_control
     text: governed by
   - via: system_realizes_capability

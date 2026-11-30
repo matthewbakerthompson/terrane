@@ -50,72 +50,46 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_RGOV_01: company_domain=""
 }
 Boundary(b_Process, "Process") {
-  System(P_CREDIT_009, "Acquire and refresh credit bureau data", "Source consumer bureau data for prescreen, account review, and portfolio monitoring under permissible purpose, and manage refresh cadence and quality.", $tags="processes")
-  ' aac P_CREDIT_009: company_domain=""
-  System(P_STRATEGY_004, "Assess competitor and portfolio economics for new client opportunities", "Benchmark competing issuers' pricing, rewards and portfolio economics, and model the expected returns of prospective partner and client programs. The opportunity assessment from this process tells business development which client deals are worth pursuing, and on what terms.", $tags="processes")
-  ' aac P_STRATEGY_004: company_domain=""
-  System(P_MARKETING_006, "Assign each prospect the product and offer tier they qualify for", "Apply each card product's approved prescreen credit criteria and eligibility rules to the permissioned prospect universe and give every prospect the single product and offer tier they qualify for. The assignment decides which firm offer and campaign cell each prospect falls into; the criteria themselves are fixed before the prescreen, as FCRA requires, and a prospect who matches no product is suppressed, not mailed.", $tags="processes")
-  ' aac P_MARKETING_006: company_domain=""
-  System(P_RISK_005, "Calibrate risk appetite limits and escalate breaches", "Turn the board-approved risk appetite statement into metrics, limits and early-warning triggers for each risk type, and check actuals against them every month. A breach, or a new client program that would push a limit, goes to the risk committee with a remediation or exception decision on record.", $tags="processes")
-  ' aac P_RISK_005: company_domain=""
-  System(P_CREDIT_005, "Conduct monthly portfolio credit review", "Review vintage, roll-rate, and segment performance against risk appetite and record the actions agreed at the portfolio credit review.", $tags="processes")
-  ' aac P_CREDIT_005: company_domain=""
-  System(P_MARKETING_002, "Construct and approve firm offer of credit", "Define offer criteria and terms, and obtain compliance approval before release. A firm offer of credit commits the bank under FCRA; criteria, terms, and the compliance sign-off are locked before any channel sees the offer.", $tags="processes")
-  ' aac P_MARKETING_002: company_domain=""
-  System(P_LENDING_004, "Decide indirect loan and return terms", "Score the application against the recreation lending credit policy, price it, and return an approval, a counteroffer with conditions, or a decline to the dealer while the buyer waits. Counteroffers and declines carry adverse action obligations, and the collateral's value sets the advance, so the decision reads the asset's value guide as well as the bureau.", $tags="processes")
-  ' aac P_LENDING_004: company_domain=""
-  System(P_FRAUD_007, "Detect and act on first-party fraud and bust-out", "Spot accounts run up to the limit by their owners with no intent to repay, from rapid balance build, payments that return and links between applications, then restrict the account and route it to fraud rather than collections. Booked as credit loss, first-party fraud is worked by the wrong team and reported in the wrong line.", $tags="processes")
-  ' aac P_FRAUD_007: company_domain=""
-  System(P_ORIG_004, "Execute credit decision", "Apply the approved credit strategy to render an approve, decline, or counter-offer decision with a line assignment.", $tags="processes")
-  ' aac P_ORIG_004: company_domain=""
-  System(P_CREDIT_008, "Perform account review and reissue decision", "Review account risk periodically and decide reissue, close, or continue. Periodic account review drives reissue, line, and closure decisions at card expiry and on risk triggers; decisions carry the same notice obligations as any adverse action.", $tags="processes")
-  ' aac P_CREDIT_008: company_domain=""
-  System(P_SERVICING_014, "Retain account at closure request", "When a cardholder asks to close, find the reason, offer what the retention strategy allows, such as a fee waiver, a rate review or a product change, and record the outcome. Offers follow the approved matrix, or two cardholders in the same position get different treatment.", $tags="processes")
-  ' aac P_SERVICING_014: company_domain=""
-  System(P_MARKETING_005, "Review campaign performance and adjust targeting", "Evaluate response, approval, and early vintage economics for in-flight campaigns and decide continue, adjust, or stop.", $tags="processes")
-  ' aac P_MARKETING_005: company_domain=""
-  System(P_CREDIT_001, "Set and deploy credit decision strategy", "Define, test, approve, and deploy changes to the credit decision strategy and its cutoffs. Strategy changes ship through champion-challenger testing with documented approval; the deployed strategy is the single decisioning authority for originations.", $tags="processes")
-  ' aac P_CREDIT_001: company_domain=""
-  System(P_COMPLIANCE_006, "Test credit decisions and pricing for fair lending", "Test approvals, lines, pricing, dealer markup and collections treatment for disparities across protected classes, using proxy methods where the data is not collected, and investigate and remediate what the testing finds. Fair lending findings lead to restitution and consent orders, and discretionary dealer markup is the classic exposure.", $tags="processes")
-  ' aac P_COMPLIANCE_006: company_domain=""
-  System(P_MERCHANT_003, "Underwrite merchant", "Assess the merchant's credit, processing history, delivery timeframes and chargeback exposure against the appetite for its business type, and approve with limits and reserve terms, or decline. Specialty and higher-risk business types are the point of the program, so underwriting sets the exposure every later step monitors.", $tags="processes")
-  ' aac P_MERCHANT_003: company_domain=""
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_CREDIT_009, "Acquire and refresh credit bureau data", "Source consumer bureau data for prescreen, account review, and portfolio monitoring under permissible purpose, and manage refresh cadence and quality.", $tags="processes")
+    ' aac P_CREDIT_009: company_domain=""
+    System(P_MARKETING_002, "Construct and approve firm offer of credit", "Define offer criteria and terms, and obtain compliance approval before release. A firm offer of credit commits the bank under FCRA; criteria, terms, and the compliance sign-off are locked before any channel sees the offer.", $tags="processes")
+    ' aac P_MARKETING_002: company_domain=""
+    System(P_COMPLIANCE_006, "Test credit decisions and pricing for fair lending", "Test approvals, lines, pricing, dealer markup and collections treatment for disparities across protected classes, using proxy methods where the data is not collected, and investigate and remediate what the testing finds. Fair lending findings lead to restitution and consent orders, and discretionary dealer markup is the classic exposure.", $tags="processes")
+    ' aac P_COMPLIANCE_006: company_domain=""
+  }
+  Boundary(b_Process__Supporting, "Supporting") {
+    System(P_STRATEGY_004, "Assess competitor and portfolio economics for new client opportunities", "Benchmark competing issuers' pricing, rewards and portfolio economics, and model the expected returns of prospective partner and client programs. The opportunity assessment from this process tells business development which client deals are worth pursuing, and on what terms.", $tags="processes")
+    ' aac P_STRATEGY_004: company_domain=""
+    System(P_MARKETING_006, "Assign each prospect the product and offer tier they qualify for", "Apply each card product's approved prescreen credit criteria and eligibility rules to the permissioned prospect universe and give every prospect the single product and offer tier they qualify for. The assignment decides which firm offer and campaign cell each prospect falls into; the criteria themselves are fixed before the prescreen, as FCRA requires, and a prospect who matches no product is suppressed, not mailed.", $tags="processes")
+    ' aac P_MARKETING_006: company_domain=""
+    System(P_RISK_005, "Calibrate risk appetite limits and escalate breaches", "Turn the board-approved risk appetite statement into metrics, limits and early-warning triggers for each risk type, and check actuals against them every month. A breach, or a new client program that would push a limit, goes to the risk committee with a remediation or exception decision on record.", $tags="processes")
+    ' aac P_RISK_005: company_domain=""
+    System(P_CREDIT_005, "Conduct monthly portfolio credit review", "Review vintage, roll-rate, and segment performance against risk appetite and record the actions agreed at the portfolio credit review.", $tags="processes")
+    ' aac P_CREDIT_005: company_domain=""
+    System(P_LENDING_004, "Decide indirect loan and return terms", "Score the application against the recreation lending credit policy, price it, and return an approval, a counteroffer with conditions, or a decline to the dealer while the buyer waits. Counteroffers and declines carry adverse action obligations, and the collateral's value sets the advance, so the decision reads the asset's value guide as well as the bureau.", $tags="processes")
+    ' aac P_LENDING_004: company_domain=""
+    System(P_FRAUD_007, "Detect and act on first-party fraud and bust-out", "Spot accounts run up to the limit by their owners with no intent to repay, from rapid balance build, payments that return and links between applications, then restrict the account and route it to fraud rather than collections. Booked as credit loss, first-party fraud is worked by the wrong team and reported in the wrong line.", $tags="processes")
+    ' aac P_FRAUD_007: company_domain=""
+    System(P_ORIG_004, "Execute credit decision", "Apply the approved credit strategy to render an approve, decline, or counter-offer decision with a line assignment.", $tags="processes")
+    ' aac P_ORIG_004: company_domain=""
+    System(P_CREDIT_008, "Perform account review and reissue decision", "Review account risk periodically and decide reissue, close, or continue. Periodic account review drives reissue, line, and closure decisions at card expiry and on risk triggers; decisions carry the same notice obligations as any adverse action.", $tags="processes")
+    ' aac P_CREDIT_008: company_domain=""
+    System(P_SERVICING_014, "Retain account at closure request", "When a cardholder asks to close, find the reason, offer what the retention strategy allows, such as a fee waiver, a rate review or a product change, and record the outcome. Offers follow the approved matrix, or two cardholders in the same position get different treatment.", $tags="processes")
+    ' aac P_SERVICING_014: company_domain=""
+    System(P_MARKETING_005, "Review campaign performance and adjust targeting", "Evaluate response, approval, and early vintage economics for in-flight campaigns and decide continue, adjust, or stop.", $tags="processes")
+    ' aac P_MARKETING_005: company_domain=""
+    System(P_CREDIT_001, "Set and deploy credit decision strategy", "Define, test, approve, and deploy changes to the credit decision strategy and its cutoffs. Strategy changes ship through champion-challenger testing with documented approval; the deployed strategy is the single decisioning authority for originations.", $tags="processes")
+    ' aac P_CREDIT_001: company_domain=""
+    System(P_MERCHANT_003, "Underwrite merchant", "Assess the merchant's credit, processing history, delivery timeframes and chargeback exposure against the appetite for its business type, and approve with limits and reserve terms, or decline. Specialty and higher-risk business types are the point of the program, so underwriting sets the exposure every later step monitors.", $tags="processes")
+    ' aac P_MERCHANT_003: company_domain=""
+  }
 }
 Boundary(b_System, "System") {
   System(SYS_CREDIT_DATA, "Credit data and decisioning environment", "Credit data, analytics, and decisioning environment. Built with Snowflake Data Cloud.", $tags="systems")
   ' aac SYS_CREDIT_DATA: company_domain="Data and Analytics"; technology="Snowflake Data Cloud"
 }
 
-Rel(P_MARKETING_002, SYS_CREDIT_DATA, "Primary")
-' aac rel: source="P_MARKETING_002"; target="SYS_CREDIT_DATA"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_MARKETING_005, SYS_CREDIT_DATA, "Supporting")
-' aac rel: source="P_MARKETING_005"; target="SYS_CREDIT_DATA"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_ORIG_004, SYS_CREDIT_DATA, "Supporting")
-' aac rel: source="P_ORIG_004"; target="SYS_CREDIT_DATA"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_CREDIT_001, SYS_CREDIT_DATA, "Supporting")
-' aac rel: source="P_CREDIT_001"; target="SYS_CREDIT_DATA"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_CREDIT_005, SYS_CREDIT_DATA, "Supporting")
-' aac rel: source="P_CREDIT_005"; target="SYS_CREDIT_DATA"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_CREDIT_008, SYS_CREDIT_DATA, "Supporting")
-' aac rel: source="P_CREDIT_008"; target="SYS_CREDIT_DATA"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_CREDIT_009, SYS_CREDIT_DATA, "Primary")
-' aac rel: source="P_CREDIT_009"; target="SYS_CREDIT_DATA"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_LENDING_004, SYS_CREDIT_DATA, "Supporting")
-' aac rel: source="P_LENDING_004"; target="SYS_CREDIT_DATA"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_MERCHANT_003, SYS_CREDIT_DATA, "Supporting")
-' aac rel: source="P_MERCHANT_003"; target="SYS_CREDIT_DATA"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_SERVICING_014, SYS_CREDIT_DATA, "Supporting")
-' aac rel: source="P_SERVICING_014"; target="SYS_CREDIT_DATA"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_FRAUD_007, SYS_CREDIT_DATA, "Supporting")
-' aac rel: source="P_FRAUD_007"; target="SYS_CREDIT_DATA"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_COMPLIANCE_006, SYS_CREDIT_DATA, "Primary")
-' aac rel: source="P_COMPLIANCE_006"; target="SYS_CREDIT_DATA"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_MARKETING_006, SYS_CREDIT_DATA, "Supporting")
-' aac rel: source="P_MARKETING_006"; target="SYS_CREDIT_DATA"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_RISK_005, SYS_CREDIT_DATA, "Supporting")
-' aac rel: source="P_RISK_005"; target="SYS_CREDIT_DATA"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_STRATEGY_004, SYS_CREDIT_DATA, "Supporting")
-' aac rel: source="P_STRATEGY_004"; target="SYS_CREDIT_DATA"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_MARKETING_002, CAP_ACQ_02, "supports")
 ' aac rel: source="P_MARKETING_002"; target="CAP_ACQ_02"; label="supports"; relation="process_supports_capability"
 Rel(P_MARKETING_002, CAP_ACQ_04, "supports")

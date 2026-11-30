@@ -48,6 +48,7 @@ from .connections import find_kind, kind_of, kinds_for_reading
 from .inventory_import import InventoryError, _norm, columns_of, sketch_from_inventory
 from .assessment import COLUMNS as DERIVED_COLUMNS
 from .outlines import FRAMEWORKS_COLUMN
+from .placements import DOMAIN_FROM
 from .schema import ENTITY_TYPES, RELATION_TYPES, SCALED_FIELDS, rating_of
 
 #: The composition a record may carry beside its fields: a shape's answers
@@ -526,6 +527,10 @@ def _sketch_from_typed(typed: Typed, relations: Optional[Located], views_sheet: 
             # from are what a reviewer changes.
             fields.update(DERIVED_COLUMNS)
         keys = [_column_key(c) for c in rows[0]]
+        # Written read-only by the estate workbook: where an inherited
+        # business domain comes from, and the levels of a framework's places
+        # (`bian.service_domain`), a dotted name whose first part is no field.
+        keys = ["" if k == DOMAIN_FROM or ("." in k and k.split(".")[0] not in fields) else k for k in keys]
         unknown = [c for c, k in zip(rows[0], keys) if k and k.split(".")[0] not in fields]
         if unknown:
             notes.append("sheet %r: columns a %s has no field for, left alone: %s" % (

@@ -18,20 +18,20 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_DEP_03_02: company_domain=""
 }
 Boundary(b_Process, "Process") {
-  System(P_DEPOSITS_003, "Issue brokered CDs through the broker network", "Agree the size, term and rate of a brokered CD issue with Treasury, offer it through the broker-dealer network, and confirm the allocations each broker sold. Brokered CDs are a primary funding channel, and their volume is watched against the brokered deposit limits that apply if capital weakens.", $tags="processes")
-  ' aac P_DEPOSITS_003: company_domain=""
-  System(P_DEPOSITS_004, "Settle brokered CDs and keep the position", "Settle each brokered issue through the depository against the brokers' allocations, record the CD position, and pay interest and maturities through the same channel, reconciling to the brokers' records. The underlying depositors are the brokers' customers, so their insurance coverage depends on the pass-through records kept here.", $tags="processes")
-  ' aac P_DEPOSITS_004: company_domain=""
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_DEPOSITS_003, "Issue brokered CDs through the broker network", "Agree the size, term and rate of a brokered CD issue with Treasury, offer it through the broker-dealer network, and confirm the allocations each broker sold. Brokered CDs are a primary funding channel, and their volume is watched against the brokered deposit limits that apply if capital weakens.", $tags="processes")
+    ' aac P_DEPOSITS_003: company_domain=""
+  }
+  Boundary(b_Process__Supporting, "Supporting") {
+    System(P_DEPOSITS_004, "Settle brokered CDs and keep the position", "Settle each brokered issue through the depository against the brokers' allocations, record the CD position, and pay interest and maturities through the same channel, reconciling to the brokers' records. The underlying depositors are the brokers' customers, so their insurance coverage depends on the pass-through records kept here.", $tags="processes")
+    ' aac P_DEPOSITS_004: company_domain=""
+  }
 }
 Boundary(b_System, "System") {
   System(SYS_BROKER_GW, "Brokered deposit settlement gateway", "Exchanges brokered CD issuance, allocation and position files with the broker-dealers and the depository.", $tags="systems")
   ' aac SYS_BROKER_GW: company_domain="Deposits"
 }
 
-Rel(P_DEPOSITS_003, SYS_BROKER_GW, "Primary")
-' aac rel: source="P_DEPOSITS_003"; target="SYS_BROKER_GW"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_DEPOSITS_004, SYS_BROKER_GW, "Supporting")
-' aac rel: source="P_DEPOSITS_004"; target="SYS_BROKER_GW"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_DEPOSITS_003, CAP_DEP_03_01, "supports")
 ' aac rel: source="P_DEPOSITS_003"; target="CAP_DEP_03_01"; label="supports"; relation="process_supports_capability"
 Rel(P_DEPOSITS_004, CAP_DEP_03_02, "supports")

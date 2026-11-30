@@ -52,42 +52,55 @@ flowchart LR
 
   subgraph grp_Process["Process"]
     direction LR
-    P_TECH_013[\"Assess and authorize a<br/>normal change"/]
-    P_EA_007[\"Assess change impact of a<br/>proposed system change"/]
-    P_QE_008[\"Certify a release for<br/>production"/]
-    P_INFOSEC_015[\"Check configurations<br/>against hardening<br/>baselines and fix drift"/]
-    P_TECH_011[\"Command a major incident<br/>and its communications"/]
-    P_INFOSEC_008[\"Contain and eradicate a<br/>declared security incident"/]
-    P_TECH_001[\"Deliver software change"/]
-    P_TECH_006[\"Deploy security patches<br/>within severity service<br/>levels"/]
-    P_INFOSEC_002[\"Detect and respond to<br/>security event"/]
-    P_TECH_003[\"Execute disaster recovery<br/>test"/]
-    P_TECH_017[\"Fulfill a standard<br/>technology request"/]
-    P_TECH_012[\"Investigate root cause and<br/>track the permanent fix"/]
-    P_INFOSEC_011[\"Issue and renew TLS<br/>certificates for internal<br/>and partner connections"/]
-    P_TECH_010[\"Log and route a user<br/>contact"/]
-    P_PAYMENTS_007[\"Maintain authorization<br/>routing and network<br/>connectivity"/]
-    P_INFOSEC_004[\"Maintain cardholder data<br/>scope and evidence"/]
-    P_EA_009[\"Maintain the application<br/>and technology inventory"/]
-    P_APPDEV_007[\"Manage application<br/>configuration and feature<br/>flags"/]
-    P_TECH_004[\"Onboard and operate<br/>integration"/]
-    P_TECH_005[\"Plan and dispatch site<br/>maintenance"/]
-    P_INFOSEC_005[\"Process employee hires,<br/>transfers and terminations"/]
-    P_TECH_008[\"Provision a hosting<br/>environment from standard<br/>patterns"/]
-    P_INFOSEC_001[\"Provision and certify<br/>access"/]
-    P_INFOSEC_016[\"Recertify firewall and<br/>segmentation rules"/]
-    P_TECH_016[\"Reconcile the asset<br/>register against discovery<br/>and entitlements"/]
-    P_INFOSEC_003[\"Remediate vulnerability"/]
-    P_TECH_002[\"Respond to service<br/>incident"/]
-    P_TECH_007[\"Restore systems from clean<br/>backups after a cyber<br/>incident"/]
-    P_CLIENTMGMT_002[\"Review client service<br/>levels and performance"/]
-    P_TECH_015[\"Roll out a release to<br/>production in stages"/]
-    P_INFOSEC_012[\"Rotate and retire<br/>cardholder data encryption<br/>keys"/]
-    P_INFOSEC_009[\"Scan the estate and<br/>risk-rate vulnerability<br/>findings"/]
-    P_TECH_014[\"Set the release calendar<br/>and freeze windows"/]
-    P_APPDEV_008[\"Support a production<br/>application"/]
-    P_DATAENG_004[\"Test database restores<br/>against recovery<br/>objectives"/]
-    P_INFOSEC_007[\"Triage security alerts and<br/>declare incidents"/]
+    subgraph grp_Process__Primary["Primary"]
+      direction LR
+      P_TECH_022[\"Add, change, or retire a<br/>catalog offering"/]
+      P_TECH_013[\"Assess and authorize a<br/>normal change"/]
+      P_TECH_011[\"Command a major incident<br/>and its communications"/]
+      P_INFOSEC_002[\"Detect and respond to<br/>security event"/]
+      P_TECH_003[\"Execute disaster recovery<br/>test"/]
+      P_TECH_017[\"Fulfill a standard<br/>technology request"/]
+      P_TECH_012[\"Investigate root cause and<br/>track the permanent fix"/]
+      P_TECH_010[\"Log and route a user<br/>contact"/]
+      P_TECH_018[\"Map business services to<br/>their configuration items"/]
+      P_TECH_004[\"Onboard and operate<br/>integration"/]
+      P_TECH_016[\"Reconcile the asset<br/>register against discovery<br/>and entitlements"/]
+      P_INFOSEC_003[\"Remediate vulnerability"/]
+      P_TECH_002[\"Respond to service<br/>incident"/]
+      P_TECH_021[\"Review service level<br/>results with business<br/>owners"/]
+      P_TECH_014[\"Set the release calendar<br/>and freeze windows"/]
+      P_APPDEV_008[\"Support a production<br/>application"/]
+    end
+    subgraph grp_Process__Supporting["Supporting"]
+      direction LR
+      P_TECH_023[\"Allocate technology cost<br/>to business lines"/]
+      P_EA_007[\"Assess change impact of a<br/>proposed system change"/]
+      P_QE_008[\"Certify a release for<br/>production"/]
+      P_INFOSEC_015[\"Check configurations<br/>against hardening<br/>baselines and fix drift"/]
+      P_INFOSEC_008[\"Contain and eradicate a<br/>declared security incident"/]
+      P_TECH_019[\"Correlate monitoring<br/>events and route<br/>actionable alerts"/]
+      P_TECH_001[\"Deliver software change"/]
+      P_TECH_006[\"Deploy security patches<br/>within severity service<br/>levels"/]
+      P_INFOSEC_011[\"Issue and renew TLS<br/>certificates for internal<br/>and partner connections"/]
+      P_PAYMENTS_007[\"Maintain authorization<br/>routing and network<br/>connectivity"/]
+      P_INFOSEC_004[\"Maintain cardholder data<br/>scope and evidence"/]
+      P_EA_009[\"Maintain the application<br/>and technology inventory"/]
+      P_APPDEV_007[\"Manage application<br/>configuration and feature<br/>flags"/]
+      P_TECH_005[\"Plan and dispatch site<br/>maintenance"/]
+      P_INFOSEC_005[\"Process employee hires,<br/>transfers and terminations"/]
+      P_TECH_008[\"Provision a hosting<br/>environment from standard<br/>patterns"/]
+      P_INFOSEC_001[\"Provision and certify<br/>access"/]
+      P_INFOSEC_016[\"Recertify firewall and<br/>segmentation rules"/]
+      P_TECH_007[\"Restore systems from clean<br/>backups after a cyber<br/>incident"/]
+      P_CLIENTMGMT_002[\"Review client service<br/>levels and performance"/]
+      P_TECH_020[\"Review critical services<br/>against availability<br/>targets"/]
+      P_TECH_015[\"Roll out a release to<br/>production in stages"/]
+      P_INFOSEC_012[\"Rotate and retire<br/>cardholder data encryption<br/>keys"/]
+      P_INFOSEC_009[\"Scan the estate and<br/>risk-rate vulnerability<br/>findings"/]
+      P_VENDORMGMT_005[\"Score supplier service<br/>levels and claim service<br/>credits"/]
+      P_DATAENG_004[\"Test database restores<br/>against recovery<br/>objectives"/]
+      P_INFOSEC_007[\"Triage security alerts and<br/>declare incidents"/]
+    end
   end
 
   subgraph grp_System["System"]
@@ -95,42 +108,6 @@ flowchart LR
     SYS_ITSM["IT service management<br/>[SaaS]"]
   end
 
-  P_TECH_001 -->|"Supporting"| SYS_ITSM
-  P_TECH_002 -->|"Primary"| SYS_ITSM
-  P_TECH_003 -->|"Primary"| SYS_ITSM
-  P_TECH_004 -->|"Primary"| SYS_ITSM
-  P_INFOSEC_001 -->|"Supporting"| SYS_ITSM
-  P_INFOSEC_002 -->|"Primary"| SYS_ITSM
-  P_INFOSEC_003 -->|"Primary"| SYS_ITSM
-  P_INFOSEC_004 -->|"Supporting"| SYS_ITSM
-  P_EA_007 -->|"Supporting"| SYS_ITSM
-  P_EA_009 -->|"Supporting"| SYS_ITSM
-  P_QE_008 -->|"Supporting"| SYS_ITSM
-  P_APPDEV_007 -->|"Supporting"| SYS_ITSM
-  P_APPDEV_008 -->|"Primary"| SYS_ITSM
-  P_PAYMENTS_007 -->|"Supporting"| SYS_ITSM
-  P_CLIENTMGMT_002 -->|"Supporting"| SYS_ITSM
-  P_DATAENG_004 -->|"Supporting"| SYS_ITSM
-  P_INFOSEC_005 -->|"Supporting"| SYS_ITSM
-  P_INFOSEC_007 -->|"Supporting"| SYS_ITSM
-  P_INFOSEC_008 -->|"Supporting"| SYS_ITSM
-  P_INFOSEC_009 -->|"Supporting"| SYS_ITSM
-  P_INFOSEC_011 -->|"Supporting"| SYS_ITSM
-  P_INFOSEC_012 -->|"Supporting"| SYS_ITSM
-  P_INFOSEC_015 -->|"Supporting"| SYS_ITSM
-  P_INFOSEC_016 -->|"Supporting"| SYS_ITSM
-  P_TECH_005 -->|"Supporting"| SYS_ITSM
-  P_TECH_006 -->|"Supporting"| SYS_ITSM
-  P_TECH_007 -->|"Supporting"| SYS_ITSM
-  P_TECH_008 -->|"Supporting"| SYS_ITSM
-  P_TECH_010 -->|"Primary"| SYS_ITSM
-  P_TECH_011 -->|"Primary"| SYS_ITSM
-  P_TECH_012 -->|"Primary"| SYS_ITSM
-  P_TECH_013 -->|"Primary"| SYS_ITSM
-  P_TECH_014 -->|"Primary"| SYS_ITSM
-  P_TECH_015 -->|"Supporting"| SYS_ITSM
-  P_TECH_016 -->|"Primary"| SYS_ITSM
-  P_TECH_017 -->|"Primary"| SYS_ITSM
   P_TECH_001 -->|"supports"| CAP_TECH_01
   P_TECH_001 -->|"supports"| CAP_TECH_04
   P_TECH_002 -->|"supports"| CAP_TECH_03
@@ -174,12 +151,21 @@ flowchart LR
   P_TECH_015 -->|"supports"| CAP_TECH_04_03
   P_TECH_016 -->|"supports"| CAP_TECH_07_01
   P_TECH_017 -->|"supports"| CAP_TECH_07_02
+  P_TECH_018 -->|"supports"| CAP_TECH_09
+  P_TECH_019 -->|"supports"| CAP_TECH_10
+  P_TECH_020 -->|"supports"| CAP_TECH_11
+  P_TECH_021 -->|"supports"| CAP_TECH_12
+  P_TECH_022 -->|"supports"| CAP_TECH_13
+  P_TECH_023 -->|"supports"| CAP_TECH_14
+  P_VENDORMGMT_005 -->|"supports"| CAP_TPRM_03_02
 
   classDef s_capabilities__capabilities fill:#ddd6fe,stroke:#6d28d9,color:#0f172a,stroke-width:1.4px;
   classDef s_processes__processes fill:#bae6fd,stroke:#0369a1,color:#0f172a,stroke-width:1.4px;
   classDef s_systems__systems fill:#c7d6ff,stroke:#4338ca,color:#0f172a,stroke-width:1.4px;
   class CAP_CORP_01,CAP_CORP_04,CAP_DATA_11,CAP_PART_04,CAP_PAY_01,CAP_PAY_01_05,CAP_SEC_01,CAP_SEC_02,CAP_SEC_02_01,CAP_SEC_02_02,CAP_SEC_03,CAP_SEC_03_01,CAP_SEC_03_02,CAP_SEC_04,CAP_SEC_04_02,CAP_SEC_04_03,CAP_SEC_08,CAP_SEC_09,CAP_SEC_10,CAP_STRAT_04,CAP_TECH_01,CAP_TECH_02_01,CAP_TECH_03,CAP_TECH_03_01,CAP_TECH_03_02,CAP_TECH_03_03,CAP_TECH_04,CAP_TECH_04_01,CAP_TECH_04_02,CAP_TECH_04_03,CAP_TECH_05,CAP_TECH_06,CAP_TECH_07,CAP_TECH_07_01,CAP_TECH_07_02,CAP_TECH_08,CAP_TECH_09,CAP_TECH_10,CAP_TECH_11,CAP_TECH_12,CAP_TECH_13,CAP_TECH_14,CAP_TPRM_03_02 s_capabilities__capabilities;
-  class P_APPDEV_007,P_APPDEV_008,P_CLIENTMGMT_002,P_DATAENG_004,P_EA_007,P_EA_009,P_INFOSEC_001,P_INFOSEC_002,P_INFOSEC_003,P_INFOSEC_004,P_INFOSEC_005,P_INFOSEC_007,P_INFOSEC_008,P_INFOSEC_009,P_INFOSEC_011,P_INFOSEC_012,P_INFOSEC_015,P_INFOSEC_016,P_PAYMENTS_007,P_QE_008,P_TECH_001,P_TECH_002,P_TECH_003,P_TECH_004,P_TECH_005,P_TECH_006,P_TECH_007,P_TECH_008,P_TECH_010,P_TECH_011,P_TECH_012,P_TECH_013,P_TECH_014,P_TECH_015,P_TECH_016,P_TECH_017 s_processes__processes;
+  class P_APPDEV_007,P_APPDEV_008,P_CLIENTMGMT_002,P_DATAENG_004,P_EA_007,P_EA_009,P_INFOSEC_001,P_INFOSEC_002,P_INFOSEC_003,P_INFOSEC_004,P_INFOSEC_005,P_INFOSEC_007,P_INFOSEC_008,P_INFOSEC_009,P_INFOSEC_011,P_INFOSEC_012,P_INFOSEC_015,P_INFOSEC_016,P_PAYMENTS_007,P_QE_008,P_TECH_001,P_TECH_002,P_TECH_003,P_TECH_004,P_TECH_005,P_TECH_006,P_TECH_007,P_TECH_008,P_TECH_010,P_TECH_011,P_TECH_012,P_TECH_013,P_TECH_014,P_TECH_015,P_TECH_016,P_TECH_017,P_TECH_018,P_TECH_019,P_TECH_020,P_TECH_021,P_TECH_022,P_TECH_023,P_VENDORMGMT_005 s_processes__processes;
   class SYS_ITSM s_systems__systems;
-  classDef boundary1 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
-  class grp_Capability,grp_Process,grp_System boundary1;
+  classDef boundary1 fill:#e7ebf6,stroke:#8f9bb5,color:#3b4a6b;
+  class grp_Process__Primary,grp_Process__Supporting boundary1;
+  classDef boundary2 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
+  class grp_Capability,grp_Process,grp_System boundary2;

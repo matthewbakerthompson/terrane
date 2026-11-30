@@ -446,6 +446,23 @@ def coverage(outline: Outline, refs: Iterable[str]) -> Coverage:
                     len(order), sorted(set(elsewhere)))
 
 
+def place_namer(model, spec):
+    """How a placement at a relation's framework end is said: by the
+    framework's outline where it has one, else by its path's last step. A
+    tile's line under its name and a line's `{place}` text both say it so
+    (the line had repeated BIAN's whole path, three times on one drawing:
+    the audit of 2026-11-30)."""
+    outlines: Dict[str, Optional[Outline]] = {}
+    if "frameworks" in (spec.left, spec.right):
+        try:
+            found = load_outlines(model.root)
+        except OutlineError:
+            found = {}
+        for record in model.all_of("frameworks"):
+            outlines[str(record.get("framework_id") or "")] = outline_of(record, found)
+    return lambda framework, where: place_name(outlines.get(framework), where)
+
+
 def outline_of(framework: dict, outlines: Dict[str, Outline]) -> Optional[Outline]:
     """The outline a framework record names, when it names one there is."""
     return outlines.get(str(framework.get(OUTLINE_FIELD) or "").strip())
@@ -472,6 +489,8 @@ class Landscape(NamedTuple):
     covers: Dict[Tuple[str, ...], str]
     #: How much of the framework the drawn capabilities reach.
     coverage: str
+    #: Why some boxes go by their code where the rest read a name.
+    notes: Tuple[str, ...] = ()
 
 
 def landscape(outline: Outline, placements: Dict[str, Sequence[str]], depth: int) -> Landscape:
@@ -512,4 +531,26 @@ def landscape(outline: Outline, placements: Dict[str, Sequence[str]], depth: int
     if (OUTSIDE,) in occupied:
         groups.append((OUTSIDE,))
     gaps = frozenset(path for path in groups if path not in occupied)
-    return Landscape(homes, groups, gaps, covers, coverage(outline, every).phrase)
+    return Landscape(homes, groups, gaps, covers, coverage(outline, every).phrase, _unnamed(outline, depth))
+
+
+def _unnamed(outline: Outline, depth: int) -> Tuple[str, ...]:
+    """A note for each box whose children, drawn, go by their code where
+    their level reads a name: CRI's Extend categories, whose names are the
+    Profile's own text and are not copied. Bare "EX.CN" beside "Data
+    Security (PR.DS)" read as a fault, with nothing on the page to say why
+    (the audit of 2026-11-30). Names are not invented for them: a label of
+    ours there would read as the publisher's."""
+    notes: List[str] = []
+    for node in outline.walk():
+        if node.kind != "node" or node.depth > depth or node.parent is None:
+            continue
+        form = outline.written[node.depth - 1] if node.depth - 1 < len(outline.written) else ""
+        if "{name}" not in form or node.name:
+            continue
+        level = outline.levels[node.depth - 1] if node.depth - 1 < len(outline.levels) else "part"
+        note = "%s's %s go by their codes: the %s names them in its own text, which is not copied here." % (
+            outline.written_label(node.parent), plural(level.lower()), outline.name)
+        if note not in notes:
+            notes.append(note)
+    return tuple(notes)

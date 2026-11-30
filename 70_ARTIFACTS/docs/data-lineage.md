@@ -4,7 +4,7 @@ Where each data asset is mastered and which systems read or write it. More than 
 
 ![Data Lineage](../svg/data-lineage.svg)
 
-| From | | To | Detail |
+| System | | Data asset | Detail |
 |---|---|---|---|
 | Authorization Switch <br>`SYS-AUTH-SWITCH` | sot | Card transaction history <br>`DA-TRANSACTION` | masters |
 | Card Servicing Datastore <br>`SYS-CARDSVC-STORE` | sot | Card Servicing operational data <br>`DA-CARDSVC-OPERATIONAL` | masters |
@@ -23,22 +23,22 @@ Where each data asset is mastered and which systems read or write it. More than 
 | Authorization Switch <br>`SYS-AUTH-SWITCH` | system reads writes | Card transaction history <br>`DA-TRANSACTION` | ReadWrite |
 | Card production and fulfillment <br>`SYS-CARD-FULFILL` | system reads writes | Card account master <br>`DA-CARD-ACCOUNT` | Read |
 | Card Servicing Datastore <br>`SYS-CARDSVC-STORE` | system reads writes | Card Servicing operational data <br>`DA-CARDSVC-OPERATIONAL` | ReadWrite |
-| Card Servicing Service <br>`SYS-CARDSVC-API` | system reads writes | Card Servicing operational data <br>`DA-CARDSVC-OPERATIONAL` | ReadWrite |
 | Card Servicing Service <br>`SYS-CARDSVC-API` | system reads writes | Card account master <br>`DA-CARD-ACCOUNT` | Read |
+| Card Servicing Service <br>`SYS-CARDSVC-API` | system reads writes | Card Servicing operational data <br>`DA-CARDSVC-OPERATIONAL` | ReadWrite |
 | Card Servicing Service <br>`SYS-CARDSVC-API` | system reads writes | Card transaction history <br>`DA-TRANSACTION` | Read |
 | Cardholder mobile application <br>`SYS-MOBILE` | system reads writes | Card account master <br>`DA-CARD-ACCOUNT` | Read |
 | Cardholder mobile application <br>`SYS-MOBILE` | system reads writes | Card transaction history <br>`DA-TRANSACTION` | Read |
 | Collections Workspace Datastore <br>`SYS-COLLECT-STORE` | system reads writes | Collections Workspace operational data <br>`DA-COLLECT-OPERATIONAL` | ReadWrite |
-| Collections Workspace Service <br>`SYS-COLLECT-API` | system reads writes | Collections Workspace operational data <br>`DA-COLLECT-OPERATIONAL` | ReadWrite |
 | Collections Workspace Service <br>`SYS-COLLECT-API` | system reads writes | Card account master <br>`DA-CARD-ACCOUNT` | Read |
+| Collections Workspace Service <br>`SYS-COLLECT-API` | system reads writes | Collections Workspace operational data <br>`DA-COLLECT-OPERATIONAL` | ReadWrite |
 | Contact center platform <br>`SYS-CONTACT` | system reads writes | Customer profile <br>`DA-CUSTOMER-PROFILE` | Read |
 | Core Card Ledger <br>`SYS-CORE-LEDGER` | system reads writes | Card account master <br>`DA-CARD-ACCOUNT` | ReadWrite |
 | Credit data and decisioning environment <br>`SYS-CREDIT-DATA` | system reads writes | Card account master <br>`DA-CARD-ACCOUNT` | Read |
 | Credit data and decisioning environment <br>`SYS-CREDIT-DATA` | system reads writes | Card transaction history <br>`DA-TRANSACTION` | Read |
-| Customer 360 Pipeline <br>`SYS-CUST360-PIPELINE` | system reads writes | Customer 360 curated dataset <br>`DA-CUST360-CURATED` | Write |
 | Customer 360 Pipeline <br>`SYS-CUST360-PIPELINE` | system reads writes | Card account master <br>`DA-CARD-ACCOUNT` | Read |
-| Customer 360 Pipeline <br>`SYS-CUST360-PIPELINE` | system reads writes | Customer profile <br>`DA-CUSTOMER-PROFILE` | Read |
 | Customer 360 Pipeline <br>`SYS-CUST360-PIPELINE` | system reads writes | Card transaction history <br>`DA-TRANSACTION` | Read |
+| Customer 360 Pipeline <br>`SYS-CUST360-PIPELINE` | system reads writes | Customer 360 curated dataset <br>`DA-CUST360-CURATED` | Write |
+| Customer 360 Pipeline <br>`SYS-CUST360-PIPELINE` | system reads writes | Customer profile <br>`DA-CUSTOMER-PROFILE` | Read |
 | Customer 360 Semantic Layer <br>`SYS-CUST360-SEMANTIC` | system reads writes | Customer 360 curated dataset <br>`DA-CUST360-CURATED` | Read |
 | Dynamics 365 Customer Service <br>`SYS-CRM` | system reads writes | Customer profile <br>`DA-CUSTOMER-PROFILE` | ReadWrite |
 | Enterprise Data Ingestion Hub <br>`SYS-DATA-INGEST` | system reads writes | Dispute Management Platform vendor feed <br>`DA-DISPUTES-VENDOR-FEED` | Read |
@@ -56,10 +56,10 @@ Where each data asset is mastered and which systems read or write it. More than 
 | Point-of-Sale Finance Database <br>`SYS-POSFIN-DB` | system reads writes | Point-of-Sale Finance operational data <br>`DA-POSFIN-OPERATIONAL` | ReadWrite |
 | Point-of-Sale Finance Service <br>`SYS-POSFIN-API` | system reads writes | Point-of-Sale Finance operational data <br>`DA-POSFIN-OPERATIONAL` | ReadWrite |
 | Reconciliation platform <br>`SYS-RECON` | system reads writes | Card transaction history <br>`DA-TRANSACTION` | Read |
-| Regulatory Reporting Engine <br>`SYS-REG-REPORTING` | system reads writes | Lending Portfolio Performance curated dataset <br>`DA-LENDPERF-CURATED` | Read |
 | Regulatory Reporting Engine <br>`SYS-REG-REPORTING` | system reads writes | Customer 360 curated dataset <br>`DA-CUST360-CURATED` | Read |
-| Rewards ledger <br>`SYS-REWARDS` | system reads writes | Rewards Redemption operational data <br>`DA-REWARDS-OPERATIONAL` | ReadWrite |
+| Regulatory Reporting Engine <br>`SYS-REG-REPORTING` | system reads writes | Lending Portfolio Performance curated dataset <br>`DA-LENDPERF-CURATED` | Read |
 | Rewards ledger <br>`SYS-REWARDS` | system reads writes | Card transaction history <br>`DA-TRANSACTION` | Read |
+| Rewards ledger <br>`SYS-REWARDS` | system reads writes | Rewards Redemption operational data <br>`DA-REWARDS-OPERATIONAL` | ReadWrite |
 | Rewards Redemption Database <br>`SYS-REWARDS-STORE` | system reads writes | Rewards Redemption operational data <br>`DA-REWARDS-OPERATIONAL` | ReadWrite |
 | Rewards Redemption Service <br>`SYS-REWARDS-API` | system reads writes | Rewards Redemption operational data <br>`DA-REWARDS-OPERATIONAL` | ReadWrite |
 | Statement Generation <br>`SYS-STATEMENTS` | system reads writes | Card account master <br>`DA-CARD-ACCOUNT` | Read |

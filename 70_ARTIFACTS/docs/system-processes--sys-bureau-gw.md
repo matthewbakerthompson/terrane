@@ -1,6 +1,6 @@
 # Credit bureau gateway — Processes and Capabilities
 
-One system, every process that uses it and in what role, and the capabilities those processes support. This shows the business impact of changing the system. A long list against a low criticality rating is worth a second look.
+One system, every process that uses it grouped by its role, Primary or Supporting, and the capabilities those processes support: what changing the system would touch.
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}} }%%
@@ -24,13 +24,19 @@ flowchart LR
 
   subgraph grp_Process["Process"]
     direction LR
-    P_SERVICING_015[\"Close account and settle<br/>final balance"/]
-    P_LENDING_004[\"Decide indirect loan and<br/>return terms"/]
-    P_COLLECTIONS_005[\"Furnish credit bureau data"/]
-    P_COLLECTIONS_006[\"Handle credit reporting<br/>dispute"/]
-    P_COLLECTIONS_009[\"Locate unreachable<br/>borrower"/]
-    P_COLLECTIONS_008[\"Negotiate settlement offer"/]
-    P_DISPUTE_001[\"Process cardholder dispute<br/>claim"/]
+    subgraph grp_Process__Primary["Primary"]
+      direction LR
+      P_COLLECTIONS_005[\"Furnish credit bureau data"/]
+      P_COLLECTIONS_006[\"Handle credit reporting<br/>dispute"/]
+    end
+    subgraph grp_Process__Supporting["Supporting"]
+      direction LR
+      P_SERVICING_015[\"Close account and settle<br/>final balance"/]
+      P_LENDING_004[\"Decide indirect loan and<br/>return terms"/]
+      P_COLLECTIONS_009[\"Locate unreachable<br/>borrower"/]
+      P_COLLECTIONS_008[\"Negotiate settlement offer"/]
+      P_DISPUTE_001[\"Process cardholder dispute<br/>claim"/]
+    end
   end
 
   subgraph grp_System["System"]
@@ -38,13 +44,6 @@ flowchart LR
     SYS_BUREAU_GW["Credit bureau gateway"]
   end
 
-  P_DISPUTE_001 -->|"Supporting"| SYS_BUREAU_GW
-  P_COLLECTIONS_005 -->|"Primary"| SYS_BUREAU_GW
-  P_COLLECTIONS_006 -->|"Primary"| SYS_BUREAU_GW
-  P_LENDING_004 -->|"Supporting"| SYS_BUREAU_GW
-  P_SERVICING_015 -->|"Supporting"| SYS_BUREAU_GW
-  P_COLLECTIONS_008 -->|"Supporting"| SYS_BUREAU_GW
-  P_COLLECTIONS_009 -->|"Supporting"| SYS_BUREAU_GW
   P_DISPUTE_001 -->|"supports"| CAP_FRAUD_03
   P_COLLECTIONS_005 -->|"supports"| CAP_COLL_08
   P_COLLECTIONS_006 -->|"supports"| CAP_COLL_09
@@ -62,8 +61,10 @@ flowchart LR
   class CAP_COLL_02,CAP_COLL_02_01,CAP_COLL_03,CAP_COLL_03_02,CAP_COLL_08,CAP_COLL_09,CAP_FRAUD_03,CAP_LEND_02,CAP_LEND_02_02,CAP_SERV_11 s_capabilities__capabilities;
   class P_COLLECTIONS_005,P_COLLECTIONS_006,P_COLLECTIONS_008,P_COLLECTIONS_009,P_DISPUTE_001,P_LENDING_004,P_SERVICING_015 s_processes__processes;
   class SYS_BUREAU_GW s_systems__systems;
-  classDef boundary1 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
-  class grp_Capability,grp_Process,grp_System boundary1;
+  classDef boundary1 fill:#e7ebf6,stroke:#8f9bb5,color:#3b4a6b;
+  class grp_Process__Primary,grp_Process__Supporting boundary1;
+  classDef boundary2 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
+  class grp_Capability,grp_Process,grp_System boundary2;
 ```
 
 The same view as the app draws it, written beside the Mermaid by `terrane render`:
@@ -78,4 +79,4 @@ The same view as the app draws it, written beside the Mermaid by `terrane render
 | `#0369a1` | processes |
 | `#4338ca` | systems |
 
-18 entities, 17 relationships. Generated from the model; edit the model, not this file.
+18 entities, 10 relationships. Generated from the model; edit the model, not this file.

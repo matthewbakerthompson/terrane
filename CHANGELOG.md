@@ -1,5 +1,77 @@
 # Changelog
 
+## 1.3.1 (2026-11-30)
+
+- **The capability diagrams, audited and mended.** A reviewer per group of
+  the capability and framework views looked at each; the high findings
+  are fixed. A framework lens no longer fades the tiles it has no place
+  for, which hid the importance shading. The business-domain map draws a
+  listed domain nothing sits in, saying why (`style.empty_lanes`). A heat map
+  that reads one value everywhere says why on the picture, and its legend
+  shows the whole scale. Capability Realization counts every system but a
+  retired one, as Duplication does, and points there for what no system
+  realizes. System
+  Processes groups a system's processes by their role in place of forty
+  labeled lines, is drawn for every system a process uses, and is no
+  longer cut at 80 boxes. The framework landscape's picker offers the
+  frameworks something is placed in and opens on BIAN
+  (`render_for.picker`, `render_for.prefer`). A note a reader needs, a cut
+  or a uniform heat map, is printed on the committed drawing.
+- **The capability diagrams' medium findings.** Importance against maturity
+  is a grid, importance as the rows and maturity's low and high as the
+  cells (`importance_row`, `maturity_band`), every cell drawn and saying
+  its guidance; Advantage reads as Differentiating and Parity as
+  Essential, an unrated capability sits below the cells of its row, and
+  one with no importance in a band that says so. The estate workbook
+  carries the two as read-only columns. Every ordered dimension's steps,
+  a heat map's and the rest, run from darker than the plain fill to
+  paler, so neighbors part, an odd scale's middle off the fill a value not
+  set draws; its legend shows whenever it has a scale. Tile heads say what they
+  count ("169 capabilities · 29 domains"). A report whose every row
+  runs from one type to one other names its columns for them (System,
+  Capability), gives a capability's level, says a system once per run,
+  and drops a Detail that repeats the relationship. The frameworks
+  matrix wraps long names, says what its totals count, draws Informed by
+  as a dashed ring and says what its marks mean. Capability Alignment
+  draws no processes, which buried the large domains, and a framework's
+  line says "stance: Governed by" (`{label}` in an edge's text). The
+  framework landscape marks each capability's place in the framework
+  drawn (`lens: "{framework}"`). Descriptions say what each view draws
+  and where its data comes from.
+- **The capability diagrams' low findings.** The capability map and its
+  heat maps put their domains in the company's order of business domains.
+  A tile map's legend keys are tiles, and every sheet's legend captions are
+  plain sentence case. The frameworks grid, now Frameworks by Domain, says
+  Capabilities placed, Framework covered and Not counted, and counts
+  domains and frameworks in its head. `{place}` in an edge's text says a
+  framework placement as a tile does. CRI's Extend boxes say why they go by
+  code. An investment tile names its open work packages on hover. A new
+  warning, `capability.realized_at_domain`, finds a system that realizes a
+  whole domain and nothing in it, which the capability maps count nowhere;
+  the card issuer's five such rows are re-pointed.
+- **The capability export says the map's roll-ups.** The estate workbook
+  and the Model page's table give every capability its business domain,
+  its own or its parent's, with `company_domain_from` naming whence, and
+  the levels of its places in the framework the map opens on
+  (`bian.business_area`, `bian.business_domain`, `bian.service_domain`).
+  Each framework with an outline gets a sheet in its own levels and order,
+  every service domain or category listed and the empty ones said so. Read
+  back, an inherited business domain is no change, so a domain remapped in
+  Excel carries its capabilities.
+- **A workbook set to be read.** Dark headers frozen with each record's id
+  and name, a filter on every sheet, read-only columns shaded, a
+  framework's groups banded, and a contents sheet that links to each sheet.
+- **The Model page's relation tables name their columns.** `_left`,
+  `_right` and `_file` are `capability_name`, `framework_name` (each named
+  for the end it reads) and `source_file`, in the table and its CSV; and
+  the record tables no longer show the loader's `_type`.
+- **A data dictionary.** Every column an export writes is defined in
+  `terrane/dictionary.py`: each field of each type, each relation's
+  qualifier, the derived columns and the workbook's own. The estate
+  workbook carries it as a Columns sheet (what each column holds, its
+  values, whether it is read-only), and the Model page shows it on each
+  column heading. A field added without a definition fails a test.
+
 ## 1.3.0 (2026-11-29)
 
 - **The company's own business domains over the map.** `company_domain`

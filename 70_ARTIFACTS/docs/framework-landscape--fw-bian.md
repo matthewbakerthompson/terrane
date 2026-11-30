@@ -1,6 +1,6 @@
 # BIAN — Landscape
 
-The capabilities placed in one framework, laid out in the framework's own terms: BIAN's business areas and domains, ITIL's groups of practices, the CRI Profile's functions, with what nothing is placed in shown as a gap. It is drawn for every framework something is placed in, an organization's own included; a capability placed twice is drawn at its first placement.
+The capabilities placed in one framework, laid out in that framework's own levels and order, each saying under its name where it sits when that is finer than its box; a dashed box is a part of the framework nothing is placed in.
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}} }%%
@@ -47,7 +47,7 @@ flowchart LR
       CAP_COLL_06{{"Account Legal Status<br/>Management"}}
       CAP_SERV_10{{"Account Product Change"}}
       CAP_COLL_06_01{{"Bankruptcy Processing"}}
-      CAP_COLL_04{{"Charge-off Processing"}}
+      CAP_COLL_04{{"Charge-Off Processing"}}
       CAP_COLL_05{{"Charged-Off Debt Recovery"}}
       CAP_LEND_06_01{{"Collateral Repossession"}}
       CAP_COLL_08{{"Credit Bureau Reporting"}}
@@ -301,9 +301,9 @@ flowchart LR
   end
 
 
-  classDef s_capabilities__commodity fill:#ddd6fe,stroke:#6d28d9,color:#0f172a,stroke-width:1.0px;
+  classDef s_capabilities__commodity fill:#f1efff,stroke:#6d28d9,color:#0f172a,stroke-width:1.0px;
   classDef s_capabilities__differentiating fill:#b79bf1,stroke:#6d28d9,color:#0f172a,stroke-width:2.6px;
-  classDef s_capabilities__essential fill:#c9b7f7,stroke:#6d28d9,color:#0f172a,stroke-width:1.9px;
+  classDef s_capabilities__essential fill:#cab8f8,stroke:#6d28d9,color:#0f172a,stroke-width:1.9px;
   class CAP_BILL_03,CAP_BILL_06,CAP_ORIG_07,CAP_SERV_02_01 s_capabilities__commodity;
   class CAP_ACQ_02,CAP_ACQ_02_01,CAP_ACQ_02_02,CAP_ACQ_03,CAP_ACQ_05,CAP_COLL_01,CAP_COLL_02,CAP_COLL_02_01,CAP_COLL_03,CAP_COLL_03_01,CAP_COLL_03_02,CAP_COLL_05,CAP_CRED_01,CAP_CRED_02,CAP_CRED_03,CAP_CRED_03_01,CAP_CRED_04,CAP_CRED_06,CAP_DATA_06,CAP_DEP_03,CAP_DEP_03_01,CAP_FRAUD_01,CAP_FRAUD_02,CAP_FRAUD_08,CAP_LEND_01,CAP_LEND_02_02,CAP_MERCH_01,CAP_MERCH_02,CAP_MERCH_02_01,CAP_ORIG_03,CAP_ORIG_04,CAP_PROD_01,CAP_PROD_02,CAP_PROD_04,CAP_SERV_03,CAP_STRAT_01,CAP_STRAT_02,CAP_TPS_01,CAP_TPS_02 s_capabilities__differentiating;
   class CAP_ACQ_01,CAP_ACQ_04,CAP_BILL_01,CAP_BILL_02,CAP_BILL_04,CAP_BILL_04_01,CAP_BILL_04_02,CAP_BILL_04_03,CAP_BILL_05,CAP_COLL_02_02,CAP_COLL_04,CAP_COLL_06,CAP_COLL_06_01,CAP_COLL_06_02,CAP_COLL_06_03,CAP_COLL_07,CAP_COLL_08,CAP_COLL_09,CAP_CRED_03_02,CAP_CRED_05,CAP_CRED_07,CAP_DATA_07,CAP_DEP_01,CAP_DEP_02,CAP_DEP_03_02,CAP_DEP_04,CAP_DEP_04_01,CAP_DEP_04_02,CAP_FIN_01,CAP_FIN_02,CAP_FIN_03,CAP_FIN_04,CAP_FIN_06,CAP_FRAUD_03,CAP_FRAUD_04,CAP_FRAUD_04_01,CAP_FRAUD_04_02,CAP_FRAUD_05,CAP_FRAUD_06,CAP_FRAUD_07,CAP_LEND_02,CAP_LEND_02_01,CAP_LEND_03,CAP_LEND_04,CAP_LEND_04_01,CAP_LEND_04_02,CAP_LEND_05,CAP_LEND_06,CAP_LEND_06_01,CAP_LEND_06_02,CAP_LEND_07,CAP_MERCH_02_02,CAP_MERCH_03,CAP_MERCH_04,CAP_MERCH_04_01,CAP_MERCH_04_02,CAP_MERCH_05,CAP_MERCH_06,CAP_MERCH_07,CAP_ORIG_01,CAP_ORIG_02,CAP_ORIG_05,CAP_ORIG_06,CAP_ORIG_08,CAP_PART_01,CAP_PART_02,CAP_PART_05_01,CAP_PAY_01,CAP_PAY_01_01,CAP_PAY_01_02,CAP_PAY_01_03,CAP_PAY_01_04,CAP_PAY_01_05,CAP_PAY_02,CAP_PAY_03,CAP_PAY_03_01,CAP_PAY_03_02,CAP_PAY_04,CAP_PAY_05,CAP_PAY_06,CAP_PAY_07,CAP_PAY_08,CAP_PROD_03,CAP_PROD_05,CAP_RGOV_01,CAP_RGOV_02,CAP_RGOV_03,CAP_RGOV_04,CAP_RGOV_05,CAP_RGOV_06,CAP_RGOV_07,CAP_RGOV_07_01,CAP_RGOV_07_02,CAP_RGOV_07_03,CAP_RGOV_08,CAP_RGOV_09,CAP_RGOV_10,CAP_RGOV_11,CAP_SERV_01,CAP_SERV_01_01,CAP_SERV_01_02,CAP_SERV_02,CAP_SERV_02_02,CAP_SERV_02_03,CAP_SERV_04,CAP_SERV_05,CAP_SERV_06,CAP_SERV_07,CAP_SERV_08,CAP_SERV_09,CAP_SERV_10,CAP_SERV_11,CAP_TPRM_02,CAP_TPS_04,CAP_TPS_05 s_capabilities__essential;

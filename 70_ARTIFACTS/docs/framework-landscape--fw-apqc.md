@@ -1,6 +1,6 @@
 # APQC Process Classification Framework — Landscape
 
-The capabilities placed in one framework, laid out in the framework's own terms: BIAN's business areas and domains, ITIL's groups of practices, the CRI Profile's functions, with what nothing is placed in shown as a gap. It is drawn for every framework something is placed in, an organization's own included; a capability placed twice is drawn at its first placement.
+The capabilities placed in one framework, laid out in that framework's own levels and order, each saying under its name where it sits when that is finer than its box; a dashed box is a part of the framework nothing is placed in.
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}} }%%
@@ -78,9 +78,9 @@ flowchart LR
   end
 
 
-  classDef s_capabilities__commodity fill:#ddd6fe,stroke:#6d28d9,color:#0f172a,stroke-width:1.0px;
+  classDef s_capabilities__commodity fill:#f1efff,stroke:#6d28d9,color:#0f172a,stroke-width:1.0px;
   classDef s_capabilities__differentiating fill:#b79bf1,stroke:#6d28d9,color:#0f172a,stroke-width:2.6px;
-  classDef s_capabilities__essential fill:#c9b7f7,stroke:#6d28d9,color:#0f172a,stroke-width:1.9px;
+  classDef s_capabilities__essential fill:#cab8f8,stroke:#6d28d9,color:#0f172a,stroke-width:1.9px;
   class CAP_CORP_01,CAP_CORP_04,CAP_CORP_05,CAP_FIN_05 s_capabilities__commodity;
   class CAP_PART_03,CAP_PART_04,CAP_STRAT_05 s_capabilities__differentiating;
   class CAP_CORP_02,CAP_CORP_03,CAP_CORP_06,CAP_CORP_07,CAP_FACILITY_02,CAP_LEGAL_01,CAP_PART_05,CAP_PART_05_02,CAP_STRAT_03,CAP_STRAT_04 s_capabilities__essential;

@@ -22,24 +22,22 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_COLL_02_02: company_domain=""
 }
 Boundary(b_Process, "Process") {
-  System(P_LENDING_011, "Collect delinquent installment loan", "Work past-due installment loans through calls, letters and digital contact, take promises and arrangements, and decide when a loan goes to repossession. Recreation loans are secured and seasonal, so treatment weighs the collateral and the season as well as the days past due; the contact limits that apply to cards apply here too.", $tags="processes")
-  ' aac P_LENDING_011: company_domain=""
-  System(P_COLLECTIONS_010, "Collect serviced client portfolio to client strategy", "Work delinquent accounts on a client's portfolio to the client's own treatment strategy, scripts and settlement authority, in the client's name, and report results back under the servicing agreement. Collecting another lender's accounts brings third-party collector rules into play, so contact and notice rules can differ from those on the bank's own portfolio.", $tags="processes")
-  ' aac P_COLLECTIONS_010: company_domain=""
-  System(P_COLLECTIONS_002, "Execute outbound collections contact", "Execute outbound contact attempts within contact-frequency and communication constraints. Contact windows, frequency caps, and channel consent come from FDCPA, Reg F, and TCPA; the process starts at queue release and ends when the disposition is recorded.", $tags="processes")
-  ' aac P_COLLECTIONS_002: company_domain=""
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_COLLECTIONS_002, "Execute outbound collections contact", "Execute outbound contact attempts within contact-frequency and communication constraints. Contact windows, frequency caps, and channel consent come from FDCPA, Reg F, and TCPA; the process starts at queue release and ends when the disposition is recorded.", $tags="processes")
+    ' aac P_COLLECTIONS_002: company_domain=""
+  }
+  Boundary(b_Process__Supporting, "Supporting") {
+    System(P_LENDING_011, "Collect delinquent installment loan", "Work past-due installment loans through calls, letters and digital contact, take promises and arrangements, and decide when a loan goes to repossession. Recreation loans are secured and seasonal, so treatment weighs the collateral and the season as well as the days past due; the contact limits that apply to cards apply here too.", $tags="processes")
+    ' aac P_LENDING_011: company_domain=""
+    System(P_COLLECTIONS_010, "Collect serviced client portfolio to client strategy", "Work delinquent accounts on a client's portfolio to the client's own treatment strategy, scripts and settlement authority, in the client's name, and report results back under the servicing agreement. Collecting another lender's accounts brings third-party collector rules into play, so contact and notice rules can differ from those on the bank's own portfolio.", $tags="processes")
+    ' aac P_COLLECTIONS_010: company_domain=""
+  }
 }
 Boundary(b_System, "System") {
   System(SYS_DIALER, "Outbound contact platform", "Outbound dialer and contact campaign execution.", $tags="systems")
   ' aac SYS_DIALER: company_domain="Collections"
 }
 
-Rel(P_COLLECTIONS_002, SYS_DIALER, "Primary")
-' aac rel: source="P_COLLECTIONS_002"; target="SYS_DIALER"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_LENDING_011, SYS_DIALER, "Supporting")
-' aac rel: source="P_LENDING_011"; target="SYS_DIALER"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_COLLECTIONS_010, SYS_DIALER, "Supporting")
-' aac rel: source="P_COLLECTIONS_010"; target="SYS_DIALER"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_COLLECTIONS_002, CAP_COLL_02, "supports")
 ' aac rel: source="P_COLLECTIONS_002"; target="CAP_COLL_02"; label="supports"; relation="process_supports_capability"
 Rel(P_COLLECTIONS_002, CAP_COLL_07, "supports")

@@ -1,6 +1,6 @@
 # Transaction fraud detection — Processes and Capabilities
 
-One system, every process that uses it and in what role, and the capabilities those processes support. This shows the business impact of changing the system. A long list against a low criticality rating is worth a second look.
+One system, every process that uses it grouped by its role, Primary or Supporting, and the capabilities those processes support: what changing the system would touch.
 
 ```mermaid
 %%{init: {'flowchart': {'curve': 'basis'}} }%%
@@ -24,13 +24,19 @@ flowchart LR
 
   subgraph grp_Process["Process"]
     direction LR
-    P_FRAUD_007[\"Detect and act on<br/>first-party fraud and<br/>bust-out"/]
-    P_FRAUD_001[\"Detect and action<br/>transaction fraud alert"/]
-    P_FRAUD_002[\"Investigate and adjudicate<br/>fraud case"/]
-    P_CREDIT_007[\"Maintain authorization<br/>strategy"/]
-    P_FRAUD_006[\"Maintain fraud detection<br/>strategy"/]
-    P_MERCHANT_009[\"Monitor merchant exposure<br/>and activity"/]
-    P_PAYMENTS_001[\"Process authorization<br/>request"/]
+    subgraph grp_Process__Primary["Primary"]
+      direction LR
+      P_FRAUD_007[\"Detect and act on<br/>first-party fraud and<br/>bust-out"/]
+      P_FRAUD_001[\"Detect and action<br/>transaction fraud alert"/]
+      P_FRAUD_006[\"Maintain fraud detection<br/>strategy"/]
+    end
+    subgraph grp_Process__Supporting["Supporting"]
+      direction LR
+      P_FRAUD_002[\"Investigate and adjudicate<br/>fraud case"/]
+      P_CREDIT_007[\"Maintain authorization<br/>strategy"/]
+      P_MERCHANT_009[\"Monitor merchant exposure<br/>and activity"/]
+      P_PAYMENTS_001[\"Process authorization<br/>request"/]
+    end
   end
 
   subgraph grp_System["System"]
@@ -38,13 +44,6 @@ flowchart LR
     SYS_FRAUD_DETECT["Transaction fraud<br/>detection"]
   end
 
-  P_CREDIT_007 -->|"Supporting"| SYS_FRAUD_DETECT
-  P_PAYMENTS_001 -->|"Supporting"| SYS_FRAUD_DETECT
-  P_FRAUD_001 -->|"Primary"| SYS_FRAUD_DETECT
-  P_FRAUD_002 -->|"Supporting"| SYS_FRAUD_DETECT
-  P_FRAUD_006 -->|"Primary"| SYS_FRAUD_DETECT
-  P_MERCHANT_009 -->|"Supporting"| SYS_FRAUD_DETECT
-  P_FRAUD_007 -->|"Primary"| SYS_FRAUD_DETECT
   P_CREDIT_007 -->|"supports"| CAP_CRED_06
   P_PAYMENTS_001 -->|"supports"| CAP_PAY_01
   P_PAYMENTS_001 -->|"supports"| CAP_CRED_06
@@ -65,8 +64,10 @@ flowchart LR
   class CAP_CRED_06,CAP_FRAUD_01,CAP_FRAUD_02,CAP_FRAUD_08,CAP_MERCH_06,CAP_PAY_01,CAP_PAY_01_01,CAP_PAY_01_02,CAP_PAY_01_03,CAP_PAY_01_05 s_capabilities__capabilities;
   class P_CREDIT_007,P_FRAUD_001,P_FRAUD_002,P_FRAUD_006,P_FRAUD_007,P_MERCHANT_009,P_PAYMENTS_001 s_processes__processes;
   class SYS_FRAUD_DETECT s_systems__systems;
-  classDef boundary1 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
-  class grp_Capability,grp_Process,grp_System boundary1;
+  classDef boundary1 fill:#e7ebf6,stroke:#8f9bb5,color:#3b4a6b;
+  class grp_Process__Primary,grp_Process__Supporting boundary1;
+  classDef boundary2 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
+  class grp_Capability,grp_Process,grp_System boundary2;
 ```
 
 The same view as the app draws it, written beside the Mermaid by `terrane render`:
@@ -81,4 +82,4 @@ The same view as the app draws it, written beside the Mermaid by `terrane render
 | `#0369a1` | processes |
 | `#4338ca` | systems |
 
-18 entities, 20 relationships. Generated from the model; edit the model, not this file.
+18 entities, 13 relationships. Generated from the model; edit the model, not this file.

@@ -32,40 +32,30 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_PAY_01_05: company_domain=""
 }
 Boundary(b_Process, "Process") {
-  System(P_FRAUD_007, "Detect and act on first-party fraud and bust-out", "Spot accounts run up to the limit by their owners with no intent to repay, from rapid balance build, payments that return and links between applications, then restrict the account and route it to fraud rather than collections. Booked as credit loss, first-party fraud is worked by the wrong team and reported in the wrong line.", $tags="processes")
-  ' aac P_FRAUD_007: company_domain=""
-  System(P_FRAUD_001, "Detect and action transaction fraud alert", "Detect a suspected fraudulent transaction, action the alert, and contact the cardholder. Alert handling runs against loss and customer-friction budgets; actions span block, reissue, and contact, and the clock matters because exposure grows per transaction.", $tags="processes")
-  ' aac P_FRAUD_001: company_domain=""
-  System(P_FRAUD_002, "Investigate and adjudicate fraud case", "Investigate a suspected fraud case and reach a documented determination. The case determination separates true fraud from friendly fraud and abuse, drives the Reg E liability decision, and feeds the loss and strategy data.", $tags="processes")
-  ' aac P_FRAUD_002: company_domain=""
-  System(P_CREDIT_007, "Maintain authorization strategy", "Define and deploy the rules governing real-time authorization decisions. Authorization strategy balances approval rates, fraud losses, and credit exposure in real time; changes deploy through the same testing discipline as origination strategy.", $tags="processes")
-  ' aac P_CREDIT_007: company_domain=""
-  System(P_FRAUD_006, "Maintain fraud detection strategy", "Define, test, and deploy changes to fraud detection rules and models. Strategy changes are tested against recent fraud and false-positive performance before deployment; every rule change is versioned and reversible.", $tags="processes")
-  ' aac P_FRAUD_006: company_domain=""
-  System(P_MERCHANT_009, "Monitor merchant exposure and activity", "Watch merchant volume, ticket size, refund and chargeback ratios and future delivery exposure against approved limits, and investigate spikes, collusion and bust-out patterns. Excessive chargeback ratios put the merchant and the bank into network monitoring programs, with fines.", $tags="processes")
-  ' aac P_MERCHANT_009: company_domain=""
-  System(P_PAYMENTS_001, "Process authorization request", "Receive, decision, and respond to a real-time authorization request within the network response window.", $tags="processes")
-  ' aac P_PAYMENTS_001: company_domain=""
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_FRAUD_007, "Detect and act on first-party fraud and bust-out", "Spot accounts run up to the limit by their owners with no intent to repay, from rapid balance build, payments that return and links between applications, then restrict the account and route it to fraud rather than collections. Booked as credit loss, first-party fraud is worked by the wrong team and reported in the wrong line.", $tags="processes")
+    ' aac P_FRAUD_007: company_domain=""
+    System(P_FRAUD_001, "Detect and action transaction fraud alert", "Detect a suspected fraudulent transaction, action the alert, and contact the cardholder. Alert handling runs against loss and customer-friction budgets; actions span block, reissue, and contact, and the clock matters because exposure grows per transaction.", $tags="processes")
+    ' aac P_FRAUD_001: company_domain=""
+    System(P_FRAUD_006, "Maintain fraud detection strategy", "Define, test, and deploy changes to fraud detection rules and models. Strategy changes are tested against recent fraud and false-positive performance before deployment; every rule change is versioned and reversible.", $tags="processes")
+    ' aac P_FRAUD_006: company_domain=""
+  }
+  Boundary(b_Process__Supporting, "Supporting") {
+    System(P_FRAUD_002, "Investigate and adjudicate fraud case", "Investigate a suspected fraud case and reach a documented determination. The case determination separates true fraud from friendly fraud and abuse, drives the Reg E liability decision, and feeds the loss and strategy data.", $tags="processes")
+    ' aac P_FRAUD_002: company_domain=""
+    System(P_CREDIT_007, "Maintain authorization strategy", "Define and deploy the rules governing real-time authorization decisions. Authorization strategy balances approval rates, fraud losses, and credit exposure in real time; changes deploy through the same testing discipline as origination strategy.", $tags="processes")
+    ' aac P_CREDIT_007: company_domain=""
+    System(P_MERCHANT_009, "Monitor merchant exposure and activity", "Watch merchant volume, ticket size, refund and chargeback ratios and future delivery exposure against approved limits, and investigate spikes, collusion and bust-out patterns. Excessive chargeback ratios put the merchant and the bank into network monitoring programs, with fines.", $tags="processes")
+    ' aac P_MERCHANT_009: company_domain=""
+    System(P_PAYMENTS_001, "Process authorization request", "Receive, decision, and respond to a real-time authorization request within the network response window.", $tags="processes")
+    ' aac P_PAYMENTS_001: company_domain=""
+  }
 }
 Boundary(b_System, "System") {
   System(SYS_FRAUD_DETECT, "Transaction fraud detection", "Real-time transaction fraud scoring and alerting.", $tags="systems")
   ' aac SYS_FRAUD_DETECT: company_domain="Risk and Compliance"
 }
 
-Rel(P_CREDIT_007, SYS_FRAUD_DETECT, "Supporting")
-' aac rel: source="P_CREDIT_007"; target="SYS_FRAUD_DETECT"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_PAYMENTS_001, SYS_FRAUD_DETECT, "Supporting")
-' aac rel: source="P_PAYMENTS_001"; target="SYS_FRAUD_DETECT"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_FRAUD_001, SYS_FRAUD_DETECT, "Primary")
-' aac rel: source="P_FRAUD_001"; target="SYS_FRAUD_DETECT"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_FRAUD_002, SYS_FRAUD_DETECT, "Supporting")
-' aac rel: source="P_FRAUD_002"; target="SYS_FRAUD_DETECT"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_FRAUD_006, SYS_FRAUD_DETECT, "Primary")
-' aac rel: source="P_FRAUD_006"; target="SYS_FRAUD_DETECT"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_MERCHANT_009, SYS_FRAUD_DETECT, "Supporting")
-' aac rel: source="P_MERCHANT_009"; target="SYS_FRAUD_DETECT"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_FRAUD_007, SYS_FRAUD_DETECT, "Primary")
-' aac rel: source="P_FRAUD_007"; target="SYS_FRAUD_DETECT"; label="Primary"; relation="process_uses_system"; role="Primary"
 Rel(P_CREDIT_007, CAP_CRED_06, "supports")
 ' aac rel: source="P_CREDIT_007"; target="CAP_CRED_06"; label="supports"; relation="process_supports_capability"
 Rel(P_PAYMENTS_001, CAP_PAY_01, "supports")

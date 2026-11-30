@@ -48,72 +48,46 @@ Boundary(b_Capability, "Capability") {
   ' aac CAP_TECH_03: company_domain=""
 }
 Boundary(b_Process, "Process") {
-  System(P_TECH_011, "Command a major incident and its communications", "Declare a major incident when a customer-facing or critical service degrades, open the bridge under a named incident commander, and send timed updates to business leaders, servicing, and the card networks where they are affected. The timeline kept here is the record for the post-incident review and for the 36-hour regulator notification clock when it applies.", $tags="processes")
-  ' aac P_TECH_011: company_domain=""
-  System(P_TECH_019, "Correlate monitoring events and route actionable alerts", "Filter and correlate the events that monitoring raises across applications and infrastructure, suppress the noise, and turn the ones that threaten a service into incidents routed to the owning team with context attached. Alert rules are tuned against what actually caused past incidents, so on-call engineers are paged for what matters and nothing that matters goes unseen.", $tags="processes")
-  ' aac P_TECH_019: company_domain=""
-  System(P_QE_004, "Execute performance and resilience testing", "Load, soak, and failover-test a candidate against stated capacity and recovery objectives before a material release.", $tags="processes")
-  ' aac P_QE_004: company_domain=""
-  System(P_TECH_009, "Forecast capacity for peak transaction periods", "Project authorization, posting, and digital traffic for the holiday peak and other known surges from observed trends and business volume forecasts, and size each critical service to meet its performance targets with headroom. The capacity plan that leaves this process drives the scaling, purchasing, and change-freeze decisions made before the peak arrives.", $tags="processes")
-  ' aac P_TECH_009: company_domain=""
-  System(P_TECH_012, "Investigate root cause and track the permanent fix", "Open a problem record for each major incident and each recurring incident pattern, find the underlying cause, publish the known error and workaround to the service desk, and track the permanent fix through change. A problem closes on evidence that the incidents stopped, not on the day the fix ships.", $tags="processes")
-  ' aac P_TECH_012: company_domain=""
-  System(P_TECH_018, "Map business services to their configuration items", "Tie each business and technology service in the configuration database to the applications, infrastructure, and interfaces it runs on, using discovery for infrastructure and the application inventory for ownership, and have service owners certify their maps. Incident impact, change risk, and recovery order all read these maps; a service with no map is one nobody can assess.", $tags="processes")
-  ' aac P_TECH_018: company_domain=""
-  System(P_PAYMENTS_006, "Operate stand-in authorization during a host outage", "When the authorization host is slow or down, switch to stand-in so the switch or the network approves within set limits, then replay the stand-in decisions to the ledger when the host returns. Stand-in limits trade lost sales against unsecured exposure, and every stand-in approval must post or it is a balance nobody owes.", $tags="processes")
-  ' aac P_PAYMENTS_006: company_domain=""
-  System(P_TECH_008, "Provision a hosting environment from standard patterns", "Build the compute, storage, network, and managed platform services a new workload needs from approved infrastructure-as-code patterns, with tagging, backup, and logging in place before handover. An environment that leaves this process is registered, monitored, and owned; hand-built infrastructure is where configuration drift and orphaned cost begin.", $tags="processes")
-  ' aac P_TECH_008: company_domain=""
-  System(P_TECH_007, "Restore systems from clean backups after a cyber incident", "Choose a restore point from before the compromise, rebuild the affected systems and data from isolated backups, and check them for integrity and for the attacker's persistence before they return to service. A system goes back into production only on InfoSec's sign-off, so the restore does not reopen the way the attacker came in.", $tags="processes")
-  ' aac P_TECH_007: company_domain=""
-  System(P_TECH_020, "Review critical services against availability targets", "Measure each critical service's availability against its agreed target, review its single points of failure and failover design, and plan the redundancy work that closes the gaps. The availability report that leaves this process is the evidence business owners and examiners see, and each gap it shows becomes funded remediation with an owner.", $tags="processes")
-  ' aac P_TECH_020: company_domain=""
-  System(P_TECH_021, "Review service level results with business owners", "Compile each technology service's availability, response, and fulfillment results against its agreed targets into a monthly scorecard, review breaches and trends with the business owner, and reset targets where the business need has changed. Breaches that repeat become service improvement actions with an owner and a date.", $tags="processes")
-  ' aac P_TECH_021: company_domain=""
-  System(P_TECH_015, "Roll out a release to production in stages", "Move an approved release into production during its change window through a canary or staged rollout, watching health signals at each stage and rolling back when an agreed threshold is breached. The deployment record that leaves this process ties what is running in production to the change that authorized it.", $tags="processes")
-  ' aac P_TECH_015: company_domain=""
-  System(P_APPDEV_008, "Support a production application", "Diagnose and fix application defects escalated from service management, and feed root causes back into the backlog.", $tags="processes")
-  ' aac P_APPDEV_008: company_domain=""
-  System(P_INFOSEC_007, "Triage security alerts and declare incidents", "Review the alerts the security monitoring platform raises from network, endpoint, identity and application logs, rule out false positives, and enrich the rest with asset and user context. An alert that holds up leaves as a declared security incident with a severity, which is what starts incident response; notes from the false positives go back into the detection rules.", $tags="processes")
-  ' aac P_INFOSEC_007: company_domain=""
-  System(P_QE_009, "Verify a release in production", "Run post-deployment checks and smoke tests in production, confirm monitoring is green, and trigger rollback if criteria fail.", $tags="processes")
-  ' aac P_QE_009: company_domain=""
+  Boundary(b_Process__Primary, "Primary") {
+    System(P_TECH_019, "Correlate monitoring events and route actionable alerts", "Filter and correlate the events that monitoring raises across applications and infrastructure, suppress the noise, and turn the ones that threaten a service into incidents routed to the owning team with context attached. Alert rules are tuned against what actually caused past incidents, so on-call engineers are paged for what matters and nothing that matters goes unseen.", $tags="processes")
+    ' aac P_TECH_019: company_domain=""
+    System(P_TECH_009, "Forecast capacity for peak transaction periods", "Project authorization, posting, and digital traffic for the holiday peak and other known surges from observed trends and business volume forecasts, and size each critical service to meet its performance targets with headroom. The capacity plan that leaves this process drives the scaling, purchasing, and change-freeze decisions made before the peak arrives.", $tags="processes")
+    ' aac P_TECH_009: company_domain=""
+    System(P_TECH_020, "Review critical services against availability targets", "Measure each critical service's availability against its agreed target, review its single points of failure and failover design, and plan the redundancy work that closes the gaps. The availability report that leaves this process is the evidence business owners and examiners see, and each gap it shows becomes funded remediation with an owner.", $tags="processes")
+    ' aac P_TECH_020: company_domain=""
+    System(P_QE_009, "Verify a release in production", "Run post-deployment checks and smoke tests in production, confirm monitoring is green, and trigger rollback if criteria fail.", $tags="processes")
+    ' aac P_QE_009: company_domain=""
+  }
+  Boundary(b_Process__Supporting, "Supporting") {
+    System(P_TECH_011, "Command a major incident and its communications", "Declare a major incident when a customer-facing or critical service degrades, open the bridge under a named incident commander, and send timed updates to business leaders, servicing, and the card networks where they are affected. The timeline kept here is the record for the post-incident review and for the 36-hour regulator notification clock when it applies.", $tags="processes")
+    ' aac P_TECH_011: company_domain=""
+    System(P_QE_004, "Execute performance and resilience testing", "Load, soak, and failover-test a candidate against stated capacity and recovery objectives before a material release.", $tags="processes")
+    ' aac P_QE_004: company_domain=""
+    System(P_TECH_012, "Investigate root cause and track the permanent fix", "Open a problem record for each major incident and each recurring incident pattern, find the underlying cause, publish the known error and workaround to the service desk, and track the permanent fix through change. A problem closes on evidence that the incidents stopped, not on the day the fix ships.", $tags="processes")
+    ' aac P_TECH_012: company_domain=""
+    System(P_TECH_018, "Map business services to their configuration items", "Tie each business and technology service in the configuration database to the applications, infrastructure, and interfaces it runs on, using discovery for infrastructure and the application inventory for ownership, and have service owners certify their maps. Incident impact, change risk, and recovery order all read these maps; a service with no map is one nobody can assess.", $tags="processes")
+    ' aac P_TECH_018: company_domain=""
+    System(P_PAYMENTS_006, "Operate stand-in authorization during a host outage", "When the authorization host is slow or down, switch to stand-in so the switch or the network approves within set limits, then replay the stand-in decisions to the ledger when the host returns. Stand-in limits trade lost sales against unsecured exposure, and every stand-in approval must post or it is a balance nobody owes.", $tags="processes")
+    ' aac P_PAYMENTS_006: company_domain=""
+    System(P_TECH_008, "Provision a hosting environment from standard patterns", "Build the compute, storage, network, and managed platform services a new workload needs from approved infrastructure-as-code patterns, with tagging, backup, and logging in place before handover. An environment that leaves this process is registered, monitored, and owned; hand-built infrastructure is where configuration drift and orphaned cost begin.", $tags="processes")
+    ' aac P_TECH_008: company_domain=""
+    System(P_TECH_007, "Restore systems from clean backups after a cyber incident", "Choose a restore point from before the compromise, rebuild the affected systems and data from isolated backups, and check them for integrity and for the attacker's persistence before they return to service. A system goes back into production only on InfoSec's sign-off, so the restore does not reopen the way the attacker came in.", $tags="processes")
+    ' aac P_TECH_007: company_domain=""
+    System(P_TECH_021, "Review service level results with business owners", "Compile each technology service's availability, response, and fulfillment results against its agreed targets into a monthly scorecard, review breaches and trends with the business owner, and reset targets where the business need has changed. Breaches that repeat become service improvement actions with an owner and a date.", $tags="processes")
+    ' aac P_TECH_021: company_domain=""
+    System(P_TECH_015, "Roll out a release to production in stages", "Move an approved release into production during its change window through a canary or staged rollout, watching health signals at each stage and rolling back when an agreed threshold is breached. The deployment record that leaves this process ties what is running in production to the change that authorized it.", $tags="processes")
+    ' aac P_TECH_015: company_domain=""
+    System(P_APPDEV_008, "Support a production application", "Diagnose and fix application defects escalated from service management, and feed root causes back into the backlog.", $tags="processes")
+    ' aac P_APPDEV_008: company_domain=""
+    System(P_INFOSEC_007, "Triage security alerts and declare incidents", "Review the alerts the security monitoring platform raises from network, endpoint, identity and application logs, rule out false positives, and enrich the rest with asset and user context. An alert that holds up leaves as a declared security incident with a severity, which is what starts incident response; notes from the false positives go back into the detection rules.", $tags="processes")
+    ' aac P_INFOSEC_007: company_domain=""
+  }
 }
 Boundary(b_System, "System") {
   System_Ext(SYS_OBSERV, "Observability platform", "Logs, metrics, traces, and production monitoring. Built with SaaS.", $tags="systems")
   ' aac SYS_OBSERV: company_domain="Enterprise Platform"; hosting="SaaS"; technology="SaaS"
 }
 
-Rel(P_QE_004, SYS_OBSERV, "Supporting")
-' aac rel: source="P_QE_004"; target="SYS_OBSERV"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_QE_009, SYS_OBSERV, "Primary")
-' aac rel: source="P_QE_009"; target="SYS_OBSERV"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_APPDEV_008, SYS_OBSERV, "Supporting")
-' aac rel: source="P_APPDEV_008"; target="SYS_OBSERV"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_PAYMENTS_006, SYS_OBSERV, "Supporting")
-' aac rel: source="P_PAYMENTS_006"; target="SYS_OBSERV"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_INFOSEC_007, SYS_OBSERV, "Supporting")
-' aac rel: source="P_INFOSEC_007"; target="SYS_OBSERV"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_TECH_007, SYS_OBSERV, "Supporting")
-' aac rel: source="P_TECH_007"; target="SYS_OBSERV"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_TECH_008, SYS_OBSERV, "Supporting")
-' aac rel: source="P_TECH_008"; target="SYS_OBSERV"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_TECH_009, SYS_OBSERV, "Primary")
-' aac rel: source="P_TECH_009"; target="SYS_OBSERV"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_TECH_011, SYS_OBSERV, "Supporting")
-' aac rel: source="P_TECH_011"; target="SYS_OBSERV"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_TECH_012, SYS_OBSERV, "Supporting")
-' aac rel: source="P_TECH_012"; target="SYS_OBSERV"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_TECH_015, SYS_OBSERV, "Supporting")
-' aac rel: source="P_TECH_015"; target="SYS_OBSERV"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_TECH_018, SYS_OBSERV, "Supporting")
-' aac rel: source="P_TECH_018"; target="SYS_OBSERV"; label="Supporting"; relation="process_uses_system"; role="Supporting"
-Rel(P_TECH_019, SYS_OBSERV, "Primary")
-' aac rel: source="P_TECH_019"; target="SYS_OBSERV"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_TECH_020, SYS_OBSERV, "Primary")
-' aac rel: source="P_TECH_020"; target="SYS_OBSERV"; label="Primary"; relation="process_uses_system"; role="Primary"
-Rel(P_TECH_021, SYS_OBSERV, "Supporting")
-' aac rel: source="P_TECH_021"; target="SYS_OBSERV"; label="Supporting"; relation="process_uses_system"; role="Supporting"
 Rel(P_QE_004, CAP_TECH_08, "supports")
 ' aac rel: source="P_QE_004"; target="CAP_TECH_08"; label="supports"; relation="process_supports_capability"
 Rel(P_QE_004, CAP_TECH_02, "supports")
