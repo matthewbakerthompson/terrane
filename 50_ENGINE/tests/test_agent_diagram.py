@@ -14,6 +14,7 @@ from _fixture import Sandbox, remove_scratch, seeded_root
 from terrane import agent, agent_diagram
 from terrane.loader import read_data_file
 from terrane.query import parse_view
+from terrane.sketch import yaml_text
 
 
 class _Out(unittest.TestCase):
@@ -151,7 +152,10 @@ class TestChangeADiagram(_Out):
         data["annotations"] = [{"key": "hand-1", "role": "note", "label": "Ask finance", "at": [10, 300],
                                 "size": [200, 60]}]
         data["positions"] = {"SYS-GL": [400, 40]}
-        path.write_text(json.dumps(data), encoding="utf-8")      # JSON is YAML
+        # Written as the canvas writes it. This wrote JSON once, which PyYAML
+        # reads as YAML and the reader the package carries does not, so it
+        # passed here and failed where PyYAML is not installed.
+        path.write_text(yaml_text(data), encoding="utf-8")
         read = agent_diagram.read_diagram(self.root, self.out, self.diagram)
         self.assertEqual([box["label"] for box in read["sketch"]], ["Ask finance"])
         self.assertIn("Ask finance", Path(read["file"]).read_text(encoding="utf-8"))
