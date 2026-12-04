@@ -22,13 +22,13 @@ Boundary(b_Capability, "Capability") {
 }
 Boundary(b_Data_Asset, "Data Asset") {
   SystemDb(DA_SCREENING_OUTCOMES, "NICE Actimize Screening outcomes", "What the vendor decided and why, landed our side. Held because a decision we cannot explain is a decision we cannot defend.", $tags="data_assets")
-  ' aac DA_SCREENING_OUTCOMES: company_domain="Risk and Compliance"
+  ' aac DA_SCREENING_OUTCOMES: company_domain="Cross-Functional Services"
 }
 Boundary(b_System, "System") {
   System(SYS_DATA_INGEST, "Enterprise Data Ingestion Hub", "Landing zone and ingestion orchestration for inbound file and event feeds before they reach the warehouse. Built with Service Bus · Snowflake Data Cloud.", $tags="systems")
-  ' aac SYS_DATA_INGEST: company_domain="Data and Analytics"; hosting="Azure"; technology="Service Bus · Snowflake Data Cloud"
+  ' aac SYS_DATA_INGEST: company_domain="Cross-Functional Services"; hosting="Azure"; technology="Service Bus · Snowflake Data Cloud"
   System_Ext(SYS_SCREENING_VENDOR, "NICE Actimize Screening", "Financial Crime Screening, operated by NICE Actimize in their own tenancy. Contractually pinned to EU processing; the DPA restricts sub-processors and sets a 90-day retention ceiling. Built with NICE Actimize.", $tags="systems")
-  ' aac SYS_SCREENING_VENDOR: company_domain="Risk and Compliance"; hosting="SaaS"; technology="NICE Actimize"
+  ' aac SYS_SCREENING_VENDOR: company_domain="Cross-Functional Services"; hosting="SaaS"; technology="NICE Actimize"
 }
 
 Rel(BO_SCREENING_ALERT, BO_CASE, "a kind of")

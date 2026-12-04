@@ -31,9 +31,9 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System(SYS_APPFRAUD, "Application fraud screening", "Application fraud and identity risk screening.", $tags="systems")
-  ' aac SYS_APPFRAUD: company_domain="Risk and Compliance"
+  ' aac SYS_APPFRAUD: company_domain="Originations"
   System(SYS_ORIG_DECISION, "Originations decision engine", "Application processing and credit decision execution.", $tags="systems")
-  ' aac SYS_ORIG_DECISION: company_domain="Card Issuing"
+  ' aac SYS_ORIG_DECISION: company_domain="Originations"
 }
 
 Rel(P_ORIG_003, SYS_APPFRAUD, "Primary")

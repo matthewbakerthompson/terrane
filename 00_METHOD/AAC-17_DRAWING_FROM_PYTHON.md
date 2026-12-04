@@ -267,7 +267,10 @@ the display face, and every line after it a caption two sizes down, so
 `label: |-` over two lines, "Payments API" and "REST, three regions",
 names the box and says what it is. The fills are yellow, mint, lavender,
 rose, white (the pictures' paper), stone and accent, the one strong color
-for the thing the drawing is about, its words in paper.
+for the thing the drawing is about, its words in paper. Yellow, mint,
+lavender, rose and stone each have a deep one too (`rose-deep`), its words
+in paper on it, for a diagram drawn bold. A line given a fill is drawn in
+that color's ink.
 A diagram may say `look: tiles` instead, and its own are drawn as Icon
 tiles, the way the clouds draw their reference architectures: each shape a
 tile in the middle of its box, light at the top and deep at the foot, with

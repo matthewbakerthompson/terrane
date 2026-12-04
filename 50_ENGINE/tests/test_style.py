@@ -74,6 +74,9 @@ def _source_files():
             continue
         if parts and parts[0] in theirs:
             continue
+        # What the vendors call their own products, as they spell them.
+        if parts[-3:] == ("web", "icons", "titles.json"):
+            continue
         yield path
 
 

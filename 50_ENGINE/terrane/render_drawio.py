@@ -29,13 +29,15 @@ marked `aac_own`, which the reader leaves out: it is not a record.
 
 from __future__ import annotations
 
+import base64
 import math
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 from xml.sax.saxutils import escape, quoteattr
 
-from .draw.annotations import TILE_GAP, Own, tile_box
+from .draw.annotations import BAND, TILE_GAP, Own, icon_place, tile_box
 from .draw.shapes import HEADLESS
+from .icons import mark_file
 from .draw.svg import EDGE, Scene, SceneBoundary, SceneEdge, SceneNode
 from .schema import ENTITY_TYPES, RELATION_TYPES
 
@@ -94,6 +96,9 @@ def _own_label(o: Own) -> str:
     bold, and the rest a caption two sizes down; anything else's as they
     are."""
     lines = [p for p in o.label.split("\n") if p.strip()]
+    if o.role == "shape" and o.shape == "entity" and not o.corners:
+        # Its name alone, in its band; its columns are a cell of their own.
+        return escape(lines[0]) if lines else ""
     if o.listed:
         # A list's lines, each after its bullet.
         return _html("\n".join("• " + p if p.strip() else p for p in o.label.split("\n")))
@@ -102,6 +107,44 @@ def _own_label(o: Own) -> str:
     return "<b>%s</b>" % escape(lines[0]) + "".join(
         '<br><span style="font-size:%spx;color:%s">%s</span>' % (_f(o.size - 2), "#6e655a" if o.words == OWN_INK else o.words,
                                                                 escape(p)) for p in lines[1:])
+
+
+def own_rows_cell(o: Own, cell_id: str) -> List[str]:
+    """An entity's columns as words in its box under its band, at the left,
+    each on its own line: a cell of the entity's, so it moves with it."""
+    if o.role != "shape" or o.shape != "entity" or o.corners:
+        return []
+    rows = [" ".join(p.split()) for p in o.label.split("\n")[1:] if p.strip()]
+    if not rows:
+        return []
+    x1, y1, x2, y2 = o.box
+    style = ("text;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;whiteSpace=nowrap;overflow=hidden;"
+             "connectable=0;movable=0;resizable=0;deletable=0;fontSize=%s;fontColor=%s;" % (_f(o.size - 2), o.words))
+    return ['    <mxCell id=%s value=%s style=%s vertex="1" parent=%s>' % (
+                quoteattr(cell_id + "-rows"), quoteattr("<br>".join(escape(r) for r in rows)), quoteattr(style),
+                quoteattr(cell_id)),
+            '      <mxGeometry x="0" y="30" width="%s" height="%s" as="geometry"/>' % (_f(x2 - x1), _f(max(1.0, y2 - y1 - 30))),
+            "    </mxCell>"]
+
+
+def own_icon_cell(o: Own, cell_id: str, corner: Tuple[float, float]) -> List[str]:
+    """A shape's plain icon as an image in the shape's cell, so it moves
+    with it: the icon's own markup, drawn in the ink the canvas draws it
+    in. Nothing joins to it and it is not picked apart from its shape."""
+    placed = icon_place(o)
+    if placed is None:
+        return []
+    markup, x, y, side, ink, _down = placed
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%s" stroke-width="2" '
+           'stroke-linecap="round" stroke-linejoin="round">%s</svg>' % (ink, markup))
+    # draw.io reads a data address without its `;base64`, the semicolon
+    # being what parts one style from the next.
+    style = ("shape=image;aspect=fixed;imageAspect=0;connectable=0;movable=0;resizable=0;editable=0;deletable=0;"
+             "image=data:image/svg+xml,%s;" % base64.b64encode(svg.encode("utf-8")).decode("ascii"))
+    return ['    <mxCell id=%s style=%s vertex="1" parent=%s>' % (quoteattr(cell_id + "-icon"), quoteattr(style), quoteattr(cell_id)),
+            '      <mxGeometry x="%s" y="%s" width="%s" height="%s" as="geometry"/>' % (
+                _f(x - corner[0]), _f(y - corner[1]), _f(side), _f(side)),
+            "    </mxCell>"]
 
 
 def _color(value: str, fallback: str) -> str:
@@ -159,6 +202,26 @@ OWN_SHAPES: Dict[str, str] = {
     "document": "shape=document;boundedLbl=1;",
     "person": "shape=actor;",
     "callout": "shape=callout;perimeter=calloutPerimeter;",
+    # An entity is draw.io's box with a band across its top for its name
+    # (its swimlane), and its columns a cell of words in it, at the left
+    # (own_rows_cell). As one box of words, draw.io set name and columns
+    # alike in its middle, with no band.
+    "entity": "swimlane;startSize=30;horizontal=1;collapsible=0;swimlaneLine=1;",
+    "lifeline": "shape=umlLifeline;perimeter=lifelinePerimeter;size=40;",
+    # draw.io's own BPMN shapes, each with its words under it.
+    "start-event": "shape=mxgraph.bpmn.shape;perimeter=ellipsePerimeter;outline=standard;symbol=general;"
+                   "verticalLabelPosition=bottom;verticalAlign=top;",
+    "end-event": "shape=mxgraph.bpmn.shape;perimeter=ellipsePerimeter;outline=end;symbol=general;"
+                 "verticalLabelPosition=bottom;verticalAlign=top;",
+    "gateway": "shape=mxgraph.bpmn.shape;perimeter=rhombusPerimeter;background=gateway;outline=none;"
+               "symbol=exclusiveGw;verticalLabelPosition=bottom;verticalAlign=top;",
+    "parallel-gateway": "shape=mxgraph.bpmn.shape;perimeter=rhombusPerimeter;background=gateway;outline=none;"
+                        "symbol=parallelGw;verticalLabelPosition=bottom;verticalAlign=top;",
+    "parallelogram": "shape=parallelogram;perimeter=parallelogramPerimeter;fixedSize=1;",
+    "trapezoid": "shape=trapezoid;perimeter=trapezoidPerimeter;fixedSize=1;",
+    "triangle": "triangle;direction=north;",
+    "star": "shape=mxgraph.basic.star;",
+    "activation": "rounded=0;",
 }
 OWN_INK = "#2e2a25"
 
@@ -191,7 +254,23 @@ def own_style(o: Own) -> str:
         look = "text;align=left;verticalAlign=top;spacing=2;"
     else:
         look = OWN_SHAPES.get(o.shape, "rounded=0;") + "align=center;verticalAlign=middle;spacing=8;"
+        # Its plain icon is a cell of its own over its name (own_icon_cell):
+        # the name moves down by the room the icon takes.
+        placed = icon_place(o)
+        if placed is not None and placed[5]:
+            look += "spacingTop=%s;" % _f(placed[5])
     turn = "rotation=%s;" % _f(o.rotate % 360) if o.rotate else ""
+    mark = mark_file(o.icon) if o.look == "tiles" and o.role == "shape" and o.icon else None
+    if mark is not None:
+        # A provider's or vendor's own mark stands in the tile's place, as
+        # the picture draws it: the cell is the mark, its words under it. It
+        # went as a tile of plain color, and a cloud diagram opened in
+        # draw.io had lost every logo.
+        return ("shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,%s;verticalLabelPosition=bottom;"
+                "verticalAlign=top;labelPosition=center;align=center;spacingTop=%s;whiteSpace=wrap;html=1;fontSize=%s;"
+                "fontColor=%s;%s%s"
+                % (base64.b64encode(mark.read_bytes()).decode("ascii"), _f(TILE_GAP), _f(o.size), o.words,
+                   words.replace("align=%s;" % o.align, ""), turn))
     if o.look == "tiles" and o.role == "shape" and o.tint:
         # As tiles: the tile itself, light at the top and deep at the foot,
         # its words under it; the cell is the tile, as the canvas's line
@@ -202,9 +281,12 @@ def own_style(o: Own) -> str:
                 % (_f(2 * (o.corners if o.corners is not None else 12)), o.tint[0], o.tint[1], _f(TILE_GAP),
                    _f(o.size), o.words, "fillOpacity=%d;" % round(o.opacity * 100) if o.opacity < 1 else "",
                    words.replace("align=%s;" % o.align, ""), turn))
+    # An entity's band in the band's color, its box under it in its own.
+    banded = ("fillColor=%s;swimlaneFillColor=%s;fontStyle=1;" % (BAND, o.fill)
+              if o.role == "shape" and o.shape == "entity" and not o.corners else "")
     return (look + "whiteSpace=wrap;html=1;" + paint + (("dashed=1;dashPattern=%s;" % ("2 3" if o.dotted else "6 4"))
                                                         if o.dashed else "") + corners
-            + words + turn)
+            + words + banded + turn)
 
 
 #: Each head (V16) as draw.io's own marker draws it nearest, and whether
@@ -422,6 +504,8 @@ def diagram_xml(scene: Scene, kinds: Optional[Dict[str, str]] = None,
                 _f(ox + x1 - px), _f(oy + y1 - py), _f(x2 - x1), _f(y2 - y1)))
             out.append("      </mxCell>")
             out.append("    </UserObject>")
+            out.extend(own_rows_cell(o, own_cell_id[o.key]))
+            out.extend(own_icon_cell(o, own_cell_id[o.key], (x1, y1)))
 
     def own_lines() -> None:
         for o in scene.own:

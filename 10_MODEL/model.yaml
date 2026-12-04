@@ -155,16 +155,73 @@ patterns:
 # (00_METHOD/AAC-10_BUSINESS_LAYER.md). A capability's company_domain names
 # one of these, or it takes its parent's; Capability Map by Business Domain
 # draws the map in them. Each may be a name, or {name, description}.
+# Each with the subdomains the company divides it into; a capability's or a
+# system's company_subdomain names one of its domain's.
 company_domains:
-  - MarTech
-  - Originations
-  - Card Operations
-  - Servicing
-  - Collections
-  - Lending
-  - Deposits
-  - Merchant Services
-  - Products
-  - Technology
-  - Corporate Services
-  - Cross-Functional Services
+  - name: MarTech
+    subdomains:
+      - Campaigns
+  - name: Originations
+    subdomains:
+      - Decision
+      - Apply
+  - name: Card Operations
+    subdomains:
+      - Accounts
+      - Cards
+      - Disputes
+      - Rewards
+  - name: Servicing
+    subdomains:
+      - Live Agent Customer Service
+      - Payments
+      - Disputes
+      - Statements
+  - name: Collections
+    subdomains:
+      - Recovery Lifecycle
+  - name: Lending
+    subdomains:
+      - Origination
+      - Collateral
+      - Recovery
+      - Servicing
+      - Dealer Channel
+  - name: Deposits
+    subdomains:
+      - Brokered Funding
+      - Servicing
+      - Compliance
+      - Onboarding
+      - Products
+  - name: Merchant Services
+    subdomains:
+      - Settlement
+      - Underwriting
+      - Boarding
+      - Channel
+      - Disputes
+      - Risk
+      - Servicing
+  - name: Products
+    subdomains:
+      - Credit Cards
+  - name: Technology
+    subdomains:
+      - Core Platform
+  - name: Corporate Services
+    subdomains:
+      - Facilities
+      - Legal
+  - name: Cross-Functional Services
+    subdomains:
+      - InfoSec
+      - "Risk & Compliance"
+      - Data Governance
+      - Corporate
+      - Partnerships
+      - Client Services
+      - Finance
+      - Vendor Management
+      - Strategy
+      - Compliance

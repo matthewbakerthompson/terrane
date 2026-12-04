@@ -21,18 +21,13 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                     "aac.company_domain" "Card Issuing"
                 }
             }
+        }
+        group "Card Operations" {
             oi_rewards_api = softwareSystem "Rewards Redemption API" "The domain API Rewards Redemption offers its channels, its jobs and its partners." "Element,Planned" {
                 properties {
                     "aac.type" "offered_interfaces"
                     "aac.id" "OI-REWARDS-API"
-                    "aac.company_domain" "Card Issuing"
-                }
-            }
-            sys_orig_decision = softwareSystem "Originations decision engine" "Application processing and credit decision execution." "System,Medium,Proposed" {
-                properties {
-                    "aac.type" "systems"
-                    "aac.id" "SYS-ORIG-DECISION"
-                    "aac.company_domain" "Card Issuing"
+                    "aac.company_domain" "Card Operations"
                 }
             }
         }
@@ -78,6 +73,13 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                     "aac.company_domain" "Collections"
                 }
             }
+            sys_doc = softwareSystem "Document management and archive" "Document generation, management, and archive." "System,Medium,Proposed" {
+                properties {
+                    "aac.type" "systems"
+                    "aac.id" "SYS-DOC"
+                    "aac.company_domain" "Collections"
+                }
+            }
             sys_legal_matter = softwareSystem "Legal matter management" "Tracks litigation, outside counsel, filings, judgments and legal placements." "System,Medium,Proposed,SaaS" {
                 properties {
                     "aac.type" "systems"
@@ -87,19 +89,19 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                 }
             }
         }
-        group "Data and Analytics" {
-            sys_credit_data = softwareSystem "Credit data and decisioning environment" "Credit data, analytics, and decisioning environment." "System,Medium,Proposed" {
+        group "Cross-Functional Services" {
+            sys_client_portal = softwareSystem "Servicing client portal" "Client reporting, data exchange, and interaction." "System,Medium,Proposed" {
                 properties {
                     "aac.type" "systems"
-                    "aac.id" "SYS-CREDIT-DATA"
-                    "aac.company_domain" "Data and Analytics"
+                    "aac.id" "SYS-CLIENT-PORTAL"
+                    "aac.company_domain" "Cross-Functional Services"
                 }
             }
             sys_cust360_pipeline = softwareSystem "Customer 360 Pipeline" "Ingestion and curation jobs building Customer 360." "System,Medium,Active,Azure" {
                 properties {
                     "aac.type" "systems"
                     "aac.id" "SYS-CUST360-PIPELINE"
-                    "aac.company_domain" "Data and Analytics"
+                    "aac.company_domain" "Cross-Functional Services"
                     "aac.hosting" "Azure"
                 }
             }
@@ -107,7 +109,7 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                 properties {
                     "aac.type" "systems"
                     "aac.id" "SYS-CUST360-SEMANTIC"
-                    "aac.company_domain" "Data and Analytics"
+                    "aac.company_domain" "Cross-Functional Services"
                     "aac.hosting" "SaaS"
                 }
             }
@@ -151,7 +153,7 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                 properties {
                     "aac.type" "systems"
                     "aac.id" "SYS-CREDIT-BUREAU"
-                    "aac.company_domain" "Risk and Compliance"
+                    "aac.company_domain" "Cross-Functional Services"
                     "aac.hosting" "SaaS"
                 }
             }
@@ -167,7 +169,7 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                 properties {
                     "aac.type" "systems"
                     "aac.id" "SYS-SIEM"
-                    "aac.company_domain" "Enterprise Platform"
+                    "aac.company_domain" "Cross-Functional Services"
                     "aac.hosting" "SaaS"
                 }
             }
@@ -177,13 +179,6 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                 properties {
                     "aac.type" "offered_interfaces"
                     "aac.id" "OI-IDENTITY-API"
-                    "aac.company_domain" "Enterprise Platform"
-                }
-            }
-            sys_doc = softwareSystem "Document management and archive" "Document generation, management, and archive." "System,Medium,Proposed" {
-                properties {
-                    "aac.type" "systems"
-                    "aac.id" "SYS-DOC"
                     "aac.company_domain" "Enterprise Platform"
                 }
             }
@@ -262,12 +257,38 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                 }
             }
         }
+        group "MarTech" {
+            sys_credit_data = softwareSystem "Credit data and decisioning environment" "Credit data, analytics, and decisioning environment." "System,Medium,Proposed" {
+                properties {
+                    "aac.type" "systems"
+                    "aac.id" "SYS-CREDIT-DATA"
+                    "aac.company_domain" "MarTech"
+                }
+            }
+        }
+        group "Merchant Services" {
+            sys_merch_acq = softwareSystem "Merchant acquiring platform" "Processor platform for merchant boarding, clearing, settlement, reserves, fees and statements." "System,Medium,Proposed,External" {
+                properties {
+                    "aac.type" "systems"
+                    "aac.id" "SYS-MERCH-ACQ"
+                    "aac.company_domain" "Merchant Services"
+                    "aac.hosting" "External"
+                }
+            }
+            sys_merch_risk = softwareSystem "Merchant risk monitoring" "Monitors merchant volume, chargeback ratios and exposure, and checks merchants against the networks' terminated-merchant file." "System,Medium,Proposed" {
+                properties {
+                    "aac.type" "systems"
+                    "aac.id" "SYS-MERCH-RISK"
+                    "aac.company_domain" "Merchant Services"
+                }
+            }
+        }
         group "On-prem" {
             sys_auth_switch = softwareSystem "Authorization Switch" "Real-time card authorization switch connected to the scheme networks." "System,High,Active,On-prem" {
                 properties {
                     "aac.type" "systems"
                     "aac.id" "SYS-AUTH-SWITCH"
-                    "aac.company_domain" "Payments"
+                    "aac.company_domain" "Servicing"
                     "aac.hosting" "On-prem"
                 }
             }
@@ -275,7 +296,7 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                 properties {
                     "aac.type" "systems"
                     "aac.id" "SYS-CORE-LEDGER"
-                    "aac.company_domain" "Card Issuing"
+                    "aac.company_domain" "Servicing"
                     "aac.hosting" "On-prem"
                 }
             }
@@ -292,6 +313,15 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                     "aac.type" "tech_services"
                     "aac.id" "TS-ONPREM-DC"
                     "aac.company_domain" "Enterprise Platform"
+                }
+            }
+        }
+        group "Originations" {
+            sys_orig_decision = softwareSystem "Originations decision engine" "Application processing and credit decision execution." "System,Medium,Proposed" {
+                properties {
+                    "aac.type" "systems"
+                    "aac.id" "SYS-ORIG-DECISION"
+                    "aac.company_domain" "Originations"
                 }
             }
         }
@@ -323,28 +353,6 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                     "aac.internal" "No"
                 }
             }
-            oi_merchant_api = softwareSystem "Merchant Portal API" "The domain API Merchant Portal offers its channels, its jobs and its partners." "Element,Planned" {
-                properties {
-                    "aac.type" "offered_interfaces"
-                    "aac.id" "OI-MERCHANT-API"
-                    "aac.company_domain" "Payments"
-                }
-            }
-            sys_merch_acq = softwareSystem "Merchant acquiring platform" "Processor platform for merchant boarding, clearing, settlement, reserves, fees and statements." "System,Medium,Proposed,External" {
-                properties {
-                    "aac.type" "systems"
-                    "aac.id" "SYS-MERCH-ACQ"
-                    "aac.company_domain" "Payments"
-                    "aac.hosting" "External"
-                }
-            }
-            sys_payment_gw = softwareSystem "Payment capture gateway" "Payment capture across ACH, debit, lockbox, and wallet channels." "System,Medium,Proposed" {
-                properties {
-                    "aac.type" "systems"
-                    "aac.id" "SYS-PAYMENT-GW"
-                    "aac.company_domain" "Payments"
-                }
-            }
         }
         group "Risk and Compliance" {
             act_regulator = softwareSystem "Regulator" "Consumes periodic regulatory returns. Never integrates directly; the relationship is a reporting obligation with a deadline." "Element,Active" {
@@ -363,13 +371,6 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                     "aac.company_domain" "Risk and Compliance"
                     "aac.actor_kind" "Role"
                     "aac.internal" "Yes"
-                }
-            }
-            sys_merch_risk = softwareSystem "Merchant risk monitoring" "Monitors merchant volume, chargeback ratios and exposure, and checks merchants against the networks' terminated-merchant file." "System,Medium,Proposed" {
-                properties {
-                    "aac.type" "systems"
-                    "aac.id" "SYS-MERCH-RISK"
-                    "aac.company_domain" "Risk and Compliance"
                 }
             }
         }
@@ -408,17 +409,17 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                     "aac.company_domain" "Servicing"
                 }
             }
+            oi_merchant_api = softwareSystem "Merchant Portal API" "The domain API Merchant Portal offers its channels, its jobs and its partners." "Element,Planned" {
+                properties {
+                    "aac.type" "offered_interfaces"
+                    "aac.id" "OI-MERCHANT-API"
+                    "aac.company_domain" "Servicing"
+                }
+            }
             prd_card_servicing = softwareSystem "Card Servicing" "Self-service balance, statement, limit and payment servicing for cardholders." "Product,High,Active" {
                 properties {
                     "aac.type" "products"
                     "aac.id" "PRD-CARD-SERVICING"
-                    "aac.company_domain" "Servicing"
-                }
-            }
-            sys_client_portal = softwareSystem "Servicing client portal" "Client reporting, data exchange, and interaction." "System,Medium,Proposed" {
-                properties {
-                    "aac.type" "systems"
-                    "aac.id" "SYS-CLIENT-PORTAL"
                     "aac.company_domain" "Servicing"
                 }
             }
@@ -443,6 +444,13 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                     "aac.company_domain" "Servicing"
                 }
             }
+            sys_payment_gw = softwareSystem "Payment capture gateway" "Payment capture across ACH, debit, lockbox, and wallet channels." "System,Medium,Proposed" {
+                properties {
+                    "aac.type" "systems"
+                    "aac.id" "SYS-PAYMENT-GW"
+                    "aac.company_domain" "Servicing"
+                }
+            }
         }
         group "azure-cards-prod / uksouth" {
             sys_cardsvc_events = softwareSystem "Card Servicing Event Publisher" "Publishes Card Servicing domain events onto the enterprise bus." "System,Medium,Active,Azure" {
@@ -457,7 +465,7 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                 properties {
                     "aac.type" "systems"
                     "aac.id" "SYS-REWARDS-EVENTS"
-                    "aac.company_domain" "Card Issuing"
+                    "aac.company_domain" "Card Operations"
                     "aac.hosting" "Azure"
                 }
             }
@@ -507,7 +515,7 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                 properties {
                     "aac.type" "systems"
                     "aac.id" "SYS-REWARDS-API"
-                    "aac.company_domain" "Card Issuing"
+                    "aac.company_domain" "Card Operations"
                     "aac.hosting" "Azure"
                 }
             }
@@ -515,7 +523,7 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                 properties {
                     "aac.type" "systems"
                     "aac.id" "SYS-REWARDS-WEB"
-                    "aac.company_domain" "Card Issuing"
+                    "aac.company_domain" "Card Operations"
                     "aac.hosting" "Azure"
                 }
             }
@@ -523,7 +531,7 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                 properties {
                     "aac.type" "systems"
                     "aac.id" "SYS-REWARDS-WORKER"
-                    "aac.company_domain" "Card Issuing"
+                    "aac.company_domain" "Card Operations"
                     "aac.hosting" "Azure"
                 }
             }
@@ -563,7 +571,7 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                 properties {
                     "aac.type" "systems"
                     "aac.id" "SYS-REWARDS-STORE"
-                    "aac.company_domain" "Card Issuing"
+                    "aac.company_domain" "Card Operations"
                     "aac.hosting" "Azure"
                 }
             }
@@ -614,7 +622,7 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                 properties {
                     "aac.type" "systems"
                     "aac.id" "SYS-DATA-INGEST"
-                    "aac.company_domain" "Data and Analytics"
+                    "aac.company_domain" "Cross-Functional Services"
                     "aac.hosting" "Azure"
                 }
             }
@@ -631,7 +639,7 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                 properties {
                     "aac.type" "systems"
                     "aac.id" "SYS-MERCHANT-EVENTS"
-                    "aac.company_domain" "Payments"
+                    "aac.company_domain" "Servicing"
                     "aac.hosting" "Azure"
                 }
             }
@@ -641,7 +649,7 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                 properties {
                     "aac.type" "systems"
                     "aac.id" "SYS-MERCHANT-API"
-                    "aac.company_domain" "Payments"
+                    "aac.company_domain" "Servicing"
                     "aac.hosting" "Azure"
                 }
             }
@@ -649,7 +657,7 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                 properties {
                     "aac.type" "systems"
                     "aac.id" "SYS-MERCHANT-WEB"
-                    "aac.company_domain" "Payments"
+                    "aac.company_domain" "Servicing"
                     "aac.hosting" "Azure"
                 }
             }
@@ -673,7 +681,7 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                 properties {
                     "aac.type" "systems"
                     "aac.id" "SYS-MERCHANT-STORE"
-                    "aac.company_domain" "Payments"
+                    "aac.company_domain" "Servicing"
                     "aac.hosting" "Azure"
                 }
             }
@@ -708,7 +716,7 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                 properties {
                     "aac.type" "systems"
                     "aac.id" "SYS-IDENTITY-SVC"
-                    "aac.company_domain" "Enterprise Platform"
+                    "aac.company_domain" "Cross-Functional Services"
                     "aac.hosting" "Azure"
                 }
             }
@@ -725,7 +733,7 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                 properties {
                     "aac.type" "systems"
                     "aac.id" "SYS-IDV-GATEWAY"
-                    "aac.company_domain" "Risk and Compliance"
+                    "aac.company_domain" "Cross-Functional Services"
                     "aac.hosting" "Azure"
                 }
             }
@@ -733,7 +741,7 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                 properties {
                     "aac.type" "systems"
                     "aac.id" "SYS-REG-REPORTING"
-                    "aac.company_domain" "Risk and Compliance"
+                    "aac.company_domain" "Cross-Functional Services"
                     "aac.hosting" "Azure"
                 }
             }
@@ -757,7 +765,7 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                 properties {
                     "aac.type" "systems"
                     "aac.id" "SYS-IDV-WEBHOOKS"
-                    "aac.company_domain" "Risk and Compliance"
+                    "aac.company_domain" "Cross-Functional Services"
                     "aac.hosting" "Azure"
                 }
             }
@@ -806,7 +814,7 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                 properties {
                     "aac.type" "systems"
                     "aac.id" "SYS-IDV-VENDOR"
-                    "aac.company_domain" "Risk and Compliance"
+                    "aac.company_domain" "Cross-Functional Services"
                     "aac.hosting" "SaaS"
                 }
             }
@@ -822,7 +830,7 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                 properties {
                     "aac.type" "systems"
                     "aac.id" "SYS-SCREENING-VENDOR"
-                    "aac.company_domain" "Risk and Compliance"
+                    "aac.company_domain" "Cross-Functional Services"
                     "aac.hosting" "SaaS"
                 }
             }
@@ -1177,7 +1185,7 @@ workspace "Architecture Model" "The application, data and technology landscape. 
                 properties {
                     "aac.type" "systems"
                     "aac.id" "SYS-SCREENING-GATEWAY"
-                    "aac.company_domain" "Risk and Compliance"
+                    "aac.company_domain" "Cross-Functional Services"
                     "aac.hosting" "AWS"
                 }
             }

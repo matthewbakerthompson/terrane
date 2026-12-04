@@ -227,6 +227,48 @@ class TestArranging(_Drawn):
                      or box[1] + leaf.h <= o[1] or o[1] + other.h <= box[1])
             self.assertTrue(apart, other.id)
 
+    def test_boxes_placed_one_after_another_turn_into_rows(self) -> None:
+        # By growth alone the row never turned: beside the last box always
+        # grew the frame less than under the first.
+        occupied = [(0.0, 0.0, 180.0, 60.0)]
+        for _ in range(7):
+            x, y = arranged.free_spot(occupied, 180, 60)
+            occupied.append((x, y, x + 180, y + 60))
+        wide = max(b[2] for b in occupied) - min(b[0] for b in occupied)
+        tall = max(b[3] for b in occupied) - min(b[1] for b in occupied)
+        self.assertGreater(len({b[1] for b in occupied}), 1)
+        self.assertGreater(len({b[0] for b in occupied}), 1)
+        self.assertLess(wide, 4 * tall)
+        for i, a in enumerate(occupied):
+            for b in occupied[i + 1:]:
+                self.assertTrue(a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1], (a, b))
+
+    def test_kept_boxes_grown_over_each_other_part_when_one_is_placed(self) -> None:
+        # Boxes are one width, the longest name's: kept a gap apart while
+        # narrower, two lie over each other once a longer name arrives.
+        _payload, prep, lay = self.drawn(dict(DIAGRAM, scope={"pin": ["SYS-LENDING-API", "SYS-LENDING-WORKER"]}))
+        keys = arranged.keys_of(prep)
+        frame = keys["SYS-LENDING-WORKER"].rsplit(" / ", 1)[0]
+        mates = [lf for lf in prep.leaves
+                 if lf.id != "SYS-LENDING-WORKER" and keys[lf.id].rsplit(" / ", 1)[0] == frame]
+        if len(mates) < 2:
+            self.skipTest("the fixture keeps fewer than two boxes beside the placed one")
+        kept = dict(self.kept)
+        first, second = mates[0], mates[1]
+        kept[keys[second.id]] = (kept[keys[first.id]][0] + 10, kept[keys[first.id]][1])
+        after = arranged.arrange(prep, lay, kept)
+        corners = self.corners(prep, after)
+        a, b = corners[first.id], corners[second.id]
+        apart = (a[0] + first.w <= b[0] or b[0] + second.w <= a[0]
+                 or a[1] + first.h <= b[1] or b[1] + second.h <= a[1])
+        self.assertTrue(apart, (a, b))
+        # With nothing new, what is kept is drawn as it is kept.
+        keys0 = arranged.keys_of(self.prep)
+        alone = dict(self.kept)
+        alone[keys0[second.id]] = (alone[keys0[first.id]][0] + 10, alone[keys0[first.id]][1])
+        still = self.corners(self.prep, arranged.arrange(self.prep, self.lay, alone))
+        self.assertEqual(still[second.id][0] - still[first.id][0], 10)
+
     def test_a_box_kept_in_another_boundary_is_placed_afresh(self) -> None:
         moved = dict(self.kept)
         # Kept where it was before a move into zone eu-west-2a, which the

@@ -57,7 +57,8 @@ NAMES = ("left", "top")
 
 #: The shapes the canvas's Shapes menu draws, in its order.
 SHAPES = ("rectangle", "rounded", "ellipse", "diamond", "hexagon", "cylinder", "cloud", "document", "person",
-          "callout")
+          "callout", "entity", "lifeline", "start-event", "end-event", "gateway", "parallel-gateway",
+          "parallelogram", "trapezoid", "triangle", "star", "activation")
 
 #: The fills a person picks from, in Illustrated, the look of the diagram's
 #: own: the app's own picture language (the Diagrams page's pictures), every
@@ -67,9 +68,14 @@ SHAPES = ("rectangle", "rounded", "ellipse", "diamond", "hexagon", "cylinder", "
 FILLS = {
     "yellow": "#fbefc6", "mint": "#b7dad3", "lavender": "#dcd7f0", "rose": "#f2d2cb", "white": "#fffdf8",
     "stone": "#e1dacd", "accent": "#0f766e",
+    # Each color deep, its words in white on it: what a diagram drawn bold
+    # is filled with, where the five above are its pastels.
+    "yellow-deep": "#a8791a", "mint-deep": "#3c8f84", "lavender-deep": "#6b5fc0", "rose-deep": "#b0483c",
+    "stone-deep": "#8a8275",
 }
 #: The words on a fill that is not light enough for ink.
-WORDS_ON = {"accent": "#fffdf8"}
+WORDS_ON = {"accent": "#fffdf8", "yellow-deep": "#fffdf8", "mint-deep": "#fffdf8", "lavender-deep": "#fffdf8",
+            "rose-deep": "#fffdf8", "stone-deep": "#fffdf8"}
 #: How heavy an edge is drawn, by a look's `weight`, in pixels: M when it
 #: says nothing.
 WEIGHTS = {"s": 1.0, "m": 1.25, "l": 2.0}
@@ -102,7 +108,9 @@ DEFAULT_LOOK = "illustrated"
 #: `canvas/own-icons.js` has them all.
 KIND_ICONS = {"rectangle": "box", "rounded": "box", "ellipse": "circle", "diamond": "diamond",
               "hexagon": "hexagon", "cylinder": "database", "cloud": "cloud", "document": "file-text",
-              "person": "user", "callout": "message-square"}
+              "person": "user", "callout": "message-square", "entity": "database", "lifeline": "user", "start-event": "circle", "end-event": "circle",
+              "gateway": "diamond", "parallel-gateway": "diamond", "parallelogram": "box", "trapezoid": "box",
+              "triangle": "box", "star": "box", "activation": "box"}
 
 #: An outline drawn solid, dashed or not at all; the words small, middling
 #: or large, in pixels.
@@ -137,7 +145,7 @@ _KEYS = {
     "box": {"key", "role", "label", "in", "at", "size", "shape", "look", "rotate", "link", "group", "layer"},
 }
 #: What a swimlane's pool and lanes have beside a box's own.
-_ROLE_KEYS = {"pool": {"runs", "names"}, "lane": {"stands_for"}}
+_ROLE_KEYS = {"pool": {"runs", "names"}, "lane": {"stands_for"}, "shape": {"stands_for"}}
 #: What may be turned: a frame is not, since what sits in it would turn too.
 TURNS = ("shape", "note", "text")
 
@@ -260,7 +268,7 @@ def read(raw: Any, where: str) -> List[Dict[str, Any]]:
             if role == "pool" and item.get("names", "left") not in NAMES:
                 raise AnnotationError("%s: names is where each lane's name sits, %s" % (at, " or ".join(NAMES)))
             if "stands_for" in item and not (isinstance(item["stands_for"], str) and item["stands_for"].strip()):
-                raise AnnotationError("%s: stands_for is the id of the record the lane stands for" % at)
+                raise AnnotationError("%s: stands_for is the id of the record it stands for" % at)
             # The group it is picked and moved with, by its key in the
             # diagram's `groups:` (the view checks that it names one).
             if "group" in item and not (isinstance(item["group"], str) and item["group"].strip()):

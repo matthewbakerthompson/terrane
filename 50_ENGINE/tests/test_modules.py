@@ -1114,8 +1114,10 @@ class TestShapeAdoption(unittest.TestCase):
         self.assertIsNotNone(self.live.get("tech_services", "TS-IDENTITY-WAF"), "the shape's front door comes with it")
         drift = self.drift["PRD-IDENTITY"]
         self.assertEqual(list(drift.overrides), ["SYS-IDENTITY-SVC"])
-        self.assertEqual(list(drift.answered_defaults), ["classification"])
-        self.assertEqual(drift.moves, 2)
+        # Its domain too, since the company files identity under
+        # Cross-Functional Services and the shape's own word is another.
+        self.assertEqual(list(drift.answered_defaults), ["classification", "domain"])
+        self.assertEqual(drift.moves, 3)
 
     def test_customer_360_moved_onto_the_shape_written_from_it(self) -> None:
         pipeline = self.live.get("systems", "SYS-CUST360-PIPELINE")

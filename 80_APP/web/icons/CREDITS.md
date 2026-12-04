@@ -40,3 +40,25 @@ names its vendor in the technology line under its name instead, which says the s
 The collection no longer lists these marks, which is how it records one withdrawn at its
 owner's request, so they are not shipped either, whatever the file server still serves:
 adobe, alteryx, amazonaws, docusign, informatica, microsoft, microsoftazure, mulesoft, oracle, powerbi, salesforce, slack, tableau, twilio.
+
+## The whole sets
+
+Beside the curated subset, `80_APP/tools/widen_icons.py` adds the rest of what each provider publishes, so
+anything with a mark can be sketched with: every AWS service and resource icon of the release named
+above, the Azure Public Service Icons V25 (Azure_Public_Service_Icons_V25.zip, 1.0 MB), Google Cloud's
+product icons (core-products-icons.zip and google-cloud-legacy-icons.zip, 2.2 MB, from
+https://cloud.google.com/icons) and the Simple Icons collection 16.34.0 as its npm package lists it. The
+terms are each set's own, as above: the provider icons copied unmodified, the vendor marks given the
+brand color the collection records. `titles.json` says what each is called.
+
+Three more sets joined them on 2026-12-03. The general icons a shape carries on its tile are Lucide's
+(lucide-static 1.87.0, ISC, https://lucide.dev), kept in `canvas/own-icons.js`. The Kubernetes icons
+(`brands/k8s-*`) are the Kubernetes community's (https://github.com/kubernetes/community/tree/main/icons,
+Apache 2.0), unlabeled where it publishes one so. The Oracle Cloud icons (`brands/oci-*`) are redrawn
+from Oracle's own OCI Style Guide for Drawio (OCI-Style-Guide-for-Drawio.zip, 7.0 MB, from
+https://docs.oracle.com/en-us/iaas/Content/General/Reference/graphicsfordiagrams.htm), which Oracle
+publishes for drawing architecture diagrams of Oracle Cloud; it publishes no SVG files, so each is its
+library entry's paths written as one. The marks remain Oracle's. Cisco publishes its network icons as
+pictures and slides and not as SVG, so none of its are here. The network symbols (`brands/net-*`, a router, a switch, a firewall) are the Affinity
+set's square blue symbols (https://github.com/ecceman/affinity), released into the public domain under the
+Unlicense, and stand where Cisco's would.

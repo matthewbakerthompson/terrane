@@ -1,0 +1,593 @@
+@startuml
+' Systems by Company Domain
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Systems by Company Domain
+
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+AddRelTag("api-call", $legendText="API call")
+AddRelTag("event", $legendText="Event on the bus")
+AddRelTag("event-over-https", $legendText="Event over HTTPS")
+AddRelTag("log-stream", $legendText="Log stream")
+AddRelTag("own-datastore", $legendText="Its own datastore")
+AddRelTag("partner-file", $legendText="Partner file")
+AddRelTag("pipeline-load", $legendText="Pipeline load")
+AddRelTag("private-egress", $legendText="Private path to a vendor")
+AddRelTag("queued-request", $legendText="Request on a queue")
+AddRelTag("scheduled-file", $legendText="Scheduled file")
+AddRelTag("scheduled-pull", $legendText="Scheduled API pull")
+AddRelTag("sign-on-federation", $legendText="Sign-on federation")
+
+Boundary(b_Card_Operations, "Card Operations") {
+  System(SYS_REWARDS_WORKER, "Rewards Redemption Async Worker", "Consumes redemption events and fulfills them: statement credits posted to the ledger, gift-card orders placed with the fulfillment partner. Built with AKS · Event Hubs.", $tags="systems")
+  ' aac SYS_REWARDS_WORKER: company_domain="Card Operations"; hosting="Azure"; technology="AKS · Event Hubs"
+  System(SYS_REWARDS_STORE, "Rewards Redemption Database", "Relational database for Rewards Redemption, encrypted with a customer managed key. Built with Azure SQL.", $tags="systems")
+  ' aac SYS_REWARDS_STORE: company_domain="Card Operations"; hosting="Azure"; technology="Azure SQL"
+  System(SYS_REWARDS_EVENTS, "Rewards Redemption Event Publisher", "Publishes Rewards Redemption domain events onto the enterprise bus. Built with Service Bus.", $tags="systems")
+  ' aac SYS_REWARDS_EVENTS: company_domain="Card Operations"; hosting="Azure"; technology="Service Bus"
+  System(SYS_REWARDS_API, "Rewards Redemption Service", "Domain service for Rewards Redemption, behind the Rewards Redemption API. Built with AKS · Rewards Redemption Cache.", $tags="systems")
+  ' aac SYS_REWARDS_API: company_domain="Card Operations"; hosting="Azure"; technology="AKS · Rewards Redemption Cache"
+  System(SYS_REWARDS_WEB, "Rewards Redemption Web", "Customer-facing front end for Rewards Redemption. Built with AKS.", $tags="systems")
+  ' aac SYS_REWARDS_WEB: company_domain="Card Operations"; hosting="Azure"; technology="AKS"
+}
+Boundary(b_Collections, "Collections") {
+  System(SYS_COLLECT_STORE, "Collections Workspace Datastore", "Operational datastore owned by Collections Workspace. Built with Azure SQL.", $tags="systems")
+  ' aac SYS_COLLECT_STORE: company_domain="Collections"; hosting="Azure"; technology="Azure SQL"
+  System(SYS_COLLECT_API, "Collections Workspace Service", "The service behind the Collections Workspace API, backing the channel. Built with AKS · Collections Workspace Cache.", $tags="systems")
+  ' aac SYS_COLLECT_API: company_domain="Collections"; hosting="Azure"; technology="AKS · Collections Workspace Cache"
+  System(SYS_COLLECT_WEB, "Collections Workspace Web", "Browser front end for Collections Workspace. Built with AKS.", $tags="systems")
+  ' aac SYS_COLLECT_WEB: company_domain="Collections"; hosting="Azure"; technology="AKS"
+  Boundary(b_Collections__Recovery_Lifecycle, "Recovery Lifecycle") {
+    System(SYS_BUREAU_GW, "Credit bureau gateway", "Credit bureau furnishing and consumer dispute exchange.", $tags="systems")
+    ' aac SYS_BUREAU_GW: company_domain="Collections"
+    System(SYS_DOC, "Document management and archive", "Document generation, management, and archive.", $tags="systems")
+    ' aac SYS_DOC: company_domain="Collections"
+    System_Ext(SYS_LEGAL_MATTER, "Legal matter management", "Tracks litigation, outside counsel, filings, judgments and legal placements. Built with SaaS.", $tags="systems")
+    ' aac SYS_LEGAL_MATTER: company_domain="Collections"; hosting="SaaS"; technology="SaaS"
+    System(SYS_DIALER, "Outbound contact platform", "Outbound dialer and contact campaign execution.", $tags="systems")
+    ' aac SYS_DIALER: company_domain="Collections"
+  }
+}
+Boundary(b_Corporate_Services, "Corporate Services") {
+  Boundary(b_Corporate_Services__Facilities, "Facilities") {
+    System(SYS_IWMS, "Integrated workplace management system", "Integrated workplace management system: holds the site and lease portfolio with each lease's critical dates, space and occupancy, and the planned and reactive maintenance work orders for every site.", $tags="systems")
+    ' aac SYS_IWMS: company_domain="Corporate Services"
+    System(SYS_PACS, "Physical access control system", "Physical access control system: issues badges, holds each badge's access levels by site and zone, controls the door readers, and logs every entry and alarm.", $tags="systems")
+    ' aac SYS_PACS: company_domain="Corporate Services"
+  }
+}
+Boundary(b_Cross_Functional_Services, "Cross-Functional Services") {
+  System(SYS_CUST360_PIPELINE, "Customer 360 Pipeline", "Ingestion and curation jobs building Customer 360. Built with Snowflake Data Cloud +1.", $tags="systems")
+  ' aac SYS_CUST360_PIPELINE: company_domain="Cross-Functional Services"; hosting="Azure"; technology="Snowflake Data Cloud +1"
+  System_Ext(SYS_CUST360_SEMANTIC, "Customer 360 Semantic Layer", "Governed models and metrics exposed to analysts for Customer 360. Built with Snowflake Data Cloud.", $tags="systems")
+  ' aac SYS_CUST360_SEMANTIC: company_domain="Cross-Functional Services"; hosting="SaaS"; technology="Snowflake Data Cloud"
+  System(SYS_IDENTITY_SVC, "Customer Identity Service", "Shared platform service: Customer Identity Service. Built with AKS.", $tags="systems")
+  ' aac SYS_IDENTITY_SVC: company_domain="Cross-Functional Services"; hosting="Azure"; technology="AKS"
+  System_Ext(SYS_IDV_VENDOR, "Identity Document Verification", "Document and liveness verification, operated by Onfido in their own tenancy. Contractually pinned to EU processing; images are deleted at the vendor once the result is returned. Built with Onfido.", $tags="systems")
+  ' aac SYS_IDV_VENDOR: company_domain="Cross-Functional Services"; hosting="SaaS"; technology="Onfido"
+  System(SYS_IDV_GATEWAY, "Identity Document Verification Integration Gateway", "Our side of the Onfido integration: request mapping, retry and back-off, circuit breaking when the vendor is down, and the audit trail of what we sent them. Built with AKS.", $tags="systems")
+  ' aac SYS_IDV_GATEWAY: company_domain="Cross-Functional Services"; hosting="Azure"; technology="AKS"
+  System(SYS_IDV_WEBHOOKS, "Identity Document Verification Webhook Listener", "Receives Onfido callbacks, verifies their signature, and forwards the event. Public by necessity, small by design. Built with AKS.", $tags="systems")
+  ' aac SYS_IDV_WEBHOOKS: company_domain="Cross-Functional Services"; hosting="Azure"; technology="AKS"
+  System_Ext(SYS_SCREENING_VENDOR, "NICE Actimize Screening", "Financial Crime Screening, operated by NICE Actimize in their own tenancy. Contractually pinned to EU processing; the DPA restricts sub-processors and sets a 90-day retention ceiling. Built with NICE Actimize.", $tags="systems")
+  ' aac SYS_SCREENING_VENDOR: company_domain="Cross-Functional Services"; hosting="SaaS"; technology="NICE Actimize"
+  System(SYS_SCREENING_GATEWAY, "NICE Actimize Screening Integration Gateway", "Our side of the NICE Actimize integration: request mapping, retry and back-off, circuit breaking when the vendor is down, and the audit trail of what we sent them. Built with EKS.", $tags="systems")
+  ' aac SYS_SCREENING_GATEWAY: company_domain="Cross-Functional Services"; hosting="AWS"; technology="EKS"
+  Boundary(b_Cross_Functional_Services__Corporate, "Corporate") {
+    System(SYS_COMMS, "Corporate communications publishing", "Corporate communications publishing: the employee intranet, the external newsroom and the hand-off to the press release wire service, with the review and approval trail behind each release.", $tags="systems")
+    ' aac SYS_COMMS: company_domain="Cross-Functional Services"
+    System(SYS_HRIS, "Human resources information system", "Human resources information management.", $tags="systems")
+    ' aac SYS_HRIS: company_domain="Cross-Functional Services"
+    System(SYS_LMS, "Learning management system", "Learning management system: assigns required and role-based courses by role, delivers and tracks them, and holds completion and certification records for audit and examination.", $tags="systems")
+    ' aac SYS_LMS: company_domain="Cross-Functional Services"
+  }
+  Boundary(b_Cross_Functional_Services__Data_Governance, "Data Governance") {
+    System(SYS_BACKUP, "Backup and recovery", "Backup and recovery: takes immutable, isolated copies of systems and data on a schedule, and restores them to a chosen point in time after an outage or a cyberattack.", $tags="systems")
+    ' aac SYS_BACKUP: company_domain="Cross-Functional Services"
+    System(SYS_DATA_INGEST, "Enterprise Data Ingestion Hub", "Landing zone and ingestion orchestration for inbound file and event feeds before they reach the warehouse. Built with Service Bus · Snowflake Data Cloud.", $tags="systems")
+    ' aac SYS_DATA_INGEST: company_domain="Cross-Functional Services"; hosting="Azure"; technology="Service Bus · Snowflake Data Cloud"
+    System(SYS_CATALOG, "Governance catalog", "Governance catalog and metadata system of record. Built with Collibra Data Intelligence.", $tags="systems")
+    ' aac SYS_CATALOG: company_domain="Cross-Functional Services"; technology="Collibra Data Intelligence"
+    System(SYS_MDM, "Master data management hub", "Master data management: matches and merges party, product and reference code records from the source systems into golden records, queues conflicts for data stewards, and publishes the result to subscribing systems.", $tags="systems")
+    ' aac SYS_MDM: company_domain="Cross-Functional Services"
+  }
+  Boundary(b_Cross_Functional_Services__Finance, "Finance") {
+    System(SYS_GL, "General ledger", "General ledger and financial accounting.", $tags="systems")
+    ' aac SYS_GL: company_domain="Cross-Functional Services"
+    System(SYS_RECON, "Reconciliation platform", "Automated reconciliation and exception management.", $tags="systems")
+    ' aac SYS_RECON: company_domain="Cross-Functional Services"
+    System(SYS_REG_REPORTING, "Regulatory Reporting Engine", "Planned replacement for the spreadsheet-based regulatory reporting process, sourcing from the warehouse rather than from the ledger directly. Built with AKS · Snowflake Data Cloud.", $tags="systems")
+    ' aac SYS_REG_REPORTING: company_domain="Cross-Functional Services"; hosting="Azure"; technology="AKS · Snowflake Data Cloud"
+    System(SYS_TREASURY, "Treasury management", "Treasury, funding, and liquidity management.", $tags="systems")
+    ' aac SYS_TREASURY: company_domain="Cross-Functional Services"
+  }
+  Boundary(b_Cross_Functional_Services__InfoSec, "InfoSec") {
+    System(SYS_IAM, "Identity and access management", "Workforce identity, authentication, and access governance.", $tags="systems")
+    ' aac SYS_IAM: company_domain="Cross-Functional Services"
+    System(SYS_KMS, "Key and certificate management", "Key and certificate management: generates and stores encryption keys in hardware security modules, rotates and retires them on their cryptoperiods, and issues and renews the TLS certificates services and partner connections present.", $tags="systems")
+    ' aac SYS_KMS: company_domain="Cross-Functional Services"
+    System(SYS_NETSEC, "Network security policy management", "Network security policy management: holds the firewall and segmentation rule sets, checks each requested change for risk, and records the business owner and approval behind every rule.", $tags="systems")
+    ' aac SYS_NETSEC: company_domain="Cross-Functional Services"
+    System(SYS_CONFIG, "Patch and hardening management", "Patch and hardening management: deploys operating system and software patches to servers and endpoints, and checks their configuration against the approved hardening baselines. Not the configuration management database, which is part of IT service management.", $tags="systems")
+    ' aac SYS_CONFIG: company_domain="Cross-Functional Services"
+    System(SYS_AWARENESS, "Security awareness and phishing simulation", "Security awareness platform: delivers annual and role-based security training, runs simulated phishing campaigns, and reports completion, click and report rates by person and team.", $tags="systems")
+    ' aac SYS_AWARENESS: company_domain="Cross-Functional Services"
+    System_Ext(SYS_SIEM, "Security Monitoring", "Security information and event management: the audit trails of the estate and of every bought service, correlated in one place, and the console the incident response playbook runs from. Built with Microsoft Sentinel.", $tags="systems")
+    ' aac SYS_SIEM: company_domain="Cross-Functional Services"; hosting="SaaS"; technology="Microsoft Sentinel"
+    System(SYS_VULN, "Vulnerability management", "Vulnerability management: scans servers, endpoints, network devices, containers and web applications for known vulnerabilities, rates each finding, and confirms closure on rescan.", $tags="systems")
+    ' aac SYS_VULN: company_domain="Cross-Functional Services"
+  }
+  Boundary(b_Cross_Functional_Services__Partnerships, "Partnerships") {
+    System(SYS_CLIENT_PORTAL, "Servicing client portal", "Client reporting, data exchange, and interaction.", $tags="systems")
+    ' aac SYS_CLIENT_PORTAL: company_domain="Cross-Functional Services"
+  }
+  Boundary(b_Cross_Functional_Services__Risk___Compliance, "Risk & Compliance") {
+    System_Ext(SYS_CREDIT_BUREAU, "Experian Credit Bureau", "External credit reference agency used for affordability and bureau search at application time. Reached over PrivateLink from the lending workload account. Built with Experian.", $tags="systems")
+    ' aac SYS_CREDIT_BUREAU: company_domain="Cross-Functional Services"; hosting="SaaS"; technology="Experian"
+    System(SYS_AML, "Financial crimes platform", "Sanctions screening, transaction monitoring, and case management.", $tags="systems")
+    ' aac SYS_AML: company_domain="Cross-Functional Services"
+    System(SYS_GRC, "Governance, risk and compliance platform", "Policy, control, issue, and risk register management.", $tags="systems")
+    ' aac SYS_GRC: company_domain="Cross-Functional Services"
+    System(SYS_KYC, "Identity verification", "Identity verification and customer identification program checks.", $tags="systems")
+    ' aac SYS_KYC: company_domain="Cross-Functional Services"
+  }
+}
+Boundary(b_Deposits, "Deposits") {
+  Boundary(b_Deposits__Brokered_Funding, "Brokered Funding") {
+    System(SYS_BROKER_GW, "Brokered deposit settlement gateway", "Exchanges brokered CD issuance, allocation and position files with the broker-dealers and the depository.", $tags="systems")
+    ' aac SYS_BROKER_GW: company_domain="Deposits"
+  }
+  Boundary(b_Deposits__Servicing, "Servicing") {
+    System(SYS_DEPOSIT, "Deposit platform", "System of record for CDs and savings: opening, interest accrual, maturities, early withdrawal and tax reporting.", $tags="systems")
+    ' aac SYS_DEPOSIT: company_domain="Deposits"
+  }
+}
+Boundary(b_Enterprise_Platform, "Enterprise Platform") {
+  System(SYS_IDV_EGRESS, "Identity Document Verification Private Egress", "PrivateLink endpoint and egress allow-list for Onfido. The control that keeps regulated data off the public internet, and the thing a security review asks to see first.", $tags="systems")
+  ' aac SYS_IDV_EGRESS: company_domain="Enterprise Platform"; hosting="Azure"
+  System(SYS_SCREENING_FEDERATION, "NICE Actimize Screening Identity Federation", "Single sign-on into NICE Actimize: assertions from our identity provider, so access is granted and revoked where the joiner and leaver process already runs.", $tags="systems")
+  ' aac SYS_SCREENING_FEDERATION: company_domain="Enterprise Platform"; hosting="AWS"
+  System(SYS_SCREENING_EGRESS, "NICE Actimize Screening Private Egress", "PrivateLink endpoint and egress allow-list for NICE Actimize. The control that keeps regulated data off the public internet, and the thing a security review asks to see first.", $tags="systems")
+  ' aac SYS_SCREENING_EGRESS: company_domain="Enterprise Platform"; hosting="AWS"
+  System(SYS_OBAFF_EGRESS, "Open Banking Affordability Private Egress", "PrivateLink endpoint and egress allow-list for TrueLayer. The control that keeps regulated data off the public internet, and the thing a security review asks to see first.", $tags="systems")
+  ' aac SYS_OBAFF_EGRESS: company_domain="Enterprise Platform"; hosting="GCP"
+}
+Boundary(b_Lending, "Lending") {
+  System(SYS_LENDING_WORKER, "Installment Lending Async Worker", "Consumes Installment Lending domain events and drives long-running work. Built with EKS · MSK.", $tags="systems")
+  ' aac SYS_LENDING_WORKER: company_domain="Lending"; hosting="AWS"; technology="EKS · MSK"
+  System(SYS_LENDING_DB, "Installment Lending Database", "Relational database for Installment Lending, encrypted with a customer managed key. Built with RDS.", $tags="systems")
+  ' aac SYS_LENDING_DB: company_domain="Lending"; hosting="AWS"; technology="RDS"
+  System(SYS_LENDING_EDGE, "Installment Lending Edge", "CDN distribution and WAF ruleset for Installment Lending.", $tags="systems")
+  ' aac SYS_LENDING_EDGE: company_domain="Lending"; hosting="AWS"
+  System(SYS_LENDING_HUB, "Installment Lending Integration Hub", "Mediates every Installment Lending integration: one place for mapping, routing, retry and the audit trail, so the spokes do not each carry their own.", $tags="systems")
+  ' aac SYS_LENDING_HUB: company_domain="Lending"; hosting="AWS"
+  System(SYS_LENDING_ALB, "Installment Lending Load Balancer", "Public load balancer terminating TLS for Installment Lending.", $tags="systems")
+  ' aac SYS_LENDING_ALB: company_domain="Lending"; hosting="AWS"
+  System(SYS_LENDING_BUCKET, "Installment Lending Object Store", "S3 bucket holding signed credit agreements and disbursement evidence. Seven-year retention with Object Lock; a records-management obligation rather than ordinary product storage. Built with S3.", $tags="systems")
+  ' aac SYS_LENDING_BUCKET: company_domain="Lending"; hosting="AWS"; technology="S3"
+  System(SYS_LENDING_API, "Installment Lending Service", "Domain service for Installment Lending, behind the Installment Lending API. Built with EKS · Installment Lending Cache.", $tags="systems")
+  ' aac SYS_LENDING_API: company_domain="Lending"; hosting="AWS"; technology="EKS · Installment Lending Cache"
+  System(SYS_LENDING_WEB, "Installment Lending Web", "Customer-facing front end for Installment Lending. Built with EKS.", $tags="systems")
+  ' aac SYS_LENDING_WEB: company_domain="Lending"; hosting="AWS"; technology="EKS"
+  System(SYS_LENDPERF_PIPELINE, "Lending Portfolio Performance Pipeline", "Dataflow jobs on a Composer schedule, ingesting the source events of Lending Portfolio Performance from Pub/Sub and curating them into BigQuery. Built with BigQuery · Dataflow +3.", $tags="systems")
+  ' aac SYS_LENDPERF_PIPELINE: company_domain="Lending"; hosting="GCP"; technology="BigQuery · Dataflow +3"
+  System(SYS_LENDPERF_SEMANTIC, "Lending Portfolio Performance Semantic Layer", "Governed models and metrics exposed to analysts for Lending Portfolio Performance, served from BigQuery through Looker. Built with BigQuery · Looker.", $tags="systems")
+  ' aac SYS_LENDPERF_SEMANTIC: company_domain="Lending"; hosting="GCP"; technology="BigQuery · Looker"
+  System_Ext(SYS_OBAFF_VENDOR, "Open Banking Affordability", "Open banking data access and affordability categorization, operated by TrueLayer in their own tenancy under the UK open banking framework; bank data is held for the assessment and deleted at the vendor once the result is returned. Built with TrueLayer.", $tags="systems")
+  ' aac SYS_OBAFF_VENDOR: company_domain="Lending"; hosting="SaaS"; technology="TrueLayer"
+  System(SYS_OBAFF_GATEWAY, "Open Banking Affordability Integration Gateway", "Our side of the TrueLayer integration: request mapping, retry and back-off, circuit breaking when the vendor is down, and the audit trail of what we sent them. Built with GKE.", $tags="systems")
+  ' aac SYS_OBAFF_GATEWAY: company_domain="Lending"; hosting="GCP"; technology="GKE"
+  System(SYS_OBAFF_WEBHOOKS, "Open Banking Affordability Webhook Listener", "Receives TrueLayer callbacks, verifies their signature, and forwards the event. Public by necessity, small by design. Built with GKE.", $tags="systems")
+  ' aac SYS_OBAFF_WEBHOOKS: company_domain="Lending"; hosting="GCP"; technology="GKE"
+  System(SYS_POSFIN_DB, "Point-of-Sale Finance Database", "Relational database for Point-of-Sale Finance, encrypted with a customer managed key. Built with Cloud SQL.", $tags="systems")
+  ' aac SYS_POSFIN_DB: company_domain="Lending"; hosting="GCP"; technology="Cloud SQL"
+  System(SYS_POSFIN_EVENTS, "Point-of-Sale Finance Event Publisher", "Publishes Point-of-Sale Finance domain events onto the enterprise bus. Built with Pub/Sub.", $tags="systems")
+  ' aac SYS_POSFIN_EVENTS: company_domain="Lending"; hosting="GCP"; technology="Pub/Sub"
+  System(SYS_POSFIN_API, "Point-of-Sale Finance Service", "Domain API for point-of-sale finance: dealer applications, shopper identity and consent, decisions, and the payment schedule that follows. Built with GKE · Point-of-Sale Finance Cache.", $tags="systems")
+  ' aac SYS_POSFIN_API: company_domain="Lending"; hosting="GCP"; technology="GKE · Point-of-Sale Finance Cache"
+  System(SYS_POSFIN_WEB, "Point-of-Sale Finance Web", "Customer-facing front end for Point-of-Sale Finance. Built with GKE.", $tags="systems")
+  ' aac SYS_POSFIN_WEB: company_domain="Lending"; hosting="GCP"; technology="GKE"
+  Boundary(b_Lending__Collateral, "Collateral") {
+    System_Ext(SYS_TITLE, "Title and lien management", "Electronic lien and title tracking across the titling states, title custody, and release on payoff. Built with external.", $tags="systems")
+    ' aac SYS_TITLE: company_domain="Lending"; hosting="External"; technology="external"
+  }
+  Boundary(b_Lending__Dealer_Channel, "Dealer Channel") {
+    System_Ext(SYS_DEALER_PORTAL, "Dealer portal", "Where dealers submit applications, see decisions and stipulations, upload contracts, and track funding and reserve. Built with SaaS.", $tags="systems")
+    ' aac SYS_DEALER_PORTAL: company_domain="Lending"; hosting="SaaS"; technology="SaaS"
+  }
+  Boundary(b_Lending__Origination, "Origination") {
+    System(SYS_LOS, "Indirect loan origination system", "Takes dealer applications, runs the credit decision and counteroffers, and carries the contract package to funding.", $tags="systems")
+    ' aac SYS_LOS: company_domain="Lending"
+  }
+  Boundary(b_Lending__Recovery, "Recovery") {
+    System_Ext(SYS_REMARKET, "Repossession and remarketing management", "Assigns repossession agents, tracks condition reports and notices, and runs auction and retail remarketing. Built with external.", $tags="systems")
+    ' aac SYS_REMARKET: company_domain="Lending"; hosting="External"; technology="external"
+  }
+  Boundary(b_Lending__Servicing, "Servicing") {
+    System(SYS_LOAN_SVC, "Installment loan servicing platform", "System of record for installment loans: boarding, billing, payment posting, payoff quotes, deferrals and ancillary product refunds.", $tags="systems")
+    ' aac SYS_LOAN_SVC: company_domain="Lending"
+  }
+}
+Boundary(b_MarTech, "MarTech") {
+  Boundary(b_MarTech__Campaigns, "Campaigns") {
+    System(SYS_MARKETING, "Campaign management", "Campaign management and execution.", $tags="systems")
+    ' aac SYS_MARKETING: company_domain="MarTech"
+    System(SYS_CREDIT_DATA, "Credit data and decisioning environment", "Credit data, analytics, and decisioning environment. Built with Snowflake Data Cloud.", $tags="systems")
+    ' aac SYS_CREDIT_DATA: company_domain="MarTech"; technology="Snowflake Data Cloud"
+    System(SYS_PROSPECT_DATA, "Prospect and marketing data services", "Prospect and marketing data services.", $tags="systems")
+    ' aac SYS_PROSPECT_DATA: company_domain="MarTech"
+  }
+}
+Boundary(b_Merchant_Services, "Merchant Services") {
+  Boundary(b_Merchant_Services__Settlement, "Settlement") {
+    System_Ext(SYS_MERCH_ACQ, "Merchant acquiring platform", "Processor platform for merchant boarding, clearing, settlement, reserves, fees and statements. Built with external.", $tags="systems")
+    ' aac SYS_MERCH_ACQ: company_domain="Merchant Services"; hosting="External"; technology="external"
+    System(SYS_MERCH_RISK, "Merchant risk monitoring", "Monitors merchant volume, chargeback ratios and exposure, and checks merchants against the networks' terminated-merchant file.", $tags="systems")
+    ' aac SYS_MERCH_RISK: company_domain="Merchant Services"
+  }
+}
+Boundary(b_Originations, "Originations") {
+  Boundary(b_Originations__Apply, "Apply") {
+    System(SYS_APPFRAUD, "Application fraud screening", "Application fraud and identity risk screening.", $tags="systems")
+    ' aac SYS_APPFRAUD: company_domain="Originations"
+    System_Ext(SYS_CARD_FULFILL, "Card production and fulfillment", "Card production, personalization, and fulfillment. Built with external.", $tags="systems")
+    ' aac SYS_CARD_FULFILL: company_domain="Originations"; hosting="External"; technology="external"
+    System(SYS_ORIG_DECISION, "Originations decision engine", "Application processing and credit decision execution.", $tags="systems")
+    ' aac SYS_ORIG_DECISION: company_domain="Originations"
+    System(SYS_TOKEN, "Tokenization and credential management", "Token and credential lifecycle management.", $tags="systems")
+    ' aac SYS_TOKEN: company_domain="Originations"
+  }
+  Boundary(b_Originations__Decision, "Decision") {
+    System(SYS_MODEL, "Model platform", "Model development, deployment, and monitoring.", $tags="systems")
+    ' aac SYS_MODEL: company_domain="Originations"
+  }
+}
+Boundary(b_Servicing, "Servicing") {
+  System(SYS_CARDSVC_STORE, "Card Servicing Datastore", "Operational datastore owned by Card Servicing. Built with Azure SQL.", $tags="systems")
+  ' aac SYS_CARDSVC_STORE: company_domain="Servicing"; hosting="Azure"; technology="Azure SQL"
+  System(SYS_CARDSVC_EVENTS, "Card Servicing Event Publisher", "Publishes Card Servicing domain events onto the enterprise bus. Built with Service Bus.", $tags="systems")
+  ' aac SYS_CARDSVC_EVENTS: company_domain="Servicing"; hosting="Azure"; technology="Service Bus"
+  System(SYS_CARDSVC_API, "Card Servicing Service", "The service behind the Card Servicing API, backing the channel. Built with AKS · Card Servicing Cache.", $tags="systems")
+  ' aac SYS_CARDSVC_API: company_domain="Servicing"; hosting="Azure"; technology="AKS · Card Servicing Cache"
+  System(SYS_CARDSVC_WEB, "Card Servicing Web", "Browser front end for Card Servicing. Built with AKS.", $tags="systems")
+  ' aac SYS_CARDSVC_WEB: company_domain="Servicing"; hosting="Azure"; technology="AKS"
+  System(SYS_MOBILE, "Cardholder mobile application", "Cardholder mobile self-service.", $tags="systems")
+  ' aac SYS_MOBILE: company_domain="Servicing"
+  System(SYS_DISPUTES_GATEWAY, "Dispute Management Platform Integration Gateway", "Our side of the Pegasystems integration: mapping, retry and audit. Built with AKS.", $tags="systems")
+  ' aac SYS_DISPUTES_GATEWAY: company_domain="Servicing"; hosting="Azure"; technology="AKS"
+  System(SYS_IVR, "IVR and self-service voice", "Interactive voice response and voice self-service.", $tags="systems")
+  ' aac SYS_IVR: company_domain="Servicing"
+  System(SYS_MERCHANT_STORE, "Merchant Portal Database", "Relational database for Merchant Portal, encrypted with a customer managed key. Built with Azure SQL.", $tags="systems")
+  ' aac SYS_MERCHANT_STORE: company_domain="Servicing"; hosting="Azure"; technology="Azure SQL"
+  System(SYS_MERCHANT_EVENTS, "Merchant Portal Event Publisher", "Publishes Merchant Portal domain events onto the enterprise bus. Built with Service Bus.", $tags="systems")
+  ' aac SYS_MERCHANT_EVENTS: company_domain="Servicing"; hosting="Azure"; technology="Service Bus"
+  System(SYS_MERCHANT_API, "Merchant Portal Service", "Domain API for the merchant portal: applications, settlement inquiries, chargeback responses and statement downloads. Built with AKS · Merchant Portal Cache.", $tags="systems")
+  ' aac SYS_MERCHANT_API: company_domain="Servicing"; hosting="Azure"; technology="AKS · Merchant Portal Cache"
+  System(SYS_MERCHANT_WEB, "Merchant Portal Web", "Customer-facing front end for Merchant Portal. Built with AKS.", $tags="systems")
+  ' aac SYS_MERCHANT_WEB: company_domain="Servicing"; hosting="Azure"; technology="AKS"
+  System_Ext(SYS_DISPUTES_SAAS, "Pega Smart Dispute", "Dispute Management Platform, provided by Pegasystems and running in the vendor tenancy. Built with Pegasystems.", $tags="systems")
+  ' aac SYS_DISPUTES_SAAS: company_domain="Servicing"; hosting="SaaS"; technology="Pegasystems"
+  Boundary(b_Servicing__Disputes, "Disputes") {
+    System(SYS_FRAUD_DETECT, "Transaction fraud detection", "Real-time transaction fraud scoring and alerting.", $tags="systems")
+    ' aac SYS_FRAUD_DETECT: company_domain="Servicing"
+  }
+  Boundary(b_Servicing__Live_Agent_Customer_Service, "Live Agent Customer Service") {
+    System(SYS_CONTACT, "Contact center platform", "Contact center routing, voice, and digital channels.", $tags="systems")
+    ' aac SYS_CONTACT: company_domain="Servicing"
+    System_Ext(SYS_CRM, "Dynamics 365 Customer Service", "Contact center desktop and case management for servicing agents. Built with Microsoft.", $tags="systems")
+    ' aac SYS_CRM: company_domain="Servicing"; hosting="SaaS"; technology="Microsoft"
+  }
+  Boundary(b_Servicing__Payments, "Payments") {
+    System(SYS_AUTH_SWITCH, "Authorization Switch", "Real-time card authorization switch connected to the scheme networks.", $tags="systems")
+    ' aac SYS_AUTH_SWITCH: company_domain="Servicing"; hosting="On-prem"
+    System(SYS_CORE_LEDGER, "Core Card Ledger", "The mainframe card ledger holding balances, limits, postings and interest. Everything else in the estate is downstream of this.", $tags="systems")
+    ' aac SYS_CORE_LEDGER: company_domain="Servicing"; hosting="On-prem"
+    System(SYS_PAYMENT_GW, "Payment capture gateway", "Payment capture across ACH, debit, lockbox, and wallet channels.", $tags="systems")
+    ' aac SYS_PAYMENT_GW: company_domain="Servicing"
+  }
+  Boundary(b_Servicing__Statements, "Statements") {
+    System(SYS_REWARDS, "Rewards ledger", "Rewards accrual ledger and redemption.", $tags="systems")
+    ' aac SYS_REWARDS: company_domain="Servicing"
+    System(SYS_STATEMENTS, "Statement Generation", "Composes, renders and dispatches customer statements.", $tags="systems")
+    ' aac SYS_STATEMENTS: company_domain="Servicing"; hosting="On-prem"
+  }
+}
+Boundary(b_Technology, "Technology") {
+  Boundary(b_Technology__Core_Platform, "Core Platform") {
+    System_Ext(SYS_ARCHREPO, "Architecture repository", "Architecture models, standards, decisions, and the application inventory. Built with SaaS.", $tags="systems")
+    ' aac SYS_ARCHREPO: company_domain="Technology"; hosting="SaaS"; technology="SaaS"
+    System(SYS_CLOUD, "Cloud landing zone", "Cloud landing zone: the accounts, networks and guardrails the issuer's workloads are deployed into, provisioned from infrastructure-as-code with tagging, backup and logging in place.", $tags="systems")
+    ' aac SYS_CLOUD: company_domain="Technology"
+    System_Ext(SYS_ITSM, "IT service management", "Incident, change, and service management. Built with SaaS.", $tags="systems")
+    ' aac SYS_ITSM: company_domain="Technology"; hosting="SaaS"; technology="SaaS"
+    System_Ext(SYS_OBSERV, "Observability platform", "Logs, metrics, traces, and production monitoring. Built with SaaS.", $tags="systems")
+    ' aac SYS_OBSERV: company_domain="Technology"; hosting="SaaS"; technology="SaaS"
+    System_Ext(SYS_SCM, "Source control and CI/CD pipeline", "Source repositories, build, and deployment pipeline. Built with SaaS.", $tags="systems")
+    ' aac SYS_SCM: company_domain="Technology"; hosting="SaaS"; technology="SaaS"
+    System(SYS_TECHCOST, "Technology cost management", "Technology cost management: maps spend from the general ledger, cloud bills, and vendor contracts to services and applications, and produces showback and chargeback by business line.", $tags="systems")
+    ' aac SYS_TECHCOST: company_domain="Technology"
+    System_Ext(SYS_TESTMGMT, "Test management and automation", "Test case management, automated test execution, and results. Built with SaaS.", $tags="systems")
+    ' aac SYS_TESTMGMT: company_domain="Technology"; hosting="SaaS"; technology="SaaS"
+    System_Ext(SYS_WORKTRACK, "Work and change tracking", "Work item and change tracking. Built with SaaS.", $tags="systems")
+    ' aac SYS_WORKTRACK: company_domain="Technology"; hosting="SaaS"; technology="SaaS"
+  }
+}
+
+Rel(SYS_ORIG_DECISION, SYS_CREDIT_DATA, "Originations Decision Engine to Credit Data Environment", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_ORIG_DECISION"; target="SYS_CREDIT_DATA"; label="Originations Decision Engine to Credit Data Environment"; interface_id="INT-ORIG-CREDIT-DATA"; kind="api-call"; integration_style="Request-response"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; patterns="api-front-door"
+Rel(SYS_ORIG_DECISION, SYS_APPFRAUD, "Originations Decision Engine to Application Fraud Screening", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_ORIG_DECISION"; target="SYS_APPFRAUD"; label="Originations Decision Engine to Application Fraud Screening"; interface_id="INT-ORIG-APPFRAUD"; kind="api-call"; integration_style="Request-response"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; patterns="inline-risk-decision"
+Rel(SYS_ORIG_DECISION, SYS_KYC, "Originations Decision Engine to Identity Verification", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_ORIG_DECISION"; target="SYS_KYC"; label="Originations Decision Engine to Identity Verification"; interface_id="INT-ORIG-KYC"; kind="api-call"; integration_style="Request-response"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; patterns="api-front-door"
+Rel(SYS_ORIG_DECISION, SYS_MODEL, "Originations Decision Engine to Model Platform", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_ORIG_DECISION"; target="SYS_MODEL"; label="Originations Decision Engine to Model Platform"; interface_id="INT-ORIG-MODEL"; kind="api-call"; integration_style="Request-response"; auth_method="MutualTLS"; frequency="Realtime"; direction="Outbound"; patterns="governed-model-lifecycle"
+Rel(SYS_ORIG_DECISION, SYS_CORE_LEDGER, "Originations Decision Engine to Core Card Ledger", "FileTransfer", $tags="scheduled-file")
+' aac rel: source="SYS_ORIG_DECISION"; target="SYS_CORE_LEDGER"; label="Originations Decision Engine to Core Card Ledger"; interface_id="INT-ORIG-LEDGER-BOARD"; kind="scheduled-file"; integration_style="Batch"; auth_method="MutualTLS"; frequency="Daily"; direction="Outbound"; patterns="windowed-batch"
+Rel(SYS_ORIG_DECISION, SYS_DOC, "Originations Decision Engine to Document Management", "AMQP", $tags="event")
+' aac rel: source="SYS_ORIG_DECISION"; target="SYS_DOC"; label="Originations Decision Engine to Document Management"; interface_id="INT-ORIG-DOC"; kind="event"; integration_style="Event"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; patterns="customer-communication-archive"
+Rel(SYS_CORE_LEDGER, SYS_CARD_FULFILL, "Core Card Ledger to Card Production", "FileTransfer", $tags="scheduled-file")
+' aac rel: source="SYS_CORE_LEDGER"; target="SYS_CARD_FULFILL"; label="Core Card Ledger to Card Production"; interface_id="INT-LEDGER-CARD-FULFILL"; kind="scheduled-file"; integration_style="Batch"; auth_method="KeyPair"; frequency="Daily"; direction="Outbound"; patterns="partner-file-exchange"
+Rel(SYS_PAYMENT_GW, SYS_CORE_LEDGER, "Payment Capture Gateway to Core Card Ledger", "MQ", $tags="queued-request")
+' aac rel: source="SYS_PAYMENT_GW"; target="SYS_CORE_LEDGER"; label="Payment Capture Gateway to Core Card Ledger"; interface_id="INT-PAYMENT-GW-LEDGER"; kind="queued-request"; integration_style="Request-response"; auth_method="MutualTLS"; frequency="Realtime"; direction="Outbound"; patterns="payment-capture-and-posting"; offered_interface_id="OI-LEDGER-QUEUE"
+Rel(SYS_PAYMENT_GW, SYS_GL, "Payment Capture Gateway to General Ledger", "FileTransfer", $tags="scheduled-file")
+' aac rel: source="SYS_PAYMENT_GW"; target="SYS_GL"; label="Payment Capture Gateway to General Ledger"; interface_id="INT-PAYMENT-GW-GL"; kind="scheduled-file"; integration_style="Batch"; auth_method="MutualTLS"; frequency="Daily"; direction="Outbound"; patterns="payment-capture-and-posting"
+Rel(SYS_CORE_LEDGER, SYS_GL, "Core Card Ledger to General Ledger", "FileTransfer", $tags="scheduled-file")
+' aac rel: source="SYS_CORE_LEDGER"; target="SYS_GL"; label="Core Card Ledger to General Ledger"; interface_id="INT-LEDGER-GL"; kind="scheduled-file"; integration_style="Batch"; auth_method="MutualTLS"; frequency="Daily"; direction="Outbound"; patterns="windowed-batch"
+Rel(SYS_CORE_LEDGER, SYS_RECON, "Core Card Ledger to Reconciliation Platform", "FileTransfer", $tags="scheduled-file")
+' aac rel: source="SYS_CORE_LEDGER"; target="SYS_RECON"; label="Core Card Ledger to Reconciliation Platform"; interface_id="INT-LEDGER-RECON"; kind="scheduled-file"; integration_style="Batch"; auth_method="MutualTLS"; frequency="Daily"; direction="Outbound"; patterns="windowed-batch"
+Rel(SYS_GL, SYS_RECON, "General Ledger to Reconciliation Platform", "SQL", $tags="pipeline-load")
+' aac rel: source="SYS_GL"; target="SYS_RECON"; label="General Ledger to Reconciliation Platform"; interface_id="INT-GL-RECON"; kind="pipeline-load"; integration_style="Batch"; auth_method="ManagedIdentity"; frequency="Daily"; direction="Outbound"; patterns="windowed-batch"
+Rel(SYS_GL, SYS_TREASURY, "General Ledger to Treasury Management", "FileTransfer", $tags="scheduled-file")
+' aac rel: source="SYS_GL"; target="SYS_TREASURY"; label="General Ledger to Treasury Management"; interface_id="INT-GL-TREASURY"; kind="scheduled-file"; integration_style="Batch"; auth_method="MutualTLS"; frequency="Daily"; direction="Outbound"; patterns="windowed-batch"
+Rel(SYS_AUTH_SWITCH, SYS_FRAUD_DETECT, "Authorization Switch to Transaction Fraud Detection", "ISO8583")
+' aac rel: source="SYS_AUTH_SWITCH"; target="SYS_FRAUD_DETECT"; label="Authorization Switch to Transaction Fraud Detection"; interface_id="INT-AUTH-FRAUD"; integration_style="Request-response"; auth_method="MutualTLS"; frequency="Realtime"; direction="Outbound"; patterns="inline-risk-decision"
+Rel(SYS_FRAUD_DETECT, SYS_MODEL, "Transaction Fraud Detection to Model Platform", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_FRAUD_DETECT"; target="SYS_MODEL"; label="Transaction Fraud Detection to Model Platform"; interface_id="INT-FRAUD-MODEL"; kind="api-call"; integration_style="Request-response"; auth_method="MutualTLS"; frequency="Realtime"; direction="Outbound"; patterns="governed-model-lifecycle"
+Rel(SYS_FRAUD_DETECT, SYS_CRM, "Transaction Fraud Detection to CRM", "AMQP", $tags="event")
+' aac rel: source="SYS_FRAUD_DETECT"; target="SYS_CRM"; label="Transaction Fraud Detection to CRM"; interface_id="INT-FRAUD-CRM"; kind="event"; integration_style="Event"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; patterns="event-fanout"
+Rel(SYS_AUTH_SWITCH, SYS_TOKEN, "Authorization Switch to Tokenization Service", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_AUTH_SWITCH"; target="SYS_TOKEN"; label="Authorization Switch to Tokenization Service"; interface_id="INT-AUTH-TOKEN"; kind="api-call"; integration_style="Request-response"; auth_method="MutualTLS"; frequency="Realtime"; direction="Outbound"; patterns="tokenized-card-data"
+Rel(SYS_MOBILE, SYS_TOKEN, "Cardholder Mobile to Tokenization Service", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_MOBILE"; target="SYS_TOKEN"; label="Cardholder Mobile to Tokenization Service"; interface_id="INT-MOBILE-TOKEN"; kind="api-call"; integration_style="Request-response"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; patterns="tokenized-card-data;api-front-door"
+Rel(SYS_MOBILE, SYS_CARDSVC_API, "Cardholder Mobile to Card Servicing API", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_MOBILE"; target="SYS_CARDSVC_API"; label="Cardholder Mobile to Card Servicing API"; interface_id="INT-MOBILE-CARDSVC"; kind="api-call"; integration_style="Request-response"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; patterns="api-front-door"; offered_interface_id="OI-CARDSVC-API"
+Rel(SYS_CORE_LEDGER, SYS_BUREAU_GW, "Core Card Ledger to Credit Bureau Gateway", "FileTransfer", $tags="scheduled-file")
+' aac rel: source="SYS_CORE_LEDGER"; target="SYS_BUREAU_GW"; label="Core Card Ledger to Credit Bureau Gateway"; interface_id="INT-LEDGER-BUREAU-GW"; kind="scheduled-file"; integration_style="Batch"; auth_method="MutualTLS"; frequency="Monthly"; direction="Outbound"; patterns="regulatory-file-furnishing"
+Rel(SYS_BUREAU_GW, SYS_CREDIT_BUREAU, "Credit Bureau Gateway to Credit Bureau", "FileTransfer", $tags="scheduled-file")
+' aac rel: source="SYS_BUREAU_GW"; target="SYS_CREDIT_BUREAU"; label="Credit Bureau Gateway to Credit Bureau"; interface_id="INT-BUREAU-GW-BUREAU"; kind="scheduled-file"; integration_style="Batch"; auth_method="KeyPair"; frequency="Monthly"; direction="Outbound"; patterns="regulatory-file-furnishing"
+Rel(SYS_BUREAU_GW, SYS_CRM, "Credit Bureau Gateway to CRM", "FileTransfer", $tags="scheduled-file")
+' aac rel: source="SYS_BUREAU_GW"; target="SYS_CRM"; label="Credit Bureau Gateway to CRM"; interface_id="INT-BUREAU-GW-CRM"; kind="scheduled-file"; integration_style="Batch"; auth_method="MutualTLS"; frequency="Daily"; direction="Outbound"; patterns="regulatory-file-furnishing"
+Rel(SYS_COLLECT_API, SYS_DIALER, "Collections Platform to Outbound Contact Platform", "FileTransfer", $tags="scheduled-file")
+' aac rel: source="SYS_COLLECT_API"; target="SYS_DIALER"; label="Collections Platform to Outbound Contact Platform"; interface_id="INT-COLLECT-DIALER"; kind="scheduled-file"; integration_style="Batch"; auth_method="MutualTLS"; frequency="Daily"; direction="Outbound"; patterns="contact-center-integration"
+Rel(SYS_DIALER, SYS_COLLECT_API, "Outbound Contact Platform to Collections Platform", "AMQP", $tags="event")
+' aac rel: source="SYS_DIALER"; target="SYS_COLLECT_API"; label="Outbound Contact Platform to Collections Platform"; interface_id="INT-DIALER-COLLECT"; kind="event"; integration_style="Event"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; patterns="contact-center-integration;event-fanout"
+Rel(SYS_COLLECT_API, SYS_DOC, "Collections Platform to Document Management", "AMQP", $tags="event")
+' aac rel: source="SYS_COLLECT_API"; target="SYS_DOC"; label="Collections Platform to Document Management"; interface_id="INT-COLLECT-DOC"; kind="event"; integration_style="Event"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; patterns="customer-communication-archive"
+Rel(SYS_CORE_LEDGER, SYS_DOC, "Core Card Ledger to Document Management", "FileTransfer", $tags="scheduled-file")
+' aac rel: source="SYS_CORE_LEDGER"; target="SYS_DOC"; label="Core Card Ledger to Document Management"; interface_id="INT-LEDGER-DOC"; kind="scheduled-file"; integration_style="Batch"; auth_method="MutualTLS"; frequency="Daily"; direction="Outbound"; patterns="customer-communication-archive"
+Rel(SYS_STATEMENTS, SYS_DOC, "Statement Generation to Document Management", "FileTransfer", $tags="scheduled-file")
+' aac rel: source="SYS_STATEMENTS"; target="SYS_DOC"; label="Statement Generation to Document Management"; interface_id="INT-STATEMENTS-DOC"; kind="scheduled-file"; integration_style="Batch"; auth_method="MutualTLS"; frequency="Daily"; direction="Outbound"; patterns="customer-communication-archive"
+Rel(SYS_CLIENT_PORTAL, SYS_DOC, "Document Management to Servicing Client Portal", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_CLIENT_PORTAL"; target="SYS_DOC"; label="Document Management to Servicing Client Portal"; interface_id="INT-DOC-CLIENT-PORTAL"; kind="api-call"; integration_style="Request-response"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; patterns="api-front-door"
+Rel(SYS_CORE_LEDGER, SYS_CLIENT_PORTAL, "Core Card Ledger to Servicing Client Portal", "FileTransfer", $tags="scheduled-file")
+' aac rel: source="SYS_CORE_LEDGER"; target="SYS_CLIENT_PORTAL"; label="Core Card Ledger to Servicing Client Portal"; interface_id="INT-LEDGER-CLIENT-PORTAL"; kind="scheduled-file"; integration_style="Batch"; auth_method="MutualTLS"; frequency="Daily"; direction="Outbound"; patterns="windowed-batch"
+Rel(SYS_CONTACT, SYS_CRM, "Contact Center Platform to CRM", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_CONTACT"; target="SYS_CRM"; label="Contact Center Platform to CRM"; interface_id="INT-CONTACT-CRM"; kind="api-call"; integration_style="Request-response"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; patterns="contact-center-integration"
+Rel(SYS_IVR, SYS_CONTACT, "IVR to Contact Center Platform", "SIP")
+' aac rel: source="SYS_IVR"; target="SYS_CONTACT"; label="IVR to Contact Center Platform"; interface_id="INT-IVR-CONTACT"; integration_style="Request-response"; auth_method="MutualTLS"; frequency="Realtime"; direction="Outbound"; patterns="contact-center-integration"
+Rel(SYS_IVR, SYS_CARDSVC_API, "IVR to Card Servicing API", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_IVR"; target="SYS_CARDSVC_API"; label="IVR to Card Servicing API"; interface_id="INT-IVR-CARDSVC"; kind="api-call"; integration_style="Request-response"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; patterns="contact-center-integration;api-front-door"; offered_interface_id="OI-CARDSVC-API"
+Rel(SYS_CRM, SYS_DISPUTES_GATEWAY, "CRM to Dispute Gateway", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_CRM"; target="SYS_DISPUTES_GATEWAY"; label="CRM to Dispute Gateway"; interface_id="INT-CRM-DISPUTES"; kind="api-call"; integration_style="Request-response"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; patterns="private-egress-to-saas"
+Rel(SYS_PROSPECT_DATA, SYS_MARKETING, "Prospect Data Services to Campaign Management", "FileTransfer", $tags="scheduled-file")
+' aac rel: source="SYS_PROSPECT_DATA"; target="SYS_MARKETING"; label="Prospect Data Services to Campaign Management"; interface_id="INT-PROSPECT-MARKETING"; kind="scheduled-file"; integration_style="Batch"; auth_method="MutualTLS"; frequency="Weekly"; direction="Outbound"; patterns="windowed-batch"
+Rel(SYS_MARKETING, SYS_CRM, "Campaign Management to CRM", "AMQP", $tags="event")
+' aac rel: source="SYS_MARKETING"; target="SYS_CRM"; label="Campaign Management to CRM"; interface_id="INT-MARKETING-CRM"; kind="event"; integration_style="Event"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; patterns="event-fanout"
+Rel(SYS_DATA_INGEST, SYS_MODEL, "Enterprise Data Platform to Model Platform", "SQL", $tags="pipeline-load")
+' aac rel: source="SYS_DATA_INGEST"; target="SYS_MODEL"; label="Enterprise Data Platform to Model Platform"; interface_id="INT-INGEST-MODEL"; kind="pipeline-load"; integration_style="Batch"; auth_method="ManagedIdentity"; frequency="Daily"; direction="Outbound"; patterns="analytics-landing-zone;governed-model-lifecycle"
+Rel(SYS_DATA_INGEST, SYS_CATALOG, "Enterprise Data Platform to Governance Catalog", "HTTPS", $tags="event-over-https")
+' aac rel: source="SYS_DATA_INGEST"; target="SYS_CATALOG"; label="Enterprise Data Platform to Governance Catalog"; interface_id="INT-INGEST-CATALOG"; kind="event-over-https"; integration_style="Event"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; patterns="analytics-landing-zone"
+Rel(SYS_DATA_INGEST, SYS_CREDIT_DATA, "Enterprise Data Platform to Credit Data Environment", "SQL", $tags="pipeline-load")
+' aac rel: source="SYS_DATA_INGEST"; target="SYS_CREDIT_DATA"; label="Enterprise Data Platform to Credit Data Environment"; interface_id="INT-INGEST-CREDIT-DATA"; kind="pipeline-load"; integration_style="Batch"; auth_method="ManagedIdentity"; frequency="Daily"; direction="Outbound"; patterns="analytics-landing-zone"
+Rel(SYS_KYC, SYS_AML, "Identity Verification to Financial Crimes Platform", "AMQP", $tags="event")
+' aac rel: source="SYS_KYC"; target="SYS_AML"; label="Identity Verification to Financial Crimes Platform"; interface_id="INT-KYC-AML"; kind="event"; integration_style="Event"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; patterns="event-fanout"
+Rel(SYS_CORE_LEDGER, SYS_AML, "Core Card Ledger to Financial Crimes Platform", "FileTransfer", $tags="scheduled-file")
+' aac rel: source="SYS_CORE_LEDGER"; target="SYS_AML"; label="Core Card Ledger to Financial Crimes Platform"; interface_id="INT-LEDGER-AML"; kind="scheduled-file"; integration_style="Batch"; auth_method="MutualTLS"; frequency="Daily"; direction="Outbound"; patterns="windowed-batch"
+Rel(SYS_HRIS, SYS_IAM, "HR Information System to Identity and Access Management", "FileTransfer", $tags="scheduled-file")
+' aac rel: source="SYS_HRIS"; target="SYS_IAM"; label="HR Information System to Identity and Access Management"; interface_id="INT-HRIS-IAM"; kind="scheduled-file"; integration_style="Batch"; auth_method="KeyPair"; frequency="Daily"; direction="Outbound"; patterns="workforce-identity-lifecycle"
+Rel(SYS_IAM, SYS_SIEM, "Identity and Access Management to Security Monitoring", "Syslog", $tags="log-stream")
+' aac rel: source="SYS_IAM"; target="SYS_SIEM"; label="Identity and Access Management to Security Monitoring"; interface_id="INT-IAM-SIEM"; kind="log-stream"; integration_style="Event"; auth_method="MutualTLS"; frequency="Realtime"; direction="Outbound"; patterns="workforce-identity-lifecycle;observed-service"
+Rel(SYS_CRM, SYS_IAM, "CRM to Identity and Access Management", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_CRM"; target="SYS_IAM"; label="CRM to Identity and Access Management"; interface_id="INT-CRM-IAM"; kind="api-call"; integration_style="Request-response"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; patterns="workforce-identity-lifecycle"
+Rel(SYS_CONTACT, SYS_IAM, "Contact Center Platform to Identity and Access Management", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_CONTACT"; target="SYS_IAM"; label="Contact Center Platform to Identity and Access Management"; interface_id="INT-CONTACT-IAM"; kind="api-call"; integration_style="Request-response"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; patterns="workforce-identity-lifecycle"
+Rel(SYS_OBSERV, SYS_ITSM, "Observability Platform to IT Service Management", "HTTPS", $tags="event-over-https")
+' aac rel: source="SYS_OBSERV"; target="SYS_ITSM"; label="Observability Platform to IT Service Management"; interface_id="INT-OBSERV-ITSM"; kind="event-over-https"; integration_style="Event"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; patterns="observed-service"
+Rel(SYS_SIEM, SYS_ITSM, "Security Monitoring to IT Service Management", "HTTPS", $tags="event-over-https")
+' aac rel: source="SYS_SIEM"; target="SYS_ITSM"; label="Security Monitoring to IT Service Management"; interface_id="INT-SIEM-ITSM"; kind="event-over-https"; integration_style="Event"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; patterns="observed-service"
+Rel(SYS_SCM, SYS_ITSM, "Source Control and Pipeline to IT Service Management", "HTTPS", $tags="event-over-https")
+' aac rel: source="SYS_SCM"; target="SYS_ITSM"; label="Source Control and Pipeline to IT Service Management"; interface_id="INT-SCM-ITSM"; kind="event-over-https"; integration_style="Event"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; patterns="change-evidence-chain"
+Rel(SYS_SCM, SYS_TESTMGMT, "Source Control and Pipeline to Test Management", "HTTPS", $tags="event-over-https")
+' aac rel: source="SYS_SCM"; target="SYS_TESTMGMT"; label="Source Control and Pipeline to Test Management"; interface_id="INT-SCM-TESTMGMT"; kind="event-over-https"; integration_style="Event"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; patterns="change-evidence-chain"
+Rel(SYS_ITSM, SYS_GRC, "IT Service Management to Governance, Risk and Compliance", "HTTPS", $tags="scheduled-pull")
+' aac rel: source="SYS_ITSM"; target="SYS_GRC"; label="IT Service Management to Governance, Risk and Compliance"; interface_id="INT-ITSM-GRC"; kind="scheduled-pull"; integration_style="Batch"; auth_method="OAuth2"; frequency="Weekly"; direction="Outbound"; patterns="change-evidence-chain"
+Rel(SYS_WORKTRACK, SYS_GRC, "Work Tracking to Governance, Risk and Compliance", "HTTPS", $tags="scheduled-pull")
+' aac rel: source="SYS_WORKTRACK"; target="SYS_GRC"; label="Work Tracking to Governance, Risk and Compliance"; interface_id="INT-WORKTRACK-GRC"; kind="scheduled-pull"; integration_style="Batch"; auth_method="OAuth2"; frequency="Weekly"; direction="Outbound"; patterns="change-evidence-chain"
+Rel(SYS_ARCHREPO, SYS_GRC, "Architecture Repository to Governance, Risk and Compliance", "HTTPS", $tags="scheduled-pull")
+' aac rel: source="SYS_ARCHREPO"; target="SYS_GRC"; label="Architecture Repository to Governance, Risk and Compliance"; interface_id="INT-ARCHREPO-GRC"; kind="scheduled-pull"; integration_style="Batch"; auth_method="OAuth2"; frequency="Weekly"; direction="Outbound"; patterns="change-evidence-chain"
+Rel(SYS_ITSM, SYS_ARCHREPO, "IT Service Management to Architecture Repository", "HTTPS", $tags="scheduled-pull")
+' aac rel: source="SYS_ITSM"; target="SYS_ARCHREPO"; label="IT Service Management to Architecture Repository"; interface_id="INT-ITSM-ARCHREPO"; kind="scheduled-pull"; integration_style="Batch"; auth_method="OAuth2"; frequency="Daily"; direction="Outbound"; patterns="change-evidence-chain"
+Rel(SYS_DEALER_PORTAL, SYS_LOS, "Dealer Portal to Indirect Loan Origination", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_DEALER_PORTAL"; target="SYS_LOS"; label="Dealer Portal to Indirect Loan Origination"; interface_id="INT-DEALER-PORTAL-LOS"; kind="api-call"; integration_style="Request-response"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; patterns="api-front-door"
+Rel(SYS_LOS, SYS_BUREAU_GW, "Indirect Loan Origination to Credit Bureau Gateway", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_LOS"; target="SYS_BUREAU_GW"; label="Indirect Loan Origination to Credit Bureau Gateway"; interface_id="INT-LOS-BUREAU-GW"; kind="api-call"; integration_style="Request-response"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; patterns="inline-risk-decision"
+Rel(SYS_LOS, SYS_KYC, "Indirect Loan Origination to Identity Verification", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_LOS"; target="SYS_KYC"; label="Indirect Loan Origination to Identity Verification"; interface_id="INT-LOS-KYC"; kind="api-call"; integration_style="Request-response"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; patterns="inline-risk-decision"
+Rel(SYS_LOS, SYS_APPFRAUD, "Indirect Loan Origination to Application Fraud Screening", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_LOS"; target="SYS_APPFRAUD"; label="Indirect Loan Origination to Application Fraud Screening"; interface_id="INT-LOS-APPFRAUD"; kind="api-call"; integration_style="Request-response"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; patterns="inline-risk-decision"
+Rel(SYS_LOS, SYS_LOAN_SVC, "Indirect Loan Origination to Loan Servicing", "FileTransfer", $tags="scheduled-file")
+' aac rel: source="SYS_LOS"; target="SYS_LOAN_SVC"; label="Indirect Loan Origination to Loan Servicing"; interface_id="INT-LOS-LOAN-SVC-BOARD"; kind="scheduled-file"; integration_style="Batch"; auth_method="MutualTLS"; frequency="Daily"; direction="Outbound"; patterns="windowed-batch"
+Rel(SYS_LOAN_SVC, SYS_TITLE, "Loan Servicing to Title and Lien Management", "FileTransfer", $tags="scheduled-file")
+' aac rel: source="SYS_LOAN_SVC"; target="SYS_TITLE"; label="Loan Servicing to Title and Lien Management"; interface_id="INT-LOAN-SVC-TITLE"; kind="scheduled-file"; integration_style="Batch"; auth_method="KeyPair"; frequency="Daily"; direction="Outbound"; patterns="partner-file-exchange"
+Rel(SYS_PAYMENT_GW, SYS_LOAN_SVC, "Payment Capture Gateway to Loan Servicing", "FileTransfer", $tags="scheduled-file")
+' aac rel: source="SYS_PAYMENT_GW"; target="SYS_LOAN_SVC"; label="Payment Capture Gateway to Loan Servicing"; interface_id="INT-PAYMENT-GW-LOAN-SVC"; kind="scheduled-file"; integration_style="Batch"; auth_method="MutualTLS"; frequency="Daily"; direction="Outbound"; patterns="payment-capture-and-posting"
+Rel(SYS_LOAN_SVC, SYS_GL, "Loan Servicing to General Ledger", "FileTransfer", $tags="scheduled-file")
+' aac rel: source="SYS_LOAN_SVC"; target="SYS_GL"; label="Loan Servicing to General Ledger"; interface_id="INT-LOAN-SVC-GL"; kind="scheduled-file"; integration_style="Batch"; auth_method="MutualTLS"; frequency="Daily"; direction="Outbound"; patterns="windowed-batch"
+Rel(SYS_LOAN_SVC, SYS_COLLECT_API, "Loan Servicing to Collections Platform", "FileTransfer", $tags="scheduled-file")
+' aac rel: source="SYS_LOAN_SVC"; target="SYS_COLLECT_API"; label="Loan Servicing to Collections Platform"; interface_id="INT-LOAN-SVC-COLLECT"; kind="scheduled-file"; integration_style="Batch"; auth_method="MutualTLS"; frequency="Daily"; direction="Outbound"; patterns="windowed-batch"
+Rel(SYS_LOAN_SVC, SYS_BUREAU_GW, "Loan Servicing to Credit Bureau Gateway", "FileTransfer", $tags="scheduled-file")
+' aac rel: source="SYS_LOAN_SVC"; target="SYS_BUREAU_GW"; label="Loan Servicing to Credit Bureau Gateway"; interface_id="INT-LOAN-SVC-BUREAU-GW"; kind="scheduled-file"; integration_style="Batch"; auth_method="MutualTLS"; frequency="Monthly"; direction="Outbound"; patterns="regulatory-file-furnishing"
+Rel(SYS_LOAN_SVC, SYS_REMARKET, "Loan Servicing to Repossession and Remarketing", "FileTransfer", $tags="scheduled-file")
+' aac rel: source="SYS_LOAN_SVC"; target="SYS_REMARKET"; label="Loan Servicing to Repossession and Remarketing"; interface_id="INT-LOAN-SVC-REMARKET"; kind="scheduled-file"; integration_style="Batch"; auth_method="KeyPair"; frequency="Daily"; direction="Outbound"; patterns="partner-file-exchange"
+Rel(SYS_MERCHANT_API, SYS_MERCH_ACQ, "Merchant Portal Service to Merchant Acquiring Platform", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_MERCHANT_API"; target="SYS_MERCH_ACQ"; label="Merchant Portal Service to Merchant Acquiring Platform"; interface_id="INT-MERCHANT-API-ACQ"; kind="api-call"; integration_style="Request-response"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; patterns="api-front-door"
+Rel(SYS_MERCH_ACQ, SYS_MERCH_RISK, "Merchant Acquiring Platform to Merchant Risk Monitoring", "FileTransfer", $tags="scheduled-file")
+' aac rel: source="SYS_MERCH_ACQ"; target="SYS_MERCH_RISK"; label="Merchant Acquiring Platform to Merchant Risk Monitoring"; interface_id="INT-MERCH-ACQ-RISK"; kind="scheduled-file"; integration_style="Batch"; auth_method="MutualTLS"; frequency="Daily"; direction="Outbound"; patterns="windowed-batch"
+Rel(SYS_MERCH_RISK, SYS_SCREENING_GATEWAY, "Merchant Risk Monitoring to Screening Gateway", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_MERCH_RISK"; target="SYS_SCREENING_GATEWAY"; label="Merchant Risk Monitoring to Screening Gateway"; interface_id="INT-MERCH-RISK-SCREENING"; kind="api-call"; integration_style="Request-response"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; patterns="inline-risk-decision"
+Rel(SYS_MERCH_ACQ, SYS_GL, "Merchant Acquiring Platform to General Ledger", "FileTransfer", $tags="scheduled-file")
+' aac rel: source="SYS_MERCH_ACQ"; target="SYS_GL"; label="Merchant Acquiring Platform to General Ledger"; interface_id="INT-MERCH-ACQ-GL"; kind="scheduled-file"; integration_style="Batch"; auth_method="MutualTLS"; frequency="Daily"; direction="Outbound"; patterns="windowed-batch"
+Rel(SYS_MERCH_ACQ, SYS_RECON, "Merchant Acquiring Platform to Reconciliation", "FileTransfer", $tags="scheduled-file")
+' aac rel: source="SYS_MERCH_ACQ"; target="SYS_RECON"; label="Merchant Acquiring Platform to Reconciliation"; interface_id="INT-MERCH-ACQ-RECON"; kind="scheduled-file"; integration_style="Batch"; auth_method="MutualTLS"; frequency="Daily"; direction="Outbound"; patterns="windowed-batch"
+Rel(SYS_DEPOSIT, SYS_KYC, "Deposit Platform to Identity Verification", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_DEPOSIT"; target="SYS_KYC"; label="Deposit Platform to Identity Verification"; interface_id="INT-DEPOSIT-KYC"; kind="api-call"; integration_style="Request-response"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; patterns="inline-risk-decision"
+Rel(SYS_DEPOSIT, SYS_SCREENING_GATEWAY, "Deposit Platform to Screening Gateway", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_DEPOSIT"; target="SYS_SCREENING_GATEWAY"; label="Deposit Platform to Screening Gateway"; interface_id="INT-DEPOSIT-SCREENING"; kind="api-call"; integration_style="Request-response"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; patterns="inline-risk-decision"
+Rel(SYS_BROKER_GW, SYS_DEPOSIT, "Brokered Deposit Gateway to Deposit Platform", "FileTransfer", $tags="scheduled-file")
+' aac rel: source="SYS_BROKER_GW"; target="SYS_DEPOSIT"; label="Brokered Deposit Gateway to Deposit Platform"; interface_id="INT-BROKER-GW-DEPOSIT"; kind="scheduled-file"; integration_style="Batch"; auth_method="MutualTLS"; frequency="Daily"; direction="Outbound"; patterns="windowed-batch"
+Rel(SYS_DEPOSIT, SYS_GL, "Deposit Platform to General Ledger", "FileTransfer", $tags="scheduled-file")
+' aac rel: source="SYS_DEPOSIT"; target="SYS_GL"; label="Deposit Platform to General Ledger"; interface_id="INT-DEPOSIT-GL"; kind="scheduled-file"; integration_style="Batch"; auth_method="MutualTLS"; frequency="Daily"; direction="Outbound"; patterns="windowed-batch"
+Rel(SYS_DEPOSIT, SYS_TREASURY, "Deposit Platform to Treasury Management", "FileTransfer", $tags="scheduled-file")
+' aac rel: source="SYS_DEPOSIT"; target="SYS_TREASURY"; label="Deposit Platform to Treasury Management"; interface_id="INT-DEPOSIT-TREASURY"; kind="scheduled-file"; integration_style="Batch"; auth_method="MutualTLS"; frequency="Daily"; direction="Outbound"; patterns="windowed-batch"
+Rel(SYS_COLLECT_API, SYS_LEGAL_MATTER, "Collections Platform to Legal Matter Management", "FileTransfer", $tags="scheduled-file")
+' aac rel: source="SYS_COLLECT_API"; target="SYS_LEGAL_MATTER"; label="Collections Platform to Legal Matter Management"; interface_id="INT-COLLECT-LEGAL"; kind="scheduled-file"; integration_style="Batch"; auth_method="MutualTLS"; frequency="Weekly"; direction="Outbound"; patterns="windowed-batch"
+Rel(SYS_AUTH_SWITCH, SYS_CORE_LEDGER, "Authorization Switch to Core Ledger", "MQ", $tags="queued-request")
+' aac rel: source="SYS_AUTH_SWITCH"; target="SYS_CORE_LEDGER"; label="Authorization Switch to Core Ledger"; interface_id="INT-AUTH-LEDGER"; kind="queued-request"; integration_style="Request-response"; auth_method="MutualTLS"; frequency="Realtime"; direction="Outbound"; offered_interface_id="OI-LEDGER-QUEUE"
+Rel(SYS_CARDSVC_API, SYS_IDENTITY_SVC, "Card Servicing Service to Identity Service", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_CARDSVC_API"; target="SYS_IDENTITY_SVC"; label="Card Servicing Service to Identity Service"; interface_id="INT-CARDSVC-API-IDENTITY"; kind="api-call"; integration_style="Request-response"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; offered_interface_id="OI-IDENTITY-API"
+Rel(SYS_CARDSVC_API, SYS_CORE_LEDGER, "Card Servicing Service to Core Ledger", "MQ", $tags="queued-request")
+' aac rel: source="SYS_CARDSVC_API"; target="SYS_CORE_LEDGER"; label="Card Servicing Service to Core Ledger"; interface_id="INT-CARDSVC-API-LEDGER"; kind="queued-request"; integration_style="Request-response"; auth_method="MutualTLS"; frequency="Realtime"; direction="Outbound"; offered_interface_id="OI-LEDGER-QUEUE"
+Rel(SYS_CARDSVC_EVENTS, SYS_DATA_INGEST, "Card Servicing Events to Data Ingestion Hub", "AMQP", $tags="event")
+' aac rel: source="SYS_CARDSVC_EVENTS"; target="SYS_DATA_INGEST"; label="Card Servicing Events to Data Ingestion Hub"; interface_id="INT-CARDSVC-EVENTS-INGEST"; kind="event"; integration_style="Event"; auth_method="ManagedIdentity"; frequency="Realtime"; direction="Outbound"
+Rel(SYS_COLLECT_API, SYS_IDENTITY_SVC, "Collections Service to Identity Service", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_COLLECT_API"; target="SYS_IDENTITY_SVC"; label="Collections Service to Identity Service"; interface_id="INT-COLLECT-API-IDENTITY"; kind="api-call"; integration_style="Request-response"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; offered_interface_id="OI-IDENTITY-API"
+Rel(SYS_COLLECT_API, SYS_CORE_LEDGER, "Collections Service to Core Ledger", "MQ", $tags="queued-request")
+' aac rel: source="SYS_COLLECT_API"; target="SYS_CORE_LEDGER"; label="Collections Service to Core Ledger"; interface_id="INT-COLLECT-API-LEDGER"; kind="queued-request"; integration_style="Request-response"; auth_method="MutualTLS"; frequency="Realtime"; direction="Outbound"; offered_interface_id="OI-LEDGER-QUEUE"
+Rel(SYS_CRM, SYS_CORE_LEDGER, "Servicing CRM to Core Ledger", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_CRM"; target="SYS_CORE_LEDGER"; label="Servicing CRM to Core Ledger"; interface_id="INT-CRM-LEDGER"; kind="api-call"; integration_style="Request-response"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"
+Rel(SYS_CUST360_SEMANTIC, SYS_REG_REPORTING, "Customer 360 Semantic Layer to Regulatory Reporting Engine", "SQL", $tags="pipeline-load")
+' aac rel: source="SYS_CUST360_SEMANTIC"; target="SYS_REG_REPORTING"; label="Customer 360 Semantic Layer to Regulatory Reporting Engine"; interface_id="INT-CUST360-REGREPORTING"; kind="pipeline-load"; integration_style="Batch"; auth_method="KeyPair"; frequency="Daily"; direction="Outbound"
+Rel(SYS_CORE_LEDGER, SYS_DATA_INGEST, "Core Ledger to Data Ingestion Hub", "FileTransfer", $tags="scheduled-file")
+' aac rel: source="SYS_CORE_LEDGER"; target="SYS_DATA_INGEST"; label="Core Ledger to Data Ingestion Hub"; interface_id="INT-LEDGER-INGEST"; kind="scheduled-file"; integration_style="Batch"; auth_method="KeyPair"; frequency="Daily"; direction="Outbound"
+Rel(SYS_CORE_LEDGER, SYS_STATEMENTS, "Core Ledger to Statement Generation", "FileTransfer", $tags="scheduled-file")
+' aac rel: source="SYS_CORE_LEDGER"; target="SYS_STATEMENTS"; label="Core Ledger to Statement Generation"; interface_id="INT-LEDGER-STATEMENTS"; kind="scheduled-file"; integration_style="Batch"; auth_method="KeyPair"; frequency="Monthly"; direction="Outbound"
+Rel(SYS_LENDING_API, SYS_CORE_LEDGER, "Installment Lending Service to Core Card Ledger", "MQ", $tags="queued-request")
+' aac rel: source="SYS_LENDING_API"; target="SYS_CORE_LEDGER"; label="Installment Lending Service to Core Card Ledger"; interface_id="INT-LENDING-API-LEDGER"; kind="queued-request"; integration_style="Request-response"; auth_method="MutualTLS"; frequency="Realtime"; direction="Outbound"; offered_interface_id="OI-LEDGER-QUEUE"
+Rel(SYS_LENDING_API, SYS_IDENTITY_SVC, "Installment Lending Service to Identity Service", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_LENDING_API"; target="SYS_IDENTITY_SVC"; label="Installment Lending Service to Identity Service"; interface_id="INT-LENDING-API-IDENTITY"; kind="api-call"; integration_style="Request-response"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; offered_interface_id="OI-IDENTITY-API"
+Rel(SYS_LENDING_WORKER, SYS_DATA_INGEST, "Installment Lending Worker to Data Ingestion Hub", "S3", $tags="pipeline-load")
+' aac rel: source="SYS_LENDING_WORKER"; target="SYS_DATA_INGEST"; label="Installment Lending Worker to Data Ingestion Hub"; interface_id="INT-LENDING-WORKER-INGEST"; kind="pipeline-load"; integration_style="Batch"; auth_method="IAM"; frequency="Daily"; direction="Outbound"
+Rel(SYS_LENDING_API, SYS_CREDIT_BUREAU, "Installment Lending Service to Credit Bureau", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_LENDING_API"; target="SYS_CREDIT_BUREAU"; label="Installment Lending Service to Credit Bureau"; interface_id="INT-LENDING-API-BUREAU"; kind="api-call"; integration_style="Request-response"; auth_method="MutualTLS"; frequency="Realtime"; direction="Outbound"
+Rel(SYS_CARDSVC_WEB, SYS_CARDSVC_API, "Card Servicing Web to API", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_CARDSVC_WEB"; target="SYS_CARDSVC_API"; label="Card Servicing Web to API"; interface_id="INT-CARDSVC-WEB-API"; kind="api-call"; integration_style="Request-response"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; offered_interface_id="OI-CARDSVC-API"
+Rel(SYS_CARDSVC_API, SYS_CARDSVC_STORE, "Card Servicing Service to Datastore", "TDS", $tags="own-datastore")
+' aac rel: source="SYS_CARDSVC_API"; target="SYS_CARDSVC_STORE"; label="Card Servicing Service to Datastore"; interface_id="INT-CARDSVC-API-STORE"; kind="own-datastore"; integration_style="Request-response"; auth_method="ManagedIdentity"; frequency="Realtime"; direction="Outbound"
+Rel(SYS_CARDSVC_API, SYS_CARDSVC_EVENTS, "Card Servicing Service to Event Publisher", "AMQP", $tags="event")
+' aac rel: source="SYS_CARDSVC_API"; target="SYS_CARDSVC_EVENTS"; label="Card Servicing Service to Event Publisher"; interface_id="INT-CARDSVC-API-EVENTS"; kind="event"; integration_style="Event"; auth_method="ManagedIdentity"; frequency="Realtime"; direction="Outbound"
+Rel(SYS_COLLECT_WEB, SYS_COLLECT_API, "Collections Workspace Web to API", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_COLLECT_WEB"; target="SYS_COLLECT_API"; label="Collections Workspace Web to API"; interface_id="INT-COLLECT-WEB-API"; kind="api-call"; integration_style="Request-response"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; offered_interface_id="OI-COLLECT-API"
+Rel(SYS_COLLECT_API, SYS_COLLECT_STORE, "Collections Workspace Service to Datastore", "TDS", $tags="own-datastore")
+' aac rel: source="SYS_COLLECT_API"; target="SYS_COLLECT_STORE"; label="Collections Workspace Service to Datastore"; interface_id="INT-COLLECT-API-STORE"; kind="own-datastore"; integration_style="Request-response"; auth_method="ManagedIdentity"; frequency="Realtime"; direction="Outbound"
+Rel(SYS_DATA_INGEST, SYS_CUST360_PIPELINE, "Ingest to Customer 360 Pipeline", "Snowpipe", $tags="pipeline-load")
+' aac rel: source="SYS_DATA_INGEST"; target="SYS_CUST360_PIPELINE"; label="Ingest to Customer 360 Pipeline"; interface_id="INT-CUST360-INGEST"; kind="pipeline-load"; integration_style="Batch"; auth_method="KeyPair"; frequency="Daily"; direction="Inbound"
+Rel(SYS_CUST360_PIPELINE, SYS_CUST360_SEMANTIC, "Customer 360 Pipeline to Semantic Layer", "SQL", $tags="pipeline-load")
+' aac rel: source="SYS_CUST360_PIPELINE"; target="SYS_CUST360_SEMANTIC"; label="Customer 360 Pipeline to Semantic Layer"; interface_id="INT-CUST360-PIPE-SEMANTIC"; kind="pipeline-load"; integration_style="Batch"; auth_method="KeyPair"; frequency="Daily"; direction="Outbound"
+Rel(SYS_CORE_LEDGER, SYS_DISPUTES_GATEWAY, "SYS-CORE-LEDGER to Dispute Management Platform Gateway", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_CORE_LEDGER"; target="SYS_DISPUTES_GATEWAY"; label="SYS-CORE-LEDGER to Dispute Management Platform Gateway"; interface_id="INT-DISPUTES-UP-GATEWAY"; kind="api-call"; integration_style="Request-response"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"
+Rel(SYS_DISPUTES_GATEWAY, SYS_DISPUTES_SAAS, "Dispute Management Platform Gateway to Pegasystems", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_DISPUTES_GATEWAY"; target="SYS_DISPUTES_SAAS"; label="Dispute Management Platform Gateway to Pegasystems"; interface_id="INT-DISPUTES-GATEWAY-SAAS"; kind="api-call"; integration_style="Request-response"; auth_method="MutualTLS"; frequency="Realtime"; direction="Outbound"
+Rel(SYS_DISPUTES_SAAS, SYS_DATA_INGEST, "Pegasystems return feed", "SFTP", $tags="partner-file")
+' aac rel: source="SYS_DISPUTES_SAAS"; target="SYS_DATA_INGEST"; label="Pegasystems return feed"; interface_id="INT-DISPUTES-SAAS-FEED"; kind="partner-file"; integration_style="Batch"; auth_method="KeyPair"; frequency="Daily"; direction="Inbound"
+Rel(SYS_IDENTITY_SVC, SYS_IDV_GATEWAY, "SYS-IDENTITY-SVC to Identity Document Verification Gateway", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_IDENTITY_SVC"; target="SYS_IDV_GATEWAY"; label="SYS-IDENTITY-SVC to Identity Document Verification Gateway"; interface_id="INT-IDV-CALLER-GATEWAY"; kind="api-call"; integration_style="Request-response"; auth_method="MutualTLS"; frequency="Realtime"; direction="Outbound"
+Rel(SYS_IDV_GATEWAY, SYS_IDV_EGRESS, "Identity Document Verification Gateway to Private Egress", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_IDV_GATEWAY"; target="SYS_IDV_EGRESS"; label="Identity Document Verification Gateway to Private Egress"; interface_id="INT-IDV-GATEWAY-EGRESS"; kind="api-call"; integration_style="Request-response"; auth_method="IAM"; frequency="Realtime"; direction="Outbound"
+Rel(SYS_IDV_EGRESS, SYS_IDV_VENDOR, "Private Egress to Onfido", "PrivateLink", $tags="private-egress")
+' aac rel: source="SYS_IDV_EGRESS"; target="SYS_IDV_VENDOR"; label="Private Egress to Onfido"; interface_id="INT-IDV-EGRESS-VENDOR"; kind="private-egress"; integration_style="Request-response"; frequency="Realtime"; direction="Outbound"
+Rel(SYS_IDV_VENDOR, SYS_IDV_WEBHOOKS, "Onfido webhooks", "HTTPS", $tags="event-over-https")
+' aac rel: source="SYS_IDV_VENDOR"; target="SYS_IDV_WEBHOOKS"; label="Onfido webhooks"; interface_id="INT-IDV-VENDOR-WEBHOOKS"; kind="event-over-https"; integration_style="Event"; auth_method="HMAC"; frequency="Realtime"; direction="Inbound"
+Rel(SYS_IDV_WEBHOOKS, SYS_IDENTITY_SVC, "Identity Document Verification Webhook Listener to SYS-IDENTITY-SVC", "HTTPS", $tags="event-over-https")
+' aac rel: source="SYS_IDV_WEBHOOKS"; target="SYS_IDENTITY_SVC"; label="Identity Document Verification Webhook Listener to SYS-IDENTITY-SVC"; interface_id="INT-IDV-WEBHOOKS-CONSUMER"; kind="event-over-https"; integration_style="Event"; auth_method="IAM"; frequency="Realtime"; direction="Outbound"
+Rel(SYS_LENDING_WEB, SYS_LENDING_API, "Installment Lending Web to API", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_LENDING_WEB"; target="SYS_LENDING_API"; label="Installment Lending Web to API"; interface_id="INT-LENDING-WEB-API"; kind="api-call"; integration_style="Request-response"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; offered_interface_id="OI-LENDING-API"
+Rel(SYS_LENDING_EDGE, SYS_LENDING_ALB, "Installment Lending Edge to Load Balancer", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_LENDING_EDGE"; target="SYS_LENDING_ALB"; label="Installment Lending Edge to Load Balancer"; interface_id="INT-LENDING-EDGE-ALB"; kind="api-call"; integration_style="Request-response"; auth_method="MutualTLS"; frequency="Realtime"; direction="Inbound"
+Rel(SYS_LENDING_ALB, SYS_LENDING_WEB, "Installment Lending Load Balancer to Web", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_LENDING_ALB"; target="SYS_LENDING_WEB"; label="Installment Lending Load Balancer to Web"; interface_id="INT-LENDING-ALB-WEB"; kind="api-call"; integration_style="Request-response"; auth_method="MutualTLS"; frequency="Realtime"; direction="Inbound"
+Rel(SYS_LENDING_API, SYS_LENDING_WORKER, "Installment Lending Service to Async Worker", "Kafka", $tags="event")
+' aac rel: source="SYS_LENDING_API"; target="SYS_LENDING_WORKER"; label="Installment Lending Service to Async Worker"; interface_id="INT-LENDING-API-WORKER"; kind="event"; integration_style="Event"; auth_method="IAM"; frequency="Realtime"; direction="Outbound"
+Rel(SYS_LENDING_API, SYS_LENDING_DB, "Installment Lending Service to Database", "PostgreSQL", $tags="own-datastore")
+' aac rel: source="SYS_LENDING_API"; target="SYS_LENDING_DB"; label="Installment Lending Service to Database"; interface_id="INT-LENDING-API-DB"; kind="own-datastore"; integration_style="Request-response"; auth_method="IAM"; frequency="Realtime"; direction="Outbound"
+Rel(SYS_LENDING_API, SYS_LENDING_BUCKET, "Installment Lending Service to Object Store", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_LENDING_API"; target="SYS_LENDING_BUCKET"; label="Installment Lending Service to Object Store"; interface_id="INT-LENDING-API-BUCKET"; kind="api-call"; integration_style="Request-response"; auth_method="IAM"; frequency="Realtime"; direction="Outbound"
+Rel(SYS_CORE_LEDGER, SYS_LENDING_HUB, "CORE-LEDGER via Installment Lending hub", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_CORE_LEDGER"; target="SYS_LENDING_HUB"; label="CORE-LEDGER via Installment Lending hub"; interface_id="INT-LENDING-CORE-LEDGER-HUB"; kind="api-call"; integration_style="Request-response"; auth_method="IAM"; frequency="Realtime"; direction="Outbound"
+Rel(SYS_CREDIT_BUREAU, SYS_LENDING_HUB, "CREDIT-BUREAU via Installment Lending hub", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_CREDIT_BUREAU"; target="SYS_LENDING_HUB"; label="CREDIT-BUREAU via Installment Lending hub"; interface_id="INT-LENDING-CREDIT-BUREAU-HUB"; kind="api-call"; integration_style="Request-response"; auth_method="IAM"; frequency="Realtime"; direction="Outbound"
+Rel(SYS_CRM, SYS_LENDING_HUB, "CRM via Installment Lending hub", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_CRM"; target="SYS_LENDING_HUB"; label="CRM via Installment Lending hub"; interface_id="INT-LENDING-CRM-HUB"; kind="api-call"; integration_style="Request-response"; auth_method="IAM"; frequency="Realtime"; direction="Outbound"
+Rel(SYS_POSFIN_EVENTS, SYS_LENDPERF_PIPELINE, "Source events to Lending Portfolio Performance Pipeline", "Pub/Sub", $tags="event")
+' aac rel: source="SYS_POSFIN_EVENTS"; target="SYS_LENDPERF_PIPELINE"; label="Source events to Lending Portfolio Performance Pipeline"; interface_id="INT-LENDPERF-INGEST"; kind="event"; integration_style="Event"; auth_method="WorkloadIdentity"; frequency="Realtime"; direction="Inbound"
+Rel(SYS_LENDPERF_PIPELINE, SYS_LENDPERF_SEMANTIC, "Lending Portfolio Performance Pipeline to Semantic Layer", "SQL", $tags="pipeline-load")
+' aac rel: source="SYS_LENDPERF_PIPELINE"; target="SYS_LENDPERF_SEMANTIC"; label="Lending Portfolio Performance Pipeline to Semantic Layer"; interface_id="INT-LENDPERF-PIPE-SEMANTIC"; kind="pipeline-load"; integration_style="Batch"; auth_method="WorkloadIdentity"; frequency="Daily"; direction="Outbound"
+Rel(SYS_LENDPERF_SEMANTIC, SYS_REG_REPORTING, "Lending Portfolio Performance Semantic Layer to Regulatory Reporting Engine", "HTTPS", $tags="scheduled-pull")
+' aac rel: source="SYS_LENDPERF_SEMANTIC"; target="SYS_REG_REPORTING"; label="Lending Portfolio Performance Semantic Layer to Regulatory Reporting Engine"; interface_id="INT-LENDPERF-REGREPORTING"; kind="scheduled-pull"; integration_style="Batch"; auth_method="WorkloadIdentity"; frequency="Daily"; direction="Outbound"
+Rel(SYS_MERCHANT_WEB, SYS_MERCHANT_API, "Merchant Portal Web to API", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_MERCHANT_WEB"; target="SYS_MERCHANT_API"; label="Merchant Portal Web to API"; interface_id="INT-MERCHANT-WEB-API"; kind="api-call"; integration_style="Request-response"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; offered_interface_id="OI-MERCHANT-API"
+Rel(SYS_MERCHANT_API, SYS_MERCHANT_STORE, "Merchant Portal Service to Database", "TDS", $tags="own-datastore")
+' aac rel: source="SYS_MERCHANT_API"; target="SYS_MERCHANT_STORE"; label="Merchant Portal Service to Database"; interface_id="INT-MERCHANT-API-STORE"; kind="own-datastore"; integration_style="Request-response"; frequency="Realtime"; direction="Outbound"
+Rel(SYS_MERCHANT_API, SYS_MERCHANT_EVENTS, "Merchant Portal Service to Event Publisher", "AMQP", $tags="event")
+' aac rel: source="SYS_MERCHANT_API"; target="SYS_MERCHANT_EVENTS"; label="Merchant Portal Service to Event Publisher"; interface_id="INT-MERCHANT-API-EVENTS"; kind="event"; integration_style="Event"; frequency="Realtime"; direction="Outbound"
+Rel(SYS_POSFIN_API, SYS_OBAFF_GATEWAY, "SYS-POSFIN-API to Open Banking Affordability Gateway", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_POSFIN_API"; target="SYS_OBAFF_GATEWAY"; label="SYS-POSFIN-API to Open Banking Affordability Gateway"; interface_id="INT-OBAFF-CALLER-GATEWAY"; kind="api-call"; integration_style="Request-response"; auth_method="MutualTLS"; frequency="Realtime"; direction="Outbound"
+Rel(SYS_OBAFF_GATEWAY, SYS_OBAFF_EGRESS, "Open Banking Affordability Gateway to Private Egress", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_OBAFF_GATEWAY"; target="SYS_OBAFF_EGRESS"; label="Open Banking Affordability Gateway to Private Egress"; interface_id="INT-OBAFF-GATEWAY-EGRESS"; kind="api-call"; integration_style="Request-response"; auth_method="IAM"; frequency="Realtime"; direction="Outbound"
+Rel(SYS_OBAFF_EGRESS, SYS_OBAFF_VENDOR, "Private Egress to TrueLayer", "PrivateLink", $tags="private-egress")
+' aac rel: source="SYS_OBAFF_EGRESS"; target="SYS_OBAFF_VENDOR"; label="Private Egress to TrueLayer"; interface_id="INT-OBAFF-EGRESS-VENDOR"; kind="private-egress"; integration_style="Request-response"; auth_method="WorkloadIdentity"; frequency="Realtime"; direction="Outbound"
+Rel(SYS_OBAFF_VENDOR, SYS_OBAFF_WEBHOOKS, "TrueLayer webhooks", "HTTPS", $tags="event-over-https")
+' aac rel: source="SYS_OBAFF_VENDOR"; target="SYS_OBAFF_WEBHOOKS"; label="TrueLayer webhooks"; interface_id="INT-OBAFF-VENDOR-WEBHOOKS"; kind="event-over-https"; integration_style="Event"; auth_method="HMAC"; frequency="Realtime"; direction="Inbound"
+Rel(SYS_OBAFF_WEBHOOKS, SYS_POSFIN_API, "Open Banking Affordability Webhook Listener to SYS-POSFIN-API", "HTTPS", $tags="event-over-https")
+' aac rel: source="SYS_OBAFF_WEBHOOKS"; target="SYS_POSFIN_API"; label="Open Banking Affordability Webhook Listener to SYS-POSFIN-API"; interface_id="INT-OBAFF-WEBHOOKS-CONSUMER"; kind="event-over-https"; integration_style="Event"; auth_method="IAM"; frequency="Realtime"; direction="Outbound"
+Rel(SYS_POSFIN_WEB, SYS_POSFIN_API, "Point-of-Sale Finance Web to API", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_POSFIN_WEB"; target="SYS_POSFIN_API"; label="Point-of-Sale Finance Web to API"; interface_id="INT-POSFIN-WEB-API"; kind="api-call"; integration_style="Request-response"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; offered_interface_id="OI-POSFIN-API"
+Rel(SYS_POSFIN_API, SYS_POSFIN_DB, "Point-of-Sale Finance Service to Database", "PostgreSQL", $tags="own-datastore")
+' aac rel: source="SYS_POSFIN_API"; target="SYS_POSFIN_DB"; label="Point-of-Sale Finance Service to Database"; interface_id="INT-POSFIN-API-DB"; kind="own-datastore"; integration_style="Request-response"; auth_method="WorkloadIdentity"; frequency="Realtime"; direction="Outbound"
+Rel(SYS_POSFIN_API, SYS_POSFIN_EVENTS, "Point-of-Sale Finance Service to Event Publisher", "AMQP", $tags="event")
+' aac rel: source="SYS_POSFIN_API"; target="SYS_POSFIN_EVENTS"; label="Point-of-Sale Finance Service to Event Publisher"; interface_id="INT-POSFIN-API-EVENTS"; kind="event"; integration_style="Event"; auth_method="WorkloadIdentity"; frequency="Realtime"; direction="Outbound"
+Rel(SYS_REWARDS_WEB, SYS_REWARDS_API, "Rewards Redemption Web to API", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_REWARDS_WEB"; target="SYS_REWARDS_API"; label="Rewards Redemption Web to API"; interface_id="INT-REWARDS-WEB-API"; kind="api-call"; integration_style="Request-response"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; offered_interface_id="OI-REWARDS-API"
+Rel(SYS_REWARDS_API, SYS_REWARDS_STORE, "Rewards Redemption Service to Database", "TDS", $tags="own-datastore")
+' aac rel: source="SYS_REWARDS_API"; target="SYS_REWARDS_STORE"; label="Rewards Redemption Service to Database"; interface_id="INT-REWARDS-API-STORE"; kind="own-datastore"; integration_style="Request-response"; auth_method="ManagedIdentity"; frequency="Realtime"; direction="Outbound"
+Rel(SYS_REWARDS_API, SYS_REWARDS_EVENTS, "Rewards Redemption Service to Event Publisher", "AMQP", $tags="event")
+' aac rel: source="SYS_REWARDS_API"; target="SYS_REWARDS_EVENTS"; label="Rewards Redemption Service to Event Publisher"; interface_id="INT-REWARDS-API-EVENTS"; kind="event"; integration_style="Event"; auth_method="ManagedIdentity"; frequency="Realtime"; direction="Outbound"
+Rel(SYS_REWARDS_API, SYS_REWARDS_WORKER, "Rewards Redemption Service to Async Worker", "Kafka", $tags="event")
+' aac rel: source="SYS_REWARDS_API"; target="SYS_REWARDS_WORKER"; label="Rewards Redemption Service to Async Worker"; interface_id="INT-REWARDS-API-WORKER"; kind="event"; integration_style="Event"; auth_method="ManagedIdentity"; frequency="Realtime"; direction="Outbound"
+Rel(SYS_REWARDS_WORKER, SYS_CORE_LEDGER, "Rewards Redemption Worker to Core Ledger", "MQ", $tags="queued-request")
+' aac rel: source="SYS_REWARDS_WORKER"; target="SYS_CORE_LEDGER"; label="Rewards Redemption Worker to Core Ledger"; interface_id="INT-REWARDS-WORKER-LEDGER"; kind="queued-request"; integration_style="Request-response"; auth_method="MutualTLS"; frequency="Realtime"; direction="Outbound"; offered_interface_id="OI-LEDGER-QUEUE"
+Rel(SYS_AUTH_SWITCH, SYS_SCREENING_GATEWAY, "SYS-AUTH-SWITCH to NICE Actimize Screening Gateway", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_AUTH_SWITCH"; target="SYS_SCREENING_GATEWAY"; label="SYS-AUTH-SWITCH to NICE Actimize Screening Gateway"; interface_id="INT-SCREENING-CALLER-GATEWAY"; kind="api-call"; integration_style="Request-response"; auth_method="MutualTLS"; frequency="Realtime"; direction="Outbound"
+Rel(SYS_SCREENING_FEDERATION, SYS_SCREENING_VENDOR, "Identity Federation to NICE Actimize", "SAML", $tags="sign-on-federation")
+' aac rel: source="SYS_SCREENING_FEDERATION"; target="SYS_SCREENING_VENDOR"; label="Identity Federation to NICE Actimize"; interface_id="INT-SCREENING-FEDERATION-VENDOR"; kind="sign-on-federation"; integration_style="Request-response"; auth_method="Certificate"; frequency="Realtime"; direction="Outbound"
+Rel(SYS_SCREENING_VENDOR, SYS_SIEM, "NICE Actimize audit log to security monitoring", "HTTPS", $tags="event-over-https")
+' aac rel: source="SYS_SCREENING_VENDOR"; target="SYS_SIEM"; label="NICE Actimize audit log to security monitoring"; interface_id="INT-SCREENING-VENDOR-AUDIT"; kind="event-over-https"; integration_style="Event"; auth_method="Token"; frequency="Realtime"; direction="Inbound"
+Rel(SYS_SCREENING_GATEWAY, SYS_SCREENING_EGRESS, "NICE Actimize Screening Gateway to Private Egress", "HTTPS", $tags="api-call")
+' aac rel: source="SYS_SCREENING_GATEWAY"; target="SYS_SCREENING_EGRESS"; label="NICE Actimize Screening Gateway to Private Egress"; interface_id="INT-SCREENING-GATEWAY-EGRESS"; kind="api-call"; integration_style="Request-response"; auth_method="IAM"; frequency="Realtime"; direction="Outbound"
+Rel(SYS_SCREENING_EGRESS, SYS_SCREENING_VENDOR, "Private Egress to NICE Actimize", "PrivateLink", $tags="private-egress")
+' aac rel: source="SYS_SCREENING_EGRESS"; target="SYS_SCREENING_VENDOR"; label="Private Egress to NICE Actimize"; interface_id="INT-SCREENING-EGRESS-VENDOR"; kind="private-egress"; integration_style="Request-response"; auth_method="MutualTLS"; frequency="Realtime"; direction="Outbound"
+Rel(SYS_SCREENING_VENDOR, SYS_DATA_INGEST, "NICE Actimize return feed", "SFTP", $tags="partner-file")
+' aac rel: source="SYS_SCREENING_VENDOR"; target="SYS_DATA_INGEST"; label="NICE Actimize return feed"; interface_id="INT-SCREENING-VENDOR-RETURN"; kind="partner-file"; integration_style="Batch"; auth_method="KeyPair"; frequency="Daily"; direction="Inbound"
+
+SHOW_LEGEND()
+@enduml

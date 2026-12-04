@@ -13,13 +13,13 @@ AddRelTag("private-egress", $legendText="Private path to a vendor")
 
 Boundary(b_Data_Asset, "Data Asset") {
   SystemDb(DA_SCREENING_OUTCOMES, "NICE Actimize Screening outcomes", "What the vendor decided and why, landed our side. Held because a decision we cannot explain is a decision we cannot defend.", $tags="data_assets")
-  ' aac DA_SCREENING_OUTCOMES: company_domain="Risk and Compliance"
+  ' aac DA_SCREENING_OUTCOMES: company_domain="Cross-Functional Services"
 }
 Boundary(b_System, "System") {
   System_Ext(SYS_SCREENING_VENDOR, "NICE Actimize Screening", "Financial Crime Screening, operated by NICE Actimize in their own tenancy. Contractually pinned to EU processing; the DPA restricts sub-processors and sets a 90-day retention ceiling. Built with NICE Actimize.", $tags="systems")
-  ' aac SYS_SCREENING_VENDOR: company_domain="Risk and Compliance"; hosting="SaaS"; technology="NICE Actimize"
+  ' aac SYS_SCREENING_VENDOR: company_domain="Cross-Functional Services"; hosting="SaaS"; technology="NICE Actimize"
   System(SYS_SCREENING_GATEWAY, "NICE Actimize Screening Integration Gateway", "Our side of the NICE Actimize integration: request mapping, retry and back-off, circuit breaking when the vendor is down, and the audit trail of what we sent them. Built with EKS.", $tags="systems")
-  ' aac SYS_SCREENING_GATEWAY: company_domain="Risk and Compliance"; hosting="AWS"; technology="EKS"
+  ' aac SYS_SCREENING_GATEWAY: company_domain="Cross-Functional Services"; hosting="AWS"; technology="EKS"
   System(SYS_SCREENING_EGRESS, "NICE Actimize Screening Private Egress", "PrivateLink endpoint and egress allow-list for NICE Actimize. The control that keeps regulated data off the public internet, and the thing a security review asks to see first.", $tags="systems")
   ' aac SYS_SCREENING_EGRESS: company_domain="Enterprise Platform"; hosting="AWS"
 }

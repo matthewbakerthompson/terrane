@@ -39,6 +39,7 @@ same name again is refused rather than written twice.
 from __future__ import annotations
 
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -256,6 +257,401 @@ class TestCanvas(unittest.TestCase):
         # A view that tables what it shows, or is about one subject, is not
         # a boundary to place.
         self.assertTrue(all(not v["id"].startswith("product-") or v["nodes"] for v in got["views"]))
+
+    def test_a_boundary_offered_holds_systems_or_what_they_run_on(self) -> None:
+        # Every boxed view was on the shelf: Value Streams, sixty stages,
+        # and the capability maps among them, as things to drop on a
+        # system diagram.
+        got = self.server.api_canvas_parts({}, {})
+        offered = {v["id"] for v in got["views"] if v["offered"]}
+        for view_id in ("network-topology", "application-landscape", "technology-stack"):
+            self.assertIn(view_id, offered)
+        for view_id in ("value-streams", "capability-map", "process-landscape", "data-landscape", "change-roadmap"):
+            self.assertNotIn(view_id, offered)
+        for view in got["views"]:
+            if view["offered"]:
+                self.assertTrue({"systems", "tech_services"} & set(view["types"]), view["id"])
+        # Not offered, and still known: a diagram that places one keeps its
+        # title and what it folds.
+        self.assertIn("value-streams", {v["id"] for v in got["views"]})
+        self.assertEqual(got["counts"]["views"], len(offered))
+
+    def test_the_canvas_takes_a_record_off_by_delete_and_draws_before_it_saves(self) -> None:
+        text = (Path(__file__).resolve().parents[2] / "80_APP" / "web" / "canvas" / "canvas.js").read_text(encoding="utf-8")
+        # Delete on a placed box did nothing, and a box a view drew had no
+        # button either.
+        self.assertIn('(k === "Delete" || k === "Backspace") && pickedRecords().length', text)
+        self.assertIn("function takeOff(ids)", text)
+        self.assertIn("hides.push(id)", text)
+        self.assertNotIn("function unplace(", text)
+        # A box placed waited on the save, which checks the whole estate.
+        place = text[text.index("function canvasPlace("):]
+        record = place[place.index("pinsOf().push(item.id);"):place.index("var places = placesOf();")]
+        self.assertNotIn("canvasSave()", record)
+        self.assertLess(record.index("savedBehind();"), record.index("canvasDraw().then("))
+        self.assertIn("v.offered !== false", text)
+
+    def test_a_product_to_sketch_with_has_a_shipped_mark_and_its_kind(self) -> None:
+        # Placing a cloud service asked for a name and wrote a record for
+        # every box tried; a product is drawn as the diagram's own instead.
+        got = self.server.api_canvas_parts({}, {})
+        products = {p["id"]: p for p in got["products"]}
+        self.assertEqual(len(products), len(got["products"]))
+        web = Path(__file__).resolve().parents[2] / "80_APP" / "web" / "icons"
+        kinds = {p["id"] for p in got["parts"]}
+        for product in got["products"]:
+            self.assertTrue((web / (product["icon"] + ".svg")).is_file(), product["id"])
+            # A mark no product names has no kind, and is only sketched with.
+            self.assertIn(product["kind"], kinds | {""}, product["id"])
+            self.assertEqual(product["kind"] == "", product["category"] in ("More marks", "Tech logos"), product["id"])
+            self.assertLessEqual(len(product["name"]), 34, product["id"])
+        ec2 = products["AWS/Amazon EC2"]
+        self.assertEqual((ec2["icon"], ec2["short"], ec2["set"], ec2["kind"]), ("aws/ec2", "EC2", "AWS", "vm"))
+        self.assertEqual(products["AWS/AWS Lambda"]["short"], "Lambda")
+        # Every mark shipped is on the shelf, but a boundary's or a category's.
+        shipped = {m["icon"] for m in self.server._icon_map().listing()
+                   if not m["icon"].split("/", 1)[1].startswith(("group-", "cat-"))}
+        offered = {p["icon"] for p in got["products"]}
+        self.assertLessEqual(shipped, offered)
+        # Beyond them, only a category's mark a product of the library is drawn with.
+        self.assertTrue(all(i.split("/", 1)[1].startswith("cat-") for i in offered - shipped), offered - shipped)
+        self.assertEqual(products["mark/aws/iam"]["name"], "IAM")
+        # The providers' whole sets, each mark by what it is called.
+        self.assertGreater(len(got["products"]), 4000)
+        self.assertEqual(products["mark/brands/apachekafka"]["name"], "Apache Kafka")
+        self.assertEqual(products["mark/brands/apachekafka"]["category"], "Tech logos")
+        self.assertEqual({p["set"] for p in got["products"]} - {"AWS", "Azure", "Google Cloud", "Other vendors"}, set())
+        text = (Path(__file__).resolve().parents[2] / "80_APP" / "web" / "canvas" / "canvas.js").read_text(encoding="utf-8")
+        sketch = text[text.index("function placeSketch("):text.index("/* A sketch made a record")]
+        # Drawn by the engine as a shape of its own: no record, no prompt.
+        self.assertIn('eng.add({ role: "shape"', sketch)
+        self.assertNotIn("api(", sketch)
+        self.assertNotIn("askPartName", sketch)
+        # With Shift it is joined to the shape picked, the line drawn with it.
+        self.assertIn('eng.add({ role: "line", from: from, to: key });', sketch)
+        # Made a record only when someone says so: the shape stands for it then.
+        made = text[text.index("function makeRecord("):text.index("function modelSection(")]
+        self.assertIn('api("/api/canvas/record"', made)
+        self.assertIn("eng.update(key, { stands_for: res.id });", made)
+
+    def test_a_diagram_says_how_far_along_it_is(self) -> None:
+        from terrane.query import VIEW_STATUSES, ViewError, parse_view
+        base = {"view_id": "a-sketch", "title": "A sketch", "category": "Application", "kind": "diagram"}
+        self.assertEqual(parse_view(dict(base)).status, "")
+        self.assertEqual(parse_view(dict(base, status="draft")).status, "Draft")
+        for status in VIEW_STATUSES:
+            self.assertEqual(parse_view(dict(base, status=status)).status, status)
+        with self.assertRaises(ViewError):
+            parse_view(dict(base, status="Finished"))
+        got = self.server.api_canvas_parts({}, {})
+        self.assertEqual(got["statuses"], list(VIEW_STATUSES))
+        saved = self.server.api_canvas_save({}, {"data": dict(base, title="Status sketch", status="Proposed",
+                                                              annotations=[])})
+        listed = {v["viewId"]: v for v in self.server.api_overview({}, {})["views"]}
+        self.assertEqual(listed[saved["id"]]["status"], "Proposed")
+        self.assertIn("status: Proposed", (self.root / saved["path"]).read_text(encoding="utf-8"))
+
+    def test_a_get_walks_the_models_folders_once(self) -> None:
+        # The home page's one request walked them 73 times, most of the
+        # seconds it took to open; a POST still sees what it wrote.
+        server, walked = self.server, []
+        watched = server._watched
+        server._watched = lambda: walked.append(1) or watched()
+        try:
+            for _ in range(3):
+                server._load_all()
+            self.assertEqual(len(walked), 3)
+            del walked[:]
+            with server._held_still():
+                for _ in range(3):
+                    server._load_all()
+            self.assertEqual(len(walked), 1)
+            self.assertIsNone(server._REQUEST.marks)
+            del walked[:]
+            server._load_all()
+            self.assertEqual(len(walked), 1)
+        finally:
+            server._watched = watched
+
+    def test_a_diagram_is_drawn_from_text(self) -> None:
+        # The reader is run as the page runs it: its own source, in Node.
+        import json
+        import shutil
+        import subprocess
+        node = shutil.which("node")
+        if node is None:
+            self.skipTest("node is not installed")
+        text = (Path(__file__).resolve().parents[2] / "80_APP" / "web" / "canvas" / "canvas.js").read_text(encoding="utf-8")
+        reader = text[text.index("  var CONNECTORS = "):text.index("  function openFromText(")] \
+            + text[text.index("  function readDiagramText("):text.index("  // The mark a name carries")]
+        script = "const cv = {data: {}};\n" + reader + """
+const said = require('fs').readFileSync(0, 'utf8');
+const out = said.split(/\\r?\\n===\\r?\\n/).map(readDiagramText).map(r => ({
+  order: r.order, groups: r.groups, down: r.down, error: r.error, tree: r.tree,
+  lines: r.lines.map(l => [l.from, l.to, l.ends, l.dashed, l.label]),
+  inside: r.order.filter(n => r.nodes[n].group).map(n => [n, r.nodes[n].group]),
+  props: r.order.filter(n => Object.keys(r.nodes[n].props).length).map(n => [n, r.nodes[n].props])}));
+console.log(JSON.stringify(out));
+"""
+        said = "\n===\n".join([
+            "// a note\nUsers > CDN > API\nAPI > Store: reads and writes\nAPI --> Queue: events\nA <> B\nC < D, E\nP - Q",
+            "Data { Store, Queue }\nVPC {\n  X [icon: aws-ec2, shape: diamond]\n  Y\n}\ndirection down",
+            "A >", "G { A", "",
+            # Eraser's own sample of a cloud architecture, as its editor opens on it.
+            "API gateway [icon: aws-api-gateway]\nLambda [icon: aws-lambda]\nS3 [icon: aws-simple-storage-service]\n\n"
+            "VPC Subnet [icon: aws-vpc] {\n  Main Server {\n    Server [icon: aws-ec2]\n    Data [icon: aws-rds]\n  }\n\n"
+            "  Queue [icon: aws-auto-scaling]\n\n  Compute Nodes [color: red] {\n    Worker1 [icon: aws-ec2]\n"
+            "    Worker2 [icon: aws-ec2]\n    Worker3 [icon: aws-ec2]\n  }\n}\n\nAnalytics [icon: aws-redshift]\n\n"
+            "API gateway > Lambda > Server > Data\nServer > Queue\nQueue > Worker1, Worker2, Worker3\nS3 < Data\n"
+            "Compute Nodes > Analytics"])
+        got = json.loads(subprocess.run([node, "-e", script], input=said, capture_output=True, text=True,
+                                        check=True, encoding="utf-8").stdout)
+        first, second = got[0], got[1]
+        self.assertEqual(first["order"], ["Users", "CDN", "API", "Store", "Queue", "A", "B", "C", "D", "E", "P", "Q"])
+        self.assertEqual(first["lines"], [
+            ["Users", "CDN", "end", False, ""], ["CDN", "API", "end", False, ""],
+            ["API", "Store", "end", False, "reads and writes"], ["API", "Queue", "end", True, "events"],
+            ["A", "B", "both", False, ""], ["D", "C", "end", False, ""], ["E", "C", "end", False, ""],
+            ["P", "Q", "none", False, ""]])
+        self.assertEqual(second["groups"], ["Data", "VPC"])
+        self.assertEqual(second["inside"], [["Store", "Data"], ["Queue", "Data"], ["X", "VPC"], ["Y", "VPC"]])
+        self.assertEqual(second["props"], [["X", {"icon": "aws-ec2", "shape": "diamond"}]])
+        self.assertTrue(second["down"])
+        # What cannot be drawn is said, and nothing is drawn of it.
+        self.assertIn("a name at each end", got[2]["error"])
+        self.assertIn("never closed", got[3]["error"])
+        self.assertIn("Nothing to draw", got[4]["error"])
+        # Eraser's sample, read whole: ten boxes, a frame in a frame, a
+        # frame given a color, and a line that runs from a frame.
+        theirs = got[5]
+        self.assertEqual(theirs["error"], "")
+        self.assertEqual(theirs["order"], ["API gateway", "Lambda", "S3", "Server", "Data", "Queue", "Worker1",
+                                           "Worker2", "Worker3", "Analytics"])
+        self.assertEqual({g: theirs["tree"][g]["parent"] for g in theirs["groups"]},
+                         {"VPC Subnet": None, "Main Server": "VPC Subnet", "Compute Nodes": "VPC Subnet"})
+        self.assertEqual(theirs["tree"]["Compute Nodes"]["props"], {"color": "red"})
+        self.assertEqual(dict(theirs["inside"])["Queue"], "VPC Subnet")
+        self.assertEqual(len(theirs["lines"]), 9)
+        self.assertIn(["Data", "S3", "end", False, ""], theirs["lines"])
+        self.assertIn(["Compute Nodes", "Analytics", "end", False, ""], theirs["lines"])
+        # Laid out by ELK, the frames its compound nodes, with the bands
+        # behind it; and a sequence's blocks and numbers are there to ask for.
+        self.assertIn('"elk.hierarchyHandling": "INCLUDE_CHILDREN"', text)
+        self.assertIn("return laidInBands(read, inside, kids, size, tiles);", text)
+        self.assertIn('var BLOCKS = [["loop", "Loop"], ["alt", "Alternative"], ["opt", "Optional"], ["par", "In parallel"]',
+                      text)
+        self.assertIn("function numberMessages()", text)
+        # One step for Undo, whatever it draws; and the Line button puts the
+        # tool in hand, where it only opened a menu and the drag that
+        # followed moved a shape onto another.
+        drawing = text[text.index("function drawFromText("):text.index("var COLOR_WORDS")]
+        self.assertLess(drawing.index("cv.holdUndo = true;"), drawing.index("return drawLaid(read, eng, marks, laid, size);"))
+        self.assertIn("finally { cv.holdUndo = false; }", drawing)
+        self.assertRegex(text, r'setCanvasTool\("line", cv\.lineRoute \|\| "straight"\);\s+openToolMenu\("cvLine"\);')
+        # A general icon is a name a box may carry too.
+        self.assertIn("return (window.TerraneOwnIcons || {})[general] ? general : \"\";", text)
+
+    def test_a_text_says_its_kind_and_a_process_is_laid_in_lanes(self) -> None:
+        # Eraser's own samples, one for each kind its text draws, told apart
+        # by how they are written; and its process, laid lane under lane.
+        import json
+        import shutil
+        import subprocess
+        node = shutil.which("node")
+        if node is None:
+            self.skipTest("node is not installed")
+        text = (Path(__file__).resolve().parents[2] / "80_APP" / "web" / "canvas" / "canvas.js").read_text(encoding="utf-8")
+        source = text[text.index("  var CONNECTORS = "):text.index("  function openFromText(")] \
+            + text[text.index("  function readDiagramText("):text.index("  // The mark a name carries")] \
+            + text[text.index("  function textKind("):text.index("  // Drawn as one step of Undo")] \
+            + text[text.index("  function laidInLanes("):text.index("  // Drawn where it was laid")]
+        script = "const cv = {data: {}};\nlet said = '';\nfunction diagramKind() { return said; }\n" + source + """
+const texts = require('fs').readFileSync(0, 'utf8').split(/\\r?\\n===\\r?\\n/);
+const kinds = texts.map(textKind);
+said = 'sequence';
+const asked = textKind('A > B: Hello');
+const read = readDiagramText(texts[3]);
+const inside = {}, kids = {};
+read.groups.forEach(g => { inside[g] = []; kids[g] = []; });
+read.groups.forEach(g => { const up = read.tree[g].parent; if (up) kids[up].push(g); });
+read.order.forEach(n => { for (let g = read.nodes[n].group; g; g = read.tree[g].parent) inside[g].push(n); });
+read.sizes = {};
+read.order.forEach(n => { read.sizes[n] = {w: 150, h: 64, words: 0, wide: 150}; });
+console.log(JSON.stringify({kinds, asked, error: read.error, laid: laidInLanes(read, inside, kids)}));
+"""
+        cloud = "API [icon: aws-api-gateway]\nVPC {\n  Server [icon: aws-ec2]\n  Data [icon: aws-rds]\n}\nAPI > Server > Data"
+        er = ("users [icon: user, color: blue] {\n  id string pk\n  displayName string\n  teams string\n}\n\n"
+              "teams [icon: users] {\n  id string pk\n  name string\n}\n\nusers.teams <> teams.id")
+        sequence = ("autoNumber on\n\nClient [icon: monitor]\nServer [icon: server]\n\nClient > Server: Data request\n"
+                    "activate Server\nloop [label: until success] {\n  Server > Server: Check\n}\n"
+                    "Server --> Client: Data response\ndeactivate Server")
+        process = ("title Online Order Fulfillment\n\nCustomer {\n  Need product [type: event]\n"
+                   "  Place order [type: activity, icon: shopping-cart]\n  Order completed [type: event]\n}\n\n"
+                   "Online Store {\n  Sales {\n    Verify payment [type: activity]\n    Payment approved? [type: gateway, icon: x]\n  }\n"
+                   "  Warehouse {\n    Pick items [type: activity, icon: box]\n    Ship order [type: activity]\n  }\n}\n\n"
+                   "Need product > Place order\nPlace order --> Verify payment : Order\nVerify payment > Payment approved?\n"
+                   "Payment approved? > Pick items : Yes\nPayment approved? --> Order completed : Payment declined\n"
+                   "Pick items > Ship order\nShip order --> Order completed : Shipment")
+        flow = "Start [shape: oval]\nValid? [shape: diamond]\nStart > Valid?\nValid? > End: Yes"
+        entities = "customer {\n  id uuid\n  name text\n}\naccount {\n  id uuid\n  customer_id uuid\n}"
+        got = json.loads(subprocess.run([node, "-e", script], input="\n===\n".join([cloud, er, sequence, process, flow, entities]),
+                                        capture_output=True, text=True, check=True, encoding="utf-8").stdout)
+        self.assertEqual(got["kinds"], ["", "er", "sequence", "process", "", "er"])
+        # What the text leaves open, the diagram's own kind settles.
+        self.assertEqual(got["asked"], "sequence")
+        self.assertEqual(got["error"], "")
+        at, boxes = got["laid"]["at"], got["laid"]["boxes"]
+        # Along the flow, a column a step.
+        along = ["Need product", "Place order", "Verify payment", "Payment approved?", "Pick items", "Ship order", "Order completed"]
+        self.assertEqual(sorted(along, key=lambda n: at[n]["x"]), along)
+        # A lane under a lane, each the pool's whole width, a pool's lanes in it.
+        self.assertLess(boxes["Customer"]["y2"], boxes["Online Store"]["y1"])
+        self.assertLess(boxes["Sales"]["y2"], boxes["Warehouse"]["y1"])
+        self.assertEqual((boxes["Customer"]["x1"], boxes["Customer"]["x2"]), (boxes["Online Store"]["x1"], boxes["Online Store"]["x2"]))
+        for lane in ("Sales", "Warehouse"):
+            self.assertGreater(boxes[lane]["x1"], boxes["Online Store"]["x1"])
+            self.assertLess(boxes[lane]["x2"], boxes["Online Store"]["x2"])
+            self.assertGreater(boxes[lane]["y1"], boxes["Online Store"]["y1"])
+            self.assertLess(boxes[lane]["y2"], boxes["Online Store"]["y2"])
+        for name, lane in (("Place order", "Customer"), ("Verify payment", "Sales"), ("Ship order", "Warehouse")):
+            self.assertGreater(at[name]["y"], boxes[lane]["y1"])
+            self.assertLess(at[name]["y"] + 64, boxes[lane]["y2"])
+            self.assertGreater(at[name]["x"], boxes[lane]["x1"])
+            self.assertLess(at[name]["x"] + 150, boxes[lane]["x2"])
+        # A process is drawn in its own shapes and carries no vendor's mark:
+        # `icon: x` on a gateway came out as a company's logo.
+        drawing = text[text.index("function drawFromText("):text.index("function textKind(")]
+        self.assertIn('if (kind !== "process") {', drawing)
+        self.assertIn('var tiles = kind !== "process" && (', drawing)
+        self.assertIn('type === "event" ? (led[n] && !leads[n] ? "end-event" : "start-event") : type === "gateway" ? "gateway"', drawing)
+        self.assertIn('if (kind === "er") return drawAsOne(eng, replacing, function () { return drawEntities(text, eng); }, "er");',
+                      drawing)
+
+    def test_the_text_is_read_as_erasers_documentation_writes_it(self) -> None:
+        # Every construct its pages give, run through the reader in Node: a
+        # name in quotes, a link, what a line is given after its colon, the
+        # lines that set a whole diagram, a legend.
+        import json
+        import shutil
+        import subprocess
+        node = shutil.which("node")
+        if node is None:
+            self.skipTest("node is not installed")
+        text = (Path(__file__).resolve().parents[2] / "80_APP" / "web" / "canvas" / "canvas.js").read_text(encoding="utf-8")
+        source = text[text.index("  var CONNECTORS = "):text.index("  function openFromText(")] \
+            + text[text.index("  function readDiagramText("):text.index("  // The mark a name carries")] \
+            + text[text.index("  //: A color by its number"):text.index("  //: Products asked for by their names in full")] \
+            + text[text.index("  // An entity's columns on one line"):text.index("  function drawEntities(")]
+        script = "const cv = {data: {}};\nvar COLOR_WORDS = {red: 'rose', blue: 'accent', green: 'mint'};\n" + source + """
+const said = require('fs').readFileSync(0, 'utf8').split(/\\r?\\n===\\r?\\n/);
+const out = said.map(readDiagramText).map(r => ({order: r.order, groups: r.groups, error: r.error, direction: r.direction,
+  legend: r.legend, lines: r.lines.map(l => [l.from, l.to, l.label, l.route, l.dashed, l.ends]),
+  props: r.order.map(n => r.nodes[n].props), tree: r.tree}));
+console.log(JSON.stringify({out, fills: ['#ff0000', '#0f766e', '#b7dad3', '#fbefc6', '#7c6bd6', '#fff', '#555555', 'blue', 'nope'].map(fillFor),
+  columns: columnsOf('id int pk, price decimal(10,2), format "enum(DVD, Blu-ray)"'),
+  comment: [uncomment('A > B // why'), uncomment('// all of it'), uncomment('A [link: "https://x.test/a"]')],
+  title: cv.data.title}));
+"""
+        cases = [
+            'User > "https://localhost:8080": GET',
+            'web [label: "web-01\\n10.0.12.34", link: "https://example.com/a"]\nweb > db',
+            "Storage > Server: Cache Hit [color: green]\nStorage > Cache: [color: green, connectorStyle: straight]",
+            "colorMode bold\nstyleMode plain\ntypeface clean\ntextSize large\nwrap off\nconnectorStyle arc\ndirection left\n"
+            "title Checkout service\nOrder service > Wrap station\nA <-- B\nC <--> D",
+            "A > B\nlegend [position: bottom-left] {\n  [connection: -->, label: Async]\n  [color: red, label: \"Error, or worse\"]\n}",
+            'VPC [icon: aws-vpc, color: blue, label: "Network: one"] {\n  S [icon: aws-ec2], T\n}\n"Layout Service" > S',
+        ]
+        got = json.loads(subprocess.run([node, "-e", script], input="\n===\n".join(cases), capture_output=True, text=True,
+                                        check=True, encoding="utf-8").stdout)
+        out = got["out"]
+        self.assertEqual([o["error"] for o in out], [""] * len(cases))
+        # A name in quotes is whole, its colon and slashes its own.
+        self.assertEqual(out[0]["order"], ["User", "https://localhost:8080"])
+        self.assertEqual(out[0]["lines"], [["User", "https://localhost:8080", "GET", "", False, "end"]])
+        # A label's \n is a new line, and a link's // no comment.
+        self.assertEqual(out[1]["props"][0], {"label": "web-01\n10.0.12.34", "link": "https://example.com/a"})
+        self.assertEqual(out[1]["order"], ["web", "db"])
+        # What a line is given goes to the line, not into its words.
+        self.assertEqual(out[2]["lines"], [["Storage", "Server", "Cache Hit", "", False, "end"],
+                                           ["Storage", "Cache", "", "straight", False, "end"]])
+        # The lines that set a whole diagram are read past or kept; a box
+        # whose name begins with one of their words is still a box.
+        self.assertEqual(out[3]["order"], ["Order service", "Wrap station", "A", "B", "C", "D"])
+        self.assertEqual(out[3]["direction"], "left")
+        self.assertEqual(out[3]["lines"][0], ["Order service", "Wrap station", "", "arc", False, "end"])
+        self.assertEqual(out[3]["lines"][1:], [["B", "A", "", "arc", True, "end"], ["C", "D", "", "arc", True, "both"]])
+        self.assertEqual(got["title"], "Checkout service")
+        # A legend is its entries, and no frame nor box.
+        self.assertEqual(out[4]["groups"], [])
+        self.assertEqual(out[4]["order"], ["A", "B"])
+        self.assertEqual(out[4]["legend"], [{"connection": "-->", "label": "Async"}, {"color": "red", "label": "Error, or worse"}])
+        # A frame's own properties, a comma in its quoted label kept.
+        self.assertEqual(out[5]["tree"]["VPC"]["props"], {"icon": "aws-vpc", "color": "blue", "label": "Network: one"})
+        self.assertEqual(out[5]["order"], ["S", "T", "Layout Service"])
+        # A color by its number goes to the nearest of the canvas's fills.
+        self.assertEqual(got["fills"], ["rose", "accent", "mint", "yellow", "lavender", "white", "stone", "accent", ""])
+        self.assertEqual(got["columns"], ["id int pk", " price decimal(10,2)", ' format "enum(DVD, Blu-ray)"'])
+        self.assertEqual(got["comment"], ["A > B", "", 'A [link: "https://x.test/a"]'])
+        # A letter is no product, a sequence's columns are said in a message
+        # and put in the order asked, and the layout runs the way said.
+        self.assertIn('if (!asked && plain(said).length < 3) return "";', text)
+        self.assertIn("var a = declare(line.slice(0, hit.index)), b = declare(", text)
+        self.assertIn("if (first.length) who = first.filter(", text)
+        self.assertIn('"elk.direction": { down: "DOWN", up: "UP", left: "LEFT" }[read.direction]', text)
+        self.assertIn('var way = { straight: "", arc: "curved" }[l.route];', text)
+        self.assertIn('if (/^(https?:\\/\\/|mailto:)\\S+$/.test(String(p.link || ""))) spec0.link = p.link;', text)
+
+    def test_a_new_diagram_asks_its_kind_and_add_leads_with_what_it_is_drawn_with(self) -> None:
+        # The owner, on the components Add offered: "not logical to me -
+        # those should be cloud components", and "classifying what TYPE of
+        # diagram first would make that selection easier".
+        root = Path(__file__).resolve().parents[2] / "80_APP" / "web"
+        text = (root / "canvas" / "canvas.js").read_text(encoding="utf-8")
+        page = (root / "index.html").read_text(encoding="utf-8")
+        self.assertIn("<h2>What are you drawing?</h2>", page)
+        self.assertIn('id="cvKinds"', page)
+        kinds = text[text.index("var DIAGRAM_KINDS = ["):text.index("var KIND_KEY")]
+        for kind in ("cloud", "er", "sequence", "process", "flow", "estate"):
+            self.assertIn('{ id: "%s", name: ' % kind, kinds)
+        # Each kind but the estate's has what it is drawn with, and the
+        # shelf of them is the first Add lists and the one it opens on.
+        starters = text[text.index("var STARTERS = {"):text.index("function starterItems(")]
+        for kind in ("cloud", "er", "sequence", "process", "flow"):
+            self.assertRegex(starters, r"\n    %s: \[" % kind)
+        self.assertLess(text.index('{ id: "starter", side: "library"'), text.index('{ id: "products", side: "library"'))
+        self.assertIn('if (tab === "library" && ids.indexOf("starter") !== -1) kept = "starter";', text)
+        # A cloud diagram's boundaries, and the services it begins with.
+        for boundary in ("Cloud account", "Region", "VPC or virtual network", "Availability zone", "Public subnet",
+                         "Private subnet", "Security group"):
+            self.assertIn('["Boundaries", "%s"' % boundary, starters)
+        marks = {p["icon"] for p in self.server.api_canvas_parts({}, {})["products"]}
+        first = re.findall(r'"((?:aws|azure|gcp)/[a-z0-9-]+)"', text[text.index("var CLOUD_FIRST = ["):text.index("var STARTERS")])
+        self.assertGreater(len(first), 20)
+        self.assertLessEqual(set(first), marks)
+        # The kind is the diagram's, kept in its file for whoever opens it next.
+        from terrane.query import VIEW_DRAWINGS, ViewError, parse_view
+        base = {"view_id": "a-sketch", "title": "A sketch", "category": "Application", "kind": "diagram"}
+        self.assertEqual(parse_view(dict(base)).drawing, "")
+        self.assertEqual(parse_view(dict(base, drawing="Cloud")).drawing, "cloud")
+        with self.assertRaises(ViewError):
+            parse_view(dict(base, drawing="poster"))
+        self.assertEqual(set(VIEW_DRAWINGS), {"cloud", "er", "sequence", "process", "flow", "estate"})
+        saved = self.server.api_canvas_save({}, {"data": dict(base, title="Kind sketch", drawing="sequence", annotations=[])})
+        self.assertIn("drawing: sequence", (self.root / saved["path"]).read_text(encoding="utf-8"))
+        self.assertIn("if (cv.data.drawing) return (cv.kindOf = String(cv.data.drawing));", text)
+        # What is placed goes inside the boundary being worked in, and
+        # never across a boundary's edge.
+        self.assertIn("var home = from || (at && at.mx != null) ? null : roomIn(eng, SKETCH_SIZE);", text)
+        self.assertIn('var walls = taken.concat((cv.data.annotations || []).filter(function (a) { return a.role === "frame"; })',
+                      text)
+        # A boundary is outlined as tiles, whatever its edge.
+        engine = (root / "canvas" / "engine.js").read_text(encoding="utf-8")
+        # A band is drawn in the drawing's own units: scaled again by the
+        # zoom, a swimlane's and an entity's rule ran through its name.
+        for scaled in ("Math.min(POOL_TITLE * k", "Math.min(LANE_BAND * k", "Math.min(LANE_COLUMN * k",
+                       "Math.min(ENTITY_HEAD * k", "Math.min(LIFE_HEAD * k"):
+            self.assertNotIn(scaled, engine)
+        self.assertIn('strokeColor: look.line === "none" ? "none" : dashed ? TILE_FRAME_INK : TILE_LINE', engine)
 
     def test_a_part_is_found_by_what_each_cloud_calls_it(self) -> None:
         parts = {p["id"]: p for p in self.server.api_canvas_parts({}, {})["parts"]}

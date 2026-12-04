@@ -56,27 +56,27 @@ Boundary(b_Framework, "Framework") {
 }
 Boundary(b_System, "System") {
   System_Ext(SYS_ARCHREPO, "Architecture repository", "Architecture models, standards, decisions, and the application inventory. Built with SaaS.", $tags="systems")
-  ' aac SYS_ARCHREPO: company_domain="Enterprise Platform"; hosting="SaaS"; technology="SaaS"
+  ' aac SYS_ARCHREPO: company_domain="Technology"; hosting="SaaS"; technology="SaaS"
   System(SYS_BACKUP, "Backup and recovery", "Backup and recovery: takes immutable, isolated copies of systems and data on a schedule, and restores them to a chosen point in time after an outage or a cyberattack.", $tags="systems")
-  ' aac SYS_BACKUP: company_domain="Enterprise Platform"
+  ' aac SYS_BACKUP: company_domain="Cross-Functional Services"
   System(SYS_CORE_LEDGER, "Core Card Ledger", "The mainframe card ledger holding balances, limits, postings and interest. Everything else in the estate is downstream of this.", $tags="systems")
-  ' aac SYS_CORE_LEDGER: company_domain="Card Issuing"; hosting="On-prem"
+  ' aac SYS_CORE_LEDGER: company_domain="Servicing"; hosting="On-prem"
   System(SYS_CUST360_PIPELINE, "Customer 360 Pipeline", "Ingestion and curation jobs building Customer 360. Built with Snowflake Data Cloud +1.", $tags="systems")
-  ' aac SYS_CUST360_PIPELINE: company_domain="Data and Analytics"; hosting="Azure"; technology="Snowflake Data Cloud +1"
+  ' aac SYS_CUST360_PIPELINE: company_domain="Cross-Functional Services"; hosting="Azure"; technology="Snowflake Data Cloud +1"
   System_Ext(SYS_CUST360_SEMANTIC, "Customer 360 Semantic Layer", "Governed models and metrics exposed to analysts for Customer 360. Built with Snowflake Data Cloud.", $tags="systems")
-  ' aac SYS_CUST360_SEMANTIC: company_domain="Data and Analytics"; hosting="SaaS"; technology="Snowflake Data Cloud"
+  ' aac SYS_CUST360_SEMANTIC: company_domain="Cross-Functional Services"; hosting="SaaS"; technology="Snowflake Data Cloud"
   System(SYS_DOC, "Document management and archive", "Document generation, management, and archive.", $tags="systems")
-  ' aac SYS_DOC: company_domain="Enterprise Platform"
+  ' aac SYS_DOC: company_domain="Collections"
   System(SYS_DATA_INGEST, "Enterprise Data Ingestion Hub", "Landing zone and ingestion orchestration for inbound file and event feeds before they reach the warehouse. Built with Service Bus · Snowflake Data Cloud.", $tags="systems")
-  ' aac SYS_DATA_INGEST: company_domain="Data and Analytics"; hosting="Azure"; technology="Service Bus · Snowflake Data Cloud"
+  ' aac SYS_DATA_INGEST: company_domain="Cross-Functional Services"; hosting="Azure"; technology="Service Bus · Snowflake Data Cloud"
   System(SYS_CATALOG, "Governance catalog", "Governance catalog and metadata system of record. Built with Collibra Data Intelligence.", $tags="systems")
-  ' aac SYS_CATALOG: company_domain="Data and Analytics"; technology="Collibra Data Intelligence"
+  ' aac SYS_CATALOG: company_domain="Cross-Functional Services"; technology="Collibra Data Intelligence"
   System(SYS_MDM, "Master data management hub", "Master data management: matches and merges party, product and reference code records from the source systems into golden records, queues conflicts for data stewards, and publishes the result to subscribing systems.", $tags="systems")
-  ' aac SYS_MDM: company_domain="Data and Analytics"
+  ' aac SYS_MDM: company_domain="Cross-Functional Services"
   System(SYS_MODEL, "Model platform", "Model development, deployment, and monitoring.", $tags="systems")
-  ' aac SYS_MODEL: company_domain="Data and Analytics"
+  ' aac SYS_MODEL: company_domain="Originations"
   System(SYS_CLIENT_PORTAL, "Servicing client portal", "Client reporting, data exchange, and interaction.", $tags="systems")
-  ' aac SYS_CLIENT_PORTAL: company_domain="Servicing"
+  ' aac SYS_CLIENT_PORTAL: company_domain="Cross-Functional Services"
 }
 
 Rel(CAP_DATA_01, CAP_DATA, "part of")

@@ -24,7 +24,7 @@ Boundary(b_Capability, "Capability") {
 }
 Boundary(b_Data_Asset, "Data Asset") {
   SystemDb(DA_CUST360_CURATED, "Customer 360 curated dataset", "Curated, governed dataset produced by Customer 360.", $tags="data_assets")
-  ' aac DA_CUST360_CURATED: company_domain="Data and Analytics"
+  ' aac DA_CUST360_CURATED: company_domain="Cross-Functional Services"
   SystemDb(DA_CUSTOMER_PROFILE, "Customer profile", "Contact details, preferences and servicing history.", $tags="data_assets")
   ' aac DA_CUSTOMER_PROFILE: company_domain="Servicing"
 }
@@ -32,15 +32,15 @@ Boundary(b_System, "System") {
   System(SYS_CONTACT, "Contact center platform", "Contact center routing, voice, and digital channels.", $tags="systems")
   ' aac SYS_CONTACT: company_domain="Servicing"
   System(SYS_CUST360_PIPELINE, "Customer 360 Pipeline", "Ingestion and curation jobs building Customer 360. Built with Snowflake Data Cloud +1.", $tags="systems")
-  ' aac SYS_CUST360_PIPELINE: company_domain="Data and Analytics"; hosting="Azure"; technology="Snowflake Data Cloud +1"
+  ' aac SYS_CUST360_PIPELINE: company_domain="Cross-Functional Services"; hosting="Azure"; technology="Snowflake Data Cloud +1"
   System_Ext(SYS_CUST360_SEMANTIC, "Customer 360 Semantic Layer", "Governed models and metrics exposed to analysts for Customer 360. Built with Snowflake Data Cloud.", $tags="systems")
-  ' aac SYS_CUST360_SEMANTIC: company_domain="Data and Analytics"; hosting="SaaS"; technology="Snowflake Data Cloud"
+  ' aac SYS_CUST360_SEMANTIC: company_domain="Cross-Functional Services"; hosting="SaaS"; technology="Snowflake Data Cloud"
   System_Ext(SYS_CRM, "Dynamics 365 Customer Service", "Contact center desktop and case management for servicing agents. Built with Microsoft.", $tags="systems")
   ' aac SYS_CRM: company_domain="Servicing"; hosting="SaaS"; technology="Microsoft"
   System(SYS_MDM, "Master data management hub", "Master data management: matches and merges party, product and reference code records from the source systems into golden records, queues conflicts for data stewards, and publishes the result to subscribing systems.", $tags="systems")
-  ' aac SYS_MDM: company_domain="Data and Analytics"
+  ' aac SYS_MDM: company_domain="Cross-Functional Services"
   System(SYS_REG_REPORTING, "Regulatory Reporting Engine", "Planned replacement for the spreadsheet-based regulatory reporting process, sourcing from the warehouse rather than from the ledger directly. Built with AKS · Snowflake Data Cloud.", $tags="systems")
-  ' aac SYS_REG_REPORTING: company_domain="Risk and Compliance"; hosting="Azure"; technology="AKS · Snowflake Data Cloud"
+  ' aac SYS_REG_REPORTING: company_domain="Cross-Functional Services"; hosting="Azure"; technology="AKS · Snowflake Data Cloud"
 }
 
 Rel(BO_CUSTOMER, BO_PARTY, "a kind of")

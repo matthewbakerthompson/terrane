@@ -3,7 +3,7 @@
 `screenshots.py` takes the app's; three of the README's pictures were drawn
 by the engine from samples by hand, and their commands were never written
 down, so they went on showing boxes sized each from its own name long after
-the drawings changed (HANDOVER section 8, the diagrams' item 4). These are
+the drawings changed. These are
 those commands:
 
     python 80_APP/tools/engine_shots.py [name ...]
@@ -64,7 +64,7 @@ criticality: High
 
 def _remove(folder: Path) -> None:
     """The clone's folder, and only that: made by `mkdtemp` under PREFIX,
-    directly in the temp folder (CLAUDE.md; a computed path once emptied
+    directly in the temp folder (a computed path once emptied
     AppData\\Local). Checked before it goes; a file Windows holds a moment
     longer costs a stray temp folder and nothing more."""
     if not (folder.parent == Path(tempfile.gettempdir()) and folder.name.startswith(PREFIX)

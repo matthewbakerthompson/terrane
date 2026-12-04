@@ -21,7 +21,7 @@ Boundary(b_Capability, "Capability") {
 }
 Boundary(b_Data_Asset, "Data Asset") {
   SystemDb(DA_REWARDS_OPERATIONAL, "Rewards Redemption operational data", "Operational records held by Rewards Redemption.", $tags="data_assets")
-  ' aac DA_REWARDS_OPERATIONAL: company_domain="Card Issuing"
+  ' aac DA_REWARDS_OPERATIONAL: company_domain="Card Operations"
 }
 Boundary(b_Process, "Process") {
   System(P_REWARDS_001, "Accrue rewards earn", "Calculate and post rewards earn to the rewards ledger for qualifying activity. Earn accrues per the program terms with promotional multipliers; the accrual creates the liability finance reconciles, so earn rules and accounting stay in lockstep.", $tags="processes")
@@ -37,15 +37,15 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System(SYS_REWARDS_WORKER, "Rewards Redemption Async Worker", "Consumes redemption events and fulfills them: statement credits posted to the ledger, gift-card orders placed with the fulfillment partner. Built with AKS · Event Hubs.", $tags="systems")
-  ' aac SYS_REWARDS_WORKER: company_domain="Card Issuing"; hosting="Azure"; technology="AKS · Event Hubs"
+  ' aac SYS_REWARDS_WORKER: company_domain="Card Operations"; hosting="Azure"; technology="AKS · Event Hubs"
   System(SYS_REWARDS_STORE, "Rewards Redemption Database", "Relational database for Rewards Redemption, encrypted with a customer managed key. Built with Azure SQL.", $tags="systems")
-  ' aac SYS_REWARDS_STORE: company_domain="Card Issuing"; hosting="Azure"; technology="Azure SQL"
+  ' aac SYS_REWARDS_STORE: company_domain="Card Operations"; hosting="Azure"; technology="Azure SQL"
   System(SYS_REWARDS_EVENTS, "Rewards Redemption Event Publisher", "Publishes Rewards Redemption domain events onto the enterprise bus. Built with Service Bus.", $tags="systems")
-  ' aac SYS_REWARDS_EVENTS: company_domain="Card Issuing"; hosting="Azure"; technology="Service Bus"
+  ' aac SYS_REWARDS_EVENTS: company_domain="Card Operations"; hosting="Azure"; technology="Service Bus"
   System(SYS_REWARDS_API, "Rewards Redemption Service", "Domain service for Rewards Redemption, behind the Rewards Redemption API. Built with AKS · Rewards Redemption Cache.", $tags="systems")
-  ' aac SYS_REWARDS_API: company_domain="Card Issuing"; hosting="Azure"; technology="AKS · Rewards Redemption Cache"
+  ' aac SYS_REWARDS_API: company_domain="Card Operations"; hosting="Azure"; technology="AKS · Rewards Redemption Cache"
   System(SYS_REWARDS_WEB, "Rewards Redemption Web", "Customer-facing front end for Rewards Redemption. Built with AKS.", $tags="systems")
-  ' aac SYS_REWARDS_WEB: company_domain="Card Issuing"; hosting="Azure"; technology="AKS"
+  ' aac SYS_REWARDS_WEB: company_domain="Card Operations"; hosting="Azure"; technology="AKS"
 }
 Boundary(b_Work_Package, "Work Package") {
   System(WP_REWARDS_BUILD, "Build rewards redemption on Azure", "The first product on the Azure digital shape: the catalog and redemption web front end and API, the product datastore, the event publisher, and the worker that fulfills a redemption after the response. Balances stay with the proposed rewards ledger; this is the channel in front of it.", $tags="work_packages")

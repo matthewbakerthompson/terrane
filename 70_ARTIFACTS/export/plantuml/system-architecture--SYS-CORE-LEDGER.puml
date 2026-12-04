@@ -58,7 +58,7 @@ Boundary(b_Data_Asset, "Data Asset") {
   SystemDb(DA_MODEL_FEAT, "Model feature store", "Curated features and scores for credit, fraud, and collections models.", $tags="data_assets")
   ' aac DA_MODEL_FEAT: company_domain=""
   SystemDb(DA_SCREENING_OUTCOMES, "NICE Actimize Screening outcomes", "What the vendor decided and why, landed our side. Held because a decision we cannot explain is a decision we cannot defend.", $tags="data_assets")
-  ' aac DA_SCREENING_OUTCOMES: company_domain="Risk and Compliance"
+  ' aac DA_SCREENING_OUTCOMES: company_domain="Cross-Functional Services"
   SystemDb(DA_PARTNER_PROGRAM, "Partner program terms and economics", "Co-brand and affinity agreements, revenue share terms, bounties, rewards funding and settlement history.", $tags="data_assets")
   ' aac DA_PARTNER_PROGRAM: company_domain=""
   SystemDb(DA_PAYMENT_INSTR, "Payment instructions", "Cardholder payment methods and instructions: ACH details, scheduled payments.", $tags="data_assets")
@@ -74,15 +74,15 @@ Boundary(b_Data_Asset, "Data Asset") {
 }
 Boundary(b_System, "System") {
   System(SYS_AUTH_SWITCH, "Authorization Switch", "Real-time card authorization switch connected to the scheme networks.", $tags="systems")
-  ' aac SYS_AUTH_SWITCH: company_domain="Payments"; hosting="On-prem"
+  ' aac SYS_AUTH_SWITCH: company_domain="Servicing"; hosting="On-prem"
   System_Ext(SYS_CARD_FULFILL, "Card production and fulfillment", "Card production, personalization, and fulfillment. Built with external.", $tags="systems")
-  ' aac SYS_CARD_FULFILL: company_domain="Card Issuing"; hosting="External"; technology="external"
+  ' aac SYS_CARD_FULFILL: company_domain="Originations"; hosting="External"; technology="external"
   System(SYS_CARDSVC_API, "Card Servicing Service", "The service behind the Card Servicing API, backing the channel. Built with AKS · Card Servicing Cache.", $tags="systems")
   ' aac SYS_CARDSVC_API: company_domain="Servicing"; hosting="Azure"; technology="AKS · Card Servicing Cache"
   System(SYS_COLLECT_API, "Collections Workspace Service", "The service behind the Collections Workspace API, backing the channel. Built with AKS · Collections Workspace Cache.", $tags="systems")
   ' aac SYS_COLLECT_API: company_domain="Collections"; hosting="Azure"; technology="AKS · Collections Workspace Cache"
   System(SYS_CORE_LEDGER, "Core Card Ledger", "The mainframe card ledger holding balances, limits, postings and interest. Everything else in the estate is downstream of this.", $tags="systems")
-  ' aac SYS_CORE_LEDGER: company_domain="Card Issuing"; hosting="On-prem"
+  ' aac SYS_CORE_LEDGER: company_domain="Servicing"; hosting="On-prem"
   System(OI_LEDGER_QUEUE, "Core Ledger request queue", "Postings, holds and balance requests put on the ledger's MQ request queue, answered on the reply queue in the order they arrived. Built with MQ.", $tags="offered_interfaces")
   ' aac OI_LEDGER_QUEUE: company_domain="Card Issuing"; technology="MQ"
   System(SYS_BUREAU_GW, "Credit bureau gateway", "Credit bureau furnishing and consumer dispute exchange.", $tags="systems")
@@ -92,11 +92,11 @@ Boundary(b_System, "System") {
   System_Ext(SYS_CRM, "Dynamics 365 Customer Service", "Contact center desktop and case management for servicing agents. Built with Microsoft.", $tags="systems")
   ' aac SYS_CRM: company_domain="Servicing"; hosting="SaaS"; technology="Microsoft"
   System(SYS_DATA_INGEST, "Enterprise Data Ingestion Hub", "Landing zone and ingestion orchestration for inbound file and event feeds before they reach the warehouse. Built with Service Bus · Snowflake Data Cloud.", $tags="systems")
-  ' aac SYS_DATA_INGEST: company_domain="Data and Analytics"; hosting="Azure"; technology="Service Bus · Snowflake Data Cloud"
+  ' aac SYS_DATA_INGEST: company_domain="Cross-Functional Services"; hosting="Azure"; technology="Service Bus · Snowflake Data Cloud"
   System(SYS_AML, "Financial crimes platform", "Sanctions screening, transaction monitoring, and case management.", $tags="systems")
-  ' aac SYS_AML: company_domain="Risk and Compliance"
+  ' aac SYS_AML: company_domain="Cross-Functional Services"
   System(SYS_CLIENT_PORTAL, "Servicing client portal", "Client reporting, data exchange, and interaction.", $tags="systems")
-  ' aac SYS_CLIENT_PORTAL: company_domain="Servicing"
+  ' aac SYS_CLIENT_PORTAL: company_domain="Cross-Functional Services"
 }
 
 Rel(SYS_CORE_LEDGER, SYS_CARD_FULFILL, "Core Card Ledger to Card Production", "FileTransfer", $tags="scheduled-file")

@@ -15,27 +15,27 @@ AddRelTag("own-datastore", $legendText="Its own datastore")
 
 Boundary(b_api_service, "api-service") {
   System(OI_REWARDS_API, "Rewards Redemption API", "The domain API Rewards Redemption offers its channels, its jobs and its partners. Built with HTTPS.", $tags="offered_interfaces")
-  ' aac OI_REWARDS_API: company_domain="Card Issuing"; technology="HTTPS"
+  ' aac OI_REWARDS_API: company_domain="Card Operations"; technology="HTTPS"
   System(SYS_REWARDS_API, "Rewards Redemption Service", "Domain service for Rewards Redemption, behind the Rewards Redemption API. Built with AKS · Rewards Redemption Cache.", $tags="systems")
-  ' aac SYS_REWARDS_API: company_domain="Card Issuing"; hosting="Azure"; technology="AKS · Rewards Redemption Cache"
+  ' aac SYS_REWARDS_API: company_domain="Card Operations"; hosting="Azure"; technology="AKS · Rewards Redemption Cache"
 }
 Boundary(b_async_worker, "async-worker") {
   System(SYS_REWARDS_WORKER, "Rewards Redemption Async Worker", "Consumes redemption events and fulfills them: statement credits posted to the ledger, gift-card orders placed with the fulfillment partner. Built with AKS · Event Hubs.", $tags="systems")
-  ' aac SYS_REWARDS_WORKER: company_domain="Card Issuing"; hosting="Azure"; technology="AKS · Event Hubs"
+  ' aac SYS_REWARDS_WORKER: company_domain="Card Operations"; hosting="Azure"; technology="AKS · Event Hubs"
 }
 Boundary(b_event_publisher, "event-publisher") {
   System(SYS_REWARDS_EVENTS, "Rewards Redemption Event Publisher", "Publishes Rewards Redemption domain events onto the enterprise bus. Built with Service Bus.", $tags="systems")
-  ' aac SYS_REWARDS_EVENTS: company_domain="Card Issuing"; hosting="Azure"; technology="Service Bus"
+  ' aac SYS_REWARDS_EVENTS: company_domain="Card Operations"; hosting="Azure"; technology="Service Bus"
 }
 Boundary(b_relational_datastore, "relational-datastore") {
   System(SYS_REWARDS_STORE, "Rewards Redemption Database", "Relational database for Rewards Redemption, encrypted with a customer managed key. Built with Azure SQL.", $tags="systems")
-  ' aac SYS_REWARDS_STORE: company_domain="Card Issuing"; hosting="Azure"; technology="Azure SQL"
+  ' aac SYS_REWARDS_STORE: company_domain="Card Operations"; hosting="Azure"; technology="Azure SQL"
   SystemDb(DA_REWARDS_OPERATIONAL, "Rewards Redemption operational data", "Operational records held by Rewards Redemption.", $tags="data_assets")
-  ' aac DA_REWARDS_OPERATIONAL: company_domain="Card Issuing"
+  ' aac DA_REWARDS_OPERATIONAL: company_domain="Card Operations"
 }
 Boundary(b_web_channel, "web-channel") {
   System(SYS_REWARDS_WEB, "Rewards Redemption Web", "Customer-facing front end for Rewards Redemption. Built with AKS.", $tags="systems")
-  ' aac SYS_REWARDS_WEB: company_domain="Card Issuing"; hosting="Azure"; technology="AKS"
+  ' aac SYS_REWARDS_WEB: company_domain="Card Operations"; hosting="Azure"; technology="AKS"
 }
 Boundary(b_workload_network, "workload-network") {
   Deployment_Node(TS_NET_SUB_AZ_CARDS_APP, "Cards App Subnet", "Subnet", $tags="tech_services") {
@@ -70,16 +70,16 @@ Deployment_Node(TS_ENTRA_ID, "Microsoft Entra ID", "Identity provider", "Workfor
   ' aac TS_ENTRA_ID: company_domain="Enterprise Platform"; technology="Identity provider"
 }
 Deployment_Node(TS_REWARDS_BACKUP, "Rewards Redemption Backup and recovery", "Azure Backup", "Copies that survive the thing they came from. The recovery objective is a property of this, not of the database.", $tags="tech_services") {
-  ' aac TS_REWARDS_BACKUP: company_domain="Card Issuing"; technology="Azure Backup"
+  ' aac TS_REWARDS_BACKUP: company_domain="Card Operations"; technology="Azure Backup"
 }
 Deployment_Node(TS_REWARDS_CACHE, "Rewards Redemption Cache", "Azure Cache for Redis", "In-memory key-value store. Also, in most estates, an accidental database with no backup.", $tags="tech_services") {
-  ' aac TS_REWARDS_CACHE: company_domain="Card Issuing"; technology="Azure Cache for Redis"
+  ' aac TS_REWARDS_CACHE: company_domain="Card Operations"; technology="Azure Cache for Redis"
 }
 Deployment_Node(TS_REWARDS_DNS, "Rewards Redemption DNS", "Azure DNS", "Name resolution and, in practice, the failover mechanism of last resort.", $tags="tech_services") {
-  ' aac TS_REWARDS_DNS: company_domain="Card Issuing"; technology="Azure DNS"
+  ' aac TS_REWARDS_DNS: company_domain="Card Operations"; technology="Azure DNS"
 }
 Deployment_Node(TS_REWARDS_WAF, "Rewards Redemption Web application firewall", "Azure WAF", "Request inspection at the edge. Blocks the traffic nobody wrote a test for.", $tags="tech_services") {
-  ' aac TS_REWARDS_WAF: company_domain="Card Issuing"; technology="Azure WAF"
+  ' aac TS_REWARDS_WAF: company_domain="Card Operations"; technology="Azure WAF"
 }
 
 Rel(SYS_REWARDS_WEB, OI_REWARDS_API, "Rewards Redemption Web to API", "HTTPS", $tags="api-call")

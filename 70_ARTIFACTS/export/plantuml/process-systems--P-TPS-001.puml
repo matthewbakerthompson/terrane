@@ -29,9 +29,9 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System(SYS_CORE_LEDGER, "Core Card Ledger", "The mainframe card ledger holding balances, limits, postings and interest. Everything else in the estate is downstream of this.", $tags="systems")
-  ' aac SYS_CORE_LEDGER: company_domain="Card Issuing"; hosting="On-prem"
+  ' aac SYS_CORE_LEDGER: company_domain="Servicing"; hosting="On-prem"
   System_Ext(SYS_WORKTRACK, "Work and change tracking", "Work item and change tracking. Built with SaaS.", $tags="systems")
-  ' aac SYS_WORKTRACK: company_domain="Enterprise Platform"; hosting="SaaS"; technology="SaaS"
+  ' aac SYS_WORKTRACK: company_domain="Technology"; hosting="SaaS"; technology="SaaS"
 }
 
 Rel(P_TPS_001, SYS_CORE_LEDGER, "Primary")

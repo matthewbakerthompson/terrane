@@ -33,11 +33,11 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System(SYS_AUTH_SWITCH, "Authorization Switch", "Real-time card authorization switch connected to the scheme networks.", $tags="systems")
-  ' aac SYS_AUTH_SWITCH: company_domain="Payments"; hosting="On-prem"
+  ' aac SYS_AUTH_SWITCH: company_domain="Servicing"; hosting="On-prem"
   System(SYS_AML, "Financial crimes platform", "Sanctions screening, transaction monitoring, and case management.", $tags="systems")
-  ' aac SYS_AML: company_domain="Risk and Compliance"
+  ' aac SYS_AML: company_domain="Cross-Functional Services"
   System_Ext(SYS_SCREENING_VENDOR, "NICE Actimize Screening", "Financial Crime Screening, operated by NICE Actimize in their own tenancy. Contractually pinned to EU processing; the DPA restricts sub-processors and sets a 90-day retention ceiling. Built with NICE Actimize.", $tags="systems")
-  ' aac SYS_SCREENING_VENDOR: company_domain="Risk and Compliance"; hosting="SaaS"; technology="NICE Actimize"
+  ' aac SYS_SCREENING_VENDOR: company_domain="Cross-Functional Services"; hosting="SaaS"; technology="NICE Actimize"
 }
 
 Rel(P_COMPLIANCE_008, SYS_SCREENING_VENDOR, "Primary")

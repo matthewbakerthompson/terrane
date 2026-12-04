@@ -527,9 +527,44 @@ def _cmdb_exports(folder: Path) -> List[Path]:
     return exports_in(folder)
 
 
+def _tool_of(folder: Path) -> str:
+    """The `tool:` a folder's `source.yaml` names, or nothing."""
+    from .backstage import SOURCE_FOLDER
+
+    path = folder / "source.yaml"
+    if not path.is_file():
+        return ""
+    try:
+        data = read_data_file(path)
+    except Exception:  # noqa: BLE001
+        # A settings file that does not read is no reason to hide the
+        # folder: one named for Backstage is listed still, and its card
+        # says why it cannot count (the server turns the error into the
+        # card's problem). Returning nothing here once hid it.
+        return SOURCE_FOLDER if folder.name == SOURCE_FOLDER else ""
+    return str(data.get("tool") or "") if isinstance(data, dict) else ""
+
+
+def _backstage_counts(model, folder: Path, source: dict) -> dict:
+    """The sample catalog's drift, as `terrane backstage drift --catalog`
+    counts it. The card never fetches from an address: an estate that reads
+    its catalog with --url and keeps no file counts nothing here."""
+    from . import backstage
+
+    settings = backstage.load_settings(folder)
+    sot = backstage.load_field_sot(folder / "field_sot.yaml")
+    entities: List[dict] = []
+    for name in source.get("files") or []:
+        entities.extend(backstage.read_catalog_file(folder / name).entities)
+    result = backstage.reconcile(model, backstage.Catalog(entities, 0, source["export"]), settings, sot)
+    # The entities reconciled, as the report counts them: with Components
+    # and other set-aside entities in, the card and the report disagreed.
+    return {"records": len(entities) - sum(result.set_aside.values()), "counts": dict(result.counts)}
+
+
 def list_sources(root: Path) -> List[dict]:
     """Every kept source: a folder of `60_SOURCES` with a mapping brings in,
-    and one holding a CMDB export compares."""
+    and one holding a CMDB export, or a Backstage folder, compares."""
     base = folder_of(root)
     out: List[dict] = []
     if not base.is_dir():
@@ -559,6 +594,16 @@ def list_sources(root: Path) -> List[dict]:
                         "last": note.get("last") or None,
                         "simple": len(files) == 1 and len([k for k in kinds if k != "org_units"]) == 1})
             continue
+        # A Backstage folder holds no mapping and no sys_id column; its
+        # source.yaml says whose it is, and the folder is read before the
+        # CMDB check so a catalog kept as CSV is never taken for a CI export.
+        if _tool_of(folder) == "backstage":
+            out.append({"id": folder.name, "name": str(note.get("name") or "Backstage catalog"),
+                        "kind": "compares", "tool": "backstage",
+                        "files": sorted(p.name for p in folder.glob("*.json") if p.is_file()), "makes": [],
+                        "description": "", "last": note.get("last") or None, "simple": False,
+                        "export": "%s/%s" % (SOURCES, folder.name)})
+            continue
         exports = _cmdb_exports(folder)
         if exports:
             out.append({"id": folder.name,
@@ -575,6 +620,8 @@ def list_sources(root: Path) -> List[dict]:
 def compare_counts(model, root: Path, source: dict) -> dict:
     """A comparing source's differences, from the reconciliation the Drift
     tab and `terrane cmdb drift` run; nothing is written."""
+    if source.get("tool") == "backstage":
+        return _backstage_counts(model, folder_of(root) / source["id"], source)
     from .cmdb import load_field_sot, read_ci_exports, reconcile
 
     # Every export in the folder, one per table: read alone, the first by

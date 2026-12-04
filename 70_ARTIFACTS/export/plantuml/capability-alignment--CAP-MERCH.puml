@@ -50,13 +50,13 @@ Boundary(b_Framework, "Framework") {
 }
 Boundary(b_System, "System") {
   System_Ext(SYS_MERCH_ACQ, "Merchant acquiring platform", "Processor platform for merchant boarding, clearing, settlement, reserves, fees and statements. Built with external.", $tags="systems")
-  ' aac SYS_MERCH_ACQ: company_domain="Payments"; hosting="External"; technology="external"
+  ' aac SYS_MERCH_ACQ: company_domain="Merchant Services"; hosting="External"; technology="external"
   System(SYS_MERCHANT_WEB, "Merchant Portal Web", "Customer-facing front end for Merchant Portal. Built with AKS.", $tags="systems")
-  ' aac SYS_MERCHANT_WEB: company_domain="Payments"; hosting="Azure"; technology="AKS"
+  ' aac SYS_MERCHANT_WEB: company_domain="Servicing"; hosting="Azure"; technology="AKS"
   System(SYS_MERCH_RISK, "Merchant risk monitoring", "Monitors merchant volume, chargeback ratios and exposure, and checks merchants against the networks' terminated-merchant file.", $tags="systems")
-  ' aac SYS_MERCH_RISK: company_domain="Risk and Compliance"
+  ' aac SYS_MERCH_RISK: company_domain="Merchant Services"
   System_Ext(SYS_SCREENING_VENDOR, "NICE Actimize Screening", "Financial Crime Screening, operated by NICE Actimize in their own tenancy. Contractually pinned to EU processing; the DPA restricts sub-processors and sets a 90-day retention ceiling. Built with NICE Actimize.", $tags="systems")
-  ' aac SYS_SCREENING_VENDOR: company_domain="Risk and Compliance"; hosting="SaaS"; technology="NICE Actimize"
+  ' aac SYS_SCREENING_VENDOR: company_domain="Cross-Functional Services"; hosting="SaaS"; technology="NICE Actimize"
 }
 
 Rel(CAP_MERCH_01, CAP_MERCH, "part of")

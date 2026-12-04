@@ -244,6 +244,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .insp-close { display: none; position: absolute; top: 9px; right: 9px; z-index: 1; }
 
+/* Framed in a chat's panel (`?embed=1`): the drawing and its tools, with no
+   sidebar to go anywhere by and no way back to one. */
+.embedded .rail, .embedded .stage-rail-open, .embedded #viewCrumb, .embedded #viewDesc { display: none !important; }
+.embedded .shell, .embedded .shell.insp-shut, .embedded .shell.rail-shut, .embedded .shell.panel-open {
+  grid-template-columns: 0 minmax(0, 1fr) !important;
+  grid-template-areas: "rail stage" !important;
+}
+
 /* On a narrow window the inspector is a sheet over the right edge of the
    stage rather than a column the stage cannot spare, and rather than gone:
    it opens when something is selected and closes with its own button, the
@@ -3055,6 +3063,8 @@ h1, h2, h3 { font-weight: 700; letter-spacing: -0.012em; }
 .viewlist button[aria-current="true"] { background: var(--ink-700); color: var(--on-ink); font-weight: 600; }
 .viewlist .vname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .viewlist .vcount { font-size: var(--t-micro); color: var(--on-ink-3); }
+/* A diagram's status beside its name, when it is not yet agreed. */
+.viewlist .vstatus { flex: none; margin-left: auto; padding: 0 6px; border: 1px solid var(--rule); border-radius: 999px; font-size: var(--t-micro); color: var(--ink-3); }
 .viewlist button.broken .vcount { color: oklch(0.86 0.12 85); }
 .vglyph { display: inline-flex; width: 14px; height: 10px; color: var(--on-ink-3); flex: none; }
 .vglyph svg { width: 14px; height: 10px; display: block; }
@@ -4955,6 +4965,14 @@ button.mx-count:hover { box-shadow: 0 0 0 2px var(--cap-fill); }
 .cv-empty h2 { margin: 6px 0 0; font-size: var(--t-xl); font-weight: 700; }
 .cv-empty p { margin: 0; color: var(--ink-2); font-size: var(--t-base); line-height: 1.55; }
 .cv-empty-acts { display: flex; gap: 8px; margin-top: 8px; }
+/* The kinds of diagram, asked before anything is placed: three to a row. */
+.cv-kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; margin: 4px 0 2px; }
+.cv-kind { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 10px 12px; text-align: left;
+  border: 1px solid var(--rule-2); border-radius: 9px; background: var(--sheet); color: var(--ink); cursor: pointer; font: inherit; }
+.cv-kind:hover, .cv-kind:focus-visible { border-color: var(--accent); outline: none; }
+.cv-kind[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-wash); }
+.cv-kind b { font-size: var(--t-base); font-weight: 600; }
+.cv-kind span { font-size: var(--t-small); color: var(--ink-2); line-height: 1.4; }
 .cv-empty-acts .btn { --btn-bg: var(--sheet); --btn-rule: var(--rule-2); }
 .cv-empty-acts .btn .i { width: 15px; height: 15px; }
 .cv-empty-drop { display: none; }
@@ -4967,7 +4985,9 @@ button.mx-count:hover { box-shadow: 0 0 0 2px var(--cap-fill); }
    a fixed size, so a shelf of four and a shelf of ninety open the same. */
 .cv-picker {
   position: absolute; top: 66px; left: 16px; z-index: var(--z-popover);
-  width: min(744px, calc(100% - 32px)); height: min(652px, calc(100% - 90px));
+  /* Beside the sheet, not over it: at 744 it covered the whole of a sheet
+     of ordinary width, and what a click placed was drawn under it. */
+  width: min(468px, calc(100% - 32px)); height: min(652px, calc(100% - 90px));
   display: flex; flex-direction: column; background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px;
   box-shadow: var(--shadow-float); overflow: hidden;
 }
@@ -4981,7 +5001,7 @@ button.mx-count:hover { box-shadow: 0 0 0 2px var(--cap-fill); }
   font: inherit; font-size: var(--t-base); color: var(--ink-2); cursor: pointer; }
 .cv-tab[aria-selected="true"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
 .cv-shelf-body { flex: 1; min-height: 0; display: flex; border-top: 1px solid var(--rule); }
-.cv-shelves { flex: none; width: 212px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px;
+.cv-shelves { flex: none; width: 176px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px;
   padding: 12px 8px; background: var(--ground); border-right: 1px solid var(--rule); overflow-y: auto; }
 .cv-shelf-side { margin: 12px 10px 4px; font-size: var(--t-micro); font-weight: 600; color: var(--ink-3); }
 .cv-shelf-side:first-child { margin-top: 2px; }
@@ -5002,7 +5022,15 @@ button.mx-count:hover { box-shadow: 0 0 0 2px var(--cap-fill); }
 .cv-found-shelf { display: flex; align-items: center; gap: 8px; margin: 16px 6px 0; font-size: var(--t-base); font-weight: 600; color: var(--ink); }
 .cv-found-shelf .i { width: 15px; height: 15px; color: var(--ink-2); }
 .cv-found-more { margin: 6px 8px 2px; font-size: var(--t-small); }
-.cv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.cv-grid { display: grid; grid-template-columns: 1fr; gap: 0 12px; }
+/* A diagram written as text: the words, and how they are written. */
+.cv-text-menu { position: fixed; left: 50%; top: 14vh; transform: translateX(-50%); width: min(560px, calc(100vw - 32px));
+  max-width: none; z-index: var(--z-popover); }
+.cv-text-menu textarea { display: block; width: calc(100% - 20px); margin: 0 10px; height: 220px; box-sizing: border-box;
+  padding: 8px 10px; border: 1px solid var(--rule); border-radius: 7px; background: var(--sheet); color: var(--ink);
+  font: inherit; font-size: var(--t-base); line-height: 1.5; resize: vertical; }
+.cv-text-menu .cv-text-how { margin: 8px 10px; font-size: var(--t-small); color: var(--ink-2); line-height: 1.5; white-space: pre-line; }
+.cv-text-menu .cv-text-acts { display: flex; justify-content: flex-end; gap: 8px; padding: 4px 10px 10px; }
 .cv-row { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 7px; cursor: grab; }
 /* The one pointed at, by the pointer or the arrow keys, is marked; a plain
    :hover marked a second row under a pointer at rest. */
@@ -5011,6 +5039,13 @@ button.mx-count:hover { box-shadow: 0 0 0 2px var(--cap-fill); }
 .cv-row.is-cell { gap: 8px; padding: 4px 8px 4px 4px; min-width: 0; }
 .cv-picker .cv-row .cv-grip { visibility: hidden; }
 .cv-picker .cv-row.is-current .cv-grip { visibility: visible; }
+/* A product's mark in Add: on white, as its maker draws it. */
+.cv-picker .cv-ico.is-mark { background: #fff; }
+.cv-picker .cv-ico.is-mark img { display: block; }
+/* On the diagram already: Add stays open while systems are placed one after
+   another, so each row says which ones are there. */
+.cv-picker .cv-row.is-on .cv-ico { border-color: var(--accent); background: var(--accent-wash); }
+.cv-picker .cv-row.is-on::after { content: "\2713"; flex: none; color: var(--accent); font-size: var(--t-small); font-weight: 600; }
 .cv-cell-name { flex: 1; min-width: 0; font-size: var(--t-base); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Found: a line each, what it is sold as beside its name. */
 .cv-row.is-line { gap: 8px; padding: 5px 8px 5px 4px; }

@@ -174,6 +174,13 @@ def diagrams_of(model: Model, views: Sequence[View], entity_id: str) -> List[dic
     if lanes:
         groups.append({"kind": "lanes", "head": "A lane of its own on", "name": "", "subject": entity_id,
                        "items": lanes})
+    # And the diagrams it was sketched on before it was a record: a shape
+    # of the diagram's own that stands for it.
+    sketched = [drawn(model, view, None) for view in views
+                if any(a.get("role") == "shape" and a.get("stands_for") == entity_id
+                       for a in (getattr(view, "annotations", None) or ()))]
+    if sketched:
+        groups.append({"kind": "lanes", "head": "Sketched on", "name": "", "subject": entity_id, "items": sketched})
     return groups
 
 

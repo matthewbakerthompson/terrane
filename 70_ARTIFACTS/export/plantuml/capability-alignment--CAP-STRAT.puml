@@ -39,13 +39,13 @@ Boundary(b_Framework, "Framework") {
 }
 Boundary(b_System, "System") {
   System_Ext(SYS_ARCHREPO, "Architecture repository", "Architecture models, standards, decisions, and the application inventory. Built with SaaS.", $tags="systems")
-  ' aac SYS_ARCHREPO: company_domain="Enterprise Platform"; hosting="SaaS"; technology="SaaS"
+  ' aac SYS_ARCHREPO: company_domain="Technology"; hosting="SaaS"; technology="SaaS"
   System(SYS_COMMS, "Corporate communications publishing", "Corporate communications publishing: the employee intranet, the external newsroom and the hand-off to the press release wire service, with the review and approval trail behind each release.", $tags="systems")
-  ' aac SYS_COMMS: company_domain="Enterprise Platform"
+  ' aac SYS_COMMS: company_domain="Cross-Functional Services"
   System(SYS_DATA_INGEST, "Enterprise Data Ingestion Hub", "Landing zone and ingestion orchestration for inbound file and event feeds before they reach the warehouse. Built with Service Bus · Snowflake Data Cloud.", $tags="systems")
-  ' aac SYS_DATA_INGEST: company_domain="Data and Analytics"; hosting="Azure"; technology="Service Bus · Snowflake Data Cloud"
+  ' aac SYS_DATA_INGEST: company_domain="Cross-Functional Services"; hosting="Azure"; technology="Service Bus · Snowflake Data Cloud"
   System_Ext(SYS_WORKTRACK, "Work and change tracking", "Work item and change tracking. Built with SaaS.", $tags="systems")
-  ' aac SYS_WORKTRACK: company_domain="Enterprise Platform"; hosting="SaaS"; technology="SaaS"
+  ' aac SYS_WORKTRACK: company_domain="Technology"; hosting="SaaS"; technology="SaaS"
 }
 
 Rel(CAP_CORP_05, CAP_STRAT, "part of")

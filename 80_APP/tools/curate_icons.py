@@ -431,7 +431,7 @@ def curated_files(out: pathlib.Path) -> list:
     for entry in sorted(out.iterdir()):
         if entry.is_symlink():
             refuse(entry)
-        elif entry.name in ("map.json", "CREDITS.md") and entry.is_file():
+        elif entry.name in ("map.json", "CREDITS.md", "titles.json") and entry.is_file():
             found.append(entry)
         elif entry.name in SETS and entry.is_dir():
             for svg in sorted(entry.iterdir()):

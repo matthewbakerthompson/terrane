@@ -9,15 +9,14 @@ gantt
   title System Lifecycles
   dateFormat YYYY-MM-DD
   axisFormat %Y-%m
-  section Card Issuing
-  Core Card Ledger :active, SYS_CORE_LEDGER, 2028-07-01, 2030-12-31
   section Servicing
   Statement Generation :active, SYS_STATEMENTS, 2027-07-01, 2028-06-30
+  Core Card Ledger :active, SYS_CORE_LEDGER, 2028-07-01, 2030-12-31
 ```
 
 | Under | What | From | To | Status | Reaches |
 |---|---|---|---|---|---|
-| Card Issuing | Core Card Ledger <br>`SYS-CORE-LEDGER` | 2028-Q3 | 2030-Q4 | Active | — |
 | Servicing | Statement Generation <br>`SYS-STATEMENTS` | 2027-Q3 | 2028-Q2 | Active | Document management and archive (succeeded by) |
+| Servicing | Core Card Ledger <br>`SYS-CORE-LEDGER` | 2028-Q3 | 2030-Q4 | Active | — |
 
 2 dated things; 1 without a quarter, listed under the bars that reach them. Generated from the model; this is a timeline, so the axis is time and the layout chose nothing.

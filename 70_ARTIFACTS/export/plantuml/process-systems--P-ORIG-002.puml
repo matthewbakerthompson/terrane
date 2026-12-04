@@ -31,11 +31,11 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System(SYS_AML, "Financial crimes platform", "Sanctions screening, transaction monitoring, and case management.", $tags="systems")
-  ' aac SYS_AML: company_domain="Risk and Compliance"
+  ' aac SYS_AML: company_domain="Cross-Functional Services"
   System(SYS_KYC, "Identity verification", "Identity verification and customer identification program checks.", $tags="systems")
-  ' aac SYS_KYC: company_domain="Risk and Compliance"
+  ' aac SYS_KYC: company_domain="Cross-Functional Services"
   System(SYS_ORIG_DECISION, "Originations decision engine", "Application processing and credit decision execution.", $tags="systems")
-  ' aac SYS_ORIG_DECISION: company_domain="Card Issuing"
+  ' aac SYS_ORIG_DECISION: company_domain="Originations"
 }
 
 Rel(P_ORIG_002, SYS_KYC, "Primary")

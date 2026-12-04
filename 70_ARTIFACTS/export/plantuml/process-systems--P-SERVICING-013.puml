@@ -29,13 +29,13 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System_Ext(SYS_CARD_FULFILL, "Card production and fulfillment", "Card production, personalization, and fulfillment. Built with external.", $tags="systems")
-  ' aac SYS_CARD_FULFILL: company_domain="Card Issuing"; hosting="External"; technology="external"
+  ' aac SYS_CARD_FULFILL: company_domain="Originations"; hosting="External"; technology="external"
   System(SYS_CARDSVC_API, "Card Servicing Service", "The service behind the Card Servicing API, backing the channel. Built with AKS · Card Servicing Cache.", $tags="systems")
   ' aac SYS_CARDSVC_API: company_domain="Servicing"; hosting="Azure"; technology="AKS · Card Servicing Cache"
   System(SYS_CORE_LEDGER, "Core Card Ledger", "The mainframe card ledger holding balances, limits, postings and interest. Everything else in the estate is downstream of this.", $tags="systems")
-  ' aac SYS_CORE_LEDGER: company_domain="Card Issuing"; hosting="On-prem"
+  ' aac SYS_CORE_LEDGER: company_domain="Servicing"; hosting="On-prem"
   System(SYS_REWARDS, "Rewards ledger", "Rewards accrual ledger and redemption.", $tags="systems")
-  ' aac SYS_REWARDS: company_domain="Card Issuing"
+  ' aac SYS_REWARDS: company_domain="Servicing"
 }
 
 Rel(P_SERVICING_013, SYS_CARDSVC_API, "Primary")

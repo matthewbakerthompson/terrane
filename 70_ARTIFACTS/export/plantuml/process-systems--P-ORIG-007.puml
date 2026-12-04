@@ -19,9 +19,9 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System_Ext(SYS_CARD_FULFILL, "Card production and fulfillment", "Card production, personalization, and fulfillment. Built with external.", $tags="systems")
-  ' aac SYS_CARD_FULFILL: company_domain="Card Issuing"; hosting="External"; technology="external"
+  ' aac SYS_CARD_FULFILL: company_domain="Originations"; hosting="External"; technology="external"
   System(SYS_CORE_LEDGER, "Core Card Ledger", "The mainframe card ledger holding balances, limits, postings and interest. Everything else in the estate is downstream of this.", $tags="systems")
-  ' aac SYS_CORE_LEDGER: company_domain="Card Issuing"; hosting="On-prem"
+  ' aac SYS_CORE_LEDGER: company_domain="Servicing"; hosting="On-prem"
 }
 
 Rel(P_ORIG_007, SYS_CARD_FULFILL, "Primary")

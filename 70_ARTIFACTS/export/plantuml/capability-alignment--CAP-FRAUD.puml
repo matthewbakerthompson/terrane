@@ -42,13 +42,13 @@ Boundary(b_Framework, "Framework") {
 }
 Boundary(b_System, "System") {
   System(SYS_APPFRAUD, "Application fraud screening", "Application fraud and identity risk screening.", $tags="systems")
-  ' aac SYS_APPFRAUD: company_domain="Risk and Compliance"
+  ' aac SYS_APPFRAUD: company_domain="Originations"
   System(SYS_IAM, "Identity and access management", "Workforce identity, authentication, and access governance.", $tags="systems")
-  ' aac SYS_IAM: company_domain="Enterprise Platform"
+  ' aac SYS_IAM: company_domain="Cross-Functional Services"
   System_Ext(SYS_DISPUTES_SAAS, "Pega Smart Dispute", "Dispute Management Platform, provided by Pegasystems and running in the vendor tenancy. Built with Pegasystems.", $tags="systems")
   ' aac SYS_DISPUTES_SAAS: company_domain="Servicing"; hosting="SaaS"; technology="Pegasystems"
   System(SYS_FRAUD_DETECT, "Transaction fraud detection", "Real-time transaction fraud scoring and alerting.", $tags="systems")
-  ' aac SYS_FRAUD_DETECT: company_domain="Risk and Compliance"
+  ' aac SYS_FRAUD_DETECT: company_domain="Servicing"
 }
 
 Rel(CAP_FRAUD_01, CAP_FRAUD, "part of")

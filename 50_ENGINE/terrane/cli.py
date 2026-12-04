@@ -9,6 +9,7 @@
     terrane export csv|backstage|json|archimate|drawio|plantuml|excel|csdm
     terrane impact ID                what is affected if this changes
     terrane cmdb drift --export FILE
+    terrane backstage drift --catalog FILE | --url BASE   compare a Backstage catalog with the model, read-only
     terrane new system|product ...
     terrane stats
 """
@@ -16,12 +17,14 @@
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
 import sys
 import tempfile
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Set
 
+from . import backstage as backstage_module
 from . import cmdb as cmdb_module
 from . import exports, impact as impact_module, importer, jsonschema, scaffold, validate
 from .archetype import ArchetypeError, landing_providers
@@ -432,6 +435,22 @@ def _render(args: argparse.Namespace, scratch: Optional[Path]) -> int:
         written.append(cmdb_module.write_drift_csv(drift, cmdb_dir / "drift.csv"))
         drift_summary = (drift.coverage or {}).get("systems")
 
+    # The Backstage report likewise, from the sample catalog kept beside its
+    # settings, so the committed report moves with the model it compares.
+    backstage_summary = None
+    backstage_sample = backstage_module.sample_catalog(root)
+    if backstage_sample is not None:
+        folder = backstage_sample.parent
+        catalog = backstage_module.read_catalog_file(backstage_sample)._replace(
+            source="60_SOURCES/backstage/%s" % backstage_sample.name)
+        backstage_drift = backstage_module.reconcile(
+            model, catalog, backstage_module.load_settings(folder),
+            backstage_module.load_field_sot(folder / "field_sot.yaml"))
+        backstage_dir = out_dir / "backstage"
+        written.append(backstage_module.write_drift_markdown(backstage_drift, backstage_dir / "drift_report.md", model))
+        written.append(backstage_module.write_drift_csv(backstage_drift, backstage_dir / "drift.csv"))
+        backstage_summary = (backstage_drift.coverage or {}).get("systems")
+
     # The organization's libraries, by what each adds and replaces: the
     # catalogs mark each record, and the index says what came from where.
     libraries = library_summary(root, {
@@ -442,6 +461,7 @@ def _render(args: argparse.Namespace, scratch: Optional[Path]) -> int:
     index.write_text(
         _render_index(
             model, graphs, flow_ids, (patterns, blocks, modules, zones, adoption, types, kinds), drift=drift_summary,
+            backstage=backstage_summary,
             libraries=libraries, pictures=pictures, left_to_app=left_to_app, stood_in=stood_in,
         ),
         encoding="utf-8",
@@ -558,7 +578,7 @@ def _libraries_paragraph(libraries) -> str:
 
 
 def _render_index(model, graphs, flow_ids=(), library=None, drift=None, libraries=(), pictures=None,
-                  left_to_app=None, stood_in=()) -> str:
+                  left_to_app=None, stood_in=(), backstage=None) -> str:
     pictures = pictures or {}
     left_to_app = left_to_app or {}
     lines = ["# Generated architecture views", ""]
@@ -702,14 +722,21 @@ def _render_index(model, graphs, flow_ids=(), library=None, drift=None, librarie
                 "reproduce |" % (adoption[0], adoption[1])
             )
         lines.append("")
-    if drift:
+    if drift or backstage:
         lines.append("## Reconciliation")
         lines.append("")
-        lines.append(
-            "| [ServiceNow drift report](cmdb/drift_report.md) | %d of %d systems linked to a "
-            "CI in the sample exports, and the capabilities, business objects and technology services "
-            "kind by kind; read-only, regenerated with the rest |" % drift
-        )
+        if drift:
+            lines.append(
+                "| [ServiceNow drift report](cmdb/drift_report.md) | %d of %d systems linked to a "
+                "CI in the sample exports, and the capabilities, business objects and technology services "
+                "kind by kind; read-only, regenerated with the rest |" % drift
+            )
+        if backstage:
+            lines.append(
+                "| [Backstage drift report](backstage/drift_report.md) | %d of %d systems linked to a "
+                "System in the sample catalog, and the org units, products and APIs kind by kind; "
+                "read-only, regenerated with the rest |" % backstage
+            )
         lines.append("")
     lines.append("## Model contents")
     lines.append("")
@@ -814,6 +841,47 @@ def cmd_cmdb(args: argparse.Namespace) -> int:
     print(csv_path)
     print("")
     print("Read-only. Nothing was written to ServiceNow or to the model.")
+    return 0
+
+
+def cmd_backstage(args: argparse.Namespace) -> int:
+    root, model, _views = _load(args)
+    folder = root / "60_SOURCES" / backstage_module.SOURCE_FOLDER
+    try:
+        if args.url:
+            # The token from the environment alone: an argument would sit in
+            # the shell's history and in every process listing.
+            catalog = backstage_module.fetch_catalog(args.url, token=os.environ.get(backstage_module.TOKEN_ENV))
+        else:
+            catalog = backstage_module.read_catalog_file(Path(args.catalog))
+    except backstage_module.CatalogError as exc:
+        # Before anything is written: a report from no catalog would say
+        # every record is missing from Backstage.
+        print(exc, file=sys.stderr)
+        return 2
+    sot_path = Path(args.field_sot) if args.field_sot else folder / "field_sot.yaml"
+    result = backstage_module.reconcile(model, catalog, backstage_module.load_settings(folder),
+                                        backstage_module.load_field_sot(sot_path))
+    out_dir = Path(args.out) if args.out else root / "70_ARTIFACTS" / "backstage"
+    md = backstage_module.write_drift_markdown(result, out_dir / "drift_report.md", model)
+    csv_path = backstage_module.write_drift_csv(result, out_dir / "drift.csv")
+
+    print("Read %d entit%s from %s" % (len(catalog.entities), "y" if len(catalog.entities) == 1 else "ies",
+                                       catalog.source))
+    if catalog.skipped:
+        print("  %d entr%s left out: not an entity with a kind and a metadata name"
+              % (catalog.skipped, "y" if catalog.skipped == 1 else "ies"))
+    for record_type, (linked, total) in result.coverage.items():
+        print("  %-20s %d of %d linked" % (record_type, linked, total))
+    for why, count in sorted(result.set_aside.items()):
+        print("  %s" % backstage_module.set_aside_sentence(why, count, markdown=False))
+    for category in sorted(result.counts):
+        print("  %-20s %d" % (category, result.counts[category]))
+    print("")
+    print(md)
+    print(csv_path)
+    print("")
+    print("Read-only. Nothing was written to Backstage or to the model.")
     return 0
 
 
@@ -1153,6 +1221,76 @@ def is_sample_estate(root: Path) -> bool:
     except ModelFileError:
         return False
     return bool(isinstance(data, dict) and data.get("sample_estate"))
+
+
+def cmd_mcp(args: argparse.Namespace) -> int:
+    """The catalog's tools served to an MCP client (`terrane.agent`,
+    `terrane.mcp_server`): read, draw and propose, never write. The
+    prototype has no sign-in, so a host beyond this machine is refused
+    here, before anything is served."""
+    from .mcp_server import LOOPBACK
+
+    root = _root(args)
+    if not args.stdio and args.host not in LOOPBACK:
+        print("terrane mcp: the prototype has no sign-in, so it serves this machine only; --host takes %s"
+              % ", ".join(LOOPBACK), file=sys.stderr)
+        return 2
+    origins = args.allow_origin or []
+    if origins:
+        from .mcp_server import checked_origins
+
+        if args.stdio:
+            print("terrane mcp: --allow-origin is for a host in a browser, which connects over HTTP; with --stdio "
+                  "there is no origin to let in", file=sys.stderr)
+            return 2
+        try:
+            origins = checked_origins(origins)
+        except ValueError as exc:
+            print("terrane mcp: %s" % exc, file=sys.stderr)
+            return 2
+    if not (root / "10_MODEL").is_dir():
+        print("terrane mcp: %s has no 10_MODEL folder, so there is no catalog to serve; name the estate with "
+              "--root" % root, file=sys.stderr)
+        return 2
+    from .mcp_server import default_out
+
+    out_dir = Path(args.out).resolve() if args.out else default_out(root)
+    log = Path(args.log).resolve() if args.log else None
+    for flag, path in (("--out", out_dir), ("--log", log)):
+        # The tools write nothing under the estate's root; where their
+        # pictures and their log go is not to be the way round that.
+        if path is not None and (path == root or root in path.parents):
+            print("terrane mcp: %s is %s, inside the estate, which the server never writes to; name a place "
+                  "outside the estate" % (flag, path), file=sys.stderr)
+            return 2
+    try:
+        from .mcp_server import build
+
+        server = build(root, out_dir, log, submit=args.submit, pictures=not args.no_pictures,
+                       app=not args.no_app, panel=not args.no_panel)
+    except ImportError:
+        print('terrane mcp: needs the MCP SDK, which is an extra: pip install "terrane[mcp]"', file=sys.stderr)
+        return 2
+    # To stderr, never stdout: over stdio, stdout is the protocol's.
+    if args.stdio:
+        print("terrane mcp: serving %s over stdio; pictures and proposals go to %s" % (root, out_dir),
+              file=sys.stderr)
+        server.run("stdio")
+    else:
+        print("terrane mcp: serving %s at http://%s:%d/mcp; pictures and proposals go to %s"
+              % (root, args.host, args.port, out_dir), file=sys.stderr)
+        if origins:
+            import uvicorn
+
+            from .mcp_server import http_app
+
+            print("terrane mcp: pages at %s may call it from a browser" % ", ".join(origins), file=sys.stderr)
+            uvicorn.run(http_app(server, origins), host=args.host, port=args.port, log_level="info")
+        else:
+            server.run("streamable-http", host=args.host, port=args.port)
+    server.close_pictures()
+    server.close_app()
+    return 0
 
 
 def cmd_draw(args: argparse.Namespace) -> int:
@@ -1595,6 +1733,21 @@ def build_parser() -> argparse.ArgumentParser:
     p_drift.add_argument("--out", help="output directory")
     p_drift.set_defaults(func=cmd_cmdb)
 
+    p_backstage = sub.add_parser("backstage", help="Backstage catalog reconciliation")
+    backstage_sub = p_backstage.add_subparsers(dest="backstage_command", required=True)
+    p_bdrift = backstage_sub.add_parser("drift", help="compare a Backstage catalog with the model, read-only")
+    p_bsource = p_bdrift.add_mutually_exclusive_group(required=True)
+    p_bsource.add_argument("--catalog", metavar="FILE",
+                           help="a saved catalog: one JSON or YAML document holding a list of entities, or an "
+                                "object with items (a catalog-info.yaml of several documents is not one)")
+    p_bsource.add_argument("--url", metavar="BASE",
+                           help="the Backstage backend's address to read the catalog from; a token, if needed, "
+                                "goes in the environment variable %s" % backstage_module.TOKEN_ENV)
+    p_bdrift.add_argument("--field-sot", metavar="PATH",
+                          help="path to field_sot.yaml (default 60_SOURCES/backstage/field_sot.yaml)")
+    p_bdrift.add_argument("--out", metavar="DIR", help="output directory (default 70_ARTIFACTS/backstage)")
+    p_bdrift.set_defaults(func=cmd_backstage)
+
     p_connect = sub.add_parser(
         "connect", help="clone an estate's repository and fetch the governance it pins; in a clone, the governance alone")
     p_connect.add_argument("url", nargs="?", help="the estate's repository, as git clones it (default: the clone you are in)")
@@ -1755,6 +1908,33 @@ def build_parser() -> argparse.ArgumentParser:
                                          "--from-drawio, --from-inventory or --from-visio, where the sketch is written")
     p_draw.set_defaults(func=cmd_draw)
 
+    p_mcp = sub.add_parser("mcp", help="serve the catalog's tools to an MCP client: read, draw and propose, "
+                                       "never write")
+    p_mcp.add_argument("--out", help="where the pictures and the proposals go (default: a folder for this estate "
+                                     "under the machine's temporary folder)")
+    p_mcp.add_argument("--allow-origin", action="append", metavar="ORIGIN",
+                       help="let a page at this origin call the server from a browser, as a host that is a web "
+                            "page does (http://localhost:8080); repeat it for more; never `*`, since there is "
+                            "no sign-in")
+    p_mcp.add_argument("--no-app", action="store_true",
+                       help="make diagrams without a link to open them on the canvas; with it, the app is started "
+                            "beside the server, on this machine, the first time a diagram is made")
+    p_mcp.add_argument("--no-panel", action="store_true",
+                       help="leave out the page that shows a diagram inside the chat, for a client that shows "
+                            "MCP apps; without it the reply is the picture and the link")
+    p_mcp.add_argument("--no-pictures", action="store_true",
+                       help="reply with the path of a drawing only, and not the picture itself as a PNG")
+    p_mcp.add_argument("--port", type=int, default=8765, help="the port to serve on (default 8765)")
+    p_mcp.add_argument("--host", default="127.0.0.1",
+                       help="the address to serve on; this machine only, since there is no sign-in yet")
+    p_mcp.add_argument("--stdio", action="store_true",
+                       help="serve over standard input and output, for a client that starts the server itself")
+    p_mcp.add_argument("--log", metavar="FILE", help="append every call and its result to this file, a line each")
+    p_mcp.add_argument("--submit", nargs="?", const="none", choices=("none", "github"), metavar="PROVIDER",
+                       help="let a proposal be sent for approval: a branch pushed to the estate's remote, and "
+                            "with `github` a pull request opened through gh; off unless given")
+    p_mcp.set_defaults(func=cmd_mcp)
+
     p_adopt = sub.add_parser("adopt", help="write a sketch, or a diagram a reader reads, into this repository as "
                                             "its own records; nothing already here is touched unless --correct")
     p_adopt.add_argument("file", help="a sketch, or an ArchiMate, Structurizr, C4-PlantUML, draw.io, Visio, "
@@ -1815,6 +1995,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         MappingError,
         LibraryError,
         scaffold.ScaffoldError,
+        # A broken sample catalog met by `terrane render`; the drift
+        # command catches its own and exits 2.
+        backstage_module.CatalogError,
     ) as exc:
         print("error: %s" % exc, file=sys.stderr)
         return 1

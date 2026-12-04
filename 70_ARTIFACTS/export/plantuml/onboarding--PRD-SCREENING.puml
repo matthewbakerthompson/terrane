@@ -17,7 +17,7 @@ Boundary(b_AWS, "AWS") {
     Boundary(b_AWS__prod_riskops__eu_west_2, "region eu-west-2") {
       Boundary(b_AWS__prod_riskops__eu_west_2__Private_App, "Private-App") {
         System(SYS_SCREENING_GATEWAY, "NICE Actimize Screening Integration Gateway", "Our side of the NICE Actimize integration: request mapping, retry and back-off, circuit breaking when the vendor is down, and the audit trail of what we sent them. Built with EKS.", $tags="systems")
-        ' aac SYS_SCREENING_GATEWAY: company_domain="Risk and Compliance"; hosting="AWS"; technology="EKS"
+        ' aac SYS_SCREENING_GATEWAY: company_domain="Cross-Functional Services"; hosting="AWS"; technology="EKS"
       }
       Boundary(b_AWS__prod_riskops__eu_west_2__Shared_Services, "Shared-Services") {
         System(SYS_SCREENING_FEDERATION, "NICE Actimize Screening Identity Federation", "Single sign-on into NICE Actimize: assertions from our identity provider, so access is granted and revoked where the joiner and leaver process already runs.", $tags="systems")
@@ -33,31 +33,31 @@ Boundary(b_Azure, "Azure") {
     Boundary(b_Azure__azure_data_prod__uksouth, "region uksouth") {
       Boundary(b_Azure__azure_data_prod__uksouth__Private_Data, "Private-Data") {
         System(SYS_DATA_INGEST, "Enterprise Data Ingestion Hub", "Landing zone and ingestion orchestration for inbound file and event feeds before they reach the warehouse. Built with Service Bus · Snowflake Data Cloud.", $tags="systems")
-        ' aac SYS_DATA_INGEST: company_domain="Data and Analytics"; hosting="Azure"; technology="Service Bus · Snowflake Data Cloud"
+        ' aac SYS_DATA_INGEST: company_domain="Cross-Functional Services"; hosting="Azure"; technology="Service Bus · Snowflake Data Cloud"
       }
     }
   }
 }
 Boundary(b_On_prem, "On-prem") {
   System(SYS_AUTH_SWITCH, "Authorization Switch", "Real-time card authorization switch connected to the scheme networks.", $tags="systems")
-  ' aac SYS_AUTH_SWITCH: company_domain="Payments"; hosting="On-prem"
+  ' aac SYS_AUTH_SWITCH: company_domain="Servicing"; hosting="On-prem"
 }
 Boundary(b_SaaS, "SaaS") {
   Boundary(b_SaaS__Edge, "Edge") {
     System_Ext(SYS_SIEM, "Security Monitoring", "Security information and event management: the audit trails of the estate and of every bought service, correlated in one place, and the console the incident response playbook runs from. Built with Microsoft Sentinel.", $tags="systems")
-    ' aac SYS_SIEM: company_domain="Enterprise Platform"; hosting="SaaS"; technology="Microsoft Sentinel"
+    ' aac SYS_SIEM: company_domain="Cross-Functional Services"; hosting="SaaS"; technology="Microsoft Sentinel"
   }
   Boundary(b_SaaS__eu_west_1, "region eu-west-1") {
     Boundary(b_SaaS__eu_west_1__Edge, "Edge") {
       System_Ext(SYS_SCREENING_VENDOR, "NICE Actimize Screening", "Financial Crime Screening, operated by NICE Actimize in their own tenancy. Contractually pinned to EU processing; the DPA restricts sub-processors and sets a 90-day retention ceiling. Built with NICE Actimize.", $tags="systems")
-      ' aac SYS_SCREENING_VENDOR: company_domain="Risk and Compliance"; hosting="SaaS"; technology="NICE Actimize"
+      ' aac SYS_SCREENING_VENDOR: company_domain="Cross-Functional Services"; hosting="SaaS"; technology="NICE Actimize"
     }
   }
 }
 System(SYS_DEPOSIT, "Deposit platform", "System of record for CDs and savings: opening, interest accrual, maturities, early withdrawal and tax reporting.", $tags="systems")
 ' aac SYS_DEPOSIT: company_domain="Deposits"
 System(SYS_MERCH_RISK, "Merchant risk monitoring", "Monitors merchant volume, chargeback ratios and exposure, and checks merchants against the networks' terminated-merchant file.", $tags="systems")
-' aac SYS_MERCH_RISK: company_domain="Risk and Compliance"
+' aac SYS_MERCH_RISK: company_domain="Merchant Services"
 
 Rel(SYS_MERCH_RISK, SYS_SCREENING_GATEWAY, "Merchant Risk Monitoring to Screening Gateway", "HTTPS", $tags="api-call")
 ' aac rel: source="SYS_MERCH_RISK"; target="SYS_SCREENING_GATEWAY"; label="Merchant Risk Monitoring to Screening Gateway"; interface_id="INT-MERCH-RISK-SCREENING"; kind="api-call"; integration_style="Request-response"; auth_method="OAuth2"; frequency="Realtime"; direction="Outbound"; patterns="inline-risk-decision"

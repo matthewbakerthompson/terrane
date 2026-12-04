@@ -61,6 +61,10 @@ SPLIT: Dict[str, Tuple[Tuple[str, ...], ...]] = {
     # Seconds alone on 2026-10-27, against the rest of each file: these were
     # the five files still running at the end of the first run, sixteen at
     # a time, where every file took about three times its time alone.
+    # Each proposal tries the change on a scratch copy of the estate and
+    # draws it: 4m 14s as one file in the full run of 2026-11-30, the third
+    # slowest, most of it these two classes.
+    "test_agent.py": (("TestProposeChange",), ("TestWhatTheReviewFound",)),
     "test_compose.py": (("TestAssembleEndpoints",),),                 # 67 against 30
     "test_drawing_dropped.py": (("TestTheSameAsTheCommand",),),       # 46 against 58
     "test_importer_and_app.py": (("TestStaticSiteExport",),),         # 48 against 49

@@ -359,6 +359,7 @@ file as anything made by hand; the sketch only fills in what it knows.
 | `harvested-estate` | The systems the business layer harvested, with the connections drafted from the process map, Proposed until an owner confirms or strikes them |
 | `capability-map` | The whole capability map on one page: every level-1 capability in its domain, opened on BIAN, each capability placed in it saying its service domains under its name; another framework chosen above the map says its own places |
 | `capability-rollup` | The capability map as the company sees itself: a band for each of its own business domains, in the order `company_domains` in model.yaml lists them, the map's domains inside, opened on BIAN as the map is. A capability is in its domain's business domain unless it names another ([AAC-10](AAC-10_BUSINESS_LAYER.md)) |
+| `system-crosswalk` | Every system under the company's own domain and, inside it, its subdomain: the crosswalk from what runs to how the company tracks itself. A system with no subdomain sits in its domain alone ([AAC-10](AAC-10_BUSINESS_LAYER.md)) |
 | `value-streams` | The value streams and their stages, in order, with exit criteria |
 | `value-stream-capabilities` | One stream, its stages, and what each stage depends on |
 | `system-context` | Who is outside the estate and what they touch. The first diagram to draw |

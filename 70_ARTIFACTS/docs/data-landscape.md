@@ -11,6 +11,10 @@ flowchart TB
   subgraph grp_Card_Issuing["Card Issuing"]
     direction LR
     DA_CARD_ACCOUNT[("Card account master")]
+  end
+
+  subgraph grp_Card_Operations["Card Operations"]
+    direction LR
     DA_REWARDS_OPERATIONAL[("Rewards Redemption<br/>operational data")]
   end
 
@@ -20,9 +24,14 @@ flowchart TB
     DA_LEGAL_MATTER[("Legal matter file")]
   end
 
-  subgraph grp_Data_and_Analytics["Data and Analytics"]
+  subgraph grp_Cross_Functional_Services["Cross-Functional Services"]
     direction LR
     DA_CUST360_CURATED[("Customer 360 curated<br/>dataset")]
+    DA_SCREENING_OUTCOMES[("NICE Actimize Screening<br/>outcomes")]
+  end
+
+  subgraph grp_Data_and_Analytics["Data and Analytics"]
+    direction LR
     DA_CREDIT_PROFILE[("Customer credit profile")]
     DA_FIRM_OFFER[("Firm offer register")]
     DA_PARTY_MASTER[("Party master record")]
@@ -60,13 +69,11 @@ flowchart TB
   subgraph grp_Payments["Payments"]
     direction LR
     DA_TRANSACTION[("Card transaction history")]
-    DA_MERCHANT_OPERATIONAL[("Merchant Portal<br/>operational data")]
   end
 
   subgraph grp_Risk_and_Compliance["Risk and Compliance"]
     direction LR
     DA_RISK_REGISTER[("Enterprise risk and<br/>control register")]
-    DA_SCREENING_OUTCOMES[("NICE Actimize Screening<br/>outcomes")]
     DA_OBLIGATION_REGISTER[("Regulatory obligation<br/>inventory")]
     DA_SAR_FILINGS[("Suspicious activity report<br/>filings")]
     DA_VENDOR_INVENTORY[("Third-party vendor<br/>inventory")]
@@ -80,6 +87,7 @@ flowchart TB
     DA_CUSTOMER_PROFILE[("Customer profile")]
     DA_DISPUTES_VENDOR_FEED[("Dispute Management<br/>Platform vendor feed")]
     DA_FRAUD_CASE[("Fraud case file")]
+    DA_MERCHANT_OPERATIONAL[("Merchant Portal<br/>operational data")]
   end
 
   DA_AUTH_LOG[("Authorization log")]
@@ -110,7 +118,7 @@ flowchart TB
   class DA_CMDB,DA_GL,DA_PRODUCT_CATALOG,DA_REFERENCE_DATA,DA_SITE_LEASE s_data_assets__internal;
   class DA_APPLICATION,DA_AUTH_LOG,DA_BUREAU_FILE,DA_CARD_ACCOUNT,DA_CARDSVC_OPERATIONAL,DA_COLLECT_OPERATIONAL,DA_CREDIT_PROFILE,DA_CUST360_CURATED,DA_CUSTOMER_CONSENT,DA_CUSTOMER_PROFILE,DA_DEPOSIT_ACCOUNT,DA_DISPUTES_VENDOR_FEED,DA_EMPLOYEE_MASTER,DA_FIRM_OFFER,DA_FRAUD_CASE,DA_LEGAL_MATTER,DA_LENDING_OPERATIONAL,DA_LOAN_ACCOUNT,DA_PARTY_MASTER,DA_PAYMENT_INSTR,DA_RECORDS_ARCHIVE,DA_SAR_FILINGS,DA_SCREENING_OUTCOMES,DA_SECURITY_EVENT_LOG,DA_TRANSACTION s_data_assets__restricted;
   classDef boundary1 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
-  class grp_Card_Issuing,grp_Collections,grp_Data_and_Analytics,grp_Enterprise_Platform,grp_Lending,grp_Marketing,grp_Payments,grp_Risk_and_Compliance,grp_Servicing boundary1;
+  class grp_Card_Issuing,grp_Card_Operations,grp_Collections,grp_Cross_Functional_Services,grp_Data_and_Analytics,grp_Enterprise_Platform,grp_Lending,grp_Marketing,grp_Payments,grp_Risk_and_Compliance,grp_Servicing boundary1;
 ```
 
 The same view as the app draws it, written beside the Mermaid by `terrane render`:

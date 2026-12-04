@@ -118,7 +118,7 @@ class TestReading(unittest.TestCase):
             (dict(note, tint="red"), "has tint, which a note does not"),
             (dict(note, at=[0]), "at is its corner"),
             (dict(note, size=[0, 10]), "both more than nought"),
-            (dict(note, role="shape", shape="star"), "shape is one of"),
+            (dict(note, role="shape", shape="blob"), "shape is one of"),
             (dict(note, look={"fill": "teal"}), "look.fill is one of"),
             (dict(note, look={"line": "wavy"}), "look.line is one of"),
             (dict(note, look={"font": "s"}), "look has font"),
@@ -970,7 +970,8 @@ class TestSwimlanes(unittest.TestCase):
                 ([dict(pool, names="bottom")], "names is where each lane's name sits"),
                 ([pool, dict(lane, stands_for="")], "stands_for is the id of the record"),
                 ([dict(pool, look={"fill": "rose"})], "look has fill, which a swimlane's pool does not take"),
-                ([dict(shape, stands_for="ORG-PAYMENTS", **{"in": []})], "has stands_for, which a shape does not"),
+                # A shape may stand for a record, the one a sketch was made into; a pool does not.
+                ([dict(pool, stands_for="ORG-PAYMENTS")], "has stands_for, which a pool does not"),
                 ([dict(pool, rotate=10)], "a pool is not turned")):
             with self.subTest(said=said), self.assertRaises(AnnotationError) as caught:
                 read(items, "here")
@@ -1442,6 +1443,311 @@ class TestIllustrated(unittest.TestCase):
         self.assertIn('fill="none" stroke="%s"' % drawn.INK, svg)
         self.assertRegex(svg, r'<rect x="12" y="-[\d.]+" width="[\d.]+" height="[\d.]+" rx="3" fill="%s"/>' % drawn.INK)
         self.assertIn('fill="%s">Payments platform</text>' % drawn.PAPER, svg)
+
+    def test_an_entity_is_a_name_in_a_band_over_a_row_for_each_attribute(self) -> None:
+        """A flow chart's box centers a name over a caption; an entity of an
+        entity-relationship diagram is read down a column."""
+        svg = self.box({"role": "shape", "shape": "entity",
+                        "label": "Customer\nid uuid PK\n\nname text\nemail text"}, (0.0, 0.0, 190.0, 124.0))
+        # The band its name sits in, across the top, and the name in its middle.
+        self.assertIn('<rect x="0" y="0" width="190" height="30" fill="%s"' % drawn.BAND, svg)
+        self.assertRegex(svg, r'<text x="95" [^>]*text-anchor="middle"[^>]*>Customer</text>')
+        # A row each, at the left, one under another; a blank line is none.
+        rows = re.findall(r'<text x="10" y="([\d.]+)"[^>]*>([^<]+)</text>', svg)
+        self.assertEqual([text for _y, text in rows], ["id", "name", "email"])
+        # What each is, at the right, so names and types each read down a
+        # column; and a key's name is the heavier.
+        kinds = re.findall(r'<text x="180" y="[\d.]+"[^>]*text-anchor="end">([^<]+)</text>', svg)
+        self.assertEqual(kinds, ["uuid PK", "text", "text"])
+        self.assertRegex(svg, r'font-weight="600" fill="[^"]+">id</text>')
+        self.assertRegex(svg, r'font-weight="400" fill="[^"]+">name</text>')
+        self.assertEqual(drawn.attribute("customer_id uuid fk not null"), ("customer_id", "uuid fk not null", True))
+        self.assertEqual(drawn.attribute("name"), ("name", "", False))
+        tops = [float(y) for y, _text in rows]
+        self.assertEqual(tops, sorted(tops))
+        self.assertGreater(tops[0], 30)
+        # What does not fit under the band is left out, not drawn below the box.
+        short = self.box({"role": "shape", "shape": "entity", "label": "Customer\na\nb\nc\nd\ne\nf"},
+                         (0.0, 0.0, 190.0, 70.0))
+        self.assertLess(len(re.findall(r'<text x="10"', short)), 6)
+        # A name too long for the band is cut short, not wrapped into the rows.
+        long = self.box({"role": "shape", "shape": "entity", "label": "A very long entity name that will not fit\nid"},
+                        (0.0, 0.0, 120.0, 80.0))
+        self.assertNotIn("that will not fit</text>", long)
+
+    def test_a_lifeline_is_a_head_and_a_dashed_line_down_from_it(self) -> None:
+        """Outlined whole, who takes part in a sequence read as a tall empty box."""
+        svg = self.box({"role": "shape", "shape": "lifeline", "label": "Card API"}, (0.0, 0.0, 140.0, 360.0))
+        # Its head, forty deep, with its name in the middle of it.
+        self.assertIn('<rect x="0" y="0" width="140" height="40" fill=', svg)
+        self.assertRegex(svg, r'<text x="70" y="[\d.]+"[^>]*text-anchor="middle"[^>]*>Card API</text>')
+        name_y = float(re.search(r'<text x="70" y="([\d.]+)"', svg).group(1))
+        self.assertLess(name_y, 40)
+        # The line its messages leave and arrive on, down its middle to its foot.
+        self.assertIn('<line x1="70" y1="40" x2="70" y2="360"', svg)
+        self.assertIn('stroke-dasharray="%s"' % drawn.LIFE_DASH, svg)
+        # Nothing is drawn around the whole of it, and its shadow is the head's.
+        self.assertNotIn('height="360"', svg)
+        self.assertNotIn("<path", svg)
+        # The canvas draws a message level between two lifelines, held on
+        # each line: left to float, every one ran between their middles.
+        engine = ENGINE.read_text(encoding="utf-8")
+        self.assertIn("spec.from_at = [0.5, share(level, lifeA)];", engine)
+        self.assertIn("var LIFE_HEAD = %d, LIFE_DASH = \"%s\"" % (drawn.LIFE_HEAD, drawn.LIFE_DASH), engine)
+        self.assertIn("var ENTITY_HEAD = %d, ENTITY_PAD = %d, ENTITY_GAP = %d" % (
+            drawn.ENTITY_HEAD, drawn.ENTITY_PAD, drawn.ENTITY_GAP), engine)
+
+    def test_a_message_to_itself_loops_out_and_back_and_a_shape_carries_a_plain_icon(self) -> None:
+        """A lifeline's message to itself leaves its line, turns twice and comes
+        back lower down; and a shape drawn as itself keeps the small picture it
+        was given, over its name."""
+        life = {"key": "s", "role": "shape", "shape": "lifeline", "label": "Service", "at": [0, 0], "size": [140, 300]}
+        loop = {"key": "l", "role": "line", "from": "s", "to": "s", "from_at": [0.5, 0.4], "to_at": [0.5, 0.48],
+                "via": [[116, 120], [116, 144]], "label": "3. Check availability"}
+        self.assertEqual(read([life, loop], "here")[1]["via"], [[116, 120], [116, 144]])
+        own = [o for o in drawn.scene([life, loop], (0.0, 0.0), {}) if o.key == "l"][0]
+        self.assertEqual(own.points, ((70.0, 120.0), (116.0, 120.0), (116.0, 144.0), (70.0, 144.0)))
+        # The task's cart, sixteen across, in the middle over the name, and
+        # the name moved down by the room it takes.
+        plain = self.box({"role": "shape", "shape": "rounded", "label": "Place order"})
+        cart = self.box({"role": "shape", "shape": "rounded", "label": "Place order", "look": {"icon": "shopping-cart"}})
+        self.assertNotIn('class="icon"', plain)
+        at = re.search(r'<g transform="translate\(([\d.]+) ([\d.]+)\) scale\(([\d.]+)\)"[^>]*class="icon"', cart)
+        self.assertEqual(float(at.group(1)), 75 - drawn.NAMED_ICON / 2)
+        self.assertAlmostEqual(float(at.group(3)), drawn.NAMED_ICON / 24, places=2)
+        name = lambda svg: float(re.search(r'<text x="75" y="([\d.]+)"[^>]*>Place order</text>', svg).group(1))  # noqa: E731
+        self.assertAlmostEqual(name(cart) - name(plain), drawn.NAMED_ICON_ROOM / 2, places=1)
+        self.assertGreater(name(cart), float(at.group(2)) + drawn.NAMED_ICON)
+        # A provider's mark is a tile's; a name that is no icon draws none.
+        self.assertNotIn('class="icon"', self.box({"role": "shape", "label": "X", "look": {"icon": "no-such-icon"}}))
+        engine = ENGINE.read_text(encoding="utf-8")
+        self.assertIn("var NAMED_ICON = %d, NAMED_ICON_ROOM = %d;" % (drawn.NAMED_ICON, drawn.NAMED_ICON_ROOM), engine)
+        self.assertIn("var plain = (window.TerraneOwnIcons || {})[look.icon];", engine)
+        canvas = (ENGINE.parent / "canvas.js").read_text(encoding="utf-8")
+        self.assertIn("var loop = { role: \"line\", from: keys[s.from], to: keys[s.from],", canvas)
+        self.assertIn("var OLD_ICON_NAMES = { tool: \"wrench\"", canvas)
+        self.assertIn("if (state.cy.zoom() < READABLE) {", canvas)
+
+    def test_a_plain_icon_goes_with_its_shape_into_every_painter(self) -> None:
+        """An entity's in its band; and the draw.io page and the slide, which
+        have no SVG of the icon to carry, draw it at the picture's place."""
+        import base64
+        from terrane import render_drawio
+        from terrane.draw import dml
+        from terrane.draw.iconpath import strokes
+        # An entity's icon at the left of its band, its name still in the middle.
+        entity = self.box({"role": "shape", "shape": "entity", "label": "users\nid string pk", "look": {"icon": "user"}},
+                          (0.0, 0.0, 200.0, 80.0))
+        at = re.search(r'<g transform="translate\(([\d.]+) ([\d.]+)\)[^>]*class="icon"', entity)
+        self.assertEqual((float(at.group(1)), float(at.group(2))), (drawn.ENTITY_PAD, (drawn.ENTITY_HEAD - drawn.NAMED_ICON) / 2))
+        self.assertRegex(entity, r'<text x="100" [^>]*>users</text>')
+        self.assertIn("var plain = (window.TerraneOwnIcons || {})[look.icon], aside = plain ? NAMED_ICON + 6 : 0;",
+                      ENGINE.read_text(encoding="utf-8"))
+        items = [{"key": "a", "role": "shape", "shape": "rounded", "label": "Place order", "at": [0, 0], "size": [150, 64],
+                  "look": {"icon": "shopping-cart"}},
+                 {"key": "e", "role": "shape", "shape": "entity", "label": "users\nid string pk", "at": [200, 0],
+                  "size": [200, 80], "look": {"icon": "user"}},
+                 {"key": "g", "role": "shape", "shape": "gateway", "label": "Valid?", "at": [0, 200], "size": [52, 52],
+                  "look": {"icon": "x"}},
+                 {"key": "n", "role": "shape", "label": "No icon", "at": [0, 300], "size": [150, 64]},
+                 {"key": "m", "role": "shape", "label": "A mark", "at": [0, 400], "size": [150, 64],
+                  "look": {"icon": "aws/lambda"}}]
+        own = {o.key: o for o in drawn.scene(items, (0.0, 0.0), {})}
+        task = drawn.icon_place(own["a"])
+        # Over its name, in the middle across, the name moved down for it.
+        self.assertEqual(task[1], 75 - drawn.NAMED_ICON / 2)
+        self.assertEqual(task[5], drawn.NAMED_ICON_ROOM)
+        self.assertLess(task[2] + drawn.NAMED_ICON, 32)
+        self.assertEqual(drawn.icon_place(own["e"])[1:4], (200 + drawn.ENTITY_PAD, (drawn.ENTITY_HEAD - drawn.NAMED_ICON) / 2,
+                                                          drawn.NAMED_ICON))
+        # A gateway's box holds none, a shape with none has none, and a
+        # provider's mark is a file, a tile's, not markup.
+        for key in ("g", "n", "m"):
+            self.assertIsNone(drawn.icon_place(own[key]), key)
+        # As tiles, white in the middle of the tile.
+        tile = drawn.icon_place([o for o in drawn.scene(items, (0.0, 0.0), {}, look="tiles") if o.key == "a"][0])
+        self.assertEqual((tile[3], tile[4]), (drawn.TILE_ICON, "#ffffff"))
+        # draw.io: an image in the shape's cell, at its place from the
+        # cell's corner, the icon's markup in its ink; the name moved down.
+        cell = "\n".join(render_drawio.own_icon_cell(own["a"], "own-a", (0.0, 0.0)))
+        self.assertIn('id="own-a-icon"', cell)
+        self.assertIn('parent="own-a"', cell)
+        self.assertIn('x="%s" y="%s" width="16" height="16"' % (render_drawio._f(task[1]), render_drawio._f(task[2])), cell)
+        data = re.search(r"image=data:image/svg\+xml,([A-Za-z0-9+/=]+);", cell).group(1)
+        svg = base64.b64decode(data).decode("utf-8")
+        ET.fromstring(svg)
+        self.assertIn('stroke="%s"' % own["a"].words, svg)
+        self.assertIn("spacingTop=20;", render_drawio.own_style(own["a"]))
+        self.assertNotIn("spacingTop", render_drawio.own_style(own["n"]))
+        self.assertEqual(render_drawio.own_icon_cell(own["n"], "own-n", (0.0, 300.0)), [])
+        # The slide: every stroke of the icon as straight runs, inside its box.
+        runs = strokes(drawn.own_icons()["shopping-cart"])
+        self.assertGreaterEqual(len(runs), 3)
+        for pts, _closed in runs:
+            for x, y in pts:
+                self.assertTrue(0 <= x <= 24 and 0 <= y <= 24, (x, y))
+        # A circle is walked whole and closes; an arc ends where it says.
+        ring = strokes('<circle cx="12" cy="12" r="10"/>')[0]
+        self.assertTrue(ring[1])
+        self.assertAlmostEqual(max(x for x, _y in ring[0]), 22.0, places=3)
+        arc = strokes('<path d="M2 12a10 10 0 0 1 20 0"/>')[0][0]
+        self.assertEqual(arc[-1], (22.0, 12.0))
+        self.assertAlmostEqual(min(y for _x, y in arc), 2.0, places=3)
+        sheet = dml._Sheet((0.0, 0.0, 400.0, 500.0), (0.0, 0.0, 4.0, 5.0))
+        xml = dml._icon_xml(7, own["a"], sheet)
+        ET.fromstring(xml.replace("<p:", "<p_").replace("</p:", "</p_").replace("<a:", "<a_").replace("</a:", "</a_"))
+        self.assertIn('<a:path w="24000" h="24000" fill="none">', xml)
+        self.assertIn('<a:off x="%d" y="%d"/>' % (sheet.x(task[1]), sheet.y(task[2])), xml)
+        self.assertEqual(dml._icon_xml(8, own["n"], sheet), "")
+        shapes = dml.slide_shapes(type("S", (), {"extent": (0.0, 0.0, 400.0, 500.0), "own": list(own.values()),
+                                                 "boundaries": [], "nodes": [], "edges": [], "layered": True})(),
+                                  (0.0, 0.0, 4.0, 5.0), 2)
+        self.assertEqual(sum('name="Icon ' in s for s in shapes), 2)
+
+    def test_the_slide_and_drawio_draw_a_lifeline_an_entity_and_an_event_as_what_they_are(self) -> None:
+        """Opened in PowerPoint itself, a lifeline was a box filled head to
+        foot, an entity had no band and its columns in the middle, and an
+        event's name was wrapped a syllable a line inside its circle; in
+        draw.io an entity had no band either. Each is drawn in parts."""
+        from terrane import render_drawio
+        from terrane.draw import dml
+        items = [{"key": "s", "role": "shape", "shape": "lifeline", "label": "Server", "at": [0, 0], "size": [140, 300],
+                  "look": {"icon": "server"}},
+                 {"key": "e", "role": "shape", "shape": "entity", "label": "users\nid string pk\nname   string",
+                  "at": [200, 0], "size": [200, 80], "look": {"icon": "user"}},
+                 {"key": "v", "role": "shape", "shape": "start-event", "label": "Need product", "at": [0, 400],
+                  "size": [40, 40]},
+                 {"key": "t", "role": "shape", "shape": "rounded", "label": "Task", "at": [200, 400], "size": [150, 64]},
+                 {"key": "l", "role": "line", "from": "s", "to": "s", "from_at": [0.5, 0.4], "to_at": [0.5, 0.5],
+                  "via": [[120, 120], [120, 150]], "label": "think"}]
+        own = {o.key: o for o in drawn.scene(items, (0.0, 0.0), {})}
+        # A lifeline: its head, and the dashed line down from it.
+        head, line = dml.own_parts(own["s"])
+        self.assertEqual((head.shape, head.box), ("rectangle", (0.0, 0.0, 140.0, drawn.LIFE_HEAD)))
+        self.assertEqual((line.role, line.points, line.dashed, line.ends), ("line", ((70.0, 40.0), (70.0, 300.0)), True, "none"))
+        self.assertEqual(line.heads, ("none", "none"))
+        # An entity: its box, its name in the band, its columns at the left.
+        body, band, rows = dml.own_parts(own["e"])
+        self.assertEqual((body.label, band.label, band.fill, band.box), ("", "users", drawn.BAND, (200.0, 0.0, 400.0, 30.0)))
+        self.assertEqual((rows.role, rows.label, rows.align), ("text", "id string pk\nname string", "left"))
+        self.assertEqual(band.icon, "")
+        # An event: its circle bare, and its words under it, wider than it.
+        circle, words = dml.own_parts(own["v"])
+        self.assertEqual((circle.label, words.label, words.align), ("", "Need product", "center"))
+        self.assertGreater(words.box[1], 440.0)
+        self.assertLess(words.box[0], 0.0)
+        # Anything else is itself.
+        self.assertEqual(dml.own_parts(own["t"]), [own["t"]])
+        shapes = dml.slide_shapes(type("S", (), {"extent": (0.0, 0.0, 400.0, 500.0), "own": list(own.values()),
+                                                 "boundaries": [], "nodes": [], "edges": [], "layered": True})(),
+                                  (0.0, 0.0, 4.0, 5.0), 2)
+        ids = [int(i) for s in shapes for i in re.findall(r'<p:cNvPr id="(\d+)"', s)]
+        self.assertEqual(len(ids), len(set(ids)), "an id used twice: %r" % ids)
+        names = [n for s in shapes for n in re.findall(r'<p:cNvPr id="\d+" name="([^"]*)"', s)]
+        for name in ("Shape s", "Line s~line", "Shape e", "Shape e~band", "Text e~rows", "Shape v", "Text v~words", "Icon s",
+                     "Icon e"):
+            self.assertIn(name, names)
+        for xml in shapes:
+            ET.fromstring("<r xmlns:p='p' xmlns:a='a' xmlns:r='r'>%s</r>" % xml)
+        # draw.io: an entity is a banded box, its name in the band, and its
+        # columns a cell of words in it; a lifeline draw.io's own.
+        self.assertEqual(render_drawio._own_label(own["e"]), "users")
+        style = render_drawio.own_style(own["e"])
+        self.assertIn("swimlane;startSize=30;", style)
+        self.assertTrue(style.index("swimlaneFillColor=") > style.index("fillColor=%s" % own["e"].fill))
+        self.assertIn("fillColor=%s;swimlaneFillColor=%s;" % (drawn.BAND, own["e"].fill), style)
+        cell = "\n".join(render_drawio.own_rows_cell(own["e"], "own-e"))
+        self.assertIn('id="own-e-rows" value="id string pk&lt;br&gt;name string"', cell)
+        self.assertIn('parent="own-e"', cell)
+        self.assertIn('<mxGeometry x="0" y="30" width="200" height="50"', cell)
+        self.assertEqual(render_drawio.own_rows_cell(own["t"], "own-t"), [])
+        self.assertIn("shape=umlLifeline;", render_drawio.own_style(own["s"]))
+        # A tile whose mark the deck draws as a picture is left bare for it.
+        tiles = [{"key": "a", "role": "shape", "label": "Lambda", "at": [0, 0], "size": [80, 80], "look": {"icon": "aws/lambda"}},
+                 {"key": "b", "role": "shape", "label": "Plain", "at": [200, 0], "size": [80, 80], "look": {"icon": "server"}}]
+        scene = type("S", (), {"extent": (0.0, 0.0, 400.0, 300.0), "own": drawn.scene(tiles, (0.0, 0.0), {}, look="tiles"),
+                               "boundaries": [], "nodes": [], "edges": [], "layered": True})()
+        marked = dml.marked_tiles(scene, (0.0, 0.0, 4.0, 3.0))
+        self.assertEqual([(o.key, mark.name) for o, mark, _at in marked], [("a", "lambda.svg")])
+        self.assertAlmostEqual(marked[0][2][2], marked[0][2][3])
+        bare = dml.slide_shapes(scene, (0.0, 0.0, 4.0, 3.0), 2, marks=True)
+        kept = dml.slide_shapes(scene, (0.0, 0.0, 4.0, 3.0), 2)
+        self.assertEqual(sum("<a:gradFill" in s for s in kept), 2)
+        self.assertEqual(sum("<a:gradFill" in s for s in bare), 1)
+        # The canvas centers an entity's name in its band, by the box's width.
+        engine = ENGINE.read_text(encoding="utf-8")
+        self.assertIn("function entityLabel(item, value, tall, wide) {", engine)
+        self.assertIn("return namedLabel(cell.terraneOwn, v, cell.geometry ? cell.geometry.height : 0, cell.geometry ? "
+                      "cell.geometry.width : 0);", engine)
+
+    def test_a_line_given_a_color_is_drawn_in_its_ink_by_every_painter(self) -> None:
+        """`look.fill` on a line is its color: the picture, the scene another
+        painter draws from, and the canvas all take the same ink for it."""
+        boxes = [{"key": "a", "role": "shape", "label": "A", "at": [0, 0], "size": [100, 50]},
+                 {"key": "b", "role": "shape", "label": "B", "at": [300, 0], "size": [100, 50]}]
+        plain = {"key": "l", "role": "line", "from": "a", "to": "b"}
+        green = dict(plain, look={"fill": "mint"})
+        self.assertEqual(read(boxes + [green], "here")[2]["look"], {"fill": "mint"})
+        for line, ink in ((plain, drawn.LINE_INK), (green, drawn.LINE_INKS["mint"]),
+                          (dict(plain, look={"fill": "white"}), drawn.LINE_INK)):
+            svg, _ = drawn.paint(boxes + [line], (0.0, 0.0), {}, drawn_metrics(), "over")
+            path = re.search(r'data-role="line">(.*?)</g>', svg, flags=re.S).group(1)
+            self.assertEqual(set(re.findall(r'stroke="(#[0-9a-f]{6})"', path)), {ink})
+            own = [o for o in drawn.scene(boxes + [line], (0.0, 0.0), {}) if o.key == "l"][0]
+            self.assertEqual(own.edge, ink)
+        # As tiles its color still shows; with none it is the tiles' line.
+        self.assertEqual(drawn.line_ink(green, True), drawn.LINE_INKS["mint"])
+        self.assertEqual(drawn.line_ink(plain, True), drawn.TILE_LINE)
+        engine = ENGINE.read_text(encoding="utf-8")
+        inks = re.search(r"var LINE_INKS = (\{.*?\});", engine, flags=re.S).group(1)
+        self.assertEqual(json.loads(re.sub(r"(\w+):", r'"\1":', inks)), drawn.LINE_INKS)
+        self.assertIn('strokeColor: LINE_INKS[look.fill] || (LOOK === "tiles" ? TILE_LINE : LINE_INK),', engine)
+        canvas = (ENGINE.parent / "canvas.js").read_text(encoding="utf-8")
+        self.assertIn('box.appendChild(section("Color", null, [inks]));', canvas)
+        # From text: a line's color, and Eraser's settings that are a look here.
+        self.assertIn('if (fillFor(l.color) && fillFor(l.color) !== "white") drawn0.fill = fillFor(l.color);', canvas)
+        self.assertIn('var size = { small: "s", medium: "m", large: "l" }[said("textsize")];', canvas)
+        self.assertIn('if (said("stylemode") === "plain") out.shadow = "none";', canvas)
+        self.assertIn('if (said("colormode") === "outline" && look.fill) delete look.fill;', canvas)
+        # Bold: each color has a deep one, its words in paper on it, the same
+        # in the picture and on the canvas, and a tile's colors for it.
+        deep = sorted(f for f in FILLS if f.endswith("-deep"))
+        self.assertEqual(deep, ["lavender-deep", "mint-deep", "rose-deep", "stone-deep", "yellow-deep"])
+        for fill in deep:
+            self.assertIn(fill[:-5], FILLS)
+            self.assertIn(fill, drawn.TILE_FILLS)
+            svg = self.box({"role": "shape", "label": "Bold", "look": {"fill": fill}})
+            self.assertIn('fill="%s"' % FILLS[fill], svg)
+            self.assertRegex(svg, r'<text [^>]*fill="#fffdf8"[^>]*>Bold</text>')
+        self.assertIn('out.fill = look.fill + "-deep";', canvas)
+
+    def test_a_processes_events_and_gateways_carry_their_words_under_them(self) -> None:
+        """Forty across holds no name; and an end is told from a start by its weight."""
+        start = self.box({"role": "shape", "shape": "start-event", "label": "Dispute received"}, (0.0, 0.0, 40.0, 40.0))
+        end = self.box({"role": "shape", "shape": "end-event", "label": "Dispute closed"}, (0.0, 0.0, 40.0, 40.0))
+        gate = self.box({"role": "shape", "shape": "gateway", "label": "Valid?"}, (0.0, 0.0, 52.0, 52.0))
+        # The name under the box, in its middle across.
+        for svg, across, foot in ((start, 20, 40), (end, 20, 40), (gate, 26, 52)):
+            y = float(re.search(r'<text x="%d" y="([\d.]+)"[^>]*text-anchor="middle"' % across, svg).group(1))
+            self.assertGreater(y, foot)
+        weight = lambda svg: float(re.search(r'<path [^>]*stroke-width="([\d.]+)"', svg).group(1))  # noqa: E731
+        self.assertEqual(weight(end), weight(start) * drawn.END_HEAVY)
+        # A gateway's cross, and the plus of the one that takes every way.
+        self.assertEqual(len(drawn.PATHS["gateway"]), len(drawn.PATHS["diamond"]) + 4)
+        self.assertNotEqual(drawn.PATHS["gateway"][5:], drawn.PATHS["parallel-gateway"][5:])
+        # A line joined to one ends on its circle or its diamond, not on the box round it.
+        box = (0.0, 0.0, 40.0, 40.0)
+        self.assertEqual(drawn._clip_outline(box, (20.0, 20.0), (60.0, 60.0), "end-event"),
+                         drawn._clip_outline(box, (20.0, 20.0), (60.0, 60.0), "ellipse"))
+        self.assertEqual(drawn._clip_outline(box, (20.0, 20.0), (60.0, 60.0), "gateway"),
+                         drawn._clip_outline(box, (20.0, 20.0), (60.0, 60.0), "diamond"))
+        engine = ENGINE.read_text(encoding="utf-8")
+        self.assertIn("var END_HEAVY = %d;" % drawn.END_HEAVY, engine)
+        under = engine.split("var WORDS_UNDER = ", 1)[1].split("};", 1)[0]
+        outlines = engine.split("var OUTLINE_OF = ", 1)[1].split("};", 1)[0]
+        for shape in drawn.WORDS_UNDER:
+            self.assertIn(shape, under)
+            self.assertRegex(outlines, r'"?%s"?: "%s"' % (re.escape(shape), drawn.OUTLINE_OF[shape]))
 
     def test_the_cylinders_lid_is_wound_as_its_body(self) -> None:
         """Wound the other way, the lid was a hole in the fill, and the ink

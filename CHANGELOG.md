@@ -1,5 +1,88 @@
 # Changelog
 
+## 1.4.0 (2026-12-04)
+
+- **A new diagram asks what it is.** New diagram offers six kinds: cloud
+  architecture, entity relationship, sequence, process (BPMN), flow chart,
+  or one drawn from the estate. The kind is kept in the diagram's file,
+  and Add leads with what that kind is drawn with: cloud products for a
+  cloud diagram, entities for an entity-relationship one, lifelines for a
+  sequence, events, tasks and gateways for a process. Boundaries (an
+  account, a network, a subnet) are drawn as outlines, and what is placed
+  inside one moves with it.
+- **A diagram from text.** From text draws a diagram from a few typed
+  lines: names, `>` and `<` between them, groups in braces, an icon, a
+  color or a shape in square brackets. The text says its own kind: tables
+  with their columns are an entity-relationship diagram, messages between
+  columns a sequence, pools and lanes a process. Names in quotes, links,
+  line labels and colors, a legend, a direction, text size, and the plain,
+  outline and bold looks are read. A drawing opens at a size its words can
+  be read at.
+- **Entities, lifelines, events and gateways.** An entity is a table with
+  a name band, its columns and their keys. A lifeline has a head and a
+  dashed line; messages run between lifelines, in order and numbered, a
+  message to itself as a loop, with blocks (loop, alt, opt) framed. A
+  process has start and end events, tasks and the gateways, told apart,
+  laid in lanes.
+- **Cloud products in one click, and 5,055 marks.** Add places a cloud
+  product as a shape of the diagram's own carrying its mark: no name
+  asked, no record written, and Add stays open for the next. The
+  providers' whole sets ship: 727 AWS, 632 Azure and 238 Google Cloud
+  marks and 3,458 vendors', each findable by the name its provider gives
+  it, with their terms in `CREDITS.md`. A shape can carry a plain icon
+  over its name. A sketched product can be made a record of the estate
+  later.
+- **Lines in color, and deep fills.** A line takes a color from its panel
+  or from the text. Five deep fills, with white words on them, sit beside
+  the pastels: what a diagram drawn bold is filled with.
+- **The same shapes in every export.** The picture, the editable slide and
+  the draw.io page draw icons, entities with their band and rows,
+  lifelines, events and gateways as the canvas does; draw.io reads its own
+  export back without taking an entity's rows for records.
+- **A diagram's status.** Draft, Proposed, Approved or Retired, set on the
+  canvas and shown beside the diagram's name in the list until it is
+  Approved. A diagram begun on the canvas starts as Draft.
+- **Quicker and plainer to draw with.** A box appears as it is added,
+  before it is saved; boxes stay where they are when another is added;
+  Delete takes a record off the diagram and leaves it in the estate.
+- **Systems by the company's own domain and subdomain.** A domain in
+  `company_domains` lists its subdomains, and a system carries both, set
+  from lists on the canvas and in the form; a subdomain its domain does
+  not list is flagged by `terrane validate`. Systems by Company Domain
+  (`system-crosswalk`) draws every system in its domain and subdomain.
+- **An assistant over the catalog.** `terrane mcp` (the `mcp` extra) serves
+  the estate to any MCP client on this machine: it describes and searches
+  the catalog, draws a view of records by their ids, says what depends on
+  a record, and proposes a change, which is checked, pictured and saved
+  beside the estate, never written into it. Started with `--submit`, an
+  approved proposal becomes a pull request on the estate's repository. A
+  diagram it makes stays open: a link opens it on the canvas, the
+  assistant can go on changing it, and something nobody has recorded can
+  be sketched on it, marked as only drawing, and proposed later. In a
+  client that shows MCP apps the canvas is a panel in the chat. Every
+  call is logged, and `--allow-origin` names a browser-hosted client that
+  may connect. `plugins/terrane` is the plugin for Claude Code, with the
+  settings for Cursor and VS Code beside it.
+- **Backstage as a second reconciled source.** `terrane backstage drift
+  --catalog FILE` (or `--url BASE`, the token from `BACKSTAGE_TOKEN` and
+  nowhere else) compares a Backstage catalog with the model and writes
+  `drift_report.md` and `drift.csv`, read-only: nothing is written to
+  Backstage or to the model. Systems, Groups, Domains and APIs are matched
+  to systems, org units, products and interfaces in four passes, the
+  `architecture-as-code/id` annotation first and a scored name last and
+  never applied; a link is kept in `backstage_ref`. `BACKSTAGE_ONLY` is
+  what the catalog has and the model does not, `UNMAPPED_VALUE` a
+  lifecycle word `source.yaml` gives no status, and `UNRESOLVED_REF` an
+  owner or Domain that names no linked Group or Domain, so nothing is
+  compared rather than everything differing. The interfaces are compared
+  only once an API links one of the model's connections, since only
+  Terrane's own export writes an API per connection. The settings and per-field
+  owners live in `60_SOURCES/backstage/`, beside a sample catalog that
+  `terrane render` reports on with everything else, linked from the
+  index. Settings > Sources lists the folder as a comparing source beside
+  the CMDB's, with its file and its counts. Software components and
+  `terrane backstage pull` come next.
+
 ## 1.3.1 (2026-11-30)
 
 - **The capability diagrams, audited and mended.** A reviewer per group of

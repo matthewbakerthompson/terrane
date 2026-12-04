@@ -229,3 +229,70 @@ reconciliation does not mutate the loaded model.
 Keep it that way. A write-back to ServiceNow is a different project with a different
 approval, and once this becomes bidirectional nothing in the code enforces the "model
 is authoritative" position.
+
+## Backstage: a second reconciled source
+
+A Backstage software catalog is compared with the model the same way, and for
+the same reason: the catalog is what the engineering teams keep, the model is
+what the architecture team keeps, and the drift between them is a work list for
+both. Nothing is written to Backstage and nothing is written to the model.
+
+```bash
+cd 50_ENGINE && python -m terrane backstage drift --catalog ~/backstage-catalog.json
+cd 50_ENGINE && python -m terrane backstage drift --url https://backstage.example.com
+```
+
+The catalog comes in as a saved file, or is read from Backstage's catalog API
+with a token taken from the environment variable `BACKSTAGE_TOKEN` and nowhere
+else (`60_SOURCES/backstage/README.md` says how to get either, and how to set
+the token without leaving it in the shell's history). Either way the command
+writes `70_ARTIFACTS/backstage/drift_report.md` and `drift.csv`, and `terrane
+render` writes the same two from the sample catalog kept beside the settings,
+so the committed report moves with the model. **Settings > Sources** lists the
+folder as a comparing source beside the CMDB's, counted from that file; the app
+never reads from an address, and Checks' Drift tab is still the CMDB's alone.
+
+Entities are matched to records by kind: a System to the systems, a Group to the
+org units, a Domain to the products, and an API to the offered interfaces and to
+the interfaces (the export writes an API for a connection through no offered
+interface). The interfaces are compared only once an API links one of them: an
+API per connection is the export's convention, no catalog teams write has one,
+and counting every connection as missing from such a catalog buried the
+findings. The link is kept in a field of its own, `backstage_ref`, holding the
+entity's reference (`system:default/sys-cardsvc-api`), as `cmdb_ci_sys_id` holds the
+CI's. Four passes, weakest last, as for the CMDB:
+
+1. **The annotation `architecture-as-code/id`** equals a record's id. Every
+   entity Terrane exported carries it, so it is linked already.
+2. **The record's `backstage_ref`** equals the entity's reference.
+3. **Normalized name, exact**, against the entity's title and then its name.
+   Reported as `UNLINKED_MATCH`: annotate the entity to make the link durable
+   (the model takes no `backstage_ref` until the pull writes it). Several
+   records sharing the name are `AMBIGUOUS`, as is an entity two records'
+   `backstage_ref` both name.
+4. **Name, scored** by the same matcher at the same threshold, only against a
+   record nothing links yet: `CANDIDATE_MATCH`, shown and **never applied**.
+
+Two entities claiming one record are both `AMBIGUOUS`: Backstage holding a
+record twice is the finding, whichever pass each came by. On a linked pair the
+name, description, owner (the entity's owning Group through its own link) and
+lifecycle are compared, and for a System its Domain against the product that
+includes it; `60_SOURCES/backstage/field_sot.yaml` says per kind and per field
+which side wins, and everything starts on `model`. An owner or Domain that
+resolves to no linked record is not compared: an unlinked Group read as a
+disagreement on every system it owned.
+
+Three categories are the catalog's own; the rest read as the CMDB's do.
+
+| Category | Meaning | Action |
+|---|---|---|
+| `BACKSTAGE_ONLY` | In the catalog, not in the model | Either the model is incomplete, or the entity is not architecture. Never created in the model |
+| `UNMAPPED_VALUE` | A lifecycle word `source.yaml`'s `lifecycles` has no entry for | Give the word an entry, then run again. A status is never guessed |
+| `UNRESOLVED_REF` | An owner or Domain that names no Group or Domain in the catalog, one that links to no record, or a user | Link the Group or Domain first; then the comparison can be made. The pair still counts as linked |
+
+A kind the catalog holds no entity of is not reconciled, as with the CMDB's
+tables. Entities in another namespace, of another kind, and Components are
+counted and set aside: software components have no record kind in the model
+yet. That kind, and `terrane backstage pull`, which writes `backstage_ref` and
+the fields Backstage is given in `field_sot.yaml` into the model, are the next
+round; then the export, which writes only the kinds `source.yaml` publishes.

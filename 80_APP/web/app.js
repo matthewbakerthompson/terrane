@@ -58,6 +58,14 @@
    * a layer and the boxes on its diagrams agree in either. A link can name
    * one (`#home&tone=graphite`), which is how a capture asks for the other
    * without touching anybody's setting. Set before anything paints. */
+  /* Framed in another page, as an assistant's chat frames it to show a
+   * diagram where the conversation is: the canvas and nothing round it.
+   * Asked for in the address's query, which the app never rewrites, as it
+   * does the hash. */
+  if (/[?&]embed=1(?:&|$)/.test(window.location.search || "")) {
+    document.documentElement.classList.add("embedded");
+  }
+
   var TONES = ["stone", "graphite"];
   var TONE_KEY = "terrane.tone";
 
@@ -215,6 +223,8 @@
     }, [
       viewGlyph(v.kind, perSubject),
       el("span", { class: "vname", text: shown }),
+      // Not yet agreed, or no longer current: said beside its name.
+      v.ok && v.status && v.status !== "Approved" ? el("span", { class: "vstatus", text: v.status }) : null,
       v.ok ? null : el("span", { class: "vcount", text: "\u2014" }),
     ]);
   }
@@ -1607,10 +1617,17 @@
     return { x1: c.x1 - pad - extra, y1: c.y1 - pad - LAYOUT.boundaryLabel, x2: c.x2 + pad + extra, y2: c.y2 + pad };
   }
 
+  //: The shape a frame grows toward as things are placed in it where there
+  //: is room: a sheet's, wider than tall.
+  var ARRANGE_SHAPE = 1.6;
+
   /* Where a box of this size goes among these: beside or under one of
-   * them, clear of all by the gaps, growing what the frame holds least, and
-   * of equal growth the highest and then the leftmost, so a hole is filled
-   * in reading order before the frame grows. */
+   * them, clear of all by the gaps, keeping what the frame holds nearest
+   * the shape of a sheet, then growing it least, and of equal growth the
+   * highest and then the leftmost, so a hole is filled in reading order
+   * before the frame grows. By growth alone a row never turned: beside the
+   * last box always grew it less than under the first, and systems placed
+   * one after another ran off the sheet in a line. */
   function freeSpot(occupied, w, h) {
     var gx = ARRANGE_GAP.x, gy = ARRANGE_GAP.y;
     var whole = unionBoxes(occupied);
@@ -1623,9 +1640,11 @@
         return r.x1 - gx < x + w && x < r.x2 + gx && r.y1 - gy < y + h && y < r.y2 + gy;
       });
       if (clash) return;
-      var grown = (Math.max(whole.x2, x + w) - Math.min(whole.x1, x)) * (Math.max(whole.y2, y + h) - Math.min(whole.y1, y));
-      if (!best || grown < best.g || (grown === best.g && (y < best.y || (y === best.y && x < best.x)))) {
-        best = { g: grown, x: x, y: y };
+      var wide = Math.max(whole.x2, x + w) - Math.min(whole.x1, x), tall = Math.max(whole.y2, y + h) - Math.min(whole.y1, y);
+      var grown = wide * tall, s = Math.max(wide, tall * ARRANGE_SHAPE);
+      if (!best || s < best.s || (s === best.s && (grown < best.g
+          || (grown === best.g && (y < best.y || (y === best.y && x < best.x)))))) {
+        best = { s: s, g: grown, x: x, y: y };
       }
     });
     return { x: best.x, y: best.y };
@@ -1670,6 +1689,31 @@
           at[k.id()] = { x: Number(v[0]), y: Number(v[1]) };
           occupied.push(shiftBox(own(k), at[k.id()]));
         });
+        // Boxes are drawn at one width, the longest name's, so a box that
+        // arrives with a longer name widens the ones already kept, and two
+        // that sat a gap apart lay over each other. With something new in
+        // the frame, a kept box lying over another moves clear of it, down
+        // where they overlap least that way and right otherwise, and is
+        // kept there.
+        if (kids.length > held.length) {
+          var order = held.map(function (k, i) { return i; }).sort(function (a, b) {
+            return (occupied[a].x1 - occupied[b].x1) || (occupied[a].y1 - occupied[b].y1);
+          });
+          order.forEach(function (i, n) {
+            for (var m = 0; m < n; m++) {
+              var a = occupied[order[m]], b = occupied[i];
+              if (!(b.x1 < a.x2 && a.x1 < b.x2 && b.y1 < a.y2 && a.y1 < b.y2)) continue;
+              var down = Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1) <= Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1);
+              var dx = down ? 0 : a.x2 + ARRANGE_GAP.x - b.x1, dy = down ? a.y2 + ARRANGE_GAP.y - b.y1 : 0;
+              var id = held[i].id();
+              at[id].x += dx;
+              at[id].y += dy;
+              occupied[i] = shiftBox(b, { x: dx, y: dy });
+              kept[positionKey(held[i])] = [Math.round(at[id].x), Math.round(at[id].y)];
+              m = -1;
+            }
+          });
+        }
         // In the order the layout read them; on a tie, the payload's.
         kids.filter(function (k) { return kept[positionKey(k)] === undefined; })
           .map(function (k) { return { n: k, a: autoExtent(k) }; })
@@ -8139,7 +8183,10 @@
     if (Canvas.engine && Canvas.engine.live()) bb = Canvas.engine.around(bb);
     if (!(bb.w > 0) || !(bb.h > 0)) { cy.fit(undefined, pad || 24); return; }
     var clear = clearSheet(cy, pad);
-    var z = Math.min(clear.w / bb.w, clear.h / bb.h, cy.maxZoom());
+    // A diagram being drawn is never opened past full size: the first box
+    // placed on one filled the sheet at 453%, and each one after it changed
+    // the size of all of them.
+    var z = Math.min(clear.w / bb.w, clear.h / bb.h, Canvas.cv ? Math.min(1, cy.maxZoom()) : cy.maxZoom());
     cy.zoom(z);
     cy.pan({ x: (cy.width() - bb.w * z) / 2 - bb.x1 * z, y: clear.top + (clear.h - bb.h * z) / 2 - bb.y1 * z });
     syncOverview(cy);
@@ -8160,6 +8207,10 @@
     }
     var strip = $("needStrip");
     var topH = strip && !strip.hidden && strip.offsetHeight ? strip.offsetHeight + 14 : 0;
+    // And under the canvas's tools, which float over the sheet's top: a
+    // drawing fitted to the whole sheet had its first row behind them.
+    var tools = $("cvTools");
+    if (Canvas.cv && tools && !tools.hidden && tools.offsetHeight) topH += tools.offsetHeight + 22;
     return { left: pad, top: pad + topH, w: Math.max(40, cy.width() - pad * 2), h: Math.max(40, cy.height() - pad * 2 - footH - topH) };
   }
 
@@ -11072,6 +11123,33 @@
           !state.index.some(function (i) { return i.id === String(value); })) {
         // Keep an unresolvable value visible rather than silently dropping it.
         input.appendChild(el("option", { value: String(value), text: String(value) + "  (unknown)" }));
+      }
+      input.value = value == null ? "" : String(value);
+    } else if (field.name === "company_subdomain" && state.schema
+               && Object.keys(state.schema.companySubdomains || {}).length
+               && (state.formType === "capabilities" || state.formType === "systems")) {
+      // One of its domain's, picked: each domain's subdomains under its name.
+      input = el("select", { id: id, name: field.name });
+      input.appendChild(el("option", { value: "", text: "\u2014" }));
+      var listedSub = false;
+      Object.keys(state.schema.companySubdomains).forEach(function (domainName) {
+        var group = el("optgroup", { label: domainName });
+        state.schema.companySubdomains[domainName].forEach(function (opt) {
+          if (opt === String(value || "")) listedSub = true;
+          group.appendChild(el("option", { value: opt, text: opt }));
+        });
+        input.appendChild(group);
+      });
+      if (value && !listedSub) input.appendChild(el("option", { value: String(value), text: String(value) + "  (not listed)" }));
+      input.value = value == null ? "" : String(value);
+    } else if (field.name === "company_domain" && state.schema && (state.schema.companyDomains || []).length
+               && state.formType === "systems") {
+      // A system's domain is its own: one of the company's, picked.
+      input = el("select", { id: id, name: field.name });
+      input.appendChild(el("option", { value: "", text: "\u2014" }));
+      state.schema.companyDomains.forEach(function (opt) { input.appendChild(el("option", { value: opt, text: opt })); });
+      if (value && state.schema.companyDomains.indexOf(String(value)) === -1) {
+        input.appendChild(el("option", { value: String(value), text: String(value) + "  (not listed)" }));
       }
       input.value = value == null ? "" : String(value);
     } else if (field.name === "company_domain" && state.schema && (state.schema.companyDomains || []).length
@@ -15580,7 +15658,10 @@
       when = s.last ? "Brought in " + shortDate(s.last.when) : "";
     } else if (s.compared) {
       var c = s.compared.counts || {};
-      what = [[c.ATTR_MISMATCH, "differ"], [c.CMDB_ONLY, "only in the CMDB"], [c.MODEL_ONLY, "only in the model"]]
+      // A Backstage catalog's own entities are BACKSTAGE_ONLY; read as a
+      // CMDB's, the card left them out and said less differed than did.
+      var onlyThere = s.tool === "backstage" ? [c.BACKSTAGE_ONLY, "only in Backstage"] : [c.CMDB_ONLY, "only in the CMDB"];
+      what = [[c.ATTR_MISMATCH, "differ"], onlyThere, [c.MODEL_ONLY, "only in the model"]]
         .filter(function (p) { return p[0]; }).map(function (p) { return p[0] + " " + p[1]; }).join(" · ")
         || "Nothing differs";
       stateText = "Never written";
@@ -15604,7 +15685,12 @@
       act("Compare again", "i-refresh", function () { renderSettings(); });
       // The hosted copy baked the default exports, which for the sample are
       // this folder's; asked for the folder, it has nothing to serve.
-      act("Open in Checks", "i-list-checks", function () { openDrift(readOnly ? "" : s.export); });
+      // Checks' Drift tab reads CMDB exports only: sent the Backstage
+      // folder, it answers that the folder holds no CI export. The report
+      // is `terrane backstage drift` until the app has a tab of its own.
+      if (s.tool !== "backstage") {
+        act("Open in Checks", "i-list-checks", function () { openDrift(readOnly ? "" : s.export); });
+      }
     }
     return el("div", { class: "src-row" }, [
       el("span", { class: "src-icon" }, [svgIcon(brings ? "i-file-sheet" : "i-compare")]),
@@ -17030,6 +17116,7 @@
     $("cvFromLibrary").addEventListener("click", function () { Canvas.openPicker("library"); });
     $("cvFromEstate").addEventListener("click", function () { Canvas.openPicker("estate"); });
     $("cvFromDrawing").addEventListener("click", function () { chooseDrawing("canvas"); });
+    $("cvFromText").addEventListener("click", function () { Canvas.fromText(); });
     loadReaders();
     // A file from the desktop, not a part from the picker: the picker's
     // drag sets cvDrag, and the browser's own carries Files.

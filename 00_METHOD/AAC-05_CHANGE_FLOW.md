@@ -97,7 +97,7 @@ Generated output feeds the existing paths rather than a new one:
 |---|---|---|
 | Docs / TechDocs / SharePoint | `terrane render` | `70_ARTIFACTS/docs/*.md` embed Mermaid, which renders natively in all three |
 | A picture to paste, with no browser | `terrane render` | `70_ARTIFACTS/svg/*.svg`, the view as the app draws it; `--png` rasterizes through resvg-py where it is installed |
-| Backstage catalog | `terrane export backstage` | A projection of the model, not a second source |
+| Backstage catalog | `terrane export backstage` | A projection of the model. The catalog Backstage then holds is exported again and compared with the model by `terrane backstage drift` (AAC-06), read-only |
 | Collibra / CSV pipeline | `terrane export csv` | metamodel v2 layout, as the existing validation expects |
 | Structurizr | `terrane render` | `70_ARTIFACTS/structurizr/workspace.dsl` |
 | Downstream tooling | `terrane export json` | The whole resolved model in one document |

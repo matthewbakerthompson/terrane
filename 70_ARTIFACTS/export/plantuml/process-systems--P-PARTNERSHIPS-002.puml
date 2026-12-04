@@ -31,11 +31,11 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System(SYS_MARKETING, "Campaign management", "Campaign management and execution.", $tags="systems")
-  ' aac SYS_MARKETING: company_domain="Marketing"
+  ' aac SYS_MARKETING: company_domain="MarTech"
   System(SYS_DOC, "Document management and archive", "Document generation, management, and archive.", $tags="systems")
-  ' aac SYS_DOC: company_domain="Enterprise Platform"
+  ' aac SYS_DOC: company_domain="Collections"
   System(SYS_GRC, "Governance, risk and compliance platform", "Policy, control, issue, and risk register management.", $tags="systems")
-  ' aac SYS_GRC: company_domain="Risk and Compliance"
+  ' aac SYS_GRC: company_domain="Cross-Functional Services"
 }
 
 Rel(P_PARTNERSHIPS_002, SYS_GRC, "Primary")

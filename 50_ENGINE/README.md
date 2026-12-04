@@ -108,6 +108,30 @@ these filled in:
 - **The portfolio.** Lifecycles, fit, the TIME decision, and a clean-core
   check for an ERP estate moving to S/4HANA.
 
+## Diagrams drawn by hand, from text, or by an assistant
+
+Not every diagram starts from the model. In the app, New diagram asks what
+you are drawing:
+
+- **Cloud architecture.** Services with their logos, in accounts, networks
+  and subnets. 5,055 AWS, Azure, Google Cloud and vendor marks ship, each a
+  click to place.
+- **Entity relationship, sequence, process (BPMN) and flow chart.** Tables
+  with columns and keys; lifelines and numbered messages; events, tasks and
+  gateways in lanes; steps and decisions.
+- **From text.** A few typed lines (names, `>` between them, groups in
+  braces, `[icon: aws-lambda]`) become any of those, laid out for you.
+- **From this estate.** The systems, data and teams the model holds, with
+  anything sketched beside them, and a sketch made a record when it is real.
+
+A diagram has a status (Draft, Proposed, Approved, Retired) and goes out as
+a picture, an editable slide or a draw.io page with the same shapes.
+
+`pip install "terrane[mcp]"` adds `terrane mcp`, which serves an estate to an
+assistant in Claude Code, Cursor or VS Code: it draws from what is recorded,
+returns a diagram you can go on editing, and proposes new records for the
+catalog's owner to approve, writing nothing itself.
+
 ## The commands
 
 | Command | What it does |

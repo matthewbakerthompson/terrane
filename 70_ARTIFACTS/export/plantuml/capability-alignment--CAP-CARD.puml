@@ -29,9 +29,9 @@ Boundary(b_Framework, "Framework") {
 }
 Boundary(b_System, "System") {
   System_Ext(SYS_CARD_FULFILL, "Card production and fulfillment", "Card production, personalization, and fulfillment. Built with external.", $tags="systems")
-  ' aac SYS_CARD_FULFILL: company_domain="Card Issuing"; hosting="External"; technology="external"
+  ' aac SYS_CARD_FULFILL: company_domain="Originations"; hosting="External"; technology="external"
   System(SYS_TOKEN, "Tokenization and credential management", "Token and credential lifecycle management.", $tags="systems")
-  ' aac SYS_TOKEN: company_domain="Payments"
+  ' aac SYS_TOKEN: company_domain="Originations"
 }
 
 Rel(CAP_ORIG_07, CAP_CARD, "part of")

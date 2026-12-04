@@ -1,0 +1,274 @@
+[
+  {
+    "apiVersion": "backstage.io/v1alpha1",
+    "kind": "Group",
+    "metadata": {
+      "name": "org-digital",
+      "title": "Digital Servicing",
+      "description": "Digital Servicing organizational unit.",
+      "annotations": {
+        "architecture-as-code/id": "ORG-DIGITAL"
+      }
+    },
+    "spec": {
+      "type": "team",
+      "children": []
+    }
+  },
+  {
+    "apiVersion": "backstage.io/v1alpha1",
+    "kind": "Group",
+    "metadata": {
+      "name": "org-auth-ops",
+      "title": "Authorization Operations",
+      "description": "Runs the authorization switch's parameters, stand-in limits and network connectivity.",
+      "annotations": {
+        "architecture-as-code/id": "ORG-AUTH-OPS"
+      }
+    },
+    "spec": {
+      "type": "team",
+      "children": []
+    }
+  },
+  {
+    "apiVersion": "backstage.io/v1alpha1",
+    "kind": "Group",
+    "metadata": {
+      "name": "org-servicing",
+      "title": "Customer Servicing",
+      "description": "Customer Servicing organizational unit.",
+      "annotations": {
+        "architecture-as-code/id": "ORG-SERVICING"
+      }
+    },
+    "spec": {
+      "type": "team",
+      "children": []
+    }
+  },
+  {
+    "apiVersion": "backstage.io/v1alpha1",
+    "kind": "Domain",
+    "metadata": {
+      "name": "prd-card-servicing",
+      "title": "Card Servicing",
+      "description": "Self-service balance, statement, limit and payment servicing for cardholders.",
+      "annotations": {
+        "architecture-as-code/id": "PRD-CARD-SERVICING"
+      }
+    },
+    "spec": {
+      "owner": "org-digital"
+    }
+  },
+  {
+    "apiVersion": "backstage.io/v1alpha1",
+    "kind": "System",
+    "metadata": {
+      "name": "sys-cardsvc-api",
+      "title": "Card Servicing Service",
+      "description": "The service behind the Card Servicing API, backing the channel.",
+      "annotations": {
+        "architecture-as-code/id": "SYS-CARDSVC-API"
+      }
+    },
+    "spec": {
+      "owner": "org-digital",
+      "lifecycle": "active",
+      "domain": "prd-card-servicing"
+    }
+  },
+  {
+    "apiVersion": "backstage.io/v1alpha1",
+    "kind": "System",
+    "metadata": {
+      "name": "sys-cardsvc-web",
+      "title": "Card Servicing Web",
+      "description": "Browser front end for Card Servicing.",
+      "annotations": {
+        "architecture-as-code/id": "SYS-CARDSVC-WEB"
+      }
+    },
+    "spec": {
+      "owner": "org-digital",
+      "lifecycle": "active",
+      "domain": "prd-card-servicing"
+    }
+  },
+  {
+    "apiVersion": "backstage.io/v1alpha1",
+    "kind": "System",
+    "metadata": {
+      "name": "sys-cardsvc-store",
+      "title": "Card Servicing Datastore",
+      "description": "Operational datastore owned by Card Servicing.",
+      "annotations": {
+        "architecture-as-code/id": "SYS-CARDSVC-STORE"
+      }
+    },
+    "spec": {
+      "owner": "org-digital",
+      "lifecycle": "active",
+      "domain": "prd-card-servicing"
+    }
+  },
+  {
+    "apiVersion": "backstage.io/v1alpha1",
+    "kind": "System",
+    "metadata": {
+      "name": "sys-cardsvc-events",
+      "title": "Card Servicing Event Publisher",
+      "description": "Publishes Card Servicing domain events onto the enterprise bus.",
+      "annotations": {
+        "architecture-as-code/id": "SYS-CARDSVC-EVENTS"
+      }
+    },
+    "spec": {
+      "owner": "org-digital",
+      "lifecycle": "deprecated",
+      "domain": "prd-card-servicing"
+    }
+  },
+  {
+    "apiVersion": "backstage.io/v1alpha1",
+    "kind": "System",
+    "metadata": {
+      "name": "sys-auth-switch",
+      "title": "Authorization Switch",
+      "description": "Real-time card authorization switch connected to the scheme networks.",
+      "annotations": {
+        "architecture-as-code/id": "SYS-AUTH-SWITCH"
+      }
+    },
+    "spec": {
+      "owner": "org-auth-ops",
+      "lifecycle": "active"
+    }
+  },
+  {
+    "apiVersion": "backstage.io/v1alpha1",
+    "kind": "System",
+    "metadata": {
+      "name": "sys-mobile",
+      "title": "Cardholder mobile application",
+      "description": "Cardholder mobile self-service.",
+      "annotations": {
+        "architecture-as-code/id": "SYS-MOBILE"
+      }
+    },
+    "spec": {
+      "owner": "org-digital",
+      "lifecycle": "sunsetting"
+    }
+  },
+  {
+    "apiVersion": "backstage.io/v1alpha1",
+    "kind": "System",
+    "metadata": {
+      "name": "statement-generation",
+      "title": "Statement Generation",
+      "description": "Composes, renders and dispatches customer statements."
+    },
+    "spec": {
+      "owner": "org-servicing",
+      "lifecycle": "production"
+    }
+  },
+  {
+    "apiVersion": "backstage.io/v1alpha1",
+    "kind": "System",
+    "metadata": {
+      "name": "dynamics-customer-services",
+      "title": "Dynamics 365 Customer Services",
+      "description": "Agent desktop for the servicing teams."
+    },
+    "spec": {
+      "owner": "org-servicing",
+      "lifecycle": "production"
+    }
+  },
+  {
+    "apiVersion": "backstage.io/v1alpha1",
+    "kind": "System",
+    "metadata": {
+      "name": "branch-teller",
+      "title": "Branch Teller Platform",
+      "description": "Teller and branch cash management, registered by the branch team."
+    },
+    "spec": {
+      "owner": "org-servicing",
+      "lifecycle": "production"
+    }
+  },
+  {
+    "apiVersion": "backstage.io/v1alpha1",
+    "kind": "API",
+    "metadata": {
+      "name": "oi-cardsvc-api",
+      "title": "Card Servicing API",
+      "description": "The domain API Card Servicing offers its channels, its jobs and its partners.",
+      "annotations": {
+        "architecture-as-code/id": "OI-CARDSVC-API"
+      }
+    },
+    "spec": {
+      "type": "openapi",
+      "owner": "org-digital",
+      "lifecycle": "active",
+      "system": "sys-cardsvc-api",
+      "definition": "The domain API Card Servicing offers its channels, its jobs and its partners."
+    }
+  },
+  {
+    "apiVersion": "backstage.io/v1alpha1",
+    "kind": "Component",
+    "metadata": {
+      "name": "card-servicing-service",
+      "title": "Card Servicing Service code",
+      "annotations": {
+        "backstage.io/source-location": "url:https://git.example.com/card-servicing/card-servicing-service/"
+      }
+    },
+    "spec": {
+      "type": "service",
+      "owner": "org-digital",
+      "lifecycle": "production",
+      "system": "sys-cardsvc-api"
+    }
+  },
+  {
+    "apiVersion": "backstage.io/v1alpha1",
+    "kind": "Component",
+    "metadata": {
+      "name": "card-servicing-web",
+      "title": "Card Servicing Web code",
+      "annotations": {
+        "backstage.io/source-location": "url:https://git.example.com/card-servicing/card-servicing-web/"
+      }
+    },
+    "spec": {
+      "type": "service",
+      "owner": "org-digital",
+      "lifecycle": "production",
+      "system": "sys-cardsvc-web"
+    }
+  },
+  {
+    "apiVersion": "backstage.io/v1alpha1",
+    "kind": "Component",
+    "metadata": {
+      "name": "card-servicing-events",
+      "title": "Card Servicing Event Publisher code",
+      "annotations": {
+        "backstage.io/source-location": "url:https://git.example.com/card-servicing/card-servicing-events/"
+      }
+    },
+    "spec": {
+      "type": "service",
+      "owner": "org-digital",
+      "lifecycle": "production",
+      "system": "sys-cardsvc-events"
+    }
+  }
+]

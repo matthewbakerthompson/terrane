@@ -63,7 +63,54 @@ PATHS: Dict[str, List[tuple]] = {
                ("C", 0.7, 0.44, 0.88, 0.52, 0.88, 0.72), ("L", 0.88, 1), ("Z",)],
     "callout": [("M", 0, 0), ("L", 1, 0), ("L", 1, 0.72), ("L", 0.42, 0.72), ("L", 0.22, 1), ("L", 0.26, 0.72),
                 ("L", 0, 0.72), ("Z",)],
+    # An entity's outline is a box; its name's band and its rows are drawn
+    # inside it (_entity).
+    "entity": [("M", 0, 0), ("L", 1, 0), ("L", 1, 1), ("L", 0, 1), ("Z",)],
+    # A lifeline's box is the room it stands in; what is drawn is its head
+    # and the line down from it (_lifeline).
+    "lifeline": [("M", 0, 0), ("L", 1, 0), ("L", 1, 1), ("L", 0, 1), ("Z",)],
+    # A process's events are circles, where it starts and where it ends,
+    # the end drawn heavy (END_HEAVY); a gateway is a diamond with its mark,
+    # a cross where one way is taken and a plus where all are.
+    "start-event": [("M", 0.5, 0), ("C", 0.5 + K, 0, 1, 0.5 - K, 1, 0.5), ("C", 1, 0.5 + K, 0.5 + K, 1, 0.5, 1),
+                    ("C", 0.5 - K, 1, 0, 0.5 + K, 0, 0.5), ("C", 0, 0.5 - K, 0.5 - K, 0, 0.5, 0), ("Z",)],
+    "end-event": [("M", 0.5, 0), ("C", 0.5 + K, 0, 1, 0.5 - K, 1, 0.5), ("C", 1, 0.5 + K, 0.5 + K, 1, 0.5, 1),
+                  ("C", 0.5 - K, 1, 0, 0.5 + K, 0, 0.5), ("C", 0, 0.5 - K, 0.5 - K, 0, 0.5, 0), ("Z",)],
+    "gateway": [("M", 0.5, 0), ("L", 1, 0.5), ("L", 0.5, 1), ("L", 0, 0.5), ("Z",),
+                ("M", 0.37, 0.37), ("L", 0.63, 0.63), ("M", 0.63, 0.37), ("L", 0.37, 0.63)],
+    "parallel-gateway": [("M", 0.5, 0), ("L", 1, 0.5), ("L", 0.5, 1), ("L", 0, 0.5), ("Z",),
+                         ("M", 0.5, 0.3), ("L", 0.5, 0.7), ("M", 0.3, 0.5), ("L", 0.7, 0.5)],
+    # A flow chart's other four: what goes in or comes out, a step done by
+    # hand, a merge, and what is to be noticed.
+    "parallelogram": [("M", 0.2, 0), ("L", 1, 0), ("L", 0.8, 1), ("L", 0, 1), ("Z",)],
+    "trapezoid": [("M", 0.2, 0), ("L", 0.8, 0), ("L", 1, 1), ("L", 0, 1), ("Z",)],
+    "triangle": [("M", 0.5, 0), ("L", 1, 1), ("L", 0, 1), ("Z",)],
+    "star": [("M", 0.5, 0), ("L", 0.618, 0.345), ("L", 0.976, 0.345), ("L", 0.69, 0.559), ("L", 0.794, 0.905),
+             ("L", 0.5, 0.7), ("L", 0.206, 0.905), ("L", 0.31, 0.559), ("L", 0.024, 0.345), ("L", 0.382, 0.345),
+             ("Z",)],
+    # When a participant of a sequence is at work: a bar on its lifeline.
+    "activation": [("M", 0, 0), ("L", 1, 0), ("L", 1, 1), ("L", 0, 1), ("Z",)],
 }
+
+#: The shapes too small to hold their words, which go under them as a
+#: tile's do: a process's events and gateways.
+WORDS_UNDER = ("start-event", "end-event", "gateway", "parallel-gateway")
+#: How many times heavier than its look's edge an end event is drawn.
+END_HEAVY = 3.0
+#: The outline a joined line's end is put on, for the shapes that are a
+#: circle or a diamond under another name.
+OUTLINE_OF = {"start-event": "ellipse", "end-event": "ellipse", "gateway": "diamond", "parallel-gateway": "diamond"}
+
+#: A lifeline of a sequence diagram: how deep the box its name sits in is,
+#: and the dashes of the line down from it.
+LIFE_HEAD = 40.0
+LIFE_DASH = "6 4"
+
+#: An entity of an entity-relationship diagram: how deep the band its name
+#: sits in is, the room left of its rows and over the first of them.
+ENTITY_HEAD = 30.0
+ENTITY_PAD = 10.0
+ENTITY_GAP = 6.0
 
 #: The fill each kind starts with: a shape on paper, a note on cream; a
 #: frame and text have none.
@@ -71,6 +118,17 @@ ROLE_FILL = {"note": "yellow", "shape": "white"}
 INK = "#2e2a25"
 TEXT_INK = INK
 LINE_INK = "#6e655a"
+#: A line given a color (`look.fill`, as a shape's fill is given) is drawn
+#: in that color's ink, deep enough to read as a line on the sheet; white
+#: is no color for a line, and it keeps its own ink. LINE_INKS in engine.js.
+LINE_INKS = {"yellow": "#a8791a", "mint": "#3c8f84", "lavender": "#6b5fc0", "rose": "#b0483c", "stone": "#8a8275",
+             "accent": "#0f766e", "yellow-deep": "#a8791a", "mint-deep": "#3c8f84", "lavender-deep": "#6b5fc0",
+             "rose-deep": "#b0483c", "stone-deep": "#8a8275"}
+
+
+def line_ink(item: Mapping, tiles: bool = False) -> str:
+    """The ink a line is drawn in: its color's, else its diagram's."""
+    return LINE_INKS.get(str((item.get("look") or {}).get("fill") or ""), TILE_LINE if tiles else LINE_INK)
 CAPTION_INK = "#6e655a"
 PAPER = "#fffdf8"
 #: How far down and right the hard shadow under a shape or a note falls,
@@ -197,12 +255,18 @@ TILE = 48.0
 TILE_ROUND = 12.0
 TILE_GLOW = 4.0
 TILE_ICON = 22.0
+#: A shape drawn as itself may carry one of the plain icons over its name:
+#: its side, and the room it takes with the gap under it (engine.js).
+NAMED_ICON = 16.0
+NAMED_ICON_ROOM = 20.0
 TILE_GAP = 6.0
 TILE_WORDS_OVER = 16.0
 TILE_FILLS = {
     "yellow": ("#f2c94c", "#c9a227"), "mint": ("#36b096", "#1f7a68"), "lavender": ("#8a84e6", "#5b54c6"),
     "rose": ("#e27b6e", "#b54a3f"), "white": ("#6e7683", "#3b4049"), "stone": ("#a1937f", "#6e655a"),
     "accent": ("#5c8fd6", "#3a62a8"),
+    "yellow-deep": ("#c9a227", "#9a7a14"), "mint-deep": ("#1f7a68", "#155a4c"), "lavender-deep": ("#5b54c6", "#423c9c"),
+    "rose-deep": ("#b54a3f", "#8a362d"), "stone-deep": ("#6e655a", "#4e473f"),
 }
 TILE_INK = "#1e2230"
 TILE_CAPTION = "#6b7489"
@@ -374,12 +438,19 @@ def _named(item: Mapping, box: Box, m: Metrics, size: float, ink: str) -> List[s
     words = words_of(item)
     rows = named_rows(str(item.get("label") or ""), max(1.0, x2 - x1 - 2 * px + 2), m, size,
                       caption_weight=600 if words["bold"] else 400)
-    top = (y1 + y2) / 2 - sum(s * LEADING for _t, _f, s in rows) / 2
+    # A plain icon it names, over its name, in the color of its words.
+    plain = own_icons().get(str((item.get("look") or {}).get("icon") or "")) if item.get("role") == "shape" else None
+    top = (y1 + y2) / 2 - (sum(s * LEADING for _t, _f, s in rows) + (NAMED_ICON_ROOM if plain else 0)) / 2
     x, anchor = {"left": (x1 + px, ""), "right": (x2 - px, ' text-anchor="end"')}.get(
         str(words["align"]), ((x1 + x2) / 2, ' text-anchor="middle"'))
     dress = _dress(words)
     caption = 'fill="%s" fill-opacity="0.75"' % ink if ink != INK else 'fill="%s"' % CAPTION_INK
     out = []
+    if plain:
+        out.append('<g transform="translate(%s %s) scale(%s)" fill="none" stroke="%s" stroke-width="2" '
+                   'stroke-linecap="round" stroke-linejoin="round" class="icon">%s</g>' % (
+                       fmt((x1 + x2) / 2 - NAMED_ICON / 2), fmt(top), fmt(NAMED_ICON / 24), ink, plain))
+        top += NAMED_ICON_ROOM
     for i, (line, face, s) in enumerate(rows):
         if top + s * LEADING > y2 + 0.5 and i:
             break  # what does not fit is clipped on the canvas too
@@ -390,6 +461,68 @@ def _named(item: Mapping, box: Box, m: Metrics, size: float, ink: str) -> List[s
             dress, escape(line)))
         top += s * LEADING
     return out
+
+
+def _entity(item: Mapping, box: Box, m: Metrics, size: float, ink: str, edge: str) -> List[str]:
+    """An entity: its name in a band across its top, on one line, and every
+    later line of its words a row under it, an attribute each, at the left
+    and cut short rather than wrapped. A flow chart's box centers a name
+    over a caption; a table's reader looks down a column."""
+    x1, y1, x2, y2 = box
+    lines = str(item.get("label") or "").split("\n")
+    head = min(ENTITY_HEAD, y2 - y1)
+    out = ['<rect x="%s" y="%s" width="%s" height="%s" fill="%s" stroke="%s" stroke-width="%s"/>' % (
+        fmt(x1), fmt(y1), fmt(x2 - x1), fmt(head), BAND, edge, fmt(weight_of(item)))]
+    room = max(1.0, x2 - x1 - 2 * ENTITY_PAD)
+    # A plain icon it names, at the left of its band, the name kept in the
+    # middle by as much room at the right.
+    plain = own_icons().get(str((item.get("look") or {}).get("icon") or ""))
+    if plain:
+        out.append('<g transform="translate(%s %s) scale(%s)" fill="none" stroke="%s" stroke-width="2" '
+                   'stroke-linecap="round" stroke-linejoin="round" class="icon">%s</g>' % (
+                       fmt(x1 + ENTITY_PAD), fmt(y1 + (head - NAMED_ICON) / 2), fmt(NAMED_ICON / 24), INK, plain))
+    if lines and lines[0].strip():
+        name = m.fit(lines[0].strip(), max(1.0, room - 2 * (NAMED_ICON + 6)) if plain else room,
+                     NAME_FACE[0], NAME_FACE[1], size)
+        out.append('<text x="%s" y="%s" font-size="%s" font-weight="%d" fill="%s" text-anchor="middle" '
+                   'font-family="%s">%s</text>' % (
+                       fmt((x1 + x2) / 2), fmt(y1 + (head - size * LEADING) / 2 + _baseline(m, NAME_FACE, size)),
+                       fmt(size), NAME_FACE[1], INK, NAME_FAMILIES, escape(name)))
+    small = size - CAPTION_STEP
+    top = y1 + head + ENTITY_GAP
+    for line in lines[1:]:
+        if not line.strip():
+            continue
+        if top + small * LEADING > y2 + 0.5:
+            break  # what does not fit is clipped on the canvas too
+        # An attribute's name at the left, and what it is (its type, its
+        # key) at the right in the caption's ink, so the names and the
+        # types each read down a column; a key's name is the heavier.
+        name, rest, key = attribute(line)
+        weight = 600 if key else 400
+        base = top + _baseline(m, ("Geist", weight), small)
+        taken = m.width(rest, "Geist", 400, small) + ENTITY_COLUMN if rest else 0.0
+        out.append('<text x="%s" y="%s" font-size="%s" font-weight="%d" fill="%s">%s</text>' % (
+            fmt(x1 + ENTITY_PAD), fmt(base), fmt(small), weight, ink,
+            escape(m.fit(name, max(1.0, room - taken), "Geist", weight, small))))
+        if rest:
+            out.append('<text x="%s" y="%s" font-size="%s" font-weight="400" fill="%s" text-anchor="end">%s</text>' % (
+                fmt(x2 - ENTITY_PAD), fmt(top + _baseline(m, ("Geist", 400), small)), fmt(small), CAPTION_INK,
+                escape(m.fit(rest, max(1.0, room * 0.6), "Geist", 400, small))))
+        top += small * LEADING
+    return out
+
+
+#: The least room between an attribute's name and what it is.
+ENTITY_COLUMN = 10.0
+
+
+def attribute(line: str) -> Tuple[str, str, bool]:
+    """A row of an entity as it is read: its name, the rest of the line
+    (its type, `pk`, `fk`, `not null`), and whether it says it is a key."""
+    parts = str(line).strip().split(None, 1)
+    rest = parts[1].strip() if len(parts) > 1 else ""
+    return (parts[0] if parts else "", rest, any(w.lower() in ("pk", "fk") for w in rest.split()))
 
 
 def _tab(item: Mapping, box: Box, m: Metrics, size: float) -> List[str]:
@@ -597,7 +730,11 @@ def _tiled(item: Mapping, box: Box, m: Metrics, ground: str = TILE_SHEET) -> Lis
         return out + tile_words(item, box, m, ground)
     if role == "frame":
         fill = FILLS[name] if name else TILE_FRAME
-        edge = 'stroke="%s" stroke-width="%s"%s' % (TILE_FRAME_INK, fmt(weight_of(item)), dash) if dash else 'stroke="none"'
+        # Outlined, whatever its edge: a boundary drawn as a pale panel with
+        # no line round it was hard to tell from the sheet.
+        edge = ('stroke="%s" stroke-width="%s"%s' % (TILE_FRAME_INK, fmt(weight_of(item)), dash) if dash
+                else 'stroke="none"' if look.get("line") == "none"
+                else 'stroke="%s" stroke-width="%s"' % (TILE_LINE, fmt(weight_of(item))))
         out = ['<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="%s"%s %s/>' % (
             fmt(x1), fmt(y1), fmt(w), fmt(h), fmt(min(corners_of(item, "tiles") or 0.0, w / 2, h / 2)), fill,
             _faded(opacity_of(item)), edge)]
@@ -728,13 +865,34 @@ def _box(item: Mapping, box: Box, m: Metrics, look: str = DEFAULT_LOOK, ground: 
                                           paint)
         return '<rect x="%s" y="%s" width="%s" height="%s" %s/>' % (fmt(x1 + dx), fmt(y1 + dy), fmt(w), fmt(h), paint)
 
+    if role == "shape" and kind == "lifeline" and not radius:
+        # Who takes part, in a box at its head, and the line its messages
+        # leave and arrive on down to its foot. The box around them both is
+        # only where it stands: an outline there read as a tall empty box.
+        head = min(LIFE_HEAD, h)
+        if casts_shadow(item):
+            out.append('<rect x="%s" y="%s" width="%s" height="%s" fill="%s" class="shadow"/>' % (
+                fmt(x1 + SHADOW), fmt(y1 + SHADOW), fmt(w), fmt(head), INK))
+        out.append('<rect x="%s" y="%s" width="%s" height="%s" fill="%s"%s stroke="%s" stroke-width="%s"%s/>' % (
+            fmt(x1), fmt(y1), fmt(w), fmt(head), fill, _faded(opacity_of(item)), edge, fmt(weight_of(item)), dash))
+        out.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="%s" stroke-width="%s" stroke-dasharray="%s"/>' % (
+            fmt(x1 + w / 2), fmt(y1 + head), fmt(x1 + w / 2), fmt(y2), edge, fmt(weight_of(item)), LIFE_DASH))
+        out.extend(_named(item, (x1, y1, x2, y1 + head), m, size, words))
+        out.append("</g>")
+        return _linked("\n".join(out), item)
     if casts_shadow(item):
         out.append(outline(SHADOW, SHADOW, 'fill="%s" class="shadow"' % INK))
     if role != "text":
+        heavy = END_HEAVY if role == "shape" and kind == "end-event" else 1.0
         out.append(outline(0.0, 0.0, 'fill="%s"%s stroke="%s" stroke-width="%s"%s' % (
-            fill, _faded(opacity_of(item)), edge, fmt(weight_of(item)), dash)))
+            fill, _faded(opacity_of(item)), edge, fmt(weight_of(item) * heavy), dash)))
     if role == "frame":
         out.extend(_tab(item, box, m, size))
+    elif role == "shape" and kind == "entity" and not radius:
+        out.extend(_entity(item, box, m, size, words, edge))
+    elif role == "shape" and kind in WORDS_UNDER:
+        # Under it, as a tile's are: forty across holds no name.
+        out.extend(tile_words(item, box, m, "none"))
     elif role == "shape":
         out.extend(_named(item, box, m, size, words))
     else:
@@ -770,6 +928,7 @@ def _clip_outline(box: Box, inner: Point, outer: Point, shape: str = "") -> Poin
     if not dx and not dy:
         return inner
     hw, hh = (x2 - x1) / 2, (y2 - y1) / 2
+    shape = OUTLINE_OF.get(shape, shape)
     if shape == "ellipse":
         t = 1 / math.sqrt((dx / hw) ** 2 + (dy / hh) ** 2)
     elif shape == "diamond":
@@ -1047,7 +1206,7 @@ def _line(item: Mapping, ends: Tuple[object, object], m: Metrics, shapes: Tuple[
     else:
         path_d = "M%s %s" % (fmt(line[0][0]), fmt(line[0][1])) + "".join(
             " L%s %s" % (fmt(x), fmt(y)) for x, y in line[1:])
-    ink = TILE_LINE if tiles else LINE_INK
+    ink = line_ink(item, tiles)
     out.append('<path d="%s" fill="none" stroke="%s" stroke-width="%s"%s/>' % (path_d, ink, fmt(heavy), dash))
     taken: List[Box] = [(min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts))]
     # Each head's parts, its strokes as heavy as the line and never dashed.
@@ -1301,6 +1460,38 @@ class Own(NamedTuple):
     heads: Tuple[str, str] = ("none", "arrow")
 
 
+def _plain_icon(item: Mapping) -> str:
+    """The plain icon a shape drawn as itself names, or nothing."""
+    named = str((item.get("look") or {}).get("icon") or "")
+    return named if named in own_icons() else ""
+
+
+def icon_place(o: "Own") -> Optional[Tuple[str, float, float, float, str, float]]:
+    """Where a shape's plain icon is drawn, for a painter that is not the
+    picture: its markup, its corner, its side, its ink, and how far its
+    words move down for it. A tile's is white in the middle of the tile; an
+    entity's at the left of its band; any other's over its name, the block
+    of the two in the middle of the box. A provider's mark is a file and
+    not markup, and an event's or a gateway's box holds no icon: nothing."""
+    markup = own_icons().get(o.icon) if o.role == "shape" and o.icon else None
+    if not markup:
+        return None
+    x1, y1, x2, y2 = o.box
+    if o.look == "tiles":
+        tx1, ty1, tx2, ty2 = tile_box(o.box)
+        return (markup, (tx1 + tx2) / 2 - TILE_ICON / 2, (ty1 + ty2) / 2 - TILE_ICON / 2, TILE_ICON, "#ffffff", 0.0)
+    if o.shape in WORDS_UNDER:
+        return None
+    if o.shape == "entity" and not o.corners:
+        return (markup, x1 + ENTITY_PAD, y1 + (min(ENTITY_HEAD, y2 - y1) - NAMED_ICON) / 2, NAMED_ICON, INK, 0.0)
+    if o.shape == "lifeline" and not o.corners:
+        y2 = y1 + min(LIFE_HEAD, y2 - y1)
+    kept = [p for p in o.label.split("\n") if p.strip()]
+    words = (o.size * LEADING if kept else 0.0) + max(0, len(kept) - 1) * (o.size - CAPTION_STEP) * LEADING
+    top = (y1 + y2) / 2 - (words + NAMED_ICON_ROOM) / 2
+    return (markup, (x1 + x2) / 2 - NAMED_ICON / 2, top, NAMED_ICON, o.words, NAMED_ICON_ROOM)
+
+
 def _swim_own(item: Mapping, box: Box, layer: object, names: str) -> List["Own"]:
     """A swimlane's pool or lane for another painter, from the parts the
     picture draws: itself a flat frame with no name, holding what sits in
@@ -1350,7 +1541,7 @@ def scene(items: Sequence[Mapping], origin: Point, records: Mapping[str, Box],
             mine = item.get("look") or {}
             out.append(Own(key, role, (min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts),
                                        max(p[1] for p in pts)), "over", "", "none",
-                           TILE_LINE if look == "tiles" else LINE_INK,
+                           line_ink(item, look == "tiles"),
                            mine.get("line") in DASHES, float(TEXT_SIZES.get(mine.get("text"), 11)),
                            str(item.get("label") or ""), "", tuple(pts), str(item.get("ends") or "end"),
                            str(item.get("route") or "straight"),
@@ -1377,7 +1568,8 @@ def scene(items: Sequence[Mapping], origin: Point, records: Mapping[str, Box],
                        tint=TILE_FILLS[str((item.get("look") or {}).get("fill") or "white")]
                        if look == "tiles" and role == "shape" and (item.get("look") or {}).get("fill", "white") in TILE_FILLS
                        else (),
-                       icon=icon_of(item) if look == "tiles" and role == "shape" else ""))
+                       icon=icon_of(item) if look == "tiles" and role == "shape"
+                       else _plain_icon(item) if role == "shape" else ""))
     if look == "tiles":
         # Every tile over the lines, as the picture and the canvas draw them.
         out = [o for o in out if o.role != "shape"] + [o._replace(layer="over") for o in out if o.role == "shape"]

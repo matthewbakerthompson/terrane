@@ -28,25 +28,25 @@ Boundary(b_Data_Asset, "Data Asset") {
 }
 Boundary(b_System, "System") {
   System(SYS_APPFRAUD, "Application fraud screening", "Application fraud and identity risk screening.", $tags="systems")
-  ' aac SYS_APPFRAUD: company_domain="Risk and Compliance"
+  ' aac SYS_APPFRAUD: company_domain="Originations"
   System(SYS_CREDIT_DATA, "Credit data and decisioning environment", "Credit data, analytics, and decisioning environment. Built with Snowflake Data Cloud.", $tags="systems")
-  ' aac SYS_CREDIT_DATA: company_domain="Data and Analytics"; technology="Snowflake Data Cloud"
+  ' aac SYS_CREDIT_DATA: company_domain="MarTech"; technology="Snowflake Data Cloud"
   System_Ext(SYS_DEALER_PORTAL, "Dealer portal", "Where dealers submit applications, see decisions and stipulations, upload contracts, and track funding and reserve. Built with SaaS.", $tags="systems")
   ' aac SYS_DEALER_PORTAL: company_domain="Lending"; hosting="SaaS"; technology="SaaS"
   System(SYS_DATA_INGEST, "Enterprise Data Ingestion Hub", "Landing zone and ingestion orchestration for inbound file and event feeds before they reach the warehouse. Built with Service Bus · Snowflake Data Cloud.", $tags="systems")
-  ' aac SYS_DATA_INGEST: company_domain="Data and Analytics"; hosting="Azure"; technology="Service Bus · Snowflake Data Cloud"
+  ' aac SYS_DATA_INGEST: company_domain="Cross-Functional Services"; hosting="Azure"; technology="Service Bus · Snowflake Data Cloud"
   System(SYS_AML, "Financial crimes platform", "Sanctions screening, transaction monitoring, and case management.", $tags="systems")
-  ' aac SYS_AML: company_domain="Risk and Compliance"
+  ' aac SYS_AML: company_domain="Cross-Functional Services"
   System(SYS_KYC, "Identity verification", "Identity verification and customer identification program checks.", $tags="systems")
-  ' aac SYS_KYC: company_domain="Risk and Compliance"
+  ' aac SYS_KYC: company_domain="Cross-Functional Services"
   System(SYS_LOS, "Indirect loan origination system", "Takes dealer applications, runs the credit decision and counteroffers, and carries the contract package to funding.", $tags="systems")
   ' aac SYS_LOS: company_domain="Lending"
   System(SYS_MODEL, "Model platform", "Model development, deployment, and monitoring.", $tags="systems")
-  ' aac SYS_MODEL: company_domain="Data and Analytics"
+  ' aac SYS_MODEL: company_domain="Originations"
   System(SYS_ORIG_DECISION, "Originations decision engine", "Application processing and credit decision execution.", $tags="systems")
-  ' aac SYS_ORIG_DECISION: company_domain="Card Issuing"
+  ' aac SYS_ORIG_DECISION: company_domain="Originations"
   System(SYS_FRAUD_DETECT, "Transaction fraud detection", "Real-time transaction fraud scoring and alerting.", $tags="systems")
-  ' aac SYS_FRAUD_DETECT: company_domain="Risk and Compliance"
+  ' aac SYS_FRAUD_DETECT: company_domain="Servicing"
 }
 
 Rel(CAP_CRED, BO_CREDIT_PROFILE, "manages")

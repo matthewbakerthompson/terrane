@@ -164,6 +164,19 @@ _TOKEN_IN_SCOPE = re.compile(r"\{[A-Za-z_][A-Za-z0-9_]*(\|[^}]*)?\}")
 #: packages carried quarters for three rounds before anything drew them.
 VIEW_KINDS = ("diagram", "map", "report", "timeline")
 
+#: How far along a diagram is, said on the view as `status`: a sketch being
+#: worked out, one put to others, one agreed, one no longer current. A view
+#: that says nothing has none, as every shipped view has none: a status is
+#: for what a person draws and takes through review.
+VIEW_STATUSES = ("Draft", "Proposed", "Approved", "Retired")
+
+#: What a diagram drawn on the canvas is a drawing of, said on the view as
+#: `drawing`: the canvas asks before anything is placed, and offers what
+#: that kind is drawn with. Blank on a view that is not drawn by hand. It
+#: was kept in the browser alone, so the next person to open the diagram
+#: was offered every shelf alike.
+VIEW_DRAWINGS = ("cloud", "er", "sequence", "process", "flow", "estate")
+
 #: An architecture diagram past this many boxes has stopped being one. Maps and
 #: reports have no such limit, because nobody reads them linearly.
 DIAGRAM_MAX_NODES = 40
@@ -223,6 +236,10 @@ class View(NamedTuple):
     #: otherwise run to eighteen titles under Business: "Capabilities",
     #: "Processes and value streams". Blank sits in the layer itself.
     section: str = ""
+    #: How far along it is, one of VIEW_STATUSES, or blank for none said.
+    status: str = ""
+    #: What it is a drawing of, one of VIEW_DRAWINGS, or blank.
+    drawing: str = ""
     #: Other views placed on this one as boundaries, read as they are now
     #: each time views are loaded (terrane.places): `{view, only, leave_out,
     #: parts}` each. Empty for every view not drawn on the canvas.
@@ -577,6 +594,8 @@ def parse_view(data: dict, source: Optional[Path] = None) -> View:
         lanes=_lanes_of(data, _as_list(data.get("group_by"))),
         source_file=source,
         section=str(data.get("section") or "").strip(),
+        status=_status_of(data),
+        drawing=_drawing_of(data),
         places=_places_of(data),
         positions=_positions_of(data),
         annotations=_annotations_of(data),
@@ -683,6 +702,29 @@ def _saved_styles_of(data: dict) -> tuple:
         return read_styles(data.get("saved_styles"), "view %s: saved_styles" % data.get("view_id"))
     except AnnotationError as error:
         raise ViewError(str(error))
+
+
+def _status_of(data: dict) -> str:
+    """A view's status as it is listed, however its case was typed; one
+    that is none of them is refused rather than shown as written."""
+    raw = str(data.get("status") or "").strip()
+    if not raw:
+        return ""
+    for status in VIEW_STATUSES:
+        if status.lower() == raw.lower():
+            return status
+    raise ViewError("view %s: status is one of %s" % (data.get("view_id"), ", ".join(VIEW_STATUSES)))
+
+
+def _drawing_of(data: dict) -> str:
+    """What a diagram is a drawing of, or blank; a word that is none of them
+    is refused rather than kept."""
+    raw = str(data.get("drawing") or "").strip().lower()
+    if not raw:
+        return ""
+    if raw not in VIEW_DRAWINGS:
+        raise ViewError("view %s: drawing is one of %s" % (data.get("view_id"), ", ".join(VIEW_DRAWINGS)))
+    return raw
 
 
 def _look_of(data: dict) -> str:

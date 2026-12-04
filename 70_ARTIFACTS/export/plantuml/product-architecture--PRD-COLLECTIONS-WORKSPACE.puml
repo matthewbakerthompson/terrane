@@ -71,13 +71,13 @@ Boundary(b_Azure, "Azure") {
       System(OI_IDENTITY_API, "Customer Identity API", "Customer authentication and the profile behind it, for every product that signs a customer in. Built with HTTPS.", $tags="offered_interfaces")
       ' aac OI_IDENTITY_API: company_domain="Enterprise Platform"; technology="HTTPS"
       System(SYS_IDENTITY_SVC, "Customer Identity Service", "Shared platform service: Customer Identity Service. Built with AKS.", $tags="systems")
-      ' aac SYS_IDENTITY_SVC: company_domain="Enterprise Platform"; hosting="Azure"; technology="AKS"
+      ' aac SYS_IDENTITY_SVC: company_domain="Cross-Functional Services"; hosting="Azure"; technology="AKS"
     }
   }
 }
 Boundary(b_On_prem, "On-prem") {
   System(SYS_CORE_LEDGER, "Core Card Ledger", "The mainframe card ledger holding balances, limits, postings and interest. Everything else in the estate is downstream of this.", $tags="systems")
-  ' aac SYS_CORE_LEDGER: company_domain="Card Issuing"; hosting="On-prem"
+  ' aac SYS_CORE_LEDGER: company_domain="Servicing"; hosting="On-prem"
   System(OI_LEDGER_QUEUE, "Core Ledger request queue", "Postings, holds and balance requests put on the ledger's MQ request queue, answered on the reply queue in the order they arrived. Built with MQ.", $tags="offered_interfaces")
   ' aac OI_LEDGER_QUEUE: company_domain="Card Issuing"; technology="MQ"
 }
@@ -92,7 +92,7 @@ Person(ACT_COLLECTIONS_AGENT, "Collections Agent", "Handles arrears treatment an
 SystemDb(DA_COLLECT_OPERATIONAL, "Collections Workspace operational data", "Operational records held by Collections Workspace.", $tags="data_assets")
 ' aac DA_COLLECT_OPERATIONAL: company_domain="Collections"
 System(SYS_DOC, "Document management and archive", "Document generation, management, and archive.", $tags="systems")
-' aac SYS_DOC: company_domain="Enterprise Platform"
+' aac SYS_DOC: company_domain="Collections"
 SystemDb(DA_LOAN_ACCOUNT, "Installment loan account", "Loan terms, payment schedule, balances, payment history and status for each installment loan.", $tags="data_assets")
 ' aac DA_LOAN_ACCOUNT: company_domain=""
 System(SYS_LOAN_SVC, "Installment loan servicing platform", "System of record for installment loans: boarding, billing, payment posting, payoff quotes, deferrals and ancillary product refunds.", $tags="systems")

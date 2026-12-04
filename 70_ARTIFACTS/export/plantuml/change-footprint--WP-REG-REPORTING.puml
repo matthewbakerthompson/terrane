@@ -19,7 +19,7 @@ Boundary(b_Capability, "Capability") {
 }
 Boundary(b_Data_Asset, "Data Asset") {
   SystemDb(DA_CUST360_CURATED, "Customer 360 curated dataset", "Curated, governed dataset produced by Customer 360.", $tags="data_assets")
-  ' aac DA_CUST360_CURATED: company_domain="Data and Analytics"
+  ' aac DA_CUST360_CURATED: company_domain="Cross-Functional Services"
   SystemDb(DA_LENDPERF_CURATED, "Lending Portfolio Performance curated dataset", "Curated, governed dataset produced by Lending Portfolio Performance, held in BigQuery.", $tags="data_assets")
   ' aac DA_LENDPERF_CURATED: company_domain="Lending"
   SystemDb(DA_REGULATORY_FILINGS, "Regulatory filing register", "Each regulatory filing Finance submits, as submitted, from the quarterly call report to the FR 2900 deposit reports, with its workpapers, sign-offs, submission confirmations and resubmissions. Today these are the spreadsheet process's controlled files, so the register has no system of record yet; the planned Regulatory Reporting Engine is meant to become it.", $tags="data_assets")
@@ -35,9 +35,9 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System_Ext(SYS_CUST360_SEMANTIC, "Customer 360 Semantic Layer", "Governed models and metrics exposed to analysts for Customer 360. Built with Snowflake Data Cloud.", $tags="systems")
-  ' aac SYS_CUST360_SEMANTIC: company_domain="Data and Analytics"; hosting="SaaS"; technology="Snowflake Data Cloud"
+  ' aac SYS_CUST360_SEMANTIC: company_domain="Cross-Functional Services"; hosting="SaaS"; technology="Snowflake Data Cloud"
   System(SYS_REG_REPORTING, "Regulatory Reporting Engine", "Planned replacement for the spreadsheet-based regulatory reporting process, sourcing from the warehouse rather than from the ledger directly. Built with AKS · Snowflake Data Cloud.", $tags="systems")
-  ' aac SYS_REG_REPORTING: company_domain="Risk and Compliance"; hosting="Azure"; technology="AKS · Snowflake Data Cloud"
+  ' aac SYS_REG_REPORTING: company_domain="Cross-Functional Services"; hosting="Azure"; technology="AKS · Snowflake Data Cloud"
 }
 Boundary(b_Work_Package, "Work Package") {
   System(WP_REG_REPORTING, "Stand up the regulatory reporting engine", "Replace the spreadsheet-based return with an engine sourcing from the warehouse, and extend the customer semantic layer with the fields the return needs.", $tags="work_packages")

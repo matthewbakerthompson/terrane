@@ -12,11 +12,11 @@ AddRelTag("private-egress", $legendText="Private path to a vendor")
 
 Boundary(b_System, "System") {
   System_Ext(SYS_IDV_VENDOR, "Identity Document Verification", "Document and liveness verification, operated by Onfido in their own tenancy. Contractually pinned to EU processing; images are deleted at the vendor once the result is returned. Built with Onfido.", $tags="systems")
-  ' aac SYS_IDV_VENDOR: company_domain="Risk and Compliance"; hosting="SaaS"; technology="Onfido"
+  ' aac SYS_IDV_VENDOR: company_domain="Cross-Functional Services"; hosting="SaaS"; technology="Onfido"
   System(SYS_IDV_EGRESS, "Identity Document Verification Private Egress", "PrivateLink endpoint and egress allow-list for Onfido. The control that keeps regulated data off the public internet, and the thing a security review asks to see first.", $tags="systems")
   ' aac SYS_IDV_EGRESS: company_domain="Enterprise Platform"; hosting="Azure"
   System(SYS_IDV_WEBHOOKS, "Identity Document Verification Webhook Listener", "Receives Onfido callbacks, verifies their signature, and forwards the event. Public by necessity, small by design. Built with AKS.", $tags="systems")
-  ' aac SYS_IDV_WEBHOOKS: company_domain="Risk and Compliance"; hosting="Azure"; technology="AKS"
+  ' aac SYS_IDV_WEBHOOKS: company_domain="Cross-Functional Services"; hosting="Azure"; technology="AKS"
 }
 Boundary(b_Technology_Service, "Technology Service") {
   Deployment_Node(TS_AZURE_APIM, "Azure API Management", "API gateway", "The API gateway every internal and partner API is published through.", $tags="tech_services") {

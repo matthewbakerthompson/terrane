@@ -37,11 +37,11 @@ Boundary(b_System, "System") {
   System(SYS_COLLECT_API, "Collections Workspace Service", "The service behind the Collections Workspace API, backing the channel. Built with AKS · Collections Workspace Cache.", $tags="systems")
   ' aac SYS_COLLECT_API: company_domain="Collections"; hosting="Azure"; technology="AKS · Collections Workspace Cache"
   System(SYS_GL, "General ledger", "General ledger and financial accounting.", $tags="systems")
-  ' aac SYS_GL: company_domain="Finance"
+  ' aac SYS_GL: company_domain="Cross-Functional Services"
   System(SYS_LOAN_SVC, "Installment loan servicing platform", "System of record for installment loans: boarding, billing, payment posting, payoff quotes, deferrals and ancillary product refunds.", $tags="systems")
   ' aac SYS_LOAN_SVC: company_domain="Lending"
   System_Ext(SYS_REMARKET, "Repossession and remarketing management", "Assigns repossession agents, tracks condition reports and notices, and runs auction and retail remarketing. Built with external.", $tags="systems")
-  ' aac SYS_REMARKET: company_domain="Collections"; hosting="External"; technology="external"
+  ' aac SYS_REMARKET: company_domain="Lending"; hosting="External"; technology="external"
 }
 
 Rel(P_LENDING_013, SYS_REMARKET, "Primary")

@@ -33,13 +33,13 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System(SYS_GL, "General ledger", "General ledger and financial accounting.", $tags="systems")
-  ' aac SYS_GL: company_domain="Finance"
+  ' aac SYS_GL: company_domain="Cross-Functional Services"
   System(SYS_LOS, "Indirect loan origination system", "Takes dealer applications, runs the credit decision and counteroffers, and carries the contract package to funding.", $tags="systems")
   ' aac SYS_LOS: company_domain="Lending"
   System(SYS_LOAN_SVC, "Installment loan servicing platform", "System of record for installment loans: boarding, billing, payment posting, payoff quotes, deferrals and ancillary product refunds.", $tags="systems")
   ' aac SYS_LOAN_SVC: company_domain="Lending"
   System(SYS_TREASURY, "Treasury management", "Treasury, funding, and liquidity management.", $tags="systems")
-  ' aac SYS_TREASURY: company_domain="Finance"
+  ' aac SYS_TREASURY: company_domain="Cross-Functional Services"
 }
 
 Rel(P_LENDING_006, SYS_LOAN_SVC, "Primary")

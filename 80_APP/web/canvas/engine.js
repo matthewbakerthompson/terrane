@@ -1,8 +1,7 @@
 /* The canvas drawn and handled by maxGraph: every call to maxGraph is in
  * this file.
  *
- * The canvas has a model of its own here (M2 of the canvas plan, HANDOVER
- * section 8): one maxGraph model that lives as long as the canvas is open,
+ * The canvas has a model of its own here: one maxGraph model that lives as long as the canvas is open,
  * in five layers. Two are the estate's, what Cytoscape laid out and routed:
  * its boundaries, and over them its boxes and lines -- each at its
  * geometry, in its computed colors and shape, with its name, technology
@@ -102,7 +101,11 @@
   var OWN_SHAPES = [
     ["rectangle", "Rectangle"], ["rounded", "Rounded box"], ["ellipse", "Ellipse"], ["diamond", "Diamond"],
     ["hexagon", "Hexagon"], ["cylinder", "Data store"], ["cloud", "Cloud"], ["document", "Document"],
-    ["person", "Person"], ["callout", "Callout"],
+    ["person", "Person"], ["callout", "Callout"], ["entity", "Entity"],
+    ["lifeline", "Lifeline"], ["start-event", "Start event"], ["end-event", "End event"],
+    ["gateway", "Gateway, one way"], ["parallel-gateway", "Gateway, every way"],
+    ["parallelogram", "Input or output"], ["trapezoid", "Step by hand"], ["triangle", "Triangle"], ["star", "Star"],
+    ["activation", "Activation"],
   ];
   //: How a line of its own runs, as the Line menu offers it.
   var OWN_ROUTES = [["straight", "Straight"], ["square", "Square"], ["curved", "Curved"]];
@@ -128,7 +131,43 @@
       ["L", 0.88, 1], ["Z"]],
     callout: [["M", 0, 0], ["L", 1, 0], ["L", 1, 0.72], ["L", 0.42, 0.72], ["L", 0.22, 1], ["L", 0.26, 0.72],
       ["L", 0, 0.72], ["Z"]],
+    // An entity's outline is a box; its name's band and its rows are drawn
+    // inside it (the Entity shape below, and entityLabel).
+    entity: [["M", 0, 0], ["L", 1, 0], ["L", 1, 1], ["L", 0, 1], ["Z"]],
+    // A lifeline's box is the room it stands in; what is drawn is its head
+    // and the line down from it (the Lifeline shape below).
+    lifeline: [["M", 0, 0], ["L", 1, 0], ["L", 1, 1], ["L", 0, 1], ["Z"]],
+    // A process's events are circles, where it starts and where it ends,
+    // the end drawn heavy (END_HEAVY); a gateway is a diamond with its
+    // mark, a cross where one way is taken and a plus where all are.
+    "start-event": [["M", 0.5, 0], ["C", 0.5 + K, 0, 1, 0.5 - K, 1, 0.5], ["C", 1, 0.5 + K, 0.5 + K, 1, 0.5, 1],
+      ["C", 0.5 - K, 1, 0, 0.5 + K, 0, 0.5], ["C", 0, 0.5 - K, 0.5 - K, 0, 0.5, 0], ["Z"]],
+    "end-event": [["M", 0.5, 0], ["C", 0.5 + K, 0, 1, 0.5 - K, 1, 0.5], ["C", 1, 0.5 + K, 0.5 + K, 1, 0.5, 1],
+      ["C", 0.5 - K, 1, 0, 0.5 + K, 0, 0.5], ["C", 0, 0.5 - K, 0.5 - K, 0, 0.5, 0], ["Z"]],
+    gateway: [["M", 0.5, 0], ["L", 1, 0.5], ["L", 0.5, 1], ["L", 0, 0.5], ["Z"],
+      ["M", 0.37, 0.37], ["L", 0.63, 0.63], ["M", 0.63, 0.37], ["L", 0.37, 0.63]],
+    "parallel-gateway": [["M", 0.5, 0], ["L", 1, 0.5], ["L", 0.5, 1], ["L", 0, 0.5], ["Z"],
+      ["M", 0.5, 0.3], ["L", 0.5, 0.7], ["M", 0.3, 0.5], ["L", 0.7, 0.5]],
+    // A flow chart's other four: what goes in or comes out, a step done by
+    // hand, a merge, and what is to be noticed.
+    parallelogram: [["M", 0.2, 0], ["L", 1, 0], ["L", 0.8, 1], ["L", 0, 1], ["Z"]],
+    trapezoid: [["M", 0.2, 0], ["L", 0.8, 0], ["L", 1, 1], ["L", 0, 1], ["Z"]],
+    triangle: [["M", 0.5, 0], ["L", 1, 1], ["L", 0, 1], ["Z"]],
+    star: [["M", 0.5, 0], ["L", 0.618, 0.345], ["L", 0.976, 0.345], ["L", 0.69, 0.559], ["L", 0.794, 0.905],
+      ["L", 0.5, 0.7], ["L", 0.206, 0.905], ["L", 0.31, 0.559], ["L", 0.024, 0.345], ["L", 0.382, 0.345], ["Z"]],
+    // When a participant of a sequence is at work: a bar on its lifeline.
+    activation: [["M", 0, 0], ["L", 1, 0], ["L", 1, 1], ["L", 0, 1], ["Z"]],
   };
+  //: The shapes too small to hold their words, which go under them as a
+  //: tile's do (WORDS_UNDER in annotations.py); how many times heavier
+  //: than its look's edge an end event is drawn (END_HEAVY); the outline a
+  //: joined line's end is put on (OUTLINE_OF); and the size a click draws
+  //: each at.
+  var WORDS_UNDER = { "start-event": 1, "end-event": 1, gateway: 1, "parallel-gateway": 1 };
+  var END_HEAVY = 3;
+  var OUTLINE_OF = { "start-event": "ellipse", "end-event": "ellipse", gateway: "diamond", "parallel-gateway": "diamond" };
+  var SMALL_SIZES = { "start-event": [40, 40], "end-event": [40, 40], gateway: [52, 52], "parallel-gateway": [52, 52],
+    activation: [12, 80] };
 
   function runPath(c, prog, w, h) {
     prog.forEach(function (op) {
@@ -183,24 +222,25 @@
     // band at its top that its name sits in (swim_parts in the picture).
     class Pool extends mg.ActorShape {
       paintVertexShape(c, x, y, w, h) {
-        var k = this.scale || 1;
+        // In the drawing's own units, the canvas being scaled already:
+        // scaled again, the band was half as deep at half size and its
+        // rule ran through the swimlane's name.
         c.setFillColor(PAPER);
         c.rect(x, y, w, h);
         c.fillAndStroke();
         c.setFillColor(BAND);
-        c.rect(x, y, w, Math.min(POOL_TITLE * k, h));
+        c.rect(x, y, w, Math.min(POOL_TITLE, h));
         c.fillAndStroke();
       }
     }
     mg.ShapeRegistry.add("own-pool", Pool);
     class Lane extends mg.ActorShape {
       paintVertexShape(c, x, y, w, h) {
-        var k = this.scale || 1;
         c.rect(x, y, w, h);
         c.stroke();
         c.setFillColor(BAND);
-        if (this.style.terraneNames === "top") c.rect(x, y, w, Math.min(LANE_BAND * k, h));
-        else c.rect(x, y, Math.min(LANE_COLUMN * k, w), h);
+        if (this.style.terraneNames === "top") c.rect(x, y, w, Math.min(LANE_BAND, h));
+        else c.rect(x, y, Math.min(LANE_COLUMN, w), h);
         c.fillAndStroke();
       }
     }
@@ -263,6 +303,42 @@
       }
       mg.ShapeRegistry.add("own-" + name, Own);
     });
+    // An entity of an entity-relationship diagram: its box in its fill, and
+    // the band its name sits in across its top (_entity in the picture).
+    class Entity extends mg.ActorShape {
+      paintVertexShape(c, x, y, w, h) {
+        // In the drawing's own units: the canvas is scaled already, and a
+        // band scaled again was a third as deep at sixty in a hundred, the
+        // entity's name riding over its lower edge.
+        c.rect(x, y, w, h);
+        c.fillAndStroke();
+        c.setShadow(false);
+        c.setFillColor(BAND);
+        c.rect(x, y, w, Math.min(ENTITY_HEAD, h));
+        c.fillAndStroke();
+      }
+    }
+    mg.ShapeRegistry.add("own-entity", Entity);
+    // A lifeline of a sequence diagram: who takes part, in a box at its
+    // head, and the dashed line its messages leave and arrive on down to
+    // its foot (_box's lifeline in the picture). The box around them both
+    // is only where it stands.
+    class Lifeline extends mg.ActorShape {
+      paintVertexShape(c, x, y, w, h) {
+        var head = Math.min(LIFE_HEAD, h);
+        c.rect(x, y, w, head);
+        c.fillAndStroke();
+        c.setShadow(false);
+        c.setDashed(true);
+        c.setDashPattern(LIFE_DASH);
+        c.begin();
+        c.moveTo(x + w / 2, y + head);
+        c.lineTo(x + w / 2, y + h);
+        c.stroke();
+        c.setDashed(false);
+      }
+    }
+    mg.ShapeRegistry.add("own-lifeline", Lifeline);
     // A square line's turns, from its ends' boxes; a dangling end is the
     // point it was left at.
     // ... around the boxes in its way, routed in the drawing's units as the
@@ -660,9 +736,15 @@
   var FILLS = {
     yellow: "#fbefc6", mint: "#b7dad3", lavender: "#dcd7f0", rose: "#f2d2cb", white: "#fffdf8", stone: "#e1dacd",
     accent: "#0f766e",
+    // Each color deep, its words in white on it: what a diagram drawn bold
+    // is filled with, where the five above are its pastels.
+    "yellow-deep": "#a8791a", "mint-deep": "#3c8f84", "lavender-deep": "#6b5fc0", "rose-deep": "#b0483c",
+    "stone-deep": "#8a8275",
   };
-  var FILL_ORDER = ["yellow", "mint", "lavender", "rose", "white", "stone", "accent"];
-  var WORDS_ON = { accent: "#fffdf8" };
+  var FILL_ORDER = ["yellow", "mint", "lavender", "rose", "white", "stone", "accent", "yellow-deep", "mint-deep",
+    "lavender-deep", "rose-deep", "stone-deep"];
+  var WORDS_ON = { accent: "#fffdf8", "yellow-deep": "#fffdf8", "mint-deep": "#fffdf8", "lavender-deep": "#fffdf8",
+    "rose-deep": "#fffdf8", "stone-deep": "#fffdf8" };
   var TEXT_SIZES = { s: 11, m: 13, l: 16 };
   //: How heavy an edge is drawn, by a look's `weight` (WEIGHTS in
   //: terrane/annotations.py): M when it says nothing.
@@ -672,6 +754,11 @@
   var ROLE_FILL = { note: "yellow", shape: "white" };
   var INK = "#2e2a25";
   var LINE_INK = "#6e655a";
+  //: A line given a color (`look.fill`) is drawn in that color's ink
+  //: (LINE_INKS in the picture); white is no color for a line.
+  var LINE_INKS = { yellow: "#a8791a", mint: "#3c8f84", lavender: "#6b5fc0", rose: "#b0483c", stone: "#8a8275",
+    accent: "#0f766e", "yellow-deep": "#a8791a", "mint-deep": "#3c8f84", "lavender-deep": "#6b5fc0",
+    "rose-deep": "#b0483c", "stone-deep": "#8a8275" };
   var CAPTION_INK = "#6e655a";
   var PAPER = "#fffdf8";
   //: How far down and right a shape's or a note's hard shadow falls.
@@ -692,10 +779,16 @@
    * file), Illustrated when it says nothing. */
   var LOOK = "illustrated";
   var TILE = 48, TILE_ROUND = 12, TILE_GLOW = 4, TILE_ICON = 22, TILE_GAP = 6, TILE_WORDS_OVER = 16;
+  //: A shape drawn as itself may carry one of the plain icons over its
+  //: name, a task's cart or a participant's screen: its side, and the room
+  //: it takes with the gap under it (NAMED_ICON in the picture).
+  var NAMED_ICON = 16, NAMED_ICON_ROOM = 20;
   var TILE_FILLS = {
     yellow: ["#f2c94c", "#c9a227"], mint: ["#36b096", "#1f7a68"], lavender: ["#8a84e6", "#5b54c6"],
     rose: ["#e27b6e", "#b54a3f"], white: ["#6e7683", "#3b4049"], stone: ["#a1937f", "#6e655a"],
     accent: ["#5c8fd6", "#3a62a8"],
+    "yellow-deep": ["#c9a227", "#9a7a14"], "mint-deep": ["#1f7a68", "#155a4c"], "lavender-deep": ["#5b54c6", "#423c9c"],
+    "rose-deep": ["#b54a3f", "#8a362d"], "stone-deep": ["#6e655a", "#4e473f"],
   };
   var TILE_INK = "#1e2230";
   var TILE_CAPTION = "#6b7489";
@@ -708,6 +801,9 @@
   var KIND_ICONS = {
     rectangle: "box", rounded: "box", ellipse: "circle", diamond: "diamond", hexagon: "hexagon",
     cylinder: "database", cloud: "cloud", document: "file-text", person: "user", callout: "message-square",
+    entity: "database", lifeline: "user", "start-event": "circle", "end-event": "circle", gateway: "diamond",
+    "parallel-gateway": "diamond", parallelogram: "box", trapezoid: "box", triangle: "box", star: "box",
+    activation: "box",
   };
   //: The providers' and vendors' marks a tile can carry instead, by folder
   //: under icons/ and the name the panel lists them under (MARK_SETS in
@@ -716,6 +812,17 @@
   var MARK = new RegExp("^(?:" + MARK_SETS.map(function (s) { return s[0]; }).join("|") + ")/[a-z0-9-]+$");
   //: The size a tool draws at when the sheet is clicked rather than dragged.
   var DEFAULT_SIZE = { shape: [120, 64], note: [184, 96], text: [200, 44], frame: [360, 240] };
+  //: An entity of an entity-relationship diagram: how deep the band its
+  //: name sits in is, the room left of its rows and over the first of them
+  //: (ENTITY_HEAD, ENTITY_PAD and ENTITY_GAP in annotations.py); the size a
+  //: click draws one at, and the words it starts with, which say how it is
+  //: written: a name, then an attribute a line.
+  var ENTITY_HEAD = 30, ENTITY_PAD = 10, ENTITY_GAP = 6, ENTITY_SIZE = [180, 124];
+  var ENTITY_WORDS = "Entity\nid uuid pk\nname text\ncreated_at timestamp", ENTITY_COLUMN = 10;
+  //: A lifeline of a sequence diagram: how deep the box its name sits in
+  //: is and the dashes of the line down from it (LIFE_HEAD and LIFE_DASH in
+  //: annotations.py), and the size a click draws one at.
+  var LIFE_HEAD = 40, LIFE_DASH = "6 4", LIFE_SIZE = [140, 360];
   //: How heavy a line is drawn, by its look's weight (LINE_WEIGHTS in
   //: annotations.py); the dashes of a dashed outline and a dotted one; and
   //: where a line's words at its start and its end ride, along it from its
@@ -832,7 +939,8 @@
       var routed = item.route === "square" || item.route === "curved";
       var line = {
         curved: item.route === "curved",
-        strokeColor: LOOK === "tiles" ? TILE_LINE : LINE_INK, strokeWidth: LINE_WEIGHTS[look.weight] || LINE_WEIGHTS.m,
+        strokeColor: LINE_INKS[look.fill] || (LOOK === "tiles" ? TILE_LINE : LINE_INK),
+        strokeWidth: LINE_WEIGHTS[look.weight] || LINE_WEIGHTS.m,
         dashed: !!DASHES[look.line], dashPattern: DASHES[look.line] || DASHES.dashed,
         // A square line's turns rounded as the picture rounds them (ROUND_TURN).
         rounded: item.turns === "rounded",
@@ -891,9 +999,20 @@
       } else Object.assign(style, { shape: "own-" + shape });
       // A line joined to an ellipse or a diamond ends on its outline, not
       // on the box around it; the picture clips it the same way.
-      if (shape === "ellipse") style.perimeter = "ellipsePerimeter";
-      if (shape === "diamond") style.perimeter = "rhombusPerimeter";
+      var outline = OUTLINE_OF[shape] || shape;
+      if (outline === "ellipse") style.perimeter = "ellipsePerimeter";
+      if (outline === "diamond") style.perimeter = "rhombusPerimeter";
+      if (shape === "end-event") style.strokeWidth = weightOf(item) * END_HEAVY;
       Object.assign(style, { align: alignOf(item), verticalAlign: "middle", spacing: 8 });
+      // An entity's words are laid out by entityLabel across the whole box.
+      // Its own block clips what does not fit (entityLabel): clipped by
+      // maxGraph, the words rode up out of the band at any zoom but full
+      // size, the clip being scaled and the words inside it not.
+      if (shape === "entity" && !round) Object.assign(style, { align: "left", verticalAlign: "top", spacing: 0, overflow: "visible" });
+      // A lifeline's name sits in its head, not in the middle of its line.
+      if (shape === "lifeline" && !round) Object.assign(style, { verticalAlign: "top", spacing: 0, overflow: "visible" });
+      // An event's or a gateway's words go under it (underLabel).
+      if (WORDS_UNDER[shape]) Object.assign(style, { align: "center", verticalAlign: "top", spacing: 0, overflow: "visible" });
     }
     return style;
   }
@@ -951,7 +1070,11 @@
     }
     if (role === "frame") {
       return Object.assign(style, { shape: "rectangle", rounded: cornersOf(item) > 0, absoluteArcSize: true,
-        arcSize: cornersOf(item) * 2, fillColor: fill ? FILLS[fill] : TILE_FRAME, strokeColor: dashed ? TILE_FRAME_INK : "none", align: "left",
+        // Outlined, whatever its edge: a boundary drawn as a pale panel
+        // with no line round it was hard to tell from the sheet, and where
+        // one sat in another, from the one it sat in.
+        arcSize: cornersOf(item) * 2, fillColor: fill ? FILLS[fill] : TILE_FRAME,
+        strokeColor: look.line === "none" ? "none" : dashed ? TILE_FRAME_INK : TILE_LINE, align: "left",
         verticalAlign: "top", spacing: 0, spacingLeft: 14, spacingTop: 10, spacingRight: 14, overflow: "hidden",
         whiteSpace: "nowrap", fontColor: TILE_FRAME_INK });
     }
@@ -1042,14 +1165,91 @@
 
   function tabHeight(size) { return size * 1.32 + 4; }
 
+  // An entity's words: its name on one line in the band across its top,
+  // and every later line a row under it, an attribute each, at the left and
+  // cut short rather than wrapped (_entity in the picture).
+  function entityLabel(item, value, tall, wide) {
+    var look = item.look || {}, size = TEXT_SIZES[look.text] || 13, fill = ownFill(item);
+    var lines = value.split("\n"), cut = "white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
+    // A plain icon it names, at the left of its band, the name kept in
+    // the middle by as much room at the right.
+    var plain = (window.TerraneOwnIcons || {})[look.icon], aside = plain ? NAMED_ICON + 6 : 0;
+    // As wide as its box: its label is let run past the box (so a band is
+    // not cut at a zoom), and left to its own width the name was centered
+    // over the columns' words, left of the band's middle, where the
+    // picture centers it in the band.
+    var out = (wide ? '<div style="width:' + wide + 'px">' : "") + '<div style="position:relative;height:' + ENTITY_HEAD + "px;line-height:" + ENTITY_HEAD + "px;padding:0 " +
+      (ENTITY_PAD + aside) + "px;box-sizing:border-box;text-align:center;font-family:" + NAME_FACE +
+      ";font-weight:700;font-size:" + size + "px;color:" + INK + ";" + cut + '">' +
+      (plain ? '<svg width="' + NAMED_ICON + '" height="' + NAMED_ICON + '" viewBox="0 0 24 24" fill="none" stroke="' + INK +
+        '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:' + ENTITY_PAD +
+        "px;top:" + (ENTITY_HEAD - NAMED_ICON) / 2 + 'px">' + plain + "</svg>" : "") +
+      escapeText(lines[0].trim()) + "</div>";
+    var rows = lines.slice(1).filter(function (p) { return p.trim(); });
+    // No deeper than the box under its band: a row that does not fit is
+    // left out, as the picture leaves it.
+    var room = tall ? Math.max(0, tall - ENTITY_HEAD - 2) : null;
+    out += '<div style="padding:' + ENTITY_GAP + "px " + ENTITY_PAD + "px 0;text-align:left;box-sizing:border-box;" +
+      (room !== null ? "max-height:" + room + "px;overflow:hidden" : "") + '">';
+    rows.forEach(function (p) {
+      // An attribute's name at the left and what it is (its type, its key)
+      // at the right in the caption's ink, so each reads down a column; a
+      // key's name is the heavier (attribute() in the picture).
+      var at = p.trim().search(/\s/), name = at === -1 ? p.trim() : p.trim().slice(0, at);
+      var rest = at === -1 ? "" : p.trim().slice(at).trim();
+      var key = rest.split(/\s+/).some(function (w) { return /^(pk|fk)$/i.test(w); });
+      out += '<div style="display:flex;gap:' + ENTITY_COLUMN + "px;font-family:" + FACE + ";font-size:" +
+        (size - CAPTION_STEP) + 'px;line-height:1.32"><span style="flex:1;min-width:0;font-weight:' + (key ? 600 : 400) +
+        ";color:" + (WORDS_ON[fill] || INK) + ";" + cut + '">' + escapeText(name) + "</span>" +
+        (rest ? '<span style="flex:none;max-width:60%;color:' + CAPTION_INK + ";" + cut + '">' + escapeText(rest) +
+          "</span>" : "") + "</div>";
+    });
+    return out + "</div>" + (wide ? "</div>" : "");
+  }
+
+  // An event's or a gateway's words: under its box, a little wider than
+  // it, its name and then its caption, as a tile's are (tile_words).
+  function underLabel(cell, value) {
+    var item = cell.terraneOwn, look = item.look || {}, size = TEXT_SIZES[look.text] || 13;
+    var w = cell.geometry ? cell.geometry.width : 40, h = cell.geometry ? cell.geometry.height : 40;
+    var lines = String(value || "").split("\n"), words = "";
+    if (lines[0].trim()) {
+      words += '<div style="font-family:' + FACE + ";font-weight:600;font-size:" + size + "px;line-height:1.32;color:" +
+        TILE_INK + ";" + dressOf(item) + '">' + escapeText(lines[0]) + "</div>";
+    }
+    lines.slice(1).forEach(function (p) {
+      if (!p.trim()) return;
+      words += '<div style="font-family:' + FACE + ";font-weight:" + (look.bold ? 600 : 400) + ";font-size:" +
+        (size - CAPTION_STEP) + "px;line-height:1.32;color:" + TILE_CAPTION + ";" + dressOf(item) + '">' + escapeText(p) +
+        "</div>";
+    });
+    return '<div style="height:' + h + 'px"></div><div style="width:' + (w + 2 * TILE_WORDS_OVER) + "px;margin-left:-" +
+      TILE_WORDS_OVER + "px;padding-top:" + TILE_GAP + 'px;text-align:center">' + words + "</div>";
+  }
+
+  function isEntity(item) { return item.role === "shape" && item.shape === "entity" && !cornersOf(item); }
+
   // A shape's words: the first line its name in the display face, every
   // later one a caption two sizes down, each a block of its own so it wraps
   // to the box as the picture wraps it (named_rows). A blank line is none.
-  function namedLabel(item, value) {
+  function namedLabel(item, value, tall, wide) {
+    if (isEntity(item)) return entityLabel(item, value, tall, wide);
+    if (item.role === "shape" && item.shape === "lifeline" && !cornersOf(item) && !item._inHead) {
+      var inner = namedLabel(Object.assign({}, item, { _inHead: true }), value);
+      return '<div style="height:' + LIFE_HEAD + "px;padding:0 8px;box-sizing:border-box;display:flex;" +
+        'flex-direction:column;justify-content:center;overflow:hidden">' + inner + "</div>";
+    }
     var look = item.look || {}, size = TEXT_SIZES[look.text] || 13, fill = ownFill(item);
     var words = WORDS_ON[fill] || INK;
     var caption = WORDS_ON[fill] ? "color:" + words + ";opacity:.75" : "color:" + CAPTION_INK;
     var lines = value.split("\n"), out = "", dress = dressOf(item);
+    // A plain icon it names, over its name, in the color of its words.
+    var plain = (window.TerraneOwnIcons || {})[look.icon];
+    if (plain && item.role === "shape") {
+      out += '<div style="height:' + NAMED_ICON_ROOM + 'px;text-align:center"><svg width="' + NAMED_ICON + '" height="' +
+        NAMED_ICON + '" viewBox="0 0 24 24" fill="none" stroke="' + words + '" stroke-width="2" stroke-linecap="round" ' +
+        'stroke-linejoin="round" style="display:inline-block">' + plain + "</svg></div>";
+    }
     if (lines[0].trim()) {
       out += '<div style="font-family:' + NAME_FACE + ";font-weight:700;font-size:" + size + "px;line-height:1.32;color:" +
         words + ";" + dress + '">' + escapeText(lines[0]) + "</div>";
@@ -1340,7 +1540,7 @@
       if (!mine2 && !record) return null;
       // As tiles every shape is a square tile, and its points are a square's.
       var round = LOOK !== "tiles" && mine2 && mine2.role === "shape" &&
-        (mine2.shape === "ellipse" || mine2.shape === "diamond");
+        (mine2.shape === "ellipse" || mine2.shape === "diamond" || !!OUTLINE_OF[mine2.shape]);
       return (round ? PINS_ROUND : PINS).map(function (f) { return new mg.ConnectionConstraint(new mg.Point(f[0], f[1]), false); });
     };
     // As tiles, an end held at a point of a shape is that point of its
@@ -1378,13 +1578,16 @@
         if (cell.terraneOwn.role === "lane") return laneLabel(cell, v);
         if (cell.terraneOwn.role === "pool") return poolLabel(cell, v);
         if (LOOK === "tiles" && cell.terraneOwn.role === "shape") return tileLabel(cell, v);
-        if (!v.trim()) return "";
+        if (!v.trim() && !(cell.terraneOwn.role === "shape" && (window.TerraneOwnIcons || {})[(cell.terraneOwn.look || {}).icon])) return "";
         if (LOOK === "tiles") {
           if (cell.terraneOwn.role === "frame") return wordsLabel(cell.terraneOwn, v.split("\n")[0], 600);
           return wordsLabel(cell.terraneOwn, v);
         }
         if (cell.terraneOwn.role === "frame") return frameTab(cell, v);
-        if (cell.terraneOwn.role === "shape") return namedLabel(cell.terraneOwn, v);
+        if (cell.terraneOwn.role === "shape" && WORDS_UNDER[cell.terraneOwn.shape]) return underLabel(cell, v);
+        if (cell.terraneOwn.role === "shape") {
+          return namedLabel(cell.terraneOwn, v, cell.geometry ? cell.geometry.height : 0, cell.geometry ? cell.geometry.width : 0);
+        }
         return wordsLabel(cell.terraneOwn, v);
       }
       return typeof cell.value === "string" ? cell.value : "";
@@ -2087,7 +2290,7 @@
           if (a.group) item.group = a.group;
           if (a.role === "pool" && a.runs === "down") item.runs = "down";
           if (a.role === "pool" && a.names === "top") item.names = "top";
-          if (a.role === "lane" && a.stands_for) item.stands_for = a.stands_for;
+          if ((a.role === "lane" || a.role === "shape") && a.stands_for) item.stands_for = a.stands_for;
         } else {
           item.from = endOf(c, true, at);
           item.to = endOf(c, false, at);
@@ -3615,6 +3818,16 @@
     g.style.height = Math.abs(p.y - d.start.y) + "px";
   }
 
+  // A lifeline's box by its key, or nothing for anything else; and how far
+  // down it a height on the sheet is, as a line's end is held (0 to 1).
+  function lifeBox(key) {
+    var a = item(key);
+    return a && a.role === "shape" && a.shape === "lifeline" ? boxOf(key) : null;
+  }
+  function share(y, box) {
+    return Math.round(Math.max(0, Math.min(1, (y - box.y1) / Math.max(1, box.y2 - box.y1))) * 1000) / 1000;
+  }
+
   // What a line's end is held by at a point: the diagram's own shape under
   // it, a record's box, or nothing.
   function endAt(s, p) {
@@ -3650,10 +3863,30 @@
       if (spec.from === spec.to) return;
       spec.fromAt = a;
       spec.toAt = b;
+      // A message of a sequence diagram: drawn from one lifeline to
+      // another, it runs level between their lines at the height it was
+      // begun at. Left to float, every message between two lifelines ran
+      // between their middles, one over another.
+      var lifeA = d.from && d.from.key ? lifeBox(d.from.key) : null, lifeB = to && to.key ? lifeBox(to.key) : null;
+      if (lifeA && lifeB) {
+        var level = Math.max(a.y, lifeA.y1 + LIFE_HEAD + 8, lifeB.y1 + LIFE_HEAD + 8);
+        level = Math.min(level, lifeA.y2, lifeB.y2);
+        spec.from_at = [0.5, share(level, lifeA)];
+        spec.to_at = [0.5, share(level, lifeB)];
+        delete spec.route;
+      }
+      // A relationship of an entity-relationship diagram: drawn from one
+      // entity to another it is one to many, as most are, in crow's foot;
+      // it began as an arrow, and both ends were then set by hand.
+      var entA = d.from && d.from.key ? item(d.from.key) : null, entB = to && to.key ? item(to.key) : null;
+      if (entA && entB && entA.shape === "entity" && entB.shape === "entity") spec.heads = { start: "one", end: "none-or-many" };
       key = add(spec);
     } else {
       var swimlane = d.tool === "shape" && s.toolShape === "swimlane";
-      var size = swimlane ? SWIMLANE_SIZE : DEFAULT_SIZE[d.tool];
+      var entity = d.tool === "shape" && s.toolShape === "entity";
+      var lifeline = d.tool === "shape" && s.toolShape === "lifeline";
+      var small = d.tool === "shape" ? SMALL_SIZES[s.toolShape] : null;
+      var size = swimlane ? SWIMLANE_SIZE : entity ? ENTITY_SIZE : lifeline ? LIFE_SIZE : small || DEFAULT_SIZE[d.tool];
       var box = moved
         ? { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.max(24, Math.abs(b.x - a.x)), h: Math.max(20, Math.abs(b.y - a.y)) }
         : { x: a.x - size[0] / 2, y: a.y - size[1] / 2, w: size[0], h: size[1] };
@@ -3673,7 +3906,7 @@
         box.h = Math.max(box.h, POOL_TITLE + 3 * LANE_LEAST);
         key = addSwimlane(box, frame ? frame.terraneOwn.key : null);
       } else {
-        var spec2 = { role: d.tool, box: box, label: d.tool === "frame" ? "Frame" : "" };
+        var spec2 = { role: d.tool, box: box, label: d.tool === "frame" ? "Frame" : entity ? ENTITY_WORDS : lifeline ? "Participant" : "" };
         if (d.tool === "shape") spec2.shape = s.toolShape;
         key = add(spec2, frame ? frame.terraneOwn.key : null);
       }
@@ -3941,7 +4174,7 @@
       if (surface) editText(surface.model.getCell(idOf(key)));
     },
     extent: extent, around: around, origin: origin,
-    SHAPES: OWN_SHAPES, FILLS: FILLS, FILL_ORDER: FILL_ORDER, INK: INK, TILE_FILLS: TILE_FILLS, KIND_ICONS: KIND_ICONS,
+    SHAPES: OWN_SHAPES, FILLS: FILLS, FILL_ORDER: FILL_ORDER, INK: INK, LINE_INKS: LINE_INKS, LINE_INK: LINE_INK, TILE_FILLS: TILE_FILLS, KIND_ICONS: KIND_ICONS,
     MARK_SETS: MARK_SETS, WEIGHTS: WEIGHTS, cornersOf: cornersOf, together: together,
     setLook: setLook, look: function () { return LOOK; }, pathData: pathData, ROUTES: OWN_ROUTES,
     HEAD_GLYPHS: HEAD_GLYPHS, headsOf: headsOf,

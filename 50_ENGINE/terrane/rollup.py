@@ -43,6 +43,9 @@ class RollupError(ValueError):
 class Rollup(NamedTuple):
     name: str
     description: str = ""
+    #: The subdomains the company divides it into, in its order; () when it
+    #: names none, and then a record's `company_subdomain` is as written.
+    subdomains: Tuple[str, ...] = ()
 
 
 def is_inherited(entity_type: str, field: str) -> bool:
@@ -94,19 +97,43 @@ def declared(config: Optional[dict]) -> List[Rollup]:
     for item in raw:
         if isinstance(item, dict):
             name, description = str(item.get("name") or "").strip(), str(item.get("description") or "").strip()
-            extra = set(item) - {"name", "description"}
+            extra = set(item) - {"name", "description", "subdomains"}
             if extra:
-                raise RollupError("%s in model.yaml: %s says %s, where a domain has a name and a description"
-                                  % (CONFIG_KEY, name or "an entry", ", ".join(sorted(extra))))
+                raise RollupError("%s in model.yaml: %s says %s, where a domain has a name, a description and "
+                                  "its subdomains" % (CONFIG_KEY, name or "an entry", ", ".join(sorted(extra))))
+            subdomains = _subdomains(name, item.get("subdomains"))
         else:
-            name, description = str(item or "").strip(), ""
+            name, description, subdomains = str(item or "").strip(), "", ()
         if not name:
             raise RollupError("%s in model.yaml: an entry has no name" % CONFIG_KEY)
         if name.lower() in seen:
             raise RollupError("%s in model.yaml lists %s twice" % (CONFIG_KEY, name))
         seen.add(name.lower())
-        out.append(Rollup(name, description))
+        out.append(Rollup(name, description, subdomains))
     return out
+
+
+def _subdomains(domain: str, raw) -> Tuple[str, ...]:
+    """A domain's subdomains as listed: names, none blank, none twice."""
+    if raw in (None, "", []):
+        return ()
+    if not isinstance(raw, list):
+        raise RollupError("%s in model.yaml: the subdomains of %s are a list of names" % (CONFIG_KEY, domain))
+    names = [str(s or "").strip() for s in raw]
+    if not all(names):
+        raise RollupError("%s in model.yaml: a subdomain of %s has no name" % (CONFIG_KEY, domain))
+    if len({n.lower() for n in names}) != len(names):
+        raise RollupError("%s in model.yaml lists a subdomain of %s twice" % (CONFIG_KEY, domain))
+    return tuple(names)
+
+
+def subdomains(model) -> Dict[str, List[str]]:
+    """The subdomains of each domain that lists some, by the domain's name,
+    in the company's order; {} when none does or the list cannot be read."""
+    try:
+        return {r.name: list(r.subdomains) for r in declared(getattr(model, "config", None)) if r.subdomains}
+    except RollupError:
+        return {}
 
 
 def order(model) -> List[str]:

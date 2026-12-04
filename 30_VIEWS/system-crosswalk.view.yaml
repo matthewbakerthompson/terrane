@@ -1,0 +1,23 @@
+view_id: system-crosswalk
+title: Systems by Company Domain
+category: Application
+section: Landscape
+kind: map
+description: >
+  Every system under the company's own domain and subdomain, as the company
+  tracks its estate: the crosswalk from what runs to how the business is
+  cut. A system with no subdomain sits in its domain alone.
+layout: LR
+group_by: [company_domain, company_subdomain]
+node_label: name
+renderers: [mermaid]
+
+scope:
+  include:
+    - type: systems
+
+style:
+  color_by: status
+
+limits:
+  max_nodes: 150

@@ -39,6 +39,10 @@ Box = Tuple[float, float, float, float]
 GAP_X = 24
 GAP_Y = 20
 
+#: The shape a frame grows toward as things are placed in it where there is
+#: room: a sheet's, wider than tall. `ARRANGE_SHAPE` in the app.
+SHAPE = 1.6
+
 
 def _union(boxes: Sequence[Box]) -> Box:
     return (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
@@ -60,24 +64,28 @@ def _padded(group: Group, content: Box) -> Box:
 
 def free_spot(occupied: Sequence[Box], w: float, h: float) -> Tuple[float, float]:
     """Where a box of this size goes in a frame holding these: beside or
-    under one of them, clear of all by the gaps, growing what the frame
-    holds least, and of equal growth the highest and then the leftmost, so
-    a hole is filled in reading order before the frame grows."""
+    under one of them, clear of all by the gaps, keeping what the frame
+    holds nearest the shape of a sheet, then growing it least, and of equal
+    growth the highest and then the leftmost, so a hole is filled in
+    reading order before the frame grows. By growth alone a row never
+    turned: beside the last box always grew it less than under the first."""
     whole = _union(occupied)
     candidates = [(whole[0], whole[3] + GAP_Y), (whole[2] + GAP_X, whole[1])]
     for r in occupied:
         candidates.append((r[2] + GAP_X, r[1]))
         candidates.append((r[0], r[3] + GAP_Y))
-    best: Optional[Tuple[float, float, float]] = None
+    best: Optional[Tuple[float, float, float, float]] = None
     for x, y in candidates:
         if any(r[0] - GAP_X < x + w and x < r[2] + GAP_X and r[1] - GAP_Y < y + h and y < r[3] + GAP_Y
                for r in occupied):
             continue
-        grown = (max(whole[2], x + w) - min(whole[0], x)) * (max(whole[3], y + h) - min(whole[1], y))
-        if best is None or (grown, y, x) < best:
-            best = (grown, y, x)
+        wide = max(whole[2], x + w) - min(whole[0], x)
+        tall = max(whole[3], y + h) - min(whole[1], y)
+        scored = (max(wide, tall * SHAPE), wide * tall, y, x)
+        if best is None or scored < best:
+            best = scored
     assert best is not None  # under everything is always clear
-    return best[2], best[1]
+    return best[3], best[2]
 
 
 def arrange(prep: Prepared, lay: LayeredLayout, positions: Dict[str, Sequence[float]]) -> LayeredLayout:
@@ -131,6 +139,28 @@ def arrange(prep: Prepared, lay: LayeredLayout, positions: Dict[str, Sequence[fl
             for kid in held:
                 at[kid.id] = kept[key(kid)]
                 occupied.append(_shift(own(kid), at[kid.id]))
+            # Boxes are drawn at one width, the longest name's, so a box
+            # that arrives with a longer name widens the ones already
+            # kept, and two that sat a gap apart lie over each other. With
+            # something new in the frame, a kept box lying over another
+            # moves clear of it, down where they overlap least that way and
+            # right otherwise (the app keeps it there).
+            if len(kids) > len(held):
+                order = sorted(range(len(held)), key=lambda i: (occupied[i][0], occupied[i][1]))
+                for n, i in enumerate(order):
+                    m = 0
+                    while m < n:
+                        a, b = occupied[order[m]], occupied[i]
+                        m += 1
+                        if not (b[0] < a[2] and a[0] < b[2] and b[1] < a[3] and a[1] < b[3]):
+                            continue
+                        down = min(a[3], b[3]) - max(a[1], b[1]) <= min(a[2], b[2]) - max(a[0], b[0])
+                        dx = 0.0 if down else a[2] + GAP_X - b[0]
+                        dy = a[3] + GAP_Y - b[1] if down else 0.0
+                        px, py = at[held[i].id]
+                        at[held[i].id] = (px + dx, py + dy)
+                        occupied[i] = _shift(b, (dx, dy))
+                        m = 0
             # In the order the layout read them; on a tie, the payload's.
             fresh = sorted((kid for kid in kids if key(kid) not in kept),
                            key=lambda kid: (auto_extent(kid)[1], auto_extent(kid)[0]))

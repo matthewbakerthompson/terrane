@@ -58,7 +58,7 @@ from terrane.schema import SCALE_BASIS, SCALE_EVIDENCE  # noqa: E402
 from terrane.palette import TONES, Palette  # noqa: E402
 from terrane.estate import is_shipped_view, views_of  # noqa: E402
 from terrane.shipped import sample_inventory  # noqa: E402
-from terrane.query import VIEW_CATEGORIES, ViewError, bind, load_views, parse_view  # noqa: E402
+from terrane.query import VIEW_CATEGORIES, VIEW_STATUSES, ViewError, bind, load_views, parse_view  # noqa: E402
 from terrane.query import render_targets, resolve, subject_slug  # noqa: E402
 from terrane.render_mermaid import render as render_mermaid  # noqa: E402
 from terrane.render_mermaid import render_markdown, render_timeline  # noqa: E402
@@ -163,6 +163,14 @@ def _fingerprint(folders=None):
     well as mtime because a same-second edit can leave mtime unmoved on some
     filesystems, and a wrong answer here means an edit that does not appear.
     """
+    # Walked once for one question: a GET changes nothing, so every walk it
+    # asks for gives the answer the first gave (`_held_still`). The home
+    # page's one request walked the model's files 73 times, nine of its
+    # twelve seconds on this estate.
+    held = getattr(_REQUEST, "marks", None)
+    key = (str(REPO_ROOT), None if folders is None else tuple(str(f) for f in folders))
+    if held is not None and key in held:
+        return held[key]
     marks = []
     for folder in _watched() if folders is None else folders:
         base = REPO_ROOT / folder
@@ -172,7 +180,25 @@ def _fingerprint(folders=None):
             if path.is_file():
                 stat = path.stat()
                 marks.append((str(path), stat.st_mtime_ns, stat.st_size))
+    if held is not None:
+        held[key] = tuple(marks)
     return tuple(marks)
+
+
+#: What one request has already asked of the disk, per thread: set while a
+#: GET is answered, and nothing otherwise, so a POST that writes a file and
+#: reads the model again sees what it wrote.
+_REQUEST = threading.local()
+
+
+class _held_still:
+    """While a GET is answered, the folders are walked once each."""
+
+    def __enter__(self):
+        _REQUEST.marks = {}
+
+    def __exit__(self, *_exc):
+        _REQUEST.marks = None
 
 
 def _load_all():
@@ -393,6 +419,7 @@ def api_overview(query, _body) -> dict:
                     "title": view.title,
                     "category": view.category,
                     "section": view.section,
+                    "status": view.status,
                     "kind": view.kind,
                     "canvas": _on_canvas(view),
                     "parameters": [p.name for p in view.parameters],
@@ -418,6 +445,7 @@ def api_overview(query, _body) -> dict:
                     "title": view.title,
                     "category": view.category,
                     "section": view.section,
+                    "status": view.status,
                     "kind": view.kind,
                     "canvas": _on_canvas(view),
                     "parameters": [p.name for p in view.parameters],
@@ -512,6 +540,9 @@ def api_schema(_query, _body) -> dict:
         # The company's own business domains, in its order (rollup.py): the
         # form offers them for a capability's company_domain.
         "companyDomains": rollup_module.order(model),
+        # And the subdomains each lists, by the domain's name: the form and
+        # the canvas offer a record's subdomain from its domain's.
+        "companySubdomains": rollup_module.subdomains(model),
         "relations": {
             name: {
                 "left": spec.left,
@@ -1330,6 +1361,24 @@ limits:
 """
 
 
+#: A folder of draft diagrams outside the estate, or None: where an agent
+#: keeps the diagrams it makes (`terrane.agent_diagram`), so that the canvas
+#: can open one for a person to go on with. Set by whoever starts the
+#: server (`--drafts`, or `terrane mcp`). A draft is not a view of the
+#: estate's: nothing lists it, and it is the estate's only once kept.
+DRAFTS: Optional[Path] = None
+DRAFT_ID = re.compile(r"^draft-[a-z0-9]+(?:-[a-z0-9]+)*$")
+
+
+def _draft_file(view_id: str) -> Optional[Path]:
+    """The file of a draft diagram of this server's, or None. The id is
+    held to a draft's own shape before it is made into a path."""
+    if DRAFTS is None or not DRAFT_ID.match(view_id or ""):
+        return None
+    path = Path(DRAFTS) / (view_id + VIEW_SUFFIX)
+    return path if path.is_file() else None
+
+
 def _view_path(view_id: str) -> Path:
     if not SAFE_ID.match(view_id):
         raise ApiError("a view id must be an identifier: letters, digits, . _ -")
@@ -1468,9 +1517,13 @@ def api_view(query, _body) -> dict:
     if view_id:
         path = _existing_view_file(view_id)
         shipped = _shipped_view_file(view_id) if path is None else None
-        if path is None and shipped is None:
+        draft = _draft_file(view_id) if path is None and shipped is None else None
+        if path is None and shipped is None and draft is None:
             raise ApiError("unknown view %r" % view_id, 404)
-        if shipped is not None:
+        if draft is not None:
+            text = draft.read_text(encoding="utf-8-sig")
+            where = "a draft, not in the estate yet"
+        elif shipped is not None:
             # The shipped text, shown; a save writes the estate's own copy.
             text = shipped.read_text(encoding="utf-8-sig")
             where = "shipped with terrane; saving writes %s" % (Path("30_VIEWS") / (view_id + VIEW_SUFFIX)).as_posix()
@@ -1493,6 +1546,7 @@ def api_view(query, _body) -> dict:
         "data": data if isinstance(data, dict) else None,
         "path": where,
         "isNew": not view_id,
+        "draft": bool(view_id) and _draft_file(view_id) is not None and _existing_view_file(view_id) is None,
         "help": _view_help(model),
         "vocab": _view_vocabulary(model),
     }
@@ -6028,8 +6082,16 @@ def _canvas_views(model, views) -> List[dict]:
             graph = resolve(model, view)
         except ViewError:
             continue
+        # A boundary is a box around systems or what they run on. The shelf
+        # offered every boxed view, so the capability maps, the process
+        # landscape and Value Streams (sixty stages) were on it as things to
+        # drop on a system diagram, and a roadmap's bars with them.
+        # A diagram that places one of those already keeps it, and the
+        # canvas still has its title and what it folds: it is only not offered.
+        offered = view.kind != "timeline" and any(n.entity_type in _CANVAS_KINDS for n in graph.nodes)
         fold = _fold_of(view, graph)
         out.append({
+            "offered": offered,
             "id": view.view_id, "title": view.title, "category": view.category, "section": view.section,
             "kind": view.kind, "nodes": len(graph.nodes), "groupBy": list(view.group_by), "fold": fold,
             "types": sorted({n.entity_type for n in graph.nodes}),
@@ -6187,6 +6249,63 @@ def _canvas_blocks(components, blocks) -> List[dict]:
     return out
 
 
+#: The headings Add lists products under, by what the library calls the
+#: place a product runs: the three clouds, and everything else a vendor's.
+_PRODUCT_SETS = {"AWS": "AWS", "Azure": "Azure", "GCP": "Google Cloud"}
+
+#: What a product's name loses on its tile, where its mark says whose it is.
+_PRODUCT_PREFIX = re.compile(r"^(Amazon|AWS|Azure|Microsoft|Google Cloud|Google)\s+")
+
+#: A name longer than this is a sentence about several products, not one.
+_PRODUCT_NAME_MOST = 34
+
+
+def _canvas_products(parts: List[dict]) -> List[dict]:
+    """The products Add offers to sketch with: every product the library
+    names that has a shipped mark, once per cloud, under its cloud and the
+    category of the kind it is. Drawn as a shape of the diagram's own with
+    that mark, and nothing is written to the model until one is promoted,
+    which makes a record of `kind`."""
+    icons = _icon_map()
+    out, seen = [], set()
+    for part in parts:
+        if part.get("type") != "tech_services":
+            continue
+        for cloud, names in (part.get("products") or {}).items():
+            for name in names:
+                name = str(name)
+                if len(name) > _PRODUCT_NAME_MOST or (cloud, name) in seen:
+                    continue
+                served = icons.for_node("tech_services", {"cloud_provider": cloud, "product": name})
+                if not served:
+                    continue
+                seen.add((cloud, name))
+                out.append({
+                    "id": "%s/%s" % (cloud, name), "name": name,
+                    "short": _PRODUCT_PREFIX.sub("", name) or name,
+                    "cloud": cloud, "set": _PRODUCT_SETS.get(cloud, "Other vendors"),
+                    "category": part.get("category") or "", "kind": part["id"],
+                    "icon": served[len("icons/"):-len(".svg")],
+                })
+    # And every mark shipped that no product of the library names, by its
+    # file's own name: Athena, IAM, a VPC endpoint. Sketched with like any
+    # other; there is no kind to make a record of, so none is offered.
+    used = {x["icon"] for x in out}
+    for mark in icons.listing():
+        name = mark["icon"]
+        folder, slug = name.split("/", 1)
+        if name in used or slug.startswith(("group-", "cat-")):
+            continue
+        said = mark.get("title") or " ".join(w.upper() if len(w) <= 3 else w.capitalize() for w in slug.split("-"))
+        said = said if len(said) <= _PRODUCT_NAME_MOST else said[:_PRODUCT_NAME_MOST - 1].rstrip() + "\u2026"
+        out.append({"id": "mark/" + name, "name": said, "short": _PRODUCT_PREFIX.sub("", said) or said, "cloud": "",
+                    "set": mark["set"] if mark["set"] != "Vendors" else "Other vendors",
+                    "category": "Tech logos" if folder == "brands" else "More marks", "kind": "", "icon": name})
+    order = list(_PRODUCT_SETS.values()) + ["Other vendors"]
+    out.sort(key=lambda x: (order.index(x["set"]), x["kind"] == "", x["category"], x["name"].lower()))
+    return out
+
+
 def api_canvas_parts(_query, _body) -> dict:
     """What the canvas's picker offers: the library's parts, each placed as a
     new record, and what the estate already has: views placed as boundaries,
@@ -6272,10 +6391,12 @@ def api_canvas_parts(_query, _body) -> dict:
         "zones": zones,
         "systems": systems,
         "kits": kits,
-        "counts": {"systems": len(systems), "views": len(placeable), "parts": len(parts), "kits": len(kits),
+        "products": _canvas_products(parts),
+        "counts": {"systems": len(systems), "views": sum(1 for v in placeable if v["offered"]), "parts": len(parts), "kits": len(kits),
                    "blocks": len(blocks), "data": len(estate["data"]), "actors": len(estate["actors"]),
                    "teams": len(estate["teams"])},
         "categories": [c for c in VIEW_CATEGORIES if c != "Other"],
+        "statuses": list(VIEW_STATUSES),
     }
 
 
@@ -6324,7 +6445,7 @@ def _with_styles(text: str, styles: List[dict]) -> str:
 
 
 #: A new diagram's file, in the order a person would write it.
-_CANVAS_ORDER = ("view_id", "title", "page", "description", "category", "section", "kind", "look", "saved_styles", "layers",
+_CANVAS_ORDER = ("view_id", "title", "page", "description", "category", "section", "status", "drawing", "kind", "look", "saved_styles", "layers",
                  "groups",
                  "places",
                  "layout",
@@ -6402,6 +6523,13 @@ def api_canvas_save(_query, body) -> dict:
         wrong = [w for v in (view,) + tuple(view.pages) for w in places_module.problems(v, by_id)]
         if wrong:
             raise ApiError("this diagram %s" % "; ".join(wrong), 422)
+        draft = None if created else _draft_file(view_id)
+        if draft is not None and _existing_view_file(view_id) is None:
+            # A draft is saved where it is, outside the estate: drawing on
+            # one is not yet a decision to keep it.
+            _write_text(draft, yaml_text(_canvas_ordered(data)))
+            return {"id": view_id, "path": "a draft, not in the estate yet", "created": False, "draft": True,
+                    "data": data, "errors": []}
         if created:
             path = _view_path(view_id)
             old = None
@@ -6429,6 +6557,25 @@ def api_canvas_save(_query, body) -> dict:
         "data": data,
         "errors": [f.format() for f in report.errors if view_id in f.message],
     }
+
+
+def api_canvas_keep(_query, body) -> dict:
+    """Keep a draft diagram in the estate: written as a diagram of the
+    estate's own, under an id from its title, and the draft taken away, so
+    there is one of it. This is the one way a draft becomes the estate's,
+    and it is a person's, pressed on the canvas."""
+    view_id = str(body.get("id") or "").strip()
+    draft = _draft_file(view_id)
+    if draft is None:
+        raise ApiError("there is no draft %r to keep" % view_id, 404)
+    data = parse_data_text(draft.read_text(encoding="utf-8-sig"), draft.name)
+    if not isinstance(data, dict):
+        raise ApiError("the draft's file does not parse", 422)
+    data.pop("view_id", None)
+    kept = api_canvas_save({}, {"id": None, "data": data})
+    # The exact file `_draft_file` found by the id's own shape, and no other.
+    draft.unlink()
+    return kept
 
 
 def api_canvas_record(_query, body) -> dict:
@@ -7324,6 +7471,7 @@ ROUTES: Dict[Tuple[str, str], Callable] = {
     ("POST", "/api/archetype/compose"): api_archetype_compose,
     ("GET", "/api/canvas/parts"): api_canvas_parts,
     ("POST", "/api/canvas/save"): api_canvas_save,
+    ("POST", "/api/canvas/keep"): api_canvas_keep,
     ("POST", "/api/canvas/styles"): api_canvas_styles,
     ("POST", "/api/canvas/record"): api_canvas_record,
     ("POST", "/api/canvas/kit"): api_canvas_kit,
@@ -7470,7 +7618,12 @@ class Handler(BaseHTTPRequestHandler):
                     length = int(self.headers.get("Content-Length") or 0)
                     if length:
                         body = json.loads(self.rfile.read(length).decode("utf-8"))
-                self._json(200, route(parse_qs(parsed.query), body))
+                if method == "GET":
+                    with _held_still():
+                        answer = route(parse_qs(parsed.query), body)
+                else:
+                    answer = route(parse_qs(parsed.query), body)
+                self._json(200, answer)
             except ApiError as exc:
                 self._json(exc.status, {"error": exc.message})
             except (ModelError, ArchetypeError, ViewError, importer.ImportError_) as exc:
@@ -7527,7 +7680,12 @@ def main(argv: Optional[List[str]] = None) -> int:
         help="the model to open, as `terrane --root` takes it (defaults to this checkout); "
         "90_EXAMPLE/thurman-health is the second example estate",
     )
+    parser.add_argument("--drafts", help="a folder of draft diagrams outside the estate, which the canvas opens "
+                                         "by id and keeps in the estate only when asked")
     args = parser.parse_args(argv)
+    if args.drafts:
+        global DRAFTS
+        DRAFTS = Path(args.drafts).resolve()
     if args.root:
         # An estate kept inside the repository is a root of its own -- its
         # model and its views -- served by this checkout's engine and app.

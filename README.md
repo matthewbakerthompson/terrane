@@ -302,7 +302,7 @@ it.
 ## The sample estates
 
 The repository ships with a made-up card issuer and lender: 111 systems, 13
-products, 59 views, four transaction flows, a business layer of 266
+products, 60 views, four transaction flows, a business layer of 266
 capabilities and 264 processes, and a governance register of 53 controls and
 12 policies. Every
 product is on one of the library's nine shapes or assembled from its parts
@@ -346,7 +346,7 @@ messages through it, drawn by the shipped hub-and-spoke view.*
 | `10_MODEL/` | The model. One file per system, relations in `relations/` |
 | `20_ARCHETYPES/` | The shapes products are built on |
 | `24_CONNECTIONS/` to `29_TYPES/` | The library: connection kinds, component types, building blocks, patterns, parts, and the kinds of product and application the organization builds |
-| `30_VIEWS/` | The 59 views, each a query |
+| `30_VIEWS/` | The 60 views, each a query |
 | `40_SCHEMAS/` | Generated JSON Schemas, for editor completion while authoring |
 | `50_ENGINE/` | The engine and its tests |
 | `60_SOURCES/` | External inputs: a ServiceNow CI export, a portfolio export and the mappings that import them |

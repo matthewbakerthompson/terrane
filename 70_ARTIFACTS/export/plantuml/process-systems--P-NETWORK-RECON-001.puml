@@ -31,11 +31,11 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System(SYS_CORE_LEDGER, "Core Card Ledger", "The mainframe card ledger holding balances, limits, postings and interest. Everything else in the estate is downstream of this.", $tags="systems")
-  ' aac SYS_CORE_LEDGER: company_domain="Card Issuing"; hosting="On-prem"
+  ' aac SYS_CORE_LEDGER: company_domain="Servicing"; hosting="On-prem"
   System(SYS_GL, "General ledger", "General ledger and financial accounting.", $tags="systems")
-  ' aac SYS_GL: company_domain="Finance"
+  ' aac SYS_GL: company_domain="Cross-Functional Services"
   System(SYS_RECON, "Reconciliation platform", "Automated reconciliation and exception management.", $tags="systems")
-  ' aac SYS_RECON: company_domain="Finance"
+  ' aac SYS_RECON: company_domain="Cross-Functional Services"
 }
 
 Rel(P_NETWORK_RECON_001, SYS_RECON, "Primary")

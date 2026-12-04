@@ -24,7 +24,7 @@ Boundary(b_Data_Asset, "Data Asset") {
   SystemDb(DA_BUREAU_FILE, "Credit bureau furnishing file", "Monthly tradeline furnishing extract and consumer-dispute responses.", $tags="data_assets")
   ' aac DA_BUREAU_FILE: company_domain=""
   SystemDb(DA_CUST360_CURATED, "Customer 360 curated dataset", "Curated, governed dataset produced by Customer 360.", $tags="data_assets")
-  ' aac DA_CUST360_CURATED: company_domain="Data and Analytics"
+  ' aac DA_CUST360_CURATED: company_domain="Cross-Functional Services"
   SystemDb(DA_CREDIT_PROFILE, "Customer credit profile", "For each customer, the bureau attributes and scores from the periodic account-review refreshes, and the risk grade each line increase, line decrease or account-review decision used, with their history over time. The internal behavior scores themselves are kept in the model feature store and read from there. Credit Risk relies on it for line management, account review and portfolio monitoring.", $tags="data_assets")
   ' aac DA_CREDIT_PROFILE: company_domain="Data and Analytics"
   SystemDb(DA_CUSTOMER_CONSENT, "Customer privacy choice record", "Each customer's privacy notice deliveries, the consents given and the opt-outs from affiliate and third-party sharing and from marketing calls, texts and email, with the date, channel and notice version behind each. The Privacy Office owns it; Marketing, servicing and outbound contact must check it before every contact or share.", $tags="data_assets")
@@ -48,7 +48,7 @@ Boundary(b_Data_Asset, "Data Asset") {
   SystemDb(DA_LEGAL_MATTER, "Legal matter file", "Each lawsuit, claim, regulatory inquiry and legal placement the issuer is party to, with outside counsel, filings, deadlines, reserves, legal holds and outcome. Legal works from it; Finance books litigation reserves from it, and Collections reads the legal status of placed accounts.", $tags="data_assets")
   ' aac DA_LEGAL_MATTER: company_domain="Collections"
   SystemDb(DA_SCREENING_OUTCOMES, "NICE Actimize Screening outcomes", "What the vendor decided and why, landed our side. Held because a decision we cannot explain is a decision we cannot defend.", $tags="data_assets")
-  ' aac DA_SCREENING_OUTCOMES: company_domain="Risk and Compliance"
+  ' aac DA_SCREENING_OUTCOMES: company_domain="Cross-Functional Services"
   SystemDb(DA_PARTY_MASTER, "Party master record", "Golden records for every person and organization the issuer deals with, matched and merged from the source systems, with the roles each plays and cross-references back to each source. Data stewards work the match conflicts, and subscribing systems rely on it for one identifier per party.", $tags="data_assets")
   ' aac DA_PARTY_MASTER: company_domain="Data and Analytics"
   SystemDb(DA_PAYMENT_INSTR, "Payment instructions", "Cardholder payment methods and instructions: ACH details, scheduled payments.", $tags="data_assets")

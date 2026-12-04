@@ -8,21 +8,11 @@ flowchart LR
   %% Card Servicing in Context
   %% Generated from the model by `terrane render`. Do not edit by hand.
 
-  subgraph grp_Card_Issuing["Card Issuing"]
-    direction LR
-    SYS_CORE_LEDGER["Core Card Ledger"]
-    OI_LEDGER_QUEUE("Core Ledger request queue<br/>[MQ]")
-  end
-
-  subgraph grp_Data_and_Analytics["Data and Analytics"]
-    direction LR
-    SYS_DATA_INGEST["Enterprise Data Ingestion<br/>Hub<br/>[Service Bus · Snowflake Data Cloud]"]
-  end
-
-  subgraph grp_Enterprise_Platform["Enterprise Platform"]
+  subgraph grp_Cross_Functional_Services["Cross-Functional Services"]
     direction LR
     OI_IDENTITY_API("Customer Identity API<br/>[HTTPS]")
     SYS_IDENTITY_SVC["Customer Identity Service<br/>[AKS]"]
+    SYS_DATA_INGEST["Enterprise Data Ingestion<br/>Hub<br/>[Service Bus · Snowflake Data Cloud]"]
   end
 
   subgraph grp_Servicing["Servicing"]
@@ -34,6 +24,8 @@ flowchart LR
     SYS_CARDSVC_API["Card Servicing Service<br/>[AKS · Card Servicing Cache]"]
     SYS_CARDSVC_WEB["Card Servicing Web<br/>[AKS]"]
     SYS_MOBILE["Cardholder mobile<br/>application"]
+    SYS_CORE_LEDGER["Core Card Ledger"]
+    OI_LEDGER_QUEUE("Core Ledger request queue<br/>[MQ]")
     SYS_IVR["IVR and self-service voice"]
   end
 
@@ -63,7 +55,7 @@ flowchart LR
   class SYS_CARDSVC_API,SYS_CARDSVC_STORE,SYS_CARDSVC_WEB,SYS_CORE_LEDGER,SYS_IDENTITY_SVC s_systems__high;
   class SYS_CARDSVC_EVENTS,SYS_DATA_INGEST,SYS_IVR,SYS_MOBILE s_systems__medium;
   classDef boundary1 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
-  class grp_Card_Issuing,grp_Data_and_Analytics,grp_Enterprise_Platform,grp_Servicing boundary1;
+  class grp_Cross_Functional_Services,grp_Servicing boundary1;
 ```
 
 The same view as the app draws it, written beside the Mermaid by `terrane render`:

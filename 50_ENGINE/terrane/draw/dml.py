@@ -42,6 +42,7 @@ from xml.sax.saxutils import escape
 
 from . import annotations as own_module
 from .annotations import Own
+from .iconpath import strokes
 from .shapes import HEADLESS, PILL_RADIUS
 from .svg import (EDGE, INK_SOFT, Box, Point, Scene, SceneEdge, SceneNode, polygon_points, round_polygon_radius,
                   round_rect_radius)
@@ -413,6 +414,10 @@ def _own_xml(shape_id: int, o: Own, sheet: _Sheet) -> str:
         sheet.line(o.weight), _color(o.edge, "A39C8D"), _dash("dotted" if o.dotted else "dashed" if o.dashed else "")))
     px, py = own_module.PADDING.get(o.role, (8, 8))
     middle = o.role == "shape"
+    # Its plain icon is a shape of its own over its name (_icon_xml): the
+    # name moves down by the room the icon takes.
+    placed = own_module.icon_place(o)
+    down = placed[5] if placed is not None else 0.0
     ink = own_module.TEXT_INK if o.role == "text" else o.words
     lines = o.label.split("\n") if o.label else [""]
     # Where the words sit, and how they are set (V16's words toolbar).
@@ -438,8 +443,75 @@ def _own_xml(shape_id: int, o: Own, sheet: _Sheet) -> str:
                ' rot="%d"' % int(round((o.rotate % 360) * 60000)) if o.rotate else "", sheet.x(x1), sheet.y(y1),
                sheet.size(w),
                sheet.size(h), geometry, _fill(o.fill, o.opacity), edge + (_hard_shadow(sheet) if o.shadow else ""),
-               sheet.size(px), sheet.size(py), sheet.size(px),
+               sheet.size(px), sheet.size(py + down), sheet.size(px),
                sheet.size(py), "ctr" if middle else "t", paragraphs))
+
+
+def own_parts(o: Own) -> List[Own]:
+    """A shape the slide has no one shape for, as the parts it draws it in:
+    a lifeline its head and the dashed line down from it; an entity its
+    box, the band its name is in and its columns under the band, at the
+    left; an event or a gateway its outline and its words under it. Any
+    other is itself. Drawn as one shape each, PowerPoint filled a lifeline
+    from head to foot, set an entity's columns in the middle with no band,
+    and wrapped an event's name a syllable a line inside its circle."""
+    if o.role != "shape" or o.corners or (o.look == "tiles"):
+        return [o]
+    x1, y1, x2, y2 = o.box
+    plain = dict(source="", target="", from_at=(), to_at=(), labels=(), link="")
+    if o.shape == "lifeline":
+        head = min(own_module.LIFE_HEAD, y2 - y1)
+        mid = (x1 + x2) / 2
+        return [o._replace(shape="rectangle", box=(x1, y1, x2, y1 + head)),
+                o._replace(key=o.key + "~line", role="line", shape="", label="", box=(mid, y1 + head, mid, y2),
+                           points=((mid, y1 + head), (mid, y2)), ends="none", heads=("none", "none"), dashed=True,
+                           dotted=False, route="straight", shadow=False, rotate=0.0, **plain)]
+    if o.shape == "entity":
+        head = min(own_module.ENTITY_HEAD, y2 - y1)
+        lines = o.label.split("\n")
+        rows = [" ".join(line.split()) for line in lines[1:] if line.strip()]
+        parts = [o._replace(shape="rectangle", label=""),
+                 o._replace(key=o.key + "~band", shape="rectangle", label=lines[0].strip() if lines else "",
+                            box=(x1, y1, x2, y1 + head), fill=own_module.BAND, shadow=False, link="", align="", icon="")]
+        if rows and y2 - y1 > head:
+            parts.append(o._replace(key=o.key + "~rows", role="text", shape="", label="\n".join(rows),
+                                    box=(x1 + own_module.ENTITY_PAD - 2, y1 + head + own_module.ENTITY_GAP - 2,
+                                         x2 - own_module.ENTITY_PAD + 2, y2),
+                                    size=o.size - own_module.CAPTION_STEP, fill="none", edge="none", shadow=False,
+                                    align="left", link="", bold=False))
+        return parts
+    if o.shape in own_module.WORDS_UNDER and o.label.strip():
+        over = own_module.TILE_WORDS_OVER + 20
+        kept = [line for line in o.label.split("\n") if line.strip()]
+        return [o._replace(label=""),
+                o._replace(key=o.key + "~words", role="text", shape="", label="\n".join(kept),
+                           box=(x1 - over, y2 + own_module.TILE_GAP - 2, x2 + over,
+                                y2 + own_module.TILE_GAP + 2 + len(kept) * 2 * o.size * own_module.LEADING),
+                           fill="none", edge="none", shadow=False, align="center", link="", bold=True)]
+    return [o]
+
+
+def _icon_xml(shape_id: int, o: Own, sheet: _Sheet) -> str:
+    """A shape's plain icon as a shape of line over it: every stroke of the
+    icon walked into straight runs (iconpath), in the ink and at the place
+    the picture draws it. Nothing where the shape carries none."""
+    placed = own_module.icon_place(o)
+    if placed is None:
+        return ""
+    markup, x, y, side, ink, _down = placed
+    unit = 1000
+    paths = "".join("%s%s%s" % (_move(pts[0][0] * unit, pts[0][1] * unit),
+                                "".join(_line(px * unit, py * unit) for px, py in pts[1:]),
+                                "<a:close/>" if closed else "") for pts, closed in strokes(markup))
+    if not paths:
+        return ""
+    return ('<p:sp><p:nvSpPr><p:cNvPr id="%d" name="%s"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>'
+            '<p:spPr><a:xfrm><a:off x="%d" y="%d"/><a:ext cx="%d" cy="%d"/></a:xfrm>'
+            '<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="w" b="h"/>'
+            '<a:pathLst><a:path w="%d" h="%d" fill="none">%s</a:path></a:pathLst></a:custGeom><a:noFill/>'
+            '<a:ln w="%d" cap="rnd">%s<a:round/></a:ln></p:spPr></p:sp>'
+            % (shape_id, escape("Icon %s" % o.key), sheet.x(x), sheet.y(y), sheet.size(side), sheet.size(side),
+               24 * unit, 24 * unit, paths, sheet.line(2 * side / 24), _color(ink, "211C18")))
 
 
 def _tile_xml(shape_id: int, o: Own, sheet: _Sheet) -> str:
@@ -595,7 +667,24 @@ def _hyperlinked(xml: str, o: Own, links: Sequence[str]) -> str:
     return re.sub(r"(<p:cNvPr [^>]*?)/>", lambda m: m.group(1) + click, xml, count=1)
 
 
-def slide_shapes(scene: Scene, box: Box, first_id: int) -> List[str]:
+def marked_tiles(scene: Scene, box: Box) -> List[Tuple[Own, object, Tuple[float, float, float, float]]]:
+    """Each tile that carries a provider's or vendor's own mark, with the
+    mark's file and the tile's place on the slide in inches: the deck puts
+    a picture of the mark there (`pack`), a slide having no SVG of its own."""
+    from ..icons import mark_file
+
+    sheet = _Sheet(scene.extent, box)
+    out = []
+    for o in scene.own:
+        mark = mark_file(o.icon) if o.role == "shape" and o.look == "tiles" and o.icon else None
+        if mark is None:
+            continue
+        x1, y1, x2, y2 = own_module.tile_box(o.box)
+        out.append((o, mark, (sheet.x(x1) / EMU, sheet.y(y1) / EMU, sheet.size(x2 - x1) / EMU, sheet.size(y2 - y1) / EMU)))
+    return out
+
+
+def slide_shapes(scene: Scene, box: Box, first_id: int, marks: bool = False) -> List[str]:
     """The scene as slide shapes, one XML element each, in drawing order:
     boundaries, then edges with their labels, then nodes; `box` is where
     they go on the slide, in inches, and the ids run up from `first_id`."""
@@ -615,7 +704,13 @@ def slide_shapes(scene: Scene, box: Box, first_id: int) -> List[str]:
     def own_layer(layer: object) -> None:
         for o in scene.own:
             if o.role != "line" and o.layer == layer and not (o.look == "tiles" and o.role == "shape"):
-                out.append(_hyperlinked(_own_xml(take(), o, sheet), o, links))
+                for part in own_parts(o):
+                    if part.role == "line":
+                        out.extend(_own_line_xml(take, part, sheet))
+                    else:
+                        out.append(_hyperlinked(_own_xml(take(), part, sheet), part, links))
+                if own_module.icon_place(o) is not None:
+                    out.append(_icon_xml(take(), o, sheet))
 
     own_layer("under")
     for index, b in enumerate(scene.boundaries):
@@ -637,8 +732,17 @@ def slide_shapes(scene: Scene, box: Box, first_id: int) -> List[str]:
     for o in scene.own:
         if o.role == "line" and len(o.points) >= 2:
             out.extend(_own_line_xml(take, o, sheet))
-    # As tiles, every tile over the lines, its words under it unbroken.
+    # As tiles, every tile over the lines, its words under it unbroken. A
+    # tile whose mark the deck draws as a picture (`marks`) is left bare for
+    # it, as the picture draws no tile behind a mark.
+    bare = {o.key for o, _mark, _at in marked_tiles(scene, box)} if marks else set()
     for o in scene.own:
         if o.look == "tiles" and o.role == "shape":
-            out.append(_hyperlinked(_own_xml(take(), o, sheet), o, links))
+            xml = _own_xml(take(), o, sheet)
+            if o.key in bare:
+                at, end = xml.index("<a:gradFill"), xml.index("</a:gradFill>") + len("</a:gradFill>")
+                xml = xml[:at] + "<a:noFill/>" + xml[end:]
+            out.append(_hyperlinked(xml, o, links))
+            if own_module.icon_place(o) is not None:
+                out.append(_icon_xml(take(), o, sheet))
     return out

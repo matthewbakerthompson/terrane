@@ -40,7 +40,7 @@ Boundary(b_Data_Asset, "Data Asset") {
   SystemDb(DA_BUREAU_FILE, "Credit bureau furnishing file", "Monthly tradeline furnishing extract and consumer-dispute responses.", $tags="data_assets")
   ' aac DA_BUREAU_FILE: company_domain=""
   SystemDb(DA_CUST360_CURATED, "Customer 360 curated dataset", "Curated, governed dataset produced by Customer 360.", $tags="data_assets")
-  ' aac DA_CUST360_CURATED: company_domain="Data and Analytics"
+  ' aac DA_CUST360_CURATED: company_domain="Cross-Functional Services"
   SystemDb(DA_CREDIT_PROFILE, "Customer credit profile", "For each customer, the bureau attributes and scores from the periodic account-review refreshes, and the risk grade each line increase, line decrease or account-review decision used, with their history over time. The internal behavior scores themselves are kept in the model feature store and read from there. Credit Risk relies on it for line management, account review and portfolio monitoring.", $tags="data_assets")
   ' aac DA_CREDIT_PROFILE: company_domain="Data and Analytics"
   SystemDb(DA_CUSTOMER_CONSENT, "Customer privacy choice record", "Each customer's privacy notice deliveries, the consents given and the opt-outs from affiliate and third-party sharing and from marketing calls, texts and email, with the date, channel and notice version behind each. The Privacy Office owns it; Marketing, servicing and outbound contact must check it before every contact or share.", $tags="data_assets")
@@ -64,7 +64,7 @@ Boundary(b_Data_Asset, "Data Asset") {
   SystemDb(DA_LEGAL_MATTER, "Legal matter file", "Each lawsuit, claim, regulatory inquiry and legal placement the issuer is party to, with outside counsel, filings, deadlines, reserves, legal holds and outcome. Legal works from it; Finance books litigation reserves from it, and Collections reads the legal status of placed accounts.", $tags="data_assets")
   ' aac DA_LEGAL_MATTER: company_domain="Collections"
   SystemDb(DA_SCREENING_OUTCOMES, "NICE Actimize Screening outcomes", "What the vendor decided and why, landed our side. Held because a decision we cannot explain is a decision we cannot defend.", $tags="data_assets")
-  ' aac DA_SCREENING_OUTCOMES: company_domain="Risk and Compliance"
+  ' aac DA_SCREENING_OUTCOMES: company_domain="Cross-Functional Services"
   SystemDb(DA_PARTY_MASTER, "Party master record", "Golden records for every person and organization the issuer deals with, matched and merged from the source systems, with the roles each plays and cross-references back to each source. Data stewards work the match conflicts, and subscribing systems rely on it for one identifier per party.", $tags="data_assets")
   ' aac DA_PARTY_MASTER: company_domain="Data and Analytics"
   SystemDb(DA_PAYMENT_INSTR, "Payment instructions", "Cardholder payment methods and instructions: ACH details, scheduled payments.", $tags="data_assets")
@@ -86,29 +86,29 @@ Boundary(b_Policy, "Policy") {
 }
 Boundary(b_System, "System") {
   System(SYS_AUTH_SWITCH, "Authorization Switch", "Real-time card authorization switch connected to the scheme networks.", $tags="systems")
-  ' aac SYS_AUTH_SWITCH: company_domain="Payments"; hosting="On-prem"
+  ' aac SYS_AUTH_SWITCH: company_domain="Servicing"; hosting="On-prem"
   System(SYS_CARDSVC_STORE, "Card Servicing Datastore", "Operational datastore owned by Card Servicing. Built with Azure SQL.", $tags="systems")
   ' aac SYS_CARDSVC_STORE: company_domain="Servicing"; hosting="Azure"; technology="Azure SQL"
   System(SYS_COLLECT_STORE, "Collections Workspace Datastore", "Operational datastore owned by Collections Workspace. Built with Azure SQL.", $tags="systems")
   ' aac SYS_COLLECT_STORE: company_domain="Collections"; hosting="Azure"; technology="Azure SQL"
   System(SYS_CORE_LEDGER, "Core Card Ledger", "The mainframe card ledger holding balances, limits, postings and interest. Everything else in the estate is downstream of this.", $tags="systems")
-  ' aac SYS_CORE_LEDGER: company_domain="Card Issuing"; hosting="On-prem"
+  ' aac SYS_CORE_LEDGER: company_domain="Servicing"; hosting="On-prem"
   System(SYS_BUREAU_GW, "Credit bureau gateway", "Credit bureau furnishing and consumer dispute exchange.", $tags="systems")
   ' aac SYS_BUREAU_GW: company_domain="Collections"
   System(SYS_CREDIT_DATA, "Credit data and decisioning environment", "Credit data, analytics, and decisioning environment. Built with Snowflake Data Cloud.", $tags="systems")
-  ' aac SYS_CREDIT_DATA: company_domain="Data and Analytics"; technology="Snowflake Data Cloud"
+  ' aac SYS_CREDIT_DATA: company_domain="MarTech"; technology="Snowflake Data Cloud"
   System(SYS_CUST360_PIPELINE, "Customer 360 Pipeline", "Ingestion and curation jobs building Customer 360. Built with Snowflake Data Cloud +1.", $tags="systems")
-  ' aac SYS_CUST360_PIPELINE: company_domain="Data and Analytics"; hosting="Azure"; technology="Snowflake Data Cloud +1"
+  ' aac SYS_CUST360_PIPELINE: company_domain="Cross-Functional Services"; hosting="Azure"; technology="Snowflake Data Cloud +1"
   System(SYS_DEPOSIT, "Deposit platform", "System of record for CDs and savings: opening, interest accrual, maturities, early withdrawal and tax reporting.", $tags="systems")
   ' aac SYS_DEPOSIT: company_domain="Deposits"
   System(SYS_DOC, "Document management and archive", "Document generation, management, and archive.", $tags="systems")
-  ' aac SYS_DOC: company_domain="Enterprise Platform"
+  ' aac SYS_DOC: company_domain="Collections"
   System_Ext(SYS_CRM, "Dynamics 365 Customer Service", "Contact center desktop and case management for servicing agents. Built with Microsoft.", $tags="systems")
   ' aac SYS_CRM: company_domain="Servicing"; hosting="SaaS"; technology="Microsoft"
   System(SYS_AML, "Financial crimes platform", "Sanctions screening, transaction monitoring, and case management.", $tags="systems")
-  ' aac SYS_AML: company_domain="Risk and Compliance"
+  ' aac SYS_AML: company_domain="Cross-Functional Services"
   System(SYS_HRIS, "Human resources information system", "Human resources information management.", $tags="systems")
-  ' aac SYS_HRIS: company_domain="Enterprise Platform"
+  ' aac SYS_HRIS: company_domain="Cross-Functional Services"
   System(SYS_LENDING_DB, "Installment Lending Database", "Relational database for Installment Lending, encrypted with a customer managed key. Built with RDS.", $tags="systems")
   ' aac SYS_LENDING_DB: company_domain="Lending"; hosting="AWS"; technology="RDS"
   System(SYS_LOAN_SVC, "Installment loan servicing platform", "System of record for installment loans: boarding, billing, payment posting, payoff quotes, deferrals and ancillary product refunds.", $tags="systems")
@@ -116,17 +116,17 @@ Boundary(b_System, "System") {
   System_Ext(SYS_LEGAL_MATTER, "Legal matter management", "Tracks litigation, outside counsel, filings, judgments and legal placements. Built with SaaS.", $tags="systems")
   ' aac SYS_LEGAL_MATTER: company_domain="Collections"; hosting="SaaS"; technology="SaaS"
   System(SYS_MDM, "Master data management hub", "Master data management: matches and merges party, product and reference code records from the source systems into golden records, queues conflicts for data stewards, and publishes the result to subscribing systems.", $tags="systems")
-  ' aac SYS_MDM: company_domain="Data and Analytics"
+  ' aac SYS_MDM: company_domain="Cross-Functional Services"
   System_Ext(SYS_SCREENING_VENDOR, "NICE Actimize Screening", "Financial Crime Screening, operated by NICE Actimize in their own tenancy. Contractually pinned to EU processing; the DPA restricts sub-processors and sets a 90-day retention ceiling. Built with NICE Actimize.", $tags="systems")
-  ' aac SYS_SCREENING_VENDOR: company_domain="Risk and Compliance"; hosting="SaaS"; technology="NICE Actimize"
+  ' aac SYS_SCREENING_VENDOR: company_domain="Cross-Functional Services"; hosting="SaaS"; technology="NICE Actimize"
   System(SYS_ORIG_DECISION, "Originations decision engine", "Application processing and credit decision execution.", $tags="systems")
-  ' aac SYS_ORIG_DECISION: company_domain="Card Issuing"
+  ' aac SYS_ORIG_DECISION: company_domain="Originations"
   System(SYS_PAYMENT_GW, "Payment capture gateway", "Payment capture across ACH, debit, lockbox, and wallet channels.", $tags="systems")
-  ' aac SYS_PAYMENT_GW: company_domain="Payments"
+  ' aac SYS_PAYMENT_GW: company_domain="Servicing"
   System_Ext(SYS_DISPUTES_SAAS, "Pega Smart Dispute", "Dispute Management Platform, provided by Pegasystems and running in the vendor tenancy. Built with Pegasystems.", $tags="systems")
   ' aac SYS_DISPUTES_SAAS: company_domain="Servicing"; hosting="SaaS"; technology="Pegasystems"
   System_Ext(SYS_SIEM, "Security Monitoring", "Security information and event management: the audit trails of the estate and of every bought service, correlated in one place, and the console the incident response playbook runs from. Built with Microsoft Sentinel.", $tags="systems")
-  ' aac SYS_SIEM: company_domain="Enterprise Platform"; hosting="SaaS"; technology="Microsoft Sentinel"
+  ' aac SYS_SIEM: company_domain="Cross-Functional Services"; hosting="SaaS"; technology="Microsoft Sentinel"
 }
 
 Rel(SYS_CORE_LEDGER, DA_CARD_ACCOUNT, "masters")

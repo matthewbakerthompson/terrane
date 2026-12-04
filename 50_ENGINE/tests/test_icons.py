@@ -201,7 +201,9 @@ class TestTheMarksATileCarries(unittest.TestCase):
         shipped = sorted("%s/%s" % (folder, p.stem) for folder, _ in MARK_SETS
                          for p in (WEB / "icons" / folder).glob("*.svg"))
         self.assertEqual(sorted(m["icon"] for m in self.marks), shipped)
-        self.assertEqual(len(shipped), 168)
+        # The providers' whole sets (80_APP/tools/widen_icons.py): 168 until
+        # 2026-12-03, the subset the library's kinds are drawn with.
+        self.assertEqual(len(shipped), 5367)
         order = [title for _, title in MARK_SETS]
         sets = [order.index(m["set"]) for m in self.marks]
         self.assertEqual(sets, sorted(sets))

@@ -31,11 +31,11 @@ Boundary(b_Framework, "Framework") {
 }
 Boundary(b_System, "System") {
   System_Ext(SYS_ARCHREPO, "Architecture repository", "Architecture models, standards, decisions, and the application inventory. Built with SaaS.", $tags="systems")
-  ' aac SYS_ARCHREPO: company_domain="Enterprise Platform"; hosting="SaaS"; technology="SaaS"
+  ' aac SYS_ARCHREPO: company_domain="Technology"; hosting="SaaS"; technology="SaaS"
   System(SYS_GRC, "Governance, risk and compliance platform", "Policy, control, issue, and risk register management.", $tags="systems")
-  ' aac SYS_GRC: company_domain="Risk and Compliance"
+  ' aac SYS_GRC: company_domain="Cross-Functional Services"
   System(SYS_MODEL, "Model platform", "Model development, deployment, and monitoring.", $tags="systems")
-  ' aac SYS_MODEL: company_domain="Data and Analytics"
+  ' aac SYS_MODEL: company_domain="Originations"
 }
 
 Rel(CAP_RGOV_01, CAP_RGOV, "part of")

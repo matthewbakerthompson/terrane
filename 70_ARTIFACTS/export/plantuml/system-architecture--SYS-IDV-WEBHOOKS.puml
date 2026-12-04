@@ -11,11 +11,11 @@ AddRelTag("event-over-https", $legendText="Event over HTTPS")
 
 Boundary(b_System, "System") {
   System(SYS_IDENTITY_SVC, "Customer Identity Service", "Shared platform service: Customer Identity Service. Built with AKS.", $tags="systems")
-  ' aac SYS_IDENTITY_SVC: company_domain="Enterprise Platform"; hosting="Azure"; technology="AKS"
+  ' aac SYS_IDENTITY_SVC: company_domain="Cross-Functional Services"; hosting="Azure"; technology="AKS"
   System_Ext(SYS_IDV_VENDOR, "Identity Document Verification", "Document and liveness verification, operated by Onfido in their own tenancy. Contractually pinned to EU processing; images are deleted at the vendor once the result is returned. Built with Onfido.", $tags="systems")
-  ' aac SYS_IDV_VENDOR: company_domain="Risk and Compliance"; hosting="SaaS"; technology="Onfido"
+  ' aac SYS_IDV_VENDOR: company_domain="Cross-Functional Services"; hosting="SaaS"; technology="Onfido"
   System(SYS_IDV_WEBHOOKS, "Identity Document Verification Webhook Listener", "Receives Onfido callbacks, verifies their signature, and forwards the event. Public by necessity, small by design. Built with AKS.", $tags="systems")
-  ' aac SYS_IDV_WEBHOOKS: company_domain="Risk and Compliance"; hosting="Azure"; technology="AKS"
+  ' aac SYS_IDV_WEBHOOKS: company_domain="Cross-Functional Services"; hosting="Azure"; technology="AKS"
 }
 Boundary(b_Technology_Service, "Technology Service") {
   Deployment_Node(TS_AZURE_APIM, "Azure API Management", "API gateway", "The API gateway every internal and partner API is published through.", $tags="tech_services") {
@@ -28,10 +28,10 @@ Boundary(b_Technology_Service, "Technology Service") {
     ' aac TS_AZURE_AKS: company_domain="Enterprise Platform"; technology="Container platform"
   }
   Deployment_Node(TS_IDENTITY_DNS, "Customer Identity Service DNS", "Azure DNS", "Name resolution and, in practice, the failover mechanism of last resort.", $tags="tech_services") {
-    ' aac TS_IDENTITY_DNS: company_domain="Enterprise Platform"; technology="Azure DNS"
+    ' aac TS_IDENTITY_DNS: company_domain="Cross-Functional Services"; technology="Azure DNS"
   }
   Deployment_Node(TS_IDENTITY_WAF, "Customer Identity Service Web application firewall", "Azure WAF", "Request inspection at the edge. Blocks the traffic nobody wrote a test for.", $tags="tech_services") {
-    ' aac TS_IDENTITY_WAF: company_domain="Enterprise Platform"; technology="Azure WAF"
+    ' aac TS_IDENTITY_WAF: company_domain="Cross-Functional Services"; technology="Azure WAF"
   }
   Deployment_Node(TS_NET_SUB_AZ_PLATFORM_SHARED, "Platform Shared Services Subnet", "Subnet", $tags="tech_services") {
     ' aac TS_NET_SUB_AZ_PLATFORM_SHARED: company_domain=""; technology="Subnet"

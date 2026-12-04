@@ -34,20 +34,20 @@ Boundary(b_Azure, "Azure") {
   Boundary(b_Azure__azure_platform_prod, "subscription azure-platform-prod") {
     Boundary(b_Azure__azure_platform_prod__Shared_Services, "Shared-Services") {
       System(SYS_IDENTITY_SVC, "Customer Identity Service", "Shared platform service: Customer Identity Service. Built with AKS.", $tags="systems")
-      ' aac SYS_IDENTITY_SVC: company_domain="Enterprise Platform"; hosting="Azure"; technology="AKS"
+      ' aac SYS_IDENTITY_SVC: company_domain="Cross-Functional Services"; hosting="Azure"; technology="AKS"
     }
   }
   Boundary(b_Azure__azure_risk_prod, "subscription azure-risk-prod") {
     Boundary(b_Azure__azure_risk_prod__Public, "Public") {
       System(SYS_IDV_WEBHOOKS, "Identity Document Verification Webhook Listener", "Receives Onfido callbacks, verifies their signature, and forwards the event. Public by necessity, small by design. Built with AKS.", $tags="systems")
-      ' aac SYS_IDV_WEBHOOKS: company_domain="Risk and Compliance"; hosting="Azure"; technology="AKS"
+      ' aac SYS_IDV_WEBHOOKS: company_domain="Cross-Functional Services"; hosting="Azure"; technology="AKS"
       Deployment_Node(TS_NET_SUB_AZ_RISK_PUB, "Risk Public Subnet", "Subnet", $tags="tech_services") {
         ' aac TS_NET_SUB_AZ_RISK_PUB: company_domain=""; technology="Subnet"
       }
     }
     Boundary(b_Azure__azure_risk_prod__Private_App, "Private-App") {
       System(SYS_IDV_GATEWAY, "Identity Document Verification Integration Gateway", "Our side of the Onfido integration: request mapping, retry and back-off, circuit breaking when the vendor is down, and the audit trail of what we sent them. Built with AKS.", $tags="systems")
-      ' aac SYS_IDV_GATEWAY: company_domain="Risk and Compliance"; hosting="Azure"; technology="AKS"
+      ' aac SYS_IDV_GATEWAY: company_domain="Cross-Functional Services"; hosting="Azure"; technology="AKS"
       Deployment_Node(TS_NET_SUB_AZ_RISK_APP, "Risk App Subnet", "Subnet", $tags="tech_services") {
         ' aac TS_NET_SUB_AZ_RISK_APP: company_domain=""; technology="Subnet"
       }
@@ -64,7 +64,7 @@ Boundary(b_Azure, "Azure") {
 Boundary(b_SaaS, "SaaS") {
   Boundary(b_SaaS__Edge, "Edge") {
     System_Ext(SYS_IDV_VENDOR, "Identity Document Verification", "Document and liveness verification, operated by Onfido in their own tenancy. Contractually pinned to EU processing; images are deleted at the vendor once the result is returned. Built with Onfido.", $tags="systems")
-    ' aac SYS_IDV_VENDOR: company_domain="Risk and Compliance"; hosting="SaaS"; technology="Onfido"
+    ' aac SYS_IDV_VENDOR: company_domain="Cross-Functional Services"; hosting="SaaS"; technology="Onfido"
   }
 }
 

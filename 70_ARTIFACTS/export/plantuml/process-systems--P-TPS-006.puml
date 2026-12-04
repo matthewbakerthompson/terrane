@@ -19,9 +19,9 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System(SYS_GL, "General ledger", "General ledger and financial accounting.", $tags="systems")
-  ' aac SYS_GL: company_domain="Finance"
+  ' aac SYS_GL: company_domain="Cross-Functional Services"
   System(SYS_CLIENT_PORTAL, "Servicing client portal", "Client reporting, data exchange, and interaction.", $tags="systems")
-  ' aac SYS_CLIENT_PORTAL: company_domain="Servicing"
+  ' aac SYS_CLIENT_PORTAL: company_domain="Cross-Functional Services"
 }
 
 Rel(P_TPS_006, SYS_GL, "Primary")

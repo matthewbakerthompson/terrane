@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 from .archetype import Archetype
-from .query import VIEW_KINDS
+from .query import VIEW_DRAWINGS, VIEW_KINDS, VIEW_STATUSES
 from .schema import ENTITY_TYPES, RELATION_TYPES, EntityType
 
 SCHEMA_VERSION = "https://json-schema.org/draft/2020-12/schema"
@@ -186,7 +186,8 @@ def _annotations_schema() -> dict:
                                          "or a band at its top."},
                 "stands_for": {"type": "string", "minLength": 1,
                                "description": "The record a lane stands for, by id, an actor or an org unit: the "
-                                              "lane is named as the record is."},
+                                              "lane is named as the record is. Or the record a shape was made "
+                                              "into: sketched first, and the estate's since."},
                 "at": dict(pair, description="Its top-left corner in the frame around it, or on the sheet."),
                 "size": dict(pair, description="[width, height]."),
                 "rotate": {"type": "number", "exclusiveMinimum": -360, "exclusiveMaximum": 360,
@@ -385,6 +386,11 @@ def _view_schema_of_a_page() -> dict:
                                                          "Application, Data, Technology, Governance, Change."},
             "section": {"type": "string", "description": "The heading it sits under within its layer."},
             "kind": {"enum": list(VIEW_KINDS)},
+            "status": {"enum": list(VIEW_STATUSES), "description": "How far along the diagram is."},
+            "drawing": {"enum": list(VIEW_DRAWINGS),
+                        "description": "What a diagram drawn on the canvas is a drawing of: a cloud architecture, "
+                                       "an entity-relationship diagram, a sequence, a process, a flow chart, or the "
+                                       "estate's own records."},
             "parameters": {
                 "type": "array",
                 "description": "What the view must be told before it can be drawn: a subject it is about.",

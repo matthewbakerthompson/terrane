@@ -37,9 +37,9 @@ Boundary(b_System, "System") {
   System(SYS_DEPOSIT, "Deposit platform", "System of record for CDs and savings: opening, interest accrual, maturities, early withdrawal and tax reporting.", $tags="systems")
   ' aac SYS_DEPOSIT: company_domain="Deposits"
   System(SYS_GL, "General ledger", "General ledger and financial accounting.", $tags="systems")
-  ' aac SYS_GL: company_domain="Finance"
+  ' aac SYS_GL: company_domain="Cross-Functional Services"
   System(SYS_RECON, "Reconciliation platform", "Automated reconciliation and exception management.", $tags="systems")
-  ' aac SYS_RECON: company_domain="Finance"
+  ' aac SYS_RECON: company_domain="Cross-Functional Services"
 }
 
 Rel(P_DEPOSITS_004, SYS_DEPOSIT, "Primary")

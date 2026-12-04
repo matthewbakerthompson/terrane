@@ -71,6 +71,24 @@ class TestSketch(unittest.TestCase):
         # A decorative box with no name is not a thing.
         self.assertFalse(any("decor" in str(r) for t in doc for r in (doc[t] if isinstance(doc[t], list) else [])))
 
+    def test_what_the_export_put_inside_a_shape_of_the_diagrams_own_is_not_a_record(self) -> None:
+        # An entity's columns and a shape's icon are cells in the entity's
+        # own cell; read on, the columns came back a system named for them.
+        page = ('<mxfile><diagram name="Drawn"><mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/>'
+                '<UserObject id="own-e" label="users" aac_own="shape"><mxCell style="swimlane;startSize=30;" vertex="1" '
+                'parent="1"><mxGeometry x="0" y="0" width="200" height="80" as="geometry"/></mxCell></UserObject>'
+                '<mxCell id="own-e-rows" value="id string pk&lt;br&gt;name string" style="text;html=1;" vertex="1" '
+                'parent="own-e"><mxGeometry x="0" y="30" width="200" height="50" as="geometry"/></mxCell>'
+                '<mxCell id="own-e-icon" style="shape=image;image=data:image/svg+xml,AAAA;" vertex="1" parent="own-e">'
+                '<mxGeometry x="10" y="7" width="16" height="16" as="geometry"/></mxCell>'
+                '<mxCell id="ledger" value="Card ledger" style="rounded=1;" vertex="1" parent="1">'
+                '<mxGeometry x="300" y="0" width="150" height="64" as="geometry"/></mxCell>'
+                '</root></mxGraphModel></diagram></mxfile>')
+        doc, notes = sketch_from_drawio(page, name="Drawn")
+        check_sketch(doc)
+        self.assertEqual([s["name"] for s in doc["systems"]], ["Card ledger"])
+        self.assertTrue(any("1 of the diagram's own" in n for n in notes), notes)
+
     def test_arrows_become_the_connections_the_method_has(self) -> None:
         doc, notes = sketch_from_drawio(SAMPLE)
         interfaces = {(i["source_system_id"], i["target_system_id"]): i for i in doc["interfaces"]}

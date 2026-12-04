@@ -31,11 +31,11 @@ Boundary(b_Process, "Process") {
 }
 Boundary(b_System, "System") {
   System_Ext(SYS_MERCH_ACQ, "Merchant acquiring platform", "Processor platform for merchant boarding, clearing, settlement, reserves, fees and statements. Built with external.", $tags="systems")
-  ' aac SYS_MERCH_ACQ: company_domain="Payments"; hosting="External"; technology="external"
+  ' aac SYS_MERCH_ACQ: company_domain="Merchant Services"; hosting="External"; technology="external"
   System(SYS_MERCH_RISK, "Merchant risk monitoring", "Monitors merchant volume, chargeback ratios and exposure, and checks merchants against the networks' terminated-merchant file.", $tags="systems")
-  ' aac SYS_MERCH_RISK: company_domain="Risk and Compliance"
+  ' aac SYS_MERCH_RISK: company_domain="Merchant Services"
   System(SYS_FRAUD_DETECT, "Transaction fraud detection", "Real-time transaction fraud scoring and alerting.", $tags="systems")
-  ' aac SYS_FRAUD_DETECT: company_domain="Risk and Compliance"
+  ' aac SYS_FRAUD_DETECT: company_domain="Servicing"
 }
 
 Rel(P_MERCHANT_009, SYS_MERCH_RISK, "Primary")

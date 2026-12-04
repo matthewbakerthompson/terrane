@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from terrane import model as model_module, regroup  # noqa: E402
 from terrane.palette import Palette  # noqa: E402
-from terrane.query import bind, load_views, resolve  # noqa: E402
+from terrane.query import ViewError, bind, load_views, resolve  # noqa: E402
 
 from _fixture import REPO, Sandbox, drawable, seeded_root, setup_shared, teardown_shared  # noqa: E402
 
@@ -250,15 +250,24 @@ class TestTheMove(unittest.TestCase):
         save is made, the drawing a scope takes it off included; and Undo,
         the same save with the old value, leaves the file as it was."""
         model = model_module.load(self.root)
-        graph = resolve(model, bind(_view(self.views, "domain-landscape"), {"domain": "Servicing"}, model))
-        candidates = [n.key for n in graph.nodes if n.groups == ("Servicing",)]
-        chosen = None
-        for system in candidates:
-            plan = regroup.plan(model, self.views, system, [("company_domain", "Lending")])
-            if any(d.effect == "leaves" for d in plan.drawings):
-                chosen = plan
+        # Whichever domain has one: filed under the company's own domains,
+        # every Servicing system is a neighbor of another and stays on
+        # Servicing's landscape wherever it goes.
+        chosen, target = None, ""
+        for domain in sorted({str(s.get("company_domain") or "") for s in model.all_of("systems")} - {""}):
+            try:
+                graph = resolve(model, bind(_view(self.views, "domain-landscape"), {"domain": domain}, model))
+            except ViewError:
+                continue  # a domain with nothing current or planned in it
+            target = "Lending" if domain != "Lending" else "Servicing"
+            for system in [n.key for n in graph.nodes if n.groups == (domain,)]:
+                plan = regroup.plan(model, self.views, system, [("company_domain", target)])
+                if any(d.effect == "leaves" for d in plan.drawings):
+                    chosen = plan
+                    break
+            if chosen is not None:
                 break
-        self.assertIsNotNone(chosen, "a Servicing system whose move takes it off Servicing's landscape")
+        self.assertIsNotNone(chosen, "a system whose move takes it off its domain's landscape")
         record = model.get("systems", chosen.entity_id)
         path = Path(record["_source_file"])
         # Text, not bytes: the seed's importer writes the platform's line
@@ -266,7 +275,7 @@ class TestTheMove(unittest.TestCase):
         before = path.read_text(encoding="utf-8")
 
         self.server.api_save(None, {"type": "systems", "id": chosen.entity_id, "patch": True,
-                                    "values": {"company_domain": "Lending"}})
+                                    "values": {"company_domain": target}})
         after_lines = path.read_text(encoding="utf-8").splitlines()
         self.assertEqual(len(after_lines), len(before.splitlines()))
         moved = model_module.load(self.root)

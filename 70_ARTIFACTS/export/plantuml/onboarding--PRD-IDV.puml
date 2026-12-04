@@ -15,7 +15,7 @@ Boundary(b_Azure, "Azure") {
     Boundary(b_Azure__azure_platform_prod__uksouth, "region uksouth") {
       Boundary(b_Azure__azure_platform_prod__uksouth__Shared_Services, "Shared-Services") {
         System(SYS_IDENTITY_SVC, "Customer Identity Service", "Shared platform service: Customer Identity Service. Built with AKS.", $tags="systems")
-        ' aac SYS_IDENTITY_SVC: company_domain="Enterprise Platform"; hosting="Azure"; technology="AKS"
+        ' aac SYS_IDENTITY_SVC: company_domain="Cross-Functional Services"; hosting="Azure"; technology="AKS"
       }
     }
   }
@@ -23,11 +23,11 @@ Boundary(b_Azure, "Azure") {
     Boundary(b_Azure__azure_risk_prod__uksouth, "region uksouth") {
       Boundary(b_Azure__azure_risk_prod__uksouth__Public, "Public") {
         System(SYS_IDV_WEBHOOKS, "Identity Document Verification Webhook Listener", "Receives Onfido callbacks, verifies their signature, and forwards the event. Public by necessity, small by design. Built with AKS.", $tags="systems")
-        ' aac SYS_IDV_WEBHOOKS: company_domain="Risk and Compliance"; hosting="Azure"; technology="AKS"
+        ' aac SYS_IDV_WEBHOOKS: company_domain="Cross-Functional Services"; hosting="Azure"; technology="AKS"
       }
       Boundary(b_Azure__azure_risk_prod__uksouth__Private_App, "Private-App") {
         System(SYS_IDV_GATEWAY, "Identity Document Verification Integration Gateway", "Our side of the Onfido integration: request mapping, retry and back-off, circuit breaking when the vendor is down, and the audit trail of what we sent them. Built with AKS.", $tags="systems")
-        ' aac SYS_IDV_GATEWAY: company_domain="Risk and Compliance"; hosting="Azure"; technology="AKS"
+        ' aac SYS_IDV_GATEWAY: company_domain="Cross-Functional Services"; hosting="Azure"; technology="AKS"
       }
       Boundary(b_Azure__azure_risk_prod__uksouth__Shared_Services, "Shared-Services") {
         System(SYS_IDV_EGRESS, "Identity Document Verification Private Egress", "PrivateLink endpoint and egress allow-list for Onfido. The control that keeps regulated data off the public internet, and the thing a security review asks to see first.", $tags="systems")
@@ -40,7 +40,7 @@ Boundary(b_SaaS, "SaaS") {
   Boundary(b_SaaS__eu_west_1, "region eu-west-1") {
     Boundary(b_SaaS__eu_west_1__Edge, "Edge") {
       System_Ext(SYS_IDV_VENDOR, "Identity Document Verification", "Document and liveness verification, operated by Onfido in their own tenancy. Contractually pinned to EU processing; images are deleted at the vendor once the result is returned. Built with Onfido.", $tags="systems")
-      ' aac SYS_IDV_VENDOR: company_domain="Risk and Compliance"; hosting="SaaS"; technology="Onfido"
+      ' aac SYS_IDV_VENDOR: company_domain="Cross-Functional Services"; hosting="SaaS"; technology="Onfido"
     }
   }
 }

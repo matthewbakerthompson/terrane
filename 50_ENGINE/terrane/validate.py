@@ -1101,6 +1101,23 @@ def _check_rollups(model: Model) -> List[Finding]:
             findings.append(Finding("warning", "capability.no_company_domain",
                                     "capability %s is in none of the company's domains, nor is its parent %s"
                                     % (cid, parent.get("capability_id")), where))
+    # A subdomain is one of its domain's, where the domain lists them: a
+    # system mapped to Servicing and to a subdomain of Lending is drawn in a
+    # box the company does not have. A capability's domain is its own or
+    # its parent's; a system's is its own.
+    under = {r.name: set(r.subdomains) for r in listed if r.subdomains}
+    for entity_type, id_field, word in (("capabilities", "capability_id", "capability"),
+                                        ("systems", "system_id", "system")):
+        for record in model.all_of(entity_type):
+            mine = str(record.get("company_subdomain") or "")
+            if not mine:
+                continue
+            domain = inherited(model, entity_type, record, "company_domain")[0]
+            if domain in under and mine not in under[domain]:
+                findings.append(Finding(
+                    "warning", "company_subdomain.unknown",
+                    "%s %s is in %s of %s, which company_domains in model.yaml does not list under it"
+                    % (word, record.get(id_field), mine, domain), str(record.get("_source_file") or "")))
     return findings
 
 

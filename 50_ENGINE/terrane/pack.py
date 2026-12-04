@@ -31,7 +31,7 @@ from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple
 from . import validate
 from .blocks import load_components
 from .draw import Undrawable, drawing_mode, render_sequence_svg, render_svg, render_timeline_svg
-from .draw.dml import scene_links, slide_shapes
+from .draw.dml import marked_tiles, scene_links, slide_shapes
 from .draw.table import pages, render_table_svg
 from .draw.elk import open_runner
 from .draw.raster import NoRasterizer, open_rasterizer
@@ -324,8 +324,25 @@ def _picture_slide(deck: Deck, entry: Entry) -> None:
     slide.text(0.5, 0.3, 12.3, 0.6, entry.title, size=22, bold=True, color=INK)
     slide.text(0.5, 0.9, 12.3, 0.95, " ".join(entry.description.split()), size=10.5, color=INK_2, shrink=True)
     if entry.scene is not None:
-        slide.shapes_xml(slide_shapes(entry.scene, PICTURE_BOX, slide.next_id))
+        # A provider's or vendor's mark is a file, and a slide wants a
+        # picture of it: taken where the machine can take one, and the tile
+        # left as a tile of plain color where it cannot. A cloud diagram's
+        # slide had carried no logo at all.
+        marked = marked_tiles(entry.scene, PICTURE_BOX)
+        shoot = None
+        if marked:
+            try:
+                shoot = open_rasterizer()
+            except NoRasterizer:
+                shoot = None
+        slide.shapes_xml(slide_shapes(entry.scene, PICTURE_BOX, slide.next_id, marks=shoot is not None))
         slide.hyperlinks(scene_links(entry.scene))
+        if shoot is not None:
+            taken: Dict[str, bytes] = {}
+            for _own, mark, (mx, my, mw, mh) in marked:
+                if str(mark) not in taken:
+                    taken[str(mark)] = shoot(mark.read_text(encoding="utf-8"))
+                slide.image(taken[str(mark)], mx, my, mw, mh)
     else:
         x, y, w, h = fitted(png_size(entry.png), PICTURE_BOX)
         slide.image(entry.png, x, y, w, h)

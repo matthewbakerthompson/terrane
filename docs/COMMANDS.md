@@ -54,6 +54,21 @@ Compare the model to a CI export.
 | `--field-sot FIELD_SOT` | path to field_sot.yaml |
 | `--out OUT` | output directory |
 
+## terrane backstage
+
+Backstage catalog reconciliation.
+
+### terrane backstage drift
+
+Compare a Backstage catalog with the model, read-only.
+
+| Argument | What it is |
+|---|---|
+| `--catalog FILE` | a saved catalog: one JSON or YAML document holding a list of entities, or an object with items (a catalog-info.yaml of several documents is not one) |
+| `--url BASE` | the Backstage backend's address to read the catalog from; a token, if needed, goes in the environment variable BACKSTAGE_TOKEN |
+| `--field-sot PATH` | path to field_sot.yaml (default 60_SOURCES/backstage/field_sot.yaml) |
+| `--out DIR` | output directory (default 70_ARTIFACTS/backstage) |
+
 ## terrane connect
 
 Clone an estate's repository and fetch the governance it pins; in a clone, the governance alone.
@@ -205,6 +220,23 @@ Draw one file: a sketch, or a diagram a reader reads, no repository.
 | `--from-inventory` | the file is a spreadsheet of systems (.csv, .tsv or an Excel .xlsx, its inventory sheet found by its headers): a row per thing, read by its headers, the type and the connections off the columns; read it as a sketch, write the sketch beside it, draw that |
 | `--from-visio` | the file is a Visio drawing (.vsdx): a shape per thing by the master it was dragged from, a connector per connection, a container per domain, a page per view; read it as a sketch, write the sketch beside it, draw that |
 | `--sketch SKETCH` | with --from-mermaid, --from-structurizr, --from-archimate, --from-plantuml, --from-drawio, --from-inventory or --from-visio, where the sketch is written |
+
+## terrane mcp
+
+Serve the catalog's tools to an MCP client: read, draw and propose, never write.
+
+| Argument | What it is |
+|---|---|
+| `--out OUT` | where the pictures and the proposals go (default: a folder for this estate under the machine's temporary folder) |
+| `--allow-origin ORIGIN` | let a page at this origin call the server from a browser, as a host that is a web page does (http://localhost:8080); repeat it for more; never `*`, since there is no sign-in |
+| `--no-app` | make diagrams without a link to open them on the canvas; with it, the app is started beside the server, on this machine, the first time a diagram is made |
+| `--no-panel` | leave out the page that shows a diagram inside the chat, for a client that shows MCP apps; without it the reply is the picture and the link |
+| `--no-pictures` | reply with the path of a drawing only, and not the picture itself as a PNG |
+| `--port PORT` | the port to serve on (default 8765) |
+| `--host HOST` | the address to serve on; this machine only, since there is no sign-in yet |
+| `--stdio` | serve over standard input and output, for a client that starts the server itself |
+| `--log FILE` | append every call and its result to this file, a line each |
+| `--submit PROVIDER` | let a proposal be sent for approval: a branch pushed to the estate's remote, and with `github` a pull request opened through gh; off unless given; one of: none, github |
 
 ## terrane adopt
 

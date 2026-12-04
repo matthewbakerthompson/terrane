@@ -187,6 +187,25 @@ capability naming a domain the list lacks, and
 value or a parent's. Without the list, a business domain is whatever the
 capabilities say, and nothing is asked.
 
+A domain may list the subdomains the company divides it into, and then a
+record's `company_subdomain` is one of its domain's:
+
+```yaml
+company_domains:
+  - name: Servicing
+    subdomains: [Payments, Disputes, Statements]
+```
+
+A third warning, `company_subdomain.unknown`, says a capability or a system
+names a subdomain its domain does not list. The systems carry both fields
+too, each its own: that is the crosswalk from what runs to how the company
+is cut. The canvas sets them on a system from the two lists, the subdomain
+from its domain's, and Systems by Company Domain draws every system under
+its domain and subdomain. In the card issuer a system's are those of the
+capabilities it realizes, the most of them, and a system that realizes none
+keeps the company's word for the domain it was filed under; a system a
+product's shape makes takes its product's domain, and no subdomain yet.
+
 In the card issuer the field arrives with the business layer, written on
 every capability in the source; the import writes it only where a
 capability differs from its parent, so 42 of the 266 say one: the 29 domains

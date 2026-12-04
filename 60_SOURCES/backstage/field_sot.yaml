@@ -1,0 +1,35 @@
+# Per-field source of truth for Backstage reconciliation, by kind of record.
+#
+# `model`     means the architecture model wins and a difference is catalog drift.
+# `backstage` means Backstage wins. Nothing pulls from Backstage yet, so a field
+#             flipped to `backstage` will, once the pull exists, make a
+#             difference a gap in the model instead of drift in the catalog.
+#
+# Everything starts on `model`. Flipping a field is a governance decision,
+# recorded here, and needs no code change.
+
+systems:
+  name: model
+  description: model
+  owner_org_id: model
+  status: model
+  product: model
+org_units:
+  name: model
+  description: model
+  status: model
+products:
+  name: model
+  description: model
+  owner_org_id: model
+  status: model
+offered_interfaces:
+  name: model
+  description: model
+  owner_org_id: model
+  status: model
+interfaces:
+  name: model
+  description: model
+  owner_org_id: model
+  status: model

@@ -3,29 +3,28 @@ flowchart LR
   %% Third-Party Exposure
   %% Generated from the model by `terrane render`. Do not edit by hand.
 
-  subgraph grp_Card_Issuing["Card Issuing"]
-    direction LR
-    SYS_CORE_LEDGER["Core Card Ledger"]
-  end
-
   subgraph grp_Collections["Collections"]
     direction LR
     SYS_BUREAU_GW["Credit bureau gateway"]
   end
 
-  subgraph grp_Data_and_Analytics["Data and Analytics"]
+  subgraph grp_Cross_Functional_Services["Cross-Functional Services"]
     direction LR
     SYS_DATA_INGEST["Enterprise Data Ingestion<br/>Hub<br/>[Service Bus · Snowflake Data Cloud]"]
+    SYS_CREDIT_BUREAU["Experian Credit Bureau<br/>[Experian]"]
+    SYS_IAM["Identity and access<br/>management"]
+    SYS_IDV_VENDOR["Identity Document<br/>Verification<br/>[Onfido]"]
+    SYS_IDV_WEBHOOKS["Identity Document<br/>Verification Webhook<br/>Listener<br/>[AKS]"]
+    SYS_SCREENING_VENDOR["NICE Actimize Screening<br/>[NICE Actimize]"]
+    SYS_SIEM["Security Monitoring<br/>[Microsoft Sentinel]"]
   end
 
   subgraph grp_Enterprise_Platform["Enterprise Platform"]
     direction LR
-    SYS_IAM["Identity and access<br/>management"]
     SYS_IDV_EGRESS["Identity Document<br/>Verification Private<br/>Egress"]
     SYS_SCREENING_FEDERATION["NICE Actimize Screening<br/>Identity Federation"]
     SYS_SCREENING_EGRESS["NICE Actimize Screening<br/>Private Egress"]
     SYS_OBAFF_EGRESS["Open Banking Affordability<br/>Private Egress"]
-    SYS_SIEM["Security Monitoring<br/>[Microsoft Sentinel]"]
   end
 
   subgraph grp_Lending["Lending"]
@@ -36,26 +35,19 @@ flowchart LR
     SYS_OBAFF_WEBHOOKS["Open Banking Affordability<br/>Webhook Listener<br/>[GKE]"]
   end
 
-  subgraph grp_Marketing["Marketing"]
+  subgraph grp_MarTech["MarTech"]
     direction LR
     SYS_MARKETING["Campaign management"]
-  end
-
-  subgraph grp_Risk_and_Compliance["Risk and Compliance"]
-    direction LR
-    SYS_CREDIT_BUREAU["Experian Credit Bureau<br/>[Experian]"]
-    SYS_IDV_VENDOR["Identity Document<br/>Verification<br/>[Onfido]"]
-    SYS_IDV_WEBHOOKS["Identity Document<br/>Verification Webhook<br/>Listener<br/>[AKS]"]
-    SYS_SCREENING_VENDOR["NICE Actimize Screening<br/>[NICE Actimize]"]
-    SYS_FRAUD_DETECT["Transaction fraud<br/>detection"]
   end
 
   subgraph grp_Servicing["Servicing"]
     direction LR
     SYS_CONTACT["Contact center platform"]
+    SYS_CORE_LEDGER["Core Card Ledger"]
     SYS_DISPUTES_GATEWAY["Dispute Management<br/>Platform Integration<br/>Gateway<br/>[AKS]"]
     SYS_CRM["Dynamics 365 Customer<br/>Service<br/>[Microsoft]"]
     SYS_DISPUTES_SAAS["Pega Smart Dispute<br/>[Pegasystems]"]
+    SYS_FRAUD_DETECT["Transaction fraud<br/>detection"]
   end
 
   SYS_FRAUD_DETECT -->|"AMQP"| SYS_CRM
@@ -106,4 +98,4 @@ flowchart LR
   class SYS_DISPUTES_SAAS s_systems__pegasystems;
   class SYS_OBAFF_VENDOR s_systems__truelayer;
   classDef boundary1 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
-  class grp_Card_Issuing,grp_Collections,grp_Data_and_Analytics,grp_Enterprise_Platform,grp_Lending,grp_Marketing,grp_Risk_and_Compliance,grp_Servicing boundary1;
+  class grp_Collections,grp_Cross_Functional_Services,grp_Enterprise_Platform,grp_Lending,grp_MarTech,grp_Servicing boundary1;

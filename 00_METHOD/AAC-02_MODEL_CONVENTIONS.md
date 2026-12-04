@@ -112,6 +112,7 @@ tracking over time.
 | `capability.maturity_no_basis` | A capability is rated and `maturity_basis` says nothing of the evidence the rating rests on. An unrated capability is not a finding. See AAC-10 |
 | `company_domain.unknown` | A capability names a business domain that `company_domains` in model.yaml does not list. Asked only when the estate lists them. See AAC-10 |
 | `capability.no_company_domain` | A level-1 capability is in none of the company's business domains, by its own value or its parent's. Asked only when the estate lists them. See AAC-10 |
+| `company_subdomain.unknown` | A capability or a system names a subdomain its business domain does not list under it in `company_domains`. Asked only of a domain that lists subdomains. See AAC-10 |
 | `framework.ref_unknown` | A capability is placed at a path its framework's checked outline does not have; the message says where the last element actually sits. See AAC-12 |
 | `view.no_edges` | A view rendering nodes and no relationships. Usually a wrong `edges` clause |
 | `view.truncated` | A diagram, map or timeline hit `limits.max_nodes` and is drawn cut |

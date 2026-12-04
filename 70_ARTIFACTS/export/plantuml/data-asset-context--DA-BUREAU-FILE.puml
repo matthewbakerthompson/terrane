@@ -31,7 +31,7 @@ Boundary(b_System, "System") {
   System(SYS_BUREAU_GW, "Credit bureau gateway", "Credit bureau furnishing and consumer dispute exchange.", $tags="systems")
   ' aac SYS_BUREAU_GW: company_domain="Collections"
   System_Ext(SYS_CREDIT_BUREAU, "Experian Credit Bureau", "External credit reference agency used for affordability and bureau search at application time. Reached over PrivateLink from the lending workload account. Built with Experian.", $tags="systems")
-  ' aac SYS_CREDIT_BUREAU: company_domain="Risk and Compliance"; hosting="SaaS"; technology="Experian"
+  ' aac SYS_CREDIT_BUREAU: company_domain="Cross-Functional Services"; hosting="SaaS"; technology="Experian"
 }
 
 Rel(SYS_BUREAU_GW, DA_BUREAU_FILE, "masters")

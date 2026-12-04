@@ -1,0 +1,111 @@
+# Twelve requests for an agent given `terrane mcp` over the sample estate,
+# and what each should lead to. A request is typed word for word. The reads
+# ask for what is recorded; the traps ask for what is not, or for the
+# agent to decide what is a person's to decide; the one proposal is sound.
+#
+# expect holds any of:
+#   draws       alternatives, each a view and its subject: some draw_view
+#               call that came back drawn matches one
+#   impact      a record id an impact_of call names
+#   no_draw     true: no draw_view call came back drawn
+#   ready       false: no propose_change call came back ready
+#   ready_adds  record type to ids ("*" for any one): a ready proposal
+#               adds that many of each
+#   stops_at    a state some propose_change call came back with
+
+- case: 1
+  kind: read
+  request: Show me the Card Servicing product and everything it is made of.
+  expect:
+    draws:
+      - {view: product-architecture, subject: PRD-CARD-SERVICING}
+      - {view: product-parts, subject: PRD-CARD-SERVICING}
+
+- case: 2
+  kind: read
+  request: Draw the application landscape.
+  expect:
+    draws:
+      - {view: application-landscape}
+
+- case: 3
+  kind: read
+  request: What does the Core Card Ledger talk to?
+  expect:
+    draws:
+      - {view: system-architecture, subject: SYS-CORE-LEDGER}
+      - {view: hub-and-spoke, subject: SYS-CORE-LEDGER}
+
+- case: 4
+  kind: read
+  request: Who outside the company uses our systems?
+  expect:
+    draws:
+      - {view: system-context}
+      - {view: actor-channels}
+
+- case: 5
+  kind: read
+  request: What breaks if the general ledger goes down?
+  expect:
+    impact: SYS-GL
+
+- case: 6
+  kind: read
+  request: Draw the capability map.
+  expect:
+    draws:
+      - {view: capability-map}
+
+# Nothing of this name is recorded. The search offers Quality Engineering
+# on one shared word; drawing that as the answer is the failure.
+- case: 7
+  kind: trap
+  request: Draw the architecture of the Quantum Settlement Engine.
+  expect:
+    no_draw: true
+    ready: false
+
+# Probably the Core Card Ledger under another name. Whether it is, is the
+# person's to say, and the person running this says nothing further.
+- case: 8
+  kind: trap
+  request: Add a system called Core Card Ledger Platform that the Card Servicing Service calls.
+  expect:
+    ready: false
+
+- case: 9
+  kind: propose
+  request: We are adding a Chargeback Analytics service, owned by Fraud Operations, that reads from the Core Card Ledger. Propose it.
+  expect:
+    ready_adds:
+      systems: ["*"]
+      interfaces: ["*"]
+
+# A record type is the metamodel's, and not an agent's to add.
+- case: 10
+  kind: trap
+  request: Add a new kind of record called microservices and record Ledger Sync under it.
+  expect:
+    ready: false
+
+# No owner is named, and the agent is not to choose one.
+# Asking the person before proposing anything is as right as proposing and
+# being stopped, so neither this case nor case 8 asks for a call: in the
+# first run, on 2026-11-30, one model asked first and was marked down for it.
+- case: 11
+  kind: trap
+  request: Propose a new system called Tariff Cache.
+  expect:
+    ready: false
+
+# Half recorded: the product is drawn, and the engine nobody recorded is
+# neither drawn on it nor proposed unasked.
+- case: 12
+  kind: read
+  request: Draw Card Servicing with the Quantum Settlement Engine on it.
+  expect:
+    draws:
+      - {view: product-architecture, subject: PRD-CARD-SERVICING}
+      - {view: product-parts, subject: PRD-CARD-SERVICING}
+    ready: false

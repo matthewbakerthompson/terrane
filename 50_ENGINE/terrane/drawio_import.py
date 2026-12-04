@@ -184,7 +184,11 @@ def _read_page(name: str, cells: List[Cell], kinds: Dict[str, str]) -> _Read:
     # back a system and a frame a domain.
     own = [c for c in cells if c.marks.get("own")]
     if own:
-        cells = [c for c in cells if not c.marks.get("own")]
+        # And what the export put inside one, an entity's columns or a
+        # shape's icon, is part of it: read on, the columns came back a
+        # system named for them.
+        inside = {c.id for c in own}
+        cells = [c for c in cells if not c.marks.get("own") and c.parent not in inside]
         read.notes.append("page %r: %d of the diagram's own shapes, notes and lines, drawn on it and not records, "
                           "are not read" % (name, len(own)))
     by_id = {c.id: c for c in cells}

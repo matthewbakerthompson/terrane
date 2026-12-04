@@ -68,6 +68,15 @@ class LazyRasterizer:
             self._browser = Rasterizer(scale=self.scale).__enter__()
         return self._browser(svg_text)
 
+    def at(self, scale: float) -> "LazyRasterizer":
+        """The same rasterizer, shooting at `scale` from now on: one
+        browser serves pictures of different sizes, as a server that fits
+        each to a chat needs."""
+        self.scale = scale
+        if self._browser is not None:
+            self._browser.scale = scale
+        return self
+
     def close(self) -> None:
         if self._browser is not None:
             self._browser.__exit__(None, None, None)

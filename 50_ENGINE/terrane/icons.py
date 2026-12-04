@@ -103,6 +103,11 @@ class IconMap:
         self.vendors: Dict[str, str] = data.get("vendors") or {}
         self.groups: Dict[str, str] = data.get("groups") or {}
         self.sources: Dict[str, dict] = data.get("sources") or {}
+        # What each mark of the providers' whole sets is called
+        # (`80_APP/tools/widen_icons.py`): a file's name is not always how
+        # a product is written.
+        titles = self.root / "titles.json"
+        self.titles: Dict[str, str] = json.loads(titles.read_text(encoding="utf-8")) if titles.exists() else {}
 
     @staticmethod
     def _match(table: Dict[str, str], text: str) -> str:
@@ -121,6 +126,10 @@ class IconMap:
         with the words that find it: its file's name, and every word
         `map.json` points at it with, so "kubernetes" finds EKS, AKS and
         GKE and "kafka" both MSK and Kafka's own."""
+        # Read once: the folders hold five thousand files, and the canvas
+        # asks each time a diagram is opened.
+        if getattr(self, "_listing", None) is not None:
+            return self._listing
         words: Dict[str, set] = {}
 
         def note(table: Optional[dict]) -> None:
@@ -139,7 +148,11 @@ class IconMap:
             for path in files:
                 name = folder + "/" + path.stem
                 found = {path.stem.replace("-", " ")} | words.get(name, set())
-                out.append({"icon": name, "set": title, "words": " ".join(sorted(found))})
+                said = self.titles.get(name, "")
+                if said:
+                    found.add(said.lower())
+                out.append({"icon": name, "set": title, "words": " ".join(sorted(found)), "title": said})
+        self._listing = out
         return out
 
     def read(self, served: str) -> Optional[bytes]:

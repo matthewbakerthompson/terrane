@@ -133,6 +133,31 @@ class TestTheList(unittest.TestCase):
             with self.subTest(raw=raw), self.assertRaises(rollup.RollupError):
                 rollup.declared({"company_domains": raw})
 
+    def test_a_domain_lists_its_subdomains(self) -> None:
+        got = rollup.declared({"company_domains": ["Engagement", {"name": "Servicing", "subdomains": ["Payments", "Disputes"]}]})
+        self.assertEqual(got, [rollup.Rollup("Engagement"), rollup.Rollup("Servicing", "", ("Payments", "Disputes"))])
+        for raw in ("Payments", ["Payments", "payments"], ["Payments", ""]):
+            with self.subTest(raw=raw), self.assertRaises(rollup.RollupError):
+                rollup.declared({"company_domains": [{"name": "Servicing", "subdomains": raw}]})
+
+    def test_the_card_issuer_lists_the_subdomains_its_records_say(self) -> None:
+        # The crosswalk the company tracks its estate by: every system is in
+        # one of its domains or says a word the library gave it, and every
+        # subdomain a capability or a system names is one of its domain's.
+        from terrane.model import load
+        model = load(REPO)
+        under = rollup.subdomains(model)
+        self.assertEqual(set(under), set(rollup.order(model)))
+        for entity_type in ("capabilities", "systems"):
+            for record in model.all_of(entity_type):
+                mine = str(record.get("company_subdomain") or "")
+                if mine:
+                    domain = rollup.inherited(model, entity_type, record, "company_domain")[0]
+                    self.assertIn(mine, under[domain], record.get("name"))
+        own = [s for s in model.all_of("systems") if "products" not in Path(str(s.get("_source_file"))).parts]
+        self.assertLessEqual({str(s.get("company_domain")) for s in own}, set(rollup.order(model)))
+        self.assertGreater(sum(1 for s in own if s.get("company_subdomain")), len(own) // 2)
+
     def test_each_estate_lists_what_its_capabilities_say(self) -> None:
         for root in (REPO, REPO / "90_EXAMPLE" / "thurman-health", REPO / "90_EXAMPLE" / "halbrook-flow"):
             from terrane.model import load
@@ -165,6 +190,19 @@ class TestTheChecks(unittest.TestCase):
         codes = [c for c, _m in self._codes(model)]
         self.assertEqual(set(codes), {"capability.no_company_domain"})
         self.assertEqual(len(codes), 5)
+
+    def test_a_subdomain_of_another_domain(self) -> None:
+        from terrane.model import load
+        model = load(REPO)
+        self.assertEqual(self._codes(model), [])
+        system = next(s for s in model.all_of("systems") if s.get("company_domain") == "Servicing")
+        system["company_subdomain"] = "Recovery Lifecycle"
+        codes = self._codes(model)
+        self.assertEqual([c for c, _m in codes], ["company_subdomain.unknown"])
+        self.assertIn("Recovery Lifecycle of Servicing", codes[0][1])
+        # A domain that lists none asks nothing of what is under it.
+        model.config = dict(model.config, company_domains=[r.name for r in rollup.declared(model.config)])
+        self.assertEqual(self._codes(model), [])
 
     def test_nothing_is_asked_without_a_list(self) -> None:
         model = seeded_model()

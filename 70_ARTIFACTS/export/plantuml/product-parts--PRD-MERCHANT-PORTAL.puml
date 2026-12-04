@@ -15,23 +15,23 @@ AddRelTag("own-datastore", $legendText="Its own datastore")
 
 Boundary(b_api_service, "api-service") {
   System(OI_MERCHANT_API, "Merchant Portal API", "The domain API Merchant Portal offers its channels, its jobs and its partners. Built with HTTPS.", $tags="offered_interfaces")
-  ' aac OI_MERCHANT_API: company_domain="Payments"; technology="HTTPS"
+  ' aac OI_MERCHANT_API: company_domain="Servicing"; technology="HTTPS"
   System(SYS_MERCHANT_API, "Merchant Portal Service", "Domain API for the merchant portal: applications, settlement inquiries, chargeback responses and statement downloads. Built with AKS · Merchant Portal Cache.", $tags="systems")
-  ' aac SYS_MERCHANT_API: company_domain="Payments"; hosting="Azure"; technology="AKS · Merchant Portal Cache"
+  ' aac SYS_MERCHANT_API: company_domain="Servicing"; hosting="Azure"; technology="AKS · Merchant Portal Cache"
 }
 Boundary(b_event_publisher, "event-publisher") {
   System(SYS_MERCHANT_EVENTS, "Merchant Portal Event Publisher", "Publishes Merchant Portal domain events onto the enterprise bus. Built with Service Bus.", $tags="systems")
-  ' aac SYS_MERCHANT_EVENTS: company_domain="Payments"; hosting="Azure"; technology="Service Bus"
+  ' aac SYS_MERCHANT_EVENTS: company_domain="Servicing"; hosting="Azure"; technology="Service Bus"
 }
 Boundary(b_relational_datastore, "relational-datastore") {
   System(SYS_MERCHANT_STORE, "Merchant Portal Database", "Relational database for Merchant Portal, encrypted with a customer managed key. Built with Azure SQL.", $tags="systems")
-  ' aac SYS_MERCHANT_STORE: company_domain="Payments"; hosting="Azure"; technology="Azure SQL"
+  ' aac SYS_MERCHANT_STORE: company_domain="Servicing"; hosting="Azure"; technology="Azure SQL"
   SystemDb(DA_MERCHANT_OPERATIONAL, "Merchant Portal operational data", "Operational records held by Merchant Portal.", $tags="data_assets")
-  ' aac DA_MERCHANT_OPERATIONAL: company_domain="Payments"
+  ' aac DA_MERCHANT_OPERATIONAL: company_domain="Servicing"
 }
 Boundary(b_web_channel, "web-channel") {
   System(SYS_MERCHANT_WEB, "Merchant Portal Web", "Customer-facing front end for Merchant Portal. Built with AKS.", $tags="systems")
-  ' aac SYS_MERCHANT_WEB: company_domain="Payments"; hosting="Azure"; technology="AKS"
+  ' aac SYS_MERCHANT_WEB: company_domain="Servicing"; hosting="Azure"; technology="AKS"
 }
 Boundary(b_workload_network, "workload-network") {
   Deployment_Node(TS_NET_SUB_AZ_PAYMENTS_APP, "Payments App Subnet", "Subnet", $tags="tech_services") {
@@ -62,16 +62,16 @@ Deployment_Node(TS_AZURE_SQL, "Azure SQL Database", "Relational database", "Mana
 SystemDb(DA_MERCHANT, "Merchant master and underwriting file", "Merchant identity, beneficial owners, underwriting decision, limits, pricing and screening results.", $tags="data_assets")
 ' aac DA_MERCHANT: company_domain=""
 Deployment_Node(TS_MERCHANT_BACKUP, "Merchant Portal Backup and recovery", "Azure Backup", "Copies that survive the thing they came from. The recovery objective is a property of this, not of the database.", $tags="tech_services") {
-  ' aac TS_MERCHANT_BACKUP: company_domain="Payments"; technology="Azure Backup"
+  ' aac TS_MERCHANT_BACKUP: company_domain="Servicing"; technology="Azure Backup"
 }
 Deployment_Node(TS_MERCHANT_CACHE, "Merchant Portal Cache", "Azure Cache for Redis", "In-memory key-value store. Also, in most estates, an accidental database with no backup.", $tags="tech_services") {
-  ' aac TS_MERCHANT_CACHE: company_domain="Payments"; technology="Azure Cache for Redis"
+  ' aac TS_MERCHANT_CACHE: company_domain="Servicing"; technology="Azure Cache for Redis"
 }
 Deployment_Node(TS_MERCHANT_DNS, "Merchant Portal DNS", "Azure DNS", "Name resolution and, in practice, the failover mechanism of last resort.", $tags="tech_services") {
-  ' aac TS_MERCHANT_DNS: company_domain="Payments"; technology="Azure DNS"
+  ' aac TS_MERCHANT_DNS: company_domain="Servicing"; technology="Azure DNS"
 }
 Deployment_Node(TS_MERCHANT_WAF, "Merchant Portal Web application firewall", "Azure WAF", "Request inspection at the edge. Blocks the traffic nobody wrote a test for.", $tags="tech_services") {
-  ' aac TS_MERCHANT_WAF: company_domain="Payments"; technology="Azure WAF"
+  ' aac TS_MERCHANT_WAF: company_domain="Servicing"; technology="Azure WAF"
 }
 SystemDb(DA_MERCH_SETTLE, "Merchant settlement and reserve ledger", "Daily merchant volume, fees, chargebacks, funding and reserve balances.", $tags="data_assets")
 ' aac DA_MERCH_SETTLE: company_domain=""

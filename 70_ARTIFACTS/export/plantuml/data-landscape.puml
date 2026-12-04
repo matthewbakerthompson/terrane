@@ -10,8 +10,10 @@ AddElementTag("data_assets", $bgColor="#a7f3d0", $borderColor="#047857", $fontCo
 Boundary(b_Card_Issuing, "Card Issuing") {
   SystemDb(DA_CARD_ACCOUNT, "Card account master", "Account, balance, limit and status records for every card account.", $tags="data_assets")
   ' aac DA_CARD_ACCOUNT: company_domain="Card Issuing"
+}
+Boundary(b_Card_Operations, "Card Operations") {
   SystemDb(DA_REWARDS_OPERATIONAL, "Rewards Redemption operational data", "Operational records held by Rewards Redemption.", $tags="data_assets")
-  ' aac DA_REWARDS_OPERATIONAL: company_domain="Card Issuing"
+  ' aac DA_REWARDS_OPERATIONAL: company_domain="Card Operations"
 }
 Boundary(b_Collections, "Collections") {
   SystemDb(DA_COLLECT_OPERATIONAL, "Collections Workspace operational data", "Operational records held by Collections Workspace.", $tags="data_assets")
@@ -19,9 +21,13 @@ Boundary(b_Collections, "Collections") {
   SystemDb(DA_LEGAL_MATTER, "Legal matter file", "Each lawsuit, claim, regulatory inquiry and legal placement the issuer is party to, with outside counsel, filings, deadlines, reserves, legal holds and outcome. Legal works from it; Finance books litigation reserves from it, and Collections reads the legal status of placed accounts.", $tags="data_assets")
   ' aac DA_LEGAL_MATTER: company_domain="Collections"
 }
-Boundary(b_Data_and_Analytics, "Data and Analytics") {
+Boundary(b_Cross_Functional_Services, "Cross-Functional Services") {
   SystemDb(DA_CUST360_CURATED, "Customer 360 curated dataset", "Curated, governed dataset produced by Customer 360.", $tags="data_assets")
-  ' aac DA_CUST360_CURATED: company_domain="Data and Analytics"
+  ' aac DA_CUST360_CURATED: company_domain="Cross-Functional Services"
+  SystemDb(DA_SCREENING_OUTCOMES, "NICE Actimize Screening outcomes", "What the vendor decided and why, landed our side. Held because a decision we cannot explain is a decision we cannot defend.", $tags="data_assets")
+  ' aac DA_SCREENING_OUTCOMES: company_domain="Cross-Functional Services"
+}
+Boundary(b_Data_and_Analytics, "Data and Analytics") {
   SystemDb(DA_CREDIT_PROFILE, "Customer credit profile", "For each customer, the bureau attributes and scores from the periodic account-review refreshes, and the risk grade each line increase, line decrease or account-review decision used, with their history over time. The internal behavior scores themselves are kept in the model feature store and read from there. Credit Risk relies on it for line management, account review and portfolio monitoring.", $tags="data_assets")
   ' aac DA_CREDIT_PROFILE: company_domain="Data and Analytics"
   SystemDb(DA_FIRM_OFFER, "Firm offer register", "Each firm offer of credit made to a prospect or customer: the prescreen criteria and bureau attributes used, the terms offered, the channel, and whether it was accepted and honored. Kept to show firm-offer compliance under the FCRA and for fair lending review.", $tags="data_assets")
@@ -72,14 +78,10 @@ Boundary(b_Marketing, "Marketing") {
 Boundary(b_Payments, "Payments") {
   SystemDb(DA_TRANSACTION, "Card transaction history", "Authorized, cleared and settled card transactions.", $tags="data_assets")
   ' aac DA_TRANSACTION: company_domain="Payments"
-  SystemDb(DA_MERCHANT_OPERATIONAL, "Merchant Portal operational data", "Operational records held by Merchant Portal.", $tags="data_assets")
-  ' aac DA_MERCHANT_OPERATIONAL: company_domain="Payments"
 }
 Boundary(b_Risk_and_Compliance, "Risk and Compliance") {
   SystemDb(DA_RISK_REGISTER, "Enterprise risk and control register", "Each identified risk with its owner, inherent and residual ratings against appetite, the controls that mitigate it, key risk indicators and open issues. Enterprise Risk Management keeps it; the risk committees, Internal Audit and the business lines rely on it.", $tags="data_assets")
   ' aac DA_RISK_REGISTER: company_domain="Risk and Compliance"
-  SystemDb(DA_SCREENING_OUTCOMES, "NICE Actimize Screening outcomes", "What the vendor decided and why, landed our side. Held because a decision we cannot explain is a decision we cannot defend.", $tags="data_assets")
-  ' aac DA_SCREENING_OUTCOMES: company_domain="Risk and Compliance"
   SystemDb(DA_OBLIGATION_REGISTER, "Regulatory obligation inventory", "Each law, regulation and examiner expectation that applies to the issuer, mapped to the policies that meet it and to the controls kept in the enterprise risk and control register, with compliance testing results and the regulatory changes in flight. Compliance keeps it; Legal, Internal Audit and the business lines rely on it for exams and new-product reviews.", $tags="data_assets")
   ' aac DA_OBLIGATION_REGISTER: company_domain="Risk and Compliance"
   SystemDb(DA_SAR_FILINGS, "Suspicious activity report filings", "Each suspicious activity report filed with FinCEN, the decisions not to file, the narratives, and the supporting documentation, kept for five years. Access is limited to Financial Crimes because a SAR's existence may not be disclosed.", $tags="data_assets")
@@ -100,6 +102,8 @@ Boundary(b_Servicing, "Servicing") {
   ' aac DA_DISPUTES_VENDOR_FEED: company_domain="Servicing"
   SystemDb(DA_FRAUD_CASE, "Fraud case file", "Each suspected fraud case from the alert or claim that opened it: the accounts, cards and transactions involved, investigation notes, the confirmed fraud type, the loss written off, what was recovered, and the network fraud reports filed. Fraud Operations relies on it for loss reporting and for tuning detection.", $tags="data_assets")
   ' aac DA_FRAUD_CASE: company_domain="Servicing"
+  SystemDb(DA_MERCHANT_OPERATIONAL, "Merchant Portal operational data", "Operational records held by Merchant Portal.", $tags="data_assets")
+  ' aac DA_MERCHANT_OPERATIONAL: company_domain="Servicing"
 }
 SystemDb(DA_AUTH_LOG, "Authorization log", "Every authorization request and response, with the decision, the reason and whether stand-in answered.", $tags="data_assets")
 ' aac DA_AUTH_LOG: company_domain=""

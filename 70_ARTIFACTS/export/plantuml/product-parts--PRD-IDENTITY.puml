@@ -23,12 +23,12 @@ Deployment_Node(TS_AZURE_AKS, "Azure Kubernetes Service", "Container platform", 
   ' aac TS_AZURE_AKS: company_domain="Enterprise Platform"; technology="Container platform"
 }
 System(SYS_IDENTITY_SVC, "Customer Identity Service", "Shared platform service: Customer Identity Service. Built with AKS.", $tags="systems")
-' aac SYS_IDENTITY_SVC: company_domain="Enterprise Platform"; hosting="Azure"; technology="AKS"
+' aac SYS_IDENTITY_SVC: company_domain="Cross-Functional Services"; hosting="Azure"; technology="AKS"
 Deployment_Node(TS_IDENTITY_DNS, "Customer Identity Service DNS", "Azure DNS", "Name resolution and, in practice, the failover mechanism of last resort.", $tags="tech_services") {
-  ' aac TS_IDENTITY_DNS: company_domain="Enterprise Platform"; technology="Azure DNS"
+  ' aac TS_IDENTITY_DNS: company_domain="Cross-Functional Services"; technology="Azure DNS"
 }
 Deployment_Node(TS_IDENTITY_WAF, "Customer Identity Service Web application firewall", "Azure WAF", "Request inspection at the edge. Blocks the traffic nobody wrote a test for.", $tags="tech_services") {
-  ' aac TS_IDENTITY_WAF: company_domain="Enterprise Platform"; technology="Azure WAF"
+  ' aac TS_IDENTITY_WAF: company_domain="Cross-Functional Services"; technology="Azure WAF"
 }
 
 Rel(SYS_IDENTITY_SVC, TS_IDENTITY_DNS, "runs on")

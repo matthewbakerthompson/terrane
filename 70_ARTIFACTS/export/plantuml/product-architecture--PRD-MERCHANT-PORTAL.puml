@@ -35,35 +35,35 @@ Boundary(b_Azure, "Azure") {
   }
   Boundary(b_Azure__azure_payments_prod, "subscription azure-payments-prod") {
     System(SYS_MERCHANT_EVENTS, "Merchant Portal Event Publisher", "Publishes Merchant Portal domain events onto the enterprise bus. Built with Service Bus.", $tags="systems")
-    ' aac SYS_MERCHANT_EVENTS: company_domain="Payments"; hosting="Azure"; technology="Service Bus"
+    ' aac SYS_MERCHANT_EVENTS: company_domain="Servicing"; hosting="Azure"; technology="Service Bus"
     Boundary(b_Azure__azure_payments_prod__Edge, "Edge") {
       Deployment_Node(TS_MERCHANT_DNS, "Merchant Portal DNS", "Azure DNS", "Name resolution and, in practice, the failover mechanism of last resort.", $tags="tech_services") {
-        ' aac TS_MERCHANT_DNS: company_domain="Payments"; technology="Azure DNS"
+        ' aac TS_MERCHANT_DNS: company_domain="Servicing"; technology="Azure DNS"
       }
       Deployment_Node(TS_MERCHANT_WAF, "Merchant Portal Web application firewall", "Azure WAF", "Request inspection at the edge. Blocks the traffic nobody wrote a test for.", $tags="tech_services") {
-        ' aac TS_MERCHANT_WAF: company_domain="Payments"; technology="Azure WAF"
+        ' aac TS_MERCHANT_WAF: company_domain="Servicing"; technology="Azure WAF"
       }
     }
     Boundary(b_Azure__azure_payments_prod__Private_App, "Private-App") {
       System(OI_MERCHANT_API, "Merchant Portal API", "The domain API Merchant Portal offers its channels, its jobs and its partners. Built with HTTPS.", $tags="offered_interfaces")
-      ' aac OI_MERCHANT_API: company_domain="Payments"; technology="HTTPS"
+      ' aac OI_MERCHANT_API: company_domain="Servicing"; technology="HTTPS"
       Deployment_Node(TS_MERCHANT_CACHE, "Merchant Portal Cache", "Azure Cache for Redis", "In-memory key-value store. Also, in most estates, an accidental database with no backup.", $tags="tech_services") {
-        ' aac TS_MERCHANT_CACHE: company_domain="Payments"; technology="Azure Cache for Redis"
+        ' aac TS_MERCHANT_CACHE: company_domain="Servicing"; technology="Azure Cache for Redis"
       }
       System(SYS_MERCHANT_API, "Merchant Portal Service", "Domain API for the merchant portal: applications, settlement inquiries, chargeback responses and statement downloads. Built with AKS · Merchant Portal Cache.", $tags="systems")
-      ' aac SYS_MERCHANT_API: company_domain="Payments"; hosting="Azure"; technology="AKS · Merchant Portal Cache"
+      ' aac SYS_MERCHANT_API: company_domain="Servicing"; hosting="Azure"; technology="AKS · Merchant Portal Cache"
       System(SYS_MERCHANT_WEB, "Merchant Portal Web", "Customer-facing front end for Merchant Portal. Built with AKS.", $tags="systems")
-      ' aac SYS_MERCHANT_WEB: company_domain="Payments"; hosting="Azure"; technology="AKS"
+      ' aac SYS_MERCHANT_WEB: company_domain="Servicing"; hosting="Azure"; technology="AKS"
       Deployment_Node(TS_NET_SUB_AZ_PAYMENTS_APP, "Payments App Subnet", "Subnet", $tags="tech_services") {
         ' aac TS_NET_SUB_AZ_PAYMENTS_APP: company_domain=""; technology="Subnet"
       }
     }
     Boundary(b_Azure__azure_payments_prod__Private_Data, "Private-Data") {
       Deployment_Node(TS_MERCHANT_BACKUP, "Merchant Portal Backup and recovery", "Azure Backup", "Copies that survive the thing they came from. The recovery objective is a property of this, not of the database.", $tags="tech_services") {
-        ' aac TS_MERCHANT_BACKUP: company_domain="Payments"; technology="Azure Backup"
+        ' aac TS_MERCHANT_BACKUP: company_domain="Servicing"; technology="Azure Backup"
       }
       System(SYS_MERCHANT_STORE, "Merchant Portal Database", "Relational database for Merchant Portal, encrypted with a customer managed key. Built with Azure SQL.", $tags="systems")
-      ' aac SYS_MERCHANT_STORE: company_domain="Payments"; hosting="Azure"; technology="Azure SQL"
+      ' aac SYS_MERCHANT_STORE: company_domain="Servicing"; hosting="Azure"; technology="Azure SQL"
       Deployment_Node(TS_NET_SUB_AZ_PAYMENTS_DATA, "Payments Data Subnet", "Subnet", $tags="tech_services") {
         ' aac TS_NET_SUB_AZ_PAYMENTS_DATA: company_domain=""; technology="Subnet"
       }
@@ -73,13 +73,13 @@ Boundary(b_Azure, "Azure") {
 Person_Ext(ACT_ISO, "Independent Sales Organization", "Brings merchants to the bank and submits their applications. The bank sponsors those merchants into the networks and carries their liability.", $tags="actors")
 ' aac ACT_ISO: company_domain="Payments"; actor_kind="Organization"; internal="No"
 System_Ext(SYS_MERCH_ACQ, "Merchant acquiring platform", "Processor platform for merchant boarding, clearing, settlement, reserves, fees and statements. Built with external.", $tags="systems")
-' aac SYS_MERCH_ACQ: company_domain="Payments"; hosting="External"; technology="external"
+' aac SYS_MERCH_ACQ: company_domain="Merchant Services"; hosting="External"; technology="external"
 SystemDb(DA_MERCHANT, "Merchant master and underwriting file", "Merchant identity, beneficial owners, underwriting decision, limits, pricing and screening results.", $tags="data_assets")
 ' aac DA_MERCHANT: company_domain=""
 Person(ACT_MERCHANT_ONBOARDING_ANALYST, "Merchant Onboarding Analyst", "Reviews a merchant's application and the documents behind it before the account opens.", $tags="actors")
-' aac ACT_MERCHANT_ONBOARDING_ANALYST: company_domain="Payments"; actor_kind="Role"; internal="Yes"
+' aac ACT_MERCHANT_ONBOARDING_ANALYST: company_domain="Servicing"; actor_kind="Role"; internal="Yes"
 SystemDb(DA_MERCHANT_OPERATIONAL, "Merchant Portal operational data", "Operational records held by Merchant Portal.", $tags="data_assets")
-' aac DA_MERCHANT_OPERATIONAL: company_domain="Payments"
+' aac DA_MERCHANT_OPERATIONAL: company_domain="Servicing"
 SystemDb(DA_MERCH_SETTLE, "Merchant settlement and reserve ledger", "Daily merchant volume, fees, chargebacks, funding and reserve balances.", $tags="data_assets")
 ' aac DA_MERCH_SETTLE: company_domain=""
 Deployment_Node(TS_ENTRA_ID, "Microsoft Entra ID", "Identity provider", "Workforce and customer identity provider.", $tags="tech_services") {

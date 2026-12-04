@@ -3,7 +3,7 @@
  * Plain browser JS, no build step, loaded after app.js and before the page's
  * DOMContentLoaded boot. It was app.js's canvas section until 2026-10-24 and
  * moved out unchanged, as the first step of the canvas becoming a drawing
- * tool (HANDOVER section 8): the rest of the app reaches it only through the
+ * tool: the rest of the app reaches it only through the
  * `Canvas` object it fills at the foot of this file, and it reaches the rest
  * only through the names it takes from `window.TerraneApp` here.
  */
@@ -70,6 +70,16 @@
   var PLACE_WORDS = { cloud_provider: "cloud", cloud_account: "account", region: "region",
     availability_zone: "zone", network_zone: "network zone", company_domain: "domain" };
 
+  /* Said to the page that frames the app, where one does: that the
+   * canvas is up, that it saved, that a draft was kept. A chat's panel
+   * shows the canvas only once it hears the first, and tells the
+   * assistant what the person did on the others. */
+  function tellFrame(what, id) {
+    if (window.parent && window.parent !== window) {
+      try { window.parent.postMessage({ terrane: what, id: id || null }, "*"); } catch (e) { /* not framed */ }
+    }
+  }
+
   function openCanvas(viewId, layer) {
     if (window.__AAC_STATIC__) {
       toast("warn", "Drawing needs the local app", "The published copy is read-only.");
@@ -90,11 +100,16 @@
       $("layoutPicker").value = "auto";
       var data = d ? d.data : {
         title: "Untitled diagram", category: layer && VIEW_CATEGORIES.indexOf(layer) !== -1 ? layer : "Application",
-        kind: "diagram", edges: [{ via: "interfaces" }],
+        // Begun here, it is a draft until its author says otherwise.
+        kind: "diagram", status: "Draft", edges: [{ via: "interfaces" }],
       };
       cv = { id: viewId || null, data: data, parts: got[1], tool: "select", from: null, made: {}, sel: null,
         saving: Promise.resolve(), status: viewId ? "saved" : "fresh", timer: null, fieldTimers: {}, focus: null,
-        undo: [], redo: [], toolShape: "rectangle", file: data, page: 0 };
+        undo: [], redo: [], toolShape: "rectangle", file: data, page: 0,
+        // A draft is a diagram kept outside the estate, as one an
+        // assistant made is: drawn on like any other, and the estate's
+        // only once someone keeps it.
+        draft: !!(d && d.draft) };
       if (viewId) state.viewId = viewId;
       state.selectedId = null;
       document.querySelector(".shell").classList.add("canvas-mode");
@@ -107,7 +122,7 @@
       renderPages();
       syncUrl();
       return canvasDraw();
-    }).then(function () { if (cv) canvasSelect(null); }).catch(fail);
+    }).then(function () { if (cv) { canvasSelect(null); tellFrame("ready", cv.id); } }).catch(fail);
   }
 
   function leaveCanvas() {
@@ -441,6 +456,7 @@
       if (cv !== mine) return res;
       state.viewId = res.id;
       setCanvasStatus("saved");
+      tellFrame("saved", res.id);
       syncUrl();
       if (created) canvasRefreshList();
       return res;
@@ -449,6 +465,14 @@
       throw err;
     });
     return mine.saving;
+  }
+
+  /* Saved while the sheet is drawn, not before it: the drawing is made from
+   * what the canvas holds, and the save checks the whole estate, so a box
+   * placed waited most of a second on its file before it was shown. A save
+   * that fails says so in the head, as any does. */
+  function savedBehind() {
+    canvasSave().catch(function () {});
   }
 
   /* A name or a description, saved once the typing stops. Held until
@@ -482,9 +506,29 @@
     box.textContent = "";
     box.appendChild(el("span", { class: "cv-status is-" + kind, title: why || "" }, [
       kind === "saved" ? svgIcon("i-circle-check") : kind === "failed" ? svgIcon("i-circle-alert") : null,
-      el("span", { text: CANVAS_STATUS[kind] || "" }),
+      el("span", { text: cv.draft && kind === "saved" ? "A draft, not in the estate yet"
+        : CANVAS_STATUS[kind] || "" }),
     ]));
+    if (cv.draft) {
+      box.appendChild(el("button", { type: "button", class: "btn small", id: "cvKeep",
+        title: "Save this diagram as one of the estate's own", onclick: keepDraft }, ["Keep in the estate"]));
+    }
     if (kind === "failed" && why) toast("err", "The diagram was not saved", why);
+  }
+
+  /* A draft kept: the server writes it as a diagram of the estate's and
+   * takes the draft away, and the canvas opens what it became. */
+  function keepDraft() {
+    if (!cv || !cv.draft) return;
+    var mine = cv;
+    cv.saving.then(function () {
+      return api("/api/canvas/keep", { id: mine.id });
+    }).then(function (res) {
+      toast("ok", "Kept in the estate", "Saved in " + res.path + ".");
+      tellFrame("kept", res.id);
+      canvasRefreshList();
+      openCanvas(res.id);
+    }).catch(fail);
   }
 
   function setCanvasHead() {
@@ -494,7 +538,7 @@
     desc.textContent = CANVAS_HINT;
     desc.title = "";
     var tag = $("viewKind");
-    tag.textContent = "Diagram";
+    tag.textContent = d.status ? "Diagram \u00b7 " + d.status : "Diagram";
     tag.hidden = false;
     var crumb = $("viewCrumb");
     crumb.textContent = "";
@@ -516,6 +560,7 @@
     renderCanvasChips();
     renderCanvasFold();
     $("cvEmpty").hidden = !canvasEmpty();
+    renderKinds();
     if (noRecords()) {
       // Nothing from the estate on it, so no layout to run: a bare sheet,
       // for the diagram's own shapes and for the first thing placed.
@@ -531,8 +576,12 @@
         fitOwn(bare);
       });
     }
+    // Asked for again before this one answered, as when three systems are
+    // clicked one after another: only the last asked is drawn, whichever
+    // answers last.
+    var turn = mine.turn = (mine.turn || 0) + 1;
     return api("/api/view/preview", { id: mine.id, data: canvasData(mine) }).then(function (payload) {
-      if (cv !== mine) return;
+      if (cv !== mine || mine.turn !== turn) return;
       $("stageEmpty").hidden = true;
       drawGraph(payload);
       // Spent by the drawing when it is arranged; a drop on a drawing the
@@ -587,8 +636,12 @@
     var cy = state.cy;
     if (!cy.scratch("_cvStyled")) {
       cy.scratch("_cvStyled", true);
+      // A record picked is outlined in the color a shape of the diagram's
+      // own is: in ink and heavier, it read as another kind of thing.
       cy.style().selector("node[?isGroup].cv-on").style({
         "border-color": DRAW.accent, "border-width": 2.5, "border-style": "solid",
+      }).selector("node.sel").style({
+        "border-color": DRAW.accent, "border-width": 2.5, "underlay-color": DRAW.accent,
       }).update();
     }
     cy.elements().removeClass(IMPACT_CLASSES + " cv-on");
@@ -613,6 +666,11 @@
     cv.focus = null;
     var n = cy.getElementById(want.id);
     if (!n.length) return;
+    // Placed where it can be seen already: the sheet stays where it is.
+    if (want.near) {
+      var seen = cy.extent(), nb = n.boundingBox();
+      if (nb.x1 >= seen.x1 && nb.x2 <= seen.x2 && nb.y1 >= seen.y1 && nb.y2 <= seen.y2) return;
+    }
     var w = cy.width(), h = cy.height(), z;
     var pair = want.also ? cy.getElementById(want.also) : null;
     if (pair && pair.length) {
@@ -708,6 +766,20 @@
   function rebaseOwn() {
     if (!Canvas.engine || !Canvas.engine.live() || !(cv.data.annotations || []).length) return;
     cv.data.annotations = Canvas.engine.rebase();
+  }
+
+  /* A diagram built a box at a time keeps its boxes where they are from the
+   * second one on: what is placed next goes where there is room, and what
+   * is taken off leaves the rest alone. Until a box was moved by hand, the
+   * layout placed every box again each time, so each one added or removed
+   * turned the whole drawing round. A placed view is the layout's still,
+   * and Lay out again hands the boxes back. */
+  function holdStill() {
+    var cy = state.cy;
+    if (!cv || !cy || cy.scratch("_bare") || canvasKept() || (cv.data.places || []).length) return;
+    if (!cy.nodes().filter(function (n) { return !n.data("isGroup"); }).length) return;
+    cv.data.positions = keepAll(cy);
+    rebaseOwn();
   }
 
   /* The first shape of its own on a drawing the layout places: the diagram
@@ -1886,9 +1958,14 @@
       acts.unshift(el("button", { type: "button", class: "btn small primary", onclick: groupThem },
         [svgIcon("i-group"), el("span", { text: "Group them" })]));
     }
-    if (sel.keys.length) {
+    if (sel.ids.length) {
+      acts.push(el("button", { type: "button", class: "btn small", title: "Delete", onclick: function () {
+        if (eng && sel.keys.length) eng.remove(sel.keys);
+        takeOff(sel.ids);
+      } }, [svgIcon("i-x"), el("span", { text: "Take them off this diagram" })]));
+    } else if (sel.keys.length) {
       acts.push(el("button", { type: "button", class: "btn small", onclick: function () { if (eng) eng.remove(sel.keys); } },
-        [svgIcon("i-x"), el("span", { text: sel.ids.length ? "Delete its own" : "Delete them" })]));
+        [svgIcon("i-x"), el("span", { text: "Delete them" })]));
     }
     box.appendChild(el("div", { class: "cv-acts" }, acts));
     box.appendChild(el("p", { class: "cv-small", text: (sel.ids.length ? "" : "A group has no box of its own. It is "
@@ -1941,6 +2018,12 @@
     path.setAttribute("d", shape === "rounded"
       ? "M5 0H23A5 5 0 0 1 28 5V15A5 5 0 0 1 23 20H5A5 5 0 0 1 0 15V5A5 5 0 0 1 5 0Z"
       : shape === "swimlane" ? "M0 0H28V20H0Z M0 5H28 M0 12.5H28 M8 5V20"
+      // A block of a sequence: a frame with its word in the corner.
+      : shape === "block" ? "M0 0H28V20H0Z M0 6H9L12 3V0"
+      // An entity: its name's band, and two of its rows.
+      : shape === "entity" ? "M0 0H28V20H0Z M0 6H28 M4 11H18 M4 15H14"
+      // A lifeline: its head, and the line down from it.
+      : shape === "lifeline" ? "M5 0H23V7H5Z M14 7V10 M14 12V15 M14 17V20"
       : Canvas.engine.pathData(shape, 28, 20));
     svg.appendChild(path);
     return svg;
@@ -1970,8 +2053,24 @@
     menuFor = null;
   }
 
+  // A press anywhere else puts the menu away: it stayed open over the
+  // sheet while the tool it had armed was drawn with.
+  document.addEventListener("pointerdown", function (e) {
+    var menu = $("cvShapeMenu");
+    if (!menu || menu.hidden || menu.contains(e.target)) return;
+    if (($("cvShapes") && $("cvShapes").contains(e.target)) || ($("cvLine") && $("cvLine").contains(e.target))) return;
+    closeShapeMenu();
+  }, true);
+
   function openShapeMenu() { openToolMenu("cvShapes"); }
-  function openLineMenu() { openToolMenu("cvLine"); }
+  // The Line button draws a line: pressed, the tool is in hand, the way it
+  // ran last, and the menu beside it is only for running it another way.
+  // It opened the menu and nothing else, so a drag from one shape to
+  // another, begun before a way was chosen, moved the first onto the second.
+  function openLineMenu() {
+    if (cv && !(cv.tool === "line" && !$("cvShapeMenu").hidden)) setCanvasTool("line", cv.lineRoute || "straight");
+    openToolMenu("cvLine");
+  }
 
   function openToolMenu(from) {
     var menu = $("cvShapeMenu");
@@ -2000,6 +2099,16 @@
         "aria-pressed": String(cv.tool === "shape" && cv.toolShape === "swimlane"),
         onclick: function () { closeShapeMenu(); setCanvasTool("shape", "swimlane"); } },
         [shapePicture("swimlane"), el("span", { text: "Swimlane" })]));
+      // A sequence's blocks: a frame named for what it does to the
+      // messages inside it, put where the sheet is looked at.
+      BLOCKS.forEach(function (b) {
+        menu.appendChild(el("button", { type: "button", role: "menuitem", class: "cv-shape-item",
+          onclick: function () { closeShapeMenu(); addBlock(b[0]); } },
+          [shapePicture("block"), el("span", { text: b[1] })]));
+      });
+      menu.appendChild(el("button", { type: "button", role: "menuitem", class: "cv-shape-item",
+        onclick: function () { closeShapeMenu(); openFromText(); } },
+        [svgIcon("i-pencil"), el("span", { text: "From text\u2026" })]));
     }
     menu.style.left = ($("cvTools").offsetLeft + $(from).offsetLeft) + "px";
     menu.hidden = false;
@@ -2017,7 +2126,8 @@
   }
 
   var FILL_WORDS = { yellow: "Yellow", mint: "Mint", lavender: "Lavender", rose: "Rose", white: "Paper", stone: "Stone",
-    accent: "Accent, for what the drawing is about", none: "No fill" };
+    accent: "Accent, for what the drawing is about", none: "No fill", "yellow-deep": "Deep yellow",
+    "mint-deep": "Deep mint", "lavender-deep": "Deep lavender", "rose-deep": "Deep rose", "stone-deep": "Deep stone" };
   //: A fill each kind of thing starts with, as the engine draws it; a frame
   //: starts with none.
   var ROLE_FILL = { note: "yellow", shape: "white" };
@@ -2050,6 +2160,10 @@
     }
     return markList;
   }
+
+  //: How many marks the Icon field shows at once: a set is hundreds, the
+  //: vendors' thousands.
+  var ICONS_MOST = 120;
 
   // A shape's Icon field as a tile: the plain icons or a provider's marks,
   // a box that finds one in every set by a word ("kubernetes" finds EKS, AKS
@@ -2086,6 +2200,7 @@
       // A word looks in every set; without one, the set picked.
       if (q || shelf === "plain") {
         Object.keys(window.TerraneOwnIcons || {}).forEach(function (name) {
+          if (grid.children.length >= ICONS_MOST) return;
           if (!q || name.replace(/-/g, " ").indexOf(q) !== -1) grid.appendChild(plain(name));
         });
       }
@@ -2094,10 +2209,14 @@
         if (find.value.trim().toLowerCase() !== q || sets.value !== shelf) return;
         list.forEach(function (m) {
           if (q ? (m.set + " " + m.words).toLowerCase().indexOf(q) === -1 : m.icon.indexOf(shelf + "/") !== 0) return;
-          grid.appendChild(button(m.icon, m.set + ": " + m.icon.slice(m.icon.indexOf("/") + 1).replace(/-/g, " "),
+          if (grid.children.length >= ICONS_MOST) return;
+          grid.appendChild(button(m.icon, m.set + ": " + (m.title || m.icon.slice(m.icon.indexOf("/") + 1).replace(/-/g, " ")),
             el("img", { src: "icons/" + m.icon + ".svg", width: "20", height: "20", alt: "" })));
         });
         if (!grid.children.length) grid.appendChild(el("p", { class: "cv-icons-none", text: "No icon matches that." }));
+        else if (grid.children.length >= ICONS_MOST) {
+          grid.appendChild(el("p", { class: "cv-icons-none", text: "The first " + ICONS_MOST + ". Type a name to find another." }));
+        }
       }, function () {
         grid.appendChild(el("p", { class: "cv-icons-none", text: "The providers' marks did not load." }));
       });
@@ -2858,6 +2977,16 @@
       change({ look: { weight: v === "m" ? null : v } });
     }));
     box.appendChild(section("Look", null, [looks]));
+    // Its color: none, its diagram's own ink, or one of the fills' inks.
+    var inks = el("div", { class: "cv-swatches", role: "radiogroup", "aria-label": "Color" });
+    ["none"].concat(Object.keys(eng.LINE_INKS).filter(function (f) { return !/-deep$/.test(f); })).forEach(function (f) {
+      inks.appendChild(el("button", { type: "button", role: "radio", class: "cv-swatch",
+        title: f === "none" ? "The diagram's own" : FILL_WORDS[f], "aria-label": f === "none" ? "The diagram's own" : FILL_WORDS[f],
+        "aria-checked": String(f === (eng.LINE_INKS[look.fill] ? String(look.fill).replace(/-deep$/, "") : "none")),
+        style: "--sw:" + (eng.LINE_INKS[f] || eng.LINE_INK) + ";--sw-edge:" + eng.INK,
+        onclick: function () { change({ look: { fill: f === "none" ? null : f } }); } }));
+    });
+    box.appendChild(section("Color", null, [inks]));
     var route = [segmented("Route", eng.ROUTES, a.route || "straight", function (v) { change({ route: v }); })];
     if (a.route === "square") {
       route.push(segmented("Turns", [["sharp", "Sharp turns"], ["rounded", "Rounded turns"]],
@@ -2908,9 +3037,13 @@
       [wordsTools(a, look, change, redo)].concat(a.link || Canvas.linkFor === key ? [linkRow(a, key, change)] : [],
         [wordsBox(a, key)])));
     if (a.role === "shape") {
+      var inModel = modelSection(a, key, redo);
+      if (inModel) box.appendChild(inModel);
       // Illustrated sets a shape's first line as its name and the rest as
       // a caption under it; the panel says so where the words are typed.
-      box.appendChild(el("p", { class: "cv-small", text: "The first line is its name; the lines after it, a caption." }));
+      box.appendChild(el("p", { class: "cv-small", text: a.shape === "entity"
+        ? "The first line is its name; each line after it, an attribute: its name, then its type, and pk or fk for a key."
+        : "The first line is its name; the lines after it, a caption." }));
       var shapes = el("div", { class: "cv-shape-row", role: "radiogroup", "aria-label": "Shape" });
       eng.SHAPES.forEach(function (s) {
         shapes.appendChild(el("button", { type: "button", role: "radio", class: "cv-shape-b", title: s[1], "aria-label": s[1],
@@ -3289,6 +3422,14 @@
       var dx = k === "ArrowLeft" ? -step : k === "ArrowRight" ? step : 0, dy = k === "ArrowUp" ? -step : k === "ArrowDown" ? step : 0;
       movePicked(pickedBoxes(cv.sel).map(function (it) { return { item: it, dx: dx, dy: dy }; }));
     }
+    // Delete takes off whatever is picked: a record or several, with any of
+    // the diagram's own picked beside them, or a placed view.
+    else if ((k === "Delete" || k === "Backspace") && pickedRecords().length) {
+      var gone = pickedRecords();
+      if (keys.length) eng.remove(keys);
+      takeOff(gone);
+    }
+    else if ((k === "Delete" || k === "Backspace") && cv.sel && cv.sel.kind === "place") removePlace(cv.sel.index);
     else if (!keys.length) done = false;
     else if (k === "Delete" || k === "Backspace") eng.remove(keys);
     else if (k === "Escape") { if (!goOut()) eng.select([]); }
@@ -3415,7 +3556,7 @@
     ["Tools", [["V", "Select"], ["H", "Hand, or hold Space"], ["R", "Shape, the last one chosen"], ["T", "Text"],
       ["N", "Note"], ["F", "Frame"], ["L", "Line, the last route chosen"], ["A", "Add from the library or the estate"],
       ["B", "Add a boundary"]]],
-    ["Editing", [["Ctrl+Z", "Undo"], ["Ctrl+Shift+Z", "Redo"], ["Delete", "Delete its own"], ["Ctrl+D", "Duplicate"], ["Ctrl+C", "Copy, for this diagram or another"], ["Ctrl+V", "Paste"],
+    ["Editing", [["Ctrl+Z", "Undo"], ["Ctrl+Shift+Z", "Redo"], ["Delete", "Take off or delete what is picked"], ["Ctrl+D", "Duplicate"], ["Ctrl+C", "Copy, for this diagram or another"], ["Ctrl+V", "Paste"],
       ["Ctrl+Alt+C", "Copy the look"], ["Ctrl+Alt+V", "Paint the look copied"], ["Ctrl+Shift+G", "Group them"],
       ["Ctrl+Alt+]", "To the drawing layer above"], ["Ctrl+Alt+[", "To the drawing layer below"],
       ["Ctrl+Shift+U", "Ungroup"],
@@ -3532,6 +3673,29 @@
     });
     section.addEventListener("change", function () { d.section = section.value; canvasSoon(0); });
     box.appendChild(el("div", { class: "cv-pair" }, [cvField("Layer", layer, false), cvField("Section", section, false)]));
+    if (messagesInOrder().length > 1) {
+      box.appendChild(el("button", { type: "button", class: "btn small", onclick: numberMessages,
+        title: "1, 2, 3 down the sheet, before each message's words; pressed again after one is moved, they are counted again" },
+        [svgIcon("i-list"), el("span", { text: "Number the messages" })]));
+    }
+    // What kind of diagram it is: Add leads with what that kind is drawn with.
+    var kinds = el("select", { class: "cv-input", "aria-label": "Kind of diagram" });
+    kinds.appendChild(el("option", { value: "", text: "Not said" }));
+    DIAGRAM_KINDS.forEach(function (k) { kinds.appendChild(el("option", { value: k.id, text: k.name })); });
+    kinds.value = diagramKind() || "";
+    kinds.addEventListener("change", function () { setDiagramKind(kinds.value, true); });
+    box.appendChild(cvField("Kind of diagram", kinds, false));
+    // How far along it is: a draft, put to others, agreed, or retired.
+    var status = el("select", { class: "cv-input", "aria-label": "Status" });
+    status.appendChild(el("option", { value: "", text: "No status" }));
+    (cv.parts.statuses || []).forEach(function (s) { status.appendChild(el("option", { value: s, text: s })); });
+    status.value = d.status || "";
+    status.addEventListener("change", function () {
+      if (status.value) d.status = status.value; else delete d.status;
+      setCanvasHead();
+      canvasSoon(0);
+    });
+    box.appendChild(cvField("Status", status, false));
 
     box.appendChild(el("div", { class: "cv-field" }, [el("span", { class: "cv-label", text: "Look" }), lookChoice()]));
 
@@ -3679,6 +3843,8 @@
         grid.appendChild(cvField(capFirst(fieldWord(f.name)), input, f.enum ? false : undefined));
       });
       box.appendChild(grid);
+      var cross = crosswalkFields(type, id, r);
+      if (cross) box.appendChild(cross);
 
       var node = state.cy ? state.cy.getElementById(id) : null;
       var where = node && node.length ? node.ancestors().filter(function (g) { return !!g.data("field"); })
@@ -3720,10 +3886,9 @@
 
       var acts = el("div", { class: "cv-acts" });
       var pinned = pinsOf().indexOf(id) !== -1;
-      if (pinned) {
-        acts.appendChild(el("button", { type: "button", class: "btn small", onclick: function () { unplace(id); } },
-          [svgIcon("i-x"), el("span", { text: "Take it off this diagram" })]));
-      }
+      acts.appendChild(el("button", { type: "button", class: "btn small", title: "Delete",
+        onclick: function () { takeOff([id]); } },
+        [svgIcon("i-x"), el("span", { text: "Take it off this diagram" })]));
       if (editable) {
         acts.appendChild(el("button", { type: "button", class: "btn small", onclick: function () {
           openEntityEditor(type, id, r, function () { canvasDraw().then(function () { canvasSelect({ kind: "record", id: id }); }); },
@@ -3739,6 +3904,50 @@
           + ((cv.data.places || []).length ? placeTitle(cv.data.places[0]) : "the diagram's query") + " draws it." }));
       }
     }).catch(fail);
+  }
+
+  /* Where a system sits in the company's own cut of itself: its domain, one
+   * of those model.yaml lists, and its subdomain, one of that domain's.
+   * Picked, not typed, and saved as each is chosen. The panel showed a
+   * record's name and what the checks ask for, and neither of these, so
+   * mapping a system to how the company tracks it meant opening every
+   * field. A domain changed takes with it a subdomain that is not the new
+   * domain's. Nothing for an estate that lists no domains. */
+  function crosswalkFields(type, id, r) {
+    var domains = (state.schema && state.schema.companyDomains) || [];
+    if (type !== "systems" || !domains.length) return null;
+    var under = (state.schema && state.schema.companySubdomains) || {};
+    var editable = !r.archetype_instance;
+    var domain = el("select", { class: "cv-input", "aria-label": "Company domain" });
+    var subdomain = el("select", { class: "cv-input", "aria-label": "Company subdomain" });
+    function options(select, names, mine, none) {
+      select.textContent = "";
+      select.appendChild(el("option", { value: "", text: none }));
+      names.forEach(function (n) { select.appendChild(el("option", { value: n, text: n })); });
+      if (mine && names.indexOf(mine) === -1) select.appendChild(el("option", { value: mine, text: mine + "  (not listed)" }));
+      select.value = mine || "";
+    }
+    function subs(mine) {
+      var names = under[domain.value] || [];
+      options(subdomain, names, mine, names.length ? "None" : "Its domain lists none");
+      subdomain.disabled = !editable || (!names.length && !mine);
+    }
+    options(domain, domains, String(r.company_domain || ""), "None");
+    subs(String(r.company_subdomain || ""));
+    domain.disabled = !editable;
+    domain.addEventListener("change", function () {
+      canvasSetField(type, id, "company_domain", domain.value);
+      var kept = (under[domain.value] || []).indexOf(subdomain.value) !== -1 ? subdomain.value : "";
+      if (kept !== subdomain.value) canvasSetField(type, id, "company_subdomain", "");
+      subs(kept);
+    });
+    subdomain.addEventListener("change", function () { canvasSetField(type, id, "company_subdomain", subdomain.value); });
+    var out = el("div", {}, [el("h3", { class: "cv-sub", text: "In the company" }),
+      el("div", { class: "cv-pair" }, [cvField("Company domain", domain, false), cvField("Company subdomain", subdomain, false)])]);
+    if (!editable) {
+      out.appendChild(el("p", { class: "cv-small", text: "Set by the shape that made it: its product names the domain." }));
+    }
+    return out;
   }
 
   function spoken(items) {
@@ -3771,27 +3980,60 @@
     }, field === "name" ? 600 : 0);
   }
 
-  function unplace(id) {
-    var pins = pinsOf();
-    var at = pins.indexOf(id);
-    if (at === -1) return;
-    pins.splice(at, 1);
-    var item = indexItem(id);
-    var kept = canvasKept(), lines = {}, tail = " / " + id;
-    if (kept) {
-      Object.keys(kept).forEach(function (k) {
-        if (k === id || k.slice(-tail.length) === tail) { lines[k] = kept[k]; delete kept[k]; }
-      });
-    }
-    canvasSave().then(canvasDraw).then(function () {
-      canvasSelect(null);
-      toast("ok", "Taken off this diagram", (item ? item.name : id) + " is still in the model.", { label: "Undo", go: function () {
-        if (!cv) return;
-        pinsOf().push(id);
-        if (canvasKept()) Object.keys(lines).forEach(function (k) { cv.data.positions[k] = lines[k]; });
-        canvasSave().then(canvasDraw).then(function () { canvasSelect({ kind: "record", id: id }); }).catch(fail);
-      } });
+  /* Records taken off the diagram, one or several, by the Delete key or the
+   * panel's button: a pin is dropped, and a record the diagram draws for
+   * another reason (a placed view holds it, or its query finds it) is left
+   * out by name (`scope.hide`). Nothing in the model changes, and Undo puts
+   * the diagram back as it was. Delete did nothing to a placed box, and
+   * only a pinned one had a button, so a box a view drew could not be
+   * removed at all. */
+  function takeOff(ids) {
+    if (!cv) return;
+    ids = unique(ids).filter(function (id) { return pinsOf().indexOf(id) !== -1 || drawnHere(id); });
+    if (!ids.length) return;
+    var mine = cv;
+    holdStill();
+    var before = JSON.stringify({ scope: cv.data.scope || null, positions: cv.data.positions || null });
+    var pins = pinsOf(), unpinned = [];
+    if (!Array.isArray(cv.data.scope.hide)) cv.data.scope.hide = [];
+    var hides = cv.data.scope.hide;
+    ids.forEach(function (id) {
+      var at = pins.indexOf(id);
+      if (at !== -1) { pins.splice(at, 1); unpinned.push(id); }
+      else if (hides.indexOf(id) === -1) hides.push(id);
+      var kept = canvasKept(), tail = " / " + id;
+      if (kept) Object.keys(kept).forEach(function (k) { if (k === id || k.slice(-tail.length) === tail) delete kept[k]; });
+    });
+    canvasSelect(null);
+    canvasDraw().then(function () {
+      if (cv !== mine) return null;
+      // Pinned, and drawn by a placed view as well: off its pin, it is
+      // still there, so it is left out too.
+      var still = unpinned.filter(function (id) { return drawnHere(id) && hides.indexOf(id) === -1; });
+      if (!still.length) return null;
+      still.forEach(function (id) { hides.push(id); });
+      return canvasDraw();
+    }).then(function () {
+      if (cv !== mine) return;
+      savedBehind();
+      var one = ids.length === 1 ? indexItem(ids[0]) : null;
+      toast("ok", ids.length === 1 ? "Taken off this diagram" : ids.length + " taken off this diagram",
+        ids.length === 1 ? (one ? one.name : ids[0]) + " is still in the model." : "They are still in the model.",
+        { label: "Undo", go: function () {
+          if (cv !== mine) return;
+          var then = JSON.parse(before);
+          if (then.scope) cv.data.scope = then.scope; else delete cv.data.scope;
+          if (then.positions) cv.data.positions = then.positions; else delete cv.data.positions;
+          savedBehind();
+          canvasDraw().then(function () { if (cv === mine) canvasPick(ids, []); }).catch(fail);
+        } });
     }).catch(fail);
+  }
+
+  // The records picked on the sheet: one, or those among several.
+  function pickedRecords() {
+    var sel = cv && cv.sel;
+    return !sel ? [] : sel.kind === "record" ? [sel.id] : sel.kind === "several" ? sel.ids.slice() : [];
   }
 
   /* ---- a placed view ---- */
@@ -3984,6 +4226,10 @@
   //: Add's shelves, in the order they are listed: the library's four, which
   //: the server tells apart (`_shelf_of` in server.py), and the estate's two.
   var SHELVES = [
+    { id: "starter", side: "library", name: "For this diagram", icon: "shapes",
+      say: "What this kind of diagram is drawn with. Each is this diagram's own: placed in a click, and yours to move and name." },
+    { id: "products", side: "library", name: "Icons and logos", icon: "cloud",
+      say: "One click each: a product with its mark, drawn on this diagram only. Nothing is written to the model until you make one a record." },
     { id: "kits", side: "library", name: "Whole applications", icon: "blocks",
       say: "A kit places the systems an application is made of, with their lines, in the account you drop it in." },
     { id: "parts", side: "library", name: "Parts of an application", icon: "box",
@@ -4004,6 +4250,12 @@
       say: "The organization's units, under the one each sits in. Placed, each is joined by a line to what it owns on the diagram." },
     { id: "boundaries", side: "estate", name: "Boundaries", icon: "square-dashed", say: "" },
   ];
+
+  //: How many marks one search lists: "a" finds thousands.
+  var FOUND_MOST = 200;
+
+  //: How many of one heading Add lists before it says to type.
+  var GROUP_MOST = 60;
 
   //: The shelf Add opens on, the one picked last, kept per browser.
   var SHELF_KEY = "aac.add.shelf";
@@ -4101,6 +4353,21 @@
     return svg;
   }
 
+  // What Add shows beside a row: a product's mark, else its icon.
+  function pictureOf(item) {
+    if (item.kind === "own" && item.spec.role === "shape") return shapePicture(item.spec.shape);
+    if (item.plain) {
+      var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "i");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("aria-hidden", "true");
+      svg.innerHTML = (window.TerraneOwnIcons || {})[item.mark] || "";
+      return svg;
+    }
+    return item.mark ? el("img", { src: "icons/" + item.mark + ".svg", width: "18", height: "18", alt: "", loading: "lazy" })
+      : lucide(item.icon);
+  }
+
   // The icon beside a kind: its own, else its category's, else a box.
   function kindIconName(part) {
     var t = window.TerraneKindIcons || {};
@@ -4154,6 +4421,23 @@
         sub: counted(b.services.length, "cloud service") + ": " + b.services.map(function (s) { return s.name; }).join(" \u00b7 "),
         find: b.name + " " + b.category });
     });
+    // A product to sketch with (not after a quick connect arrow, which
+    // joins its line to a record).
+    (link ? [] : p.products || []).forEach(function (x) {
+      out.products.push({ kind: "sketch", id: x.id, name: x.name, short: x.short, mark: x.icon, src: x,
+        group: x.set + (x.category ? " \u00b7 " + x.category : ""), tag: "Sketch", icon: "cloud", sub: x.set,
+        find: x.name + " " + x.set + " " + x.cloud + " " + x.category });
+    });
+    // What this kind of diagram is drawn with, first.
+    if (!link) starterItems(p).forEach(function (i) { out.starter.push(i); });
+    // And the general icons, a white drawing on the shape's tile: a user, a
+    // lock, a server. The canvas's own file names them (own-icons.js).
+    if (!link) Object.keys(window.TerraneOwnIcons || {}).forEach(function (name) {
+      var said = capFirst(name.replace(/-/g, " "));
+      out.products.push({ kind: "sketch", id: "icon/" + name, name: said, short: said, mark: name, plain: true,
+        src: { icon: name, kind: "" }, group: "General icons", tag: "Sketch", icon: "box", sub: "General icon",
+        find: said + " general icon" });
+    });
     (p.data || []).forEach(function (d) {
       out.data.push({ kind: "record", type: "data_assets", id: d.id, name: d.name, src: d, group: d.classification || "Unclassified",
         tag: "Data", icon: "table", sub: d.domain, find: d.name + " " + d.id + " " + d.classification + " " + d.domain });
@@ -4193,7 +4477,8 @@
   }
 
   function boundaryItems(p, into) {
-    p.views.slice().sort(function (a, b) { return (a.id !== p.network) - (b.id !== p.network); }).forEach(function (v) {
+    p.views.filter(function (v) { return v.offered !== false; })
+      .sort(function (a, b) { return (a.id !== p.network) - (b.id !== p.network); }).forEach(function (v) {
       var accounts = v.fold && v.fold.field === "cloud_account"
         ? v.fold.values.filter(function (x) { return x.value; }).length : 0;
       into.push({ kind: "view", id: v.id, name: v.title, group: "Views", tag: "Boundary",
@@ -4278,16 +4563,23 @@
     // to clicks: a drag's own timer marks the list as carried.
     pick.classList.remove("is-carrying");
     $("cvAdd").setAttribute("aria-expanded", "true");
-    var shelves = SHELVES.filter(function (s) { return !link || WHOLE_SHELVES.indexOf(s.id) === -1; });
+    var kind = diagramKind();
+    var shelves = SHELVES.filter(function (s) {
+      if (s.id === "starter") return !link && !!(kind && STARTERS[kind]);
+      return !link || WHOLE_SHELVES.indexOf(s.id) === -1;
+    });
     var ids = shelves.map(function (s) { return s.id; });
     var kept = "";
     try { kept = localStorage.getItem(SHELF_KEY) || ""; } catch (e) { kept = ""; }
-    var library = ["kits", "parts", "business", "blocks", "cloud"];
+    var library = ["starter", "products", "kits", "parts", "business", "blocks", "cloud"];
+    // Of a kind, Add opens on what that kind is drawn with.
+    if (tab === "library" && ids.indexOf("starter") !== -1) kept = "starter";
     var first = boundaries || tab === "boundaries" ? "boundaries"
       : tab === "estate" ? (kept && library.indexOf(kept) === -1 ? kept : "systems")
-      : tab === "library" ? (library.indexOf(kept) !== -1 ? kept : "parts")
+      : tab === "library" ? (library.indexOf(kept) !== -1 ? kept : "products")
       : kept;
-    var at = { shelf: ids.indexOf(first) !== -1 ? first : "parts", found: "everything" };
+    var at = { shelf: ids.indexOf(first) !== -1 ? first : ids.indexOf("products") !== -1 ? "products" : "parts",
+      found: "everything" };
     var items = shelfItems(link);
     var shown = [], current = -1, finds = null, moved = "";
 
@@ -4309,9 +4601,10 @@
     function placeable(item, node) {
       var n = shown.length;
       shown.push(item);
-      node.addEventListener("click", function () { canvasPlace(item, [], null); });
+      if (onIt(item)) node.classList.add("is-on");
+      node.addEventListener("click", function (e) { canvasPlace(item, [], null, node, e.shiftKey); });
       node.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); canvasPlace(item, [], null); }
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); canvasPlace(item, [], null, node); }
       });
       // Pointed at by a pointer that moved, not by the list redrawn under
       // one at rest: typing with the pointer on the list made the row
@@ -4341,14 +4634,22 @@
       return node;
     }
 
-    function said(item) { return "Place " + (item.product || item.name) + (item.sub ? ", " + item.sub : ""); }
+    // One of the estate's own that this diagram already draws.
+    function onIt(item) {
+      return (item.kind === "system" || item.kind === "record")
+        && (pinsOf().indexOf(item.id) !== -1 || drawnHere(item.id));
+    }
+
+    function said(item) {
+      return (onIt(item) ? "On the diagram: " : "Place ") + (item.product || item.name) + (item.sub ? ", " + item.sub : "");
+    }
 
     // One of a shelf's kinds or systems, two to a row: its icon and name.
     function cell(item) {
       return placeable(item, el("div", { class: "cv-row is-cell", draggable: "true", tabindex: "0", role: "button",
         "aria-label": said(item), title: item.name }, [
         el("span", { class: "cv-grip" }, [svgIcon("i-grip")]),
-        el("span", { class: "cv-ico" }, [lucide(item.icon)]),
+        el("span", { class: "cv-ico" + (item.mark && !item.plain ? " is-mark" : "") }, [pictureOf(item)]),
         el("span", { class: "cv-cell-name", text: item.name }),
       ]));
     }
@@ -4360,7 +4661,7 @@
       return placeable(item, el("div", { class: "cv-row" + (found ? " is-line" : "") + (whole && !found ? " is-kit" : ""),
         draggable: "true", tabindex: "0", role: "button", "aria-label": said(item) }, [
         el("span", { class: "cv-grip" }, [svgIcon("i-grip")]),
-        el("span", { class: "cv-ico" }, [lucide(item.icon)]),
+        el("span", { class: "cv-ico" + (item.mark ? " is-mark" : "") }, [pictureOf(item)]),
         el("span", { class: "cv-row-text" }, [el("b", { text: item.name }), note ? el("span", { text: note }) : null]),
         el("span", { class: "cv-tag" + (item.tag === "Boundary" ? " is-boundary" : item.tag === "Kit" || item.tag === "Block" ? " is-kit" : ""), text: item.tag }),
       ]));
@@ -4371,8 +4672,16 @@
         list.appendChild(el("p", { class: "cv-group" }, [el("span", { text: g.name }),
           el("span", { class: "cv-group-n", text: String(g.items.length) })]));
         var box = el("div", { class: grid ? "cv-grid" : "cv-rows" });
-        g.items.forEach(function (i) { box.appendChild(grid ? cell(i) : row(i, found)); });
+        // The first of a long heading: with the providers' whole sets on
+        // the shelf one heading holds thousands, and every row is a
+        // picture to fetch. The rest are found by typing.
+        var some = g.items.length > GROUP_MOST ? g.items.slice(0, GROUP_MOST) : g.items;
+        some.forEach(function (i) { box.appendChild(grid ? cell(i) : row(i, found)); });
         list.appendChild(box);
+        if (some.length < g.items.length) {
+          list.appendChild(el("p", { class: "cv-none", text: "The first " + some.length + " of " + g.items.length
+            + ". Type a name to find any of them." }));
+        }
       });
     }
 
@@ -4414,6 +4723,13 @@
         var hit = Object.assign({}, item, { near: a.rank }, a.product ? { product: a.product, cloud: a.cloud } : {});
         return { item: hit, group: item.group, at: i };
       }).filter(Boolean);
+      // Of five thousand marks the nearest comes first whatever its
+      // heading: "postgres" is PostgreSQL before an AWS resource whose
+      // name holds the word, and its heading follows it up the list.
+      if (id === "products") {
+        return hits.sort(function (a, b) { return a.item.near - b.item.near || a.at - b.at; })
+          .slice(0, FOUND_MOST).map(function (h) { return h.item; });
+      }
       return headed(hits).reduce(function (all, g) {
         // Equals keep the shelf's order; shortest first put Merchant Portal
         // Web ahead of Authorization Switch when "pay" was in neither name.
@@ -4498,7 +4814,8 @@
 
     function tell(item) {
       foot.textContent = "";
-      var act = link ? "Click to place it, joined to " + ((indexItem(link.from) || {}).name || link.from) + " by a line."
+      var act = item && onIt(item) && !link ? "It is on the diagram already; a click picks it there."
+        : link ? "Click to place it, joined to " + ((indexItem(link.from) || {}).name || link.from) + " by a line."
         : finds ? "Enter places it; the arrow keys move through what was found."
         : item && (item.kind === "kit" || item.kind === "block") ? "Drag it into an account, or click to place it."
         : "Drag it onto the sheet, or click to place it.";
@@ -4507,7 +4824,10 @@
         return;
       }
       var shelf = shelfOf(item.shelf);
-      var about = item.kind === "part" ? item.src.description
+      var about = item.kind === "own" ? item.about
+        : item.kind === "sketch" ? "Drawn on this diagram only, with its mark: no record is made, and nothing is asked. "
+          + "With Shift held, it is joined by a line to the shape picked on the sheet, and picked in its turn."
+        : item.kind === "part" ? item.src.description
         : item.kind === "kit" ? item.kit.description
         : item.kind === "block" ? item.block.description
         : item.type === "data_assets" ? item.src.description + (item.src.classification ? " " + item.src.classification + "." : "")
@@ -4523,7 +4843,7 @@
         : item.type === "actors" ? usesSaid(item.src)
         : item.type === "org_units" ? ownsSaid(item.src)
         : "";
-      foot.appendChild(el("span", { class: "cv-ico" }, [lucide(item.icon)]));
+      foot.appendChild(el("span", { class: "cv-ico" + (item.mark ? " is-mark" : "") }, [pictureOf(item)]));
       foot.appendChild(el("div", { class: "cv-detail-text" }, [
         el("p", { class: "cv-detail-name" }, [el("b", { text: item.name }),
           finds ? el("span", { class: "cv-detail-where", text: (shelf ? shelf.name : "") + " · " + item.group })
@@ -4544,7 +4864,8 @@
       if (e.key === "ArrowUp" && shown.length) { e.preventDefault(); point(Math.max(current - 1, 0), true); }
       if (e.key === "Enter") {
         var chosen = shown[current] || shown[0];
-        if (chosen) { e.preventDefault(); canvasPlace(chosen, [], null); }
+        var at = shown[current] ? current : 0;
+        if (chosen) { e.preventDefault(); canvasPlace(chosen, [], null, list.querySelectorAll(".cv-row")[at], e.shiftKey); }
       }
     });
     render();
@@ -5280,14 +5601,1368 @@
     input.select();
   }
 
+  /* ---- the kind of diagram ----
+   * Asked before anything is placed, on the empty sheet, and in the
+   * diagram's panel after: a cloud architecture, an entity-relationship
+   * diagram, a sequence, a process, a flow chart, or the estate's own
+   * systems. Add then leads with what that kind is drawn with, where it
+   * opened on every shelf of the library alike and a person drawing a
+   * cloud diagram was offered whole applications and business systems
+   * first. Kept in this browser with the diagram, and read off what is on
+   * the sheet where it is not. */
+  var DIAGRAM_KINDS = [
+    { id: "cloud", name: "Cloud architecture", say: "Services with their logos, in accounts, networks and subnets." },
+    { id: "er", name: "Entity relationship", say: "Tables with their columns and keys, and how they relate." },
+    { id: "sequence", name: "Sequence", say: "Who calls whom, in order, down the page." },
+    { id: "process", name: "Process (BPMN)", say: "Events, tasks and gateways, in lanes." },
+    { id: "flow", name: "Flow chart", say: "Steps and decisions, joined by arrows." },
+    { id: "estate", name: "From this estate", say: "The systems, data and teams the model already holds." },
+  ];
+  var KIND_KEY = "aac.kind.";
+
+  function diagramKind() {
+    if (!cv) return "";
+    if (cv.kindOf !== undefined) return cv.kindOf;
+    // Its file says it (`drawing:`), for whoever opens the diagram next.
+    if (cv.data.drawing) return (cv.kindOf = String(cv.data.drawing));
+    var kept = "";
+    try { kept = localStorage.getItem(KIND_KEY + (cv.id || "new")) || ""; } catch (e) { kept = ""; }
+    if (cv.id && kept) return (cv.kindOf = kept);
+    // Read off the sheet: what is on it says what it is.
+    var shapes = (cv.data.annotations || []).filter(function (a) { return a.role === "shape" || a.role === "pool"; });
+    var has = function (test) { return shapes.some(test); };
+    var read = has(function (a) { return a.shape === "lifeline"; }) ? "sequence"
+      : has(function (a) { return a.shape === "entity"; }) ? "er"
+      : has(function (a) { return a.role === "pool" || /event|gateway/.test(a.shape || ""); }) ? "process"
+      : has(function (a) { return /\//.test((a.look || {}).icon || ""); }) ? "cloud"
+      : !noRecords() ? "estate" : "";
+    return (cv.kindOf = read);
+  }
+
+  function setDiagramKind(kind, quiet) {
+    if (!cv) return;
+    cv.kindOf = kind || "";
+    if (kind) cv.data.drawing = kind; else delete cv.data.drawing;
+    try { localStorage.setItem(KIND_KEY + (cv.id || "new"), cv.kindOf); } catch (e) { /* this page only */ }
+    canvasSoon(0);
+    renderKinds();
+    if (quiet) return;
+    var eng = Canvas.engine && Canvas.engine.live() ? Canvas.engine : null;
+    // A cloud diagram is drawn as tiles, each service its logo.
+    if (kind === "cloud" && eng && noRecords() && cv.data.look !== "tiles" && !ownShapes().length) {
+      cv.data.look = "tiles";
+      eng.setLook("tiles");
+    }
+    openCanvasPicker(kind === "estate" ? "estate" : "library");
+  }
+
+  // The kinds, on the empty sheet: one press says it and opens Add on it.
+  function renderKinds() {
+    var box = $("cvKinds");
+    if (!box || !cv) return;
+    box.textContent = "";
+    var mine = diagramKind();
+    DIAGRAM_KINDS.forEach(function (k) {
+      box.appendChild(el("button", { type: "button", class: "cv-kind", "aria-pressed": String(mine === k.id),
+        onclick: function () { setDiagramKind(k.id); } }, [el("b", { text: k.name }), el("span", { text: k.say })]));
+    });
+  }
+
+  //: The cloud products a cloud diagram most often begins with, by their marks.
+  var CLOUD_FIRST = ["aws/ec2", "aws/lambda", "aws/s3", "aws/rds", "aws/dynamodb", "aws/api-gateway", "aws/cloudfront",
+    "aws/elb", "aws/sqs", "aws/sns", "aws/eks", "aws/ecs", "azure/vm", "azure/functions", "azure/storage-account",
+    "azure/sql-database", "azure/aks", "azure/app-service", "gcp/compute-engine", "gcp/cloud-run", "gcp/cloud-storage",
+    "gcp/cloud-sql", "gcp/gke", "gcp/bigquery"];
+
+  //: What each kind is drawn with: a heading, a name, what it is, and the
+  //: shape, frame or tool it places.
+  var STARTERS = {
+    cloud: [
+      ["Boundaries", "Cloud account", "An account or subscription: everything of one owner in one cloud.", { role: "frame", label: "Account", w: 700, h: 440 }],
+      ["Boundaries", "Region", "A region of a cloud.", { role: "frame", label: "Region", w: 620, h: 400 }],
+      ["Boundaries", "VPC or virtual network", "A private network.", { role: "frame", label: "VPC", w: 520, h: 300 }],
+      ["Boundaries", "Availability zone", "One zone of a region.", { role: "frame", label: "Availability zone", w: 360, h: 300, look: { line: "dashed" } }],
+      ["Boundaries", "Public subnet", "A subnet the internet reaches.", { role: "frame", label: "Public subnet", w: 340, h: 170, look: { fill: "mint" } }],
+      ["Boundaries", "Private subnet", "A subnet it does not.", { role: "frame", label: "Private subnet", w: 340, h: 170, look: { fill: "lavender" } }],
+      ["Boundaries", "Security group", "What may talk to what.", { role: "frame", label: "Security group", w: 190, h: 170, look: { line: "dashed", fill: "rose" } }],
+    ],
+    er: [
+      ["Tables", "Entity", "A table: its name, then a line for each column, its type and pk or fk.", { role: "shape", shape: "entity", label: "entity\nid uuid pk\nname text\ncreated_at timestamp", w: 200, h: 124 }],
+      ["Tables", "Join table", "A table that only joins two others.", { role: "shape", shape: "entity", label: "a_b\na_id uuid fk\nb_id uuid fk", w: 180, h: 96 }],
+    ],
+    sequence: [
+      ["Who takes part", "Participant", "Someone or something that sends and receives: its line runs down the page.", { role: "shape", shape: "lifeline", label: "Participant", w: 140, h: 360 }],
+      ["Who takes part", "Activation", "A bar on a participant's line while it is at work.", { role: "shape", shape: "activation", label: "", w: 12, h: 80 }],
+      ["Blocks", "Loop", "What repeats.", { role: "frame", label: "loop [until done]", w: 360, h: 140 }],
+      ["Blocks", "Alternative", "One way or another.", { role: "frame", label: "alt [when]", w: 360, h: 140 }],
+      ["Blocks", "Optional", "What happens only sometimes.", { role: "frame", label: "opt [when]", w: 360, h: 140 }],
+      ["Blocks", "In parallel", "What runs side by side.", { role: "frame", label: "par", w: 360, h: 140 }],
+    ],
+    process: [
+      ["Flow", "Start event", "Where the process begins.", { role: "shape", shape: "start-event", label: "Start", w: 40, h: 40 }],
+      ["Flow", "Task", "A piece of work.", { role: "shape", shape: "rounded", label: "Task", w: 130, h: 64 }],
+      ["Flow", "Gateway, one way", "A decision: one way is taken.", { role: "shape", shape: "gateway", label: "Decision?", w: 52, h: 52 }],
+      ["Flow", "Gateway, every way", "A split: every way is taken.", { role: "shape", shape: "parallel-gateway", label: "", w: 52, h: 52 }],
+      ["Flow", "End event", "Where it ends.", { role: "shape", shape: "end-event", label: "End", w: 40, h: 40 }],
+      ["Who does it", "Swimlane", "A pool of lanes, one for each who does the work. Drawn with the pointer.", { tool: ["shape", "swimlane"] }],
+      ["Around it", "Document", "What a task reads or writes.", { role: "shape", shape: "document", label: "Document", w: 120, h: 70 }],
+      ["Around it", "Data store", "Where it is kept.", { role: "shape", shape: "cylinder", label: "Data store", w: 110, h: 76 }],
+    ],
+    flow: [
+      ["Steps", "Step", "Something done.", { role: "shape", shape: "rounded", label: "Step", w: 130, h: 64 }],
+      ["Steps", "Decision", "A question with more than one answer.", { role: "shape", shape: "diamond", label: "Decision?", w: 130, h: 90 }],
+      ["Steps", "Start or end", "Where it begins or stops.", { role: "shape", shape: "ellipse", label: "Start", w: 110, h: 56 }],
+      ["Steps", "Input or output", "What comes in or goes out.", { role: "shape", shape: "parallelogram", label: "Input", w: 130, h: 60 }],
+      ["Steps", "Step by hand", "Something a person does.", { role: "shape", shape: "trapezoid", label: "By hand", w: 130, h: 60 }],
+      ["Around it", "Document", "A document made or read.", { role: "shape", shape: "document", label: "Document", w: 120, h: 70 }],
+      ["Around it", "Data store", "Where data is kept.", { role: "shape", shape: "cylinder", label: "Data store", w: 110, h: 76 }],
+    ],
+  };
+
+  // What the shelf For this diagram lists: the kind's own, and for a cloud
+  // diagram the products it most often begins with, after its boundaries.
+  function starterItems(p) {
+    var kind = diagramKind(), out = [];
+    (STARTERS[kind] || []).forEach(function (s, i) {
+      out.push({ kind: "own", id: kind + "-" + i, name: s[1], about: s[2], spec: s[3], group: s[0], tag: "Shape",
+        icon: s[3].role === "frame" ? "square-dashed" : "shapes", sub: s[2], find: s[1] + " " + s[0] + " " + s[2] });
+    });
+    if (kind === "cloud") {
+      var by = {};
+      (p.products || []).forEach(function (x) { if (!by[x.icon]) by[x.icon] = x; });
+      CLOUD_FIRST.forEach(function (icon) {
+        var x = by[icon];
+        if (!x) return;
+        out.push({ kind: "sketch", id: "first/" + x.id, name: x.name, short: x.short, mark: x.icon, src: x,
+          group: "Services to start with", tag: "Sketch", icon: "cloud", sub: x.set, find: x.name + " " + x.set });
+      });
+    }
+    return out;
+  }
+
+  // One of them placed: a shape or a frame of the diagram's own where there
+  // is room, or dropped; or the tool that draws it put in hand.
+  function placeOwn(item, at) {
+    var eng = Canvas.engine && Canvas.engine.live() ? Canvas.engine : null;
+    if (!cv || !eng) return;
+    var s = item.spec;
+    if (s.tool) { closeCanvasPicker(); setCanvasTool(s.tool[0], s.tool[1]); return; }
+    var size = { w: s.w, h: s.h };
+    var home = at && at.mx != null ? null : roomIn(eng, size);
+    var spot = home ? home.spot : at && at.mx != null ? { x: at.mx - size.w / 2, y: at.my - size.h / 2 } : sketchSpot(eng, size);
+    remember();
+    var spec = { role: s.role, label: s.label, box: { x: Math.round(spot.x), y: Math.round(spot.y), w: size.w, h: size.h } };
+    if (s.shape) spec.shape = s.shape;
+    if (s.look) spec.look = JSON.parse(JSON.stringify(s.look));
+    var key = eng.add(spec, home ? home.frame : undefined);
+    if (key && s.role === "shape") cv.lastSketch = key;
+    if (key && s.role === "frame") cv.lastFrame = key;
+    if (key) $("cvEmpty").hidden = true;
+  }
+
+  /* ---- a cloud product sketched ----
+   * A product from Add drawn as a shape of the diagram's own carrying its
+   * mark: one click, no name asked and no record written, so a cloud
+   * diagram is drawn as fast as it is thought of. Placing a cloud service
+   * asked for a name and wrote a technology service into the estate for
+   * every box tried. Where it was dropped, or beside the last one placed;
+   * a diagram with nothing of the estate's on it is drawn as Icon tiles
+   * from the first, since Illustrated draws a shape's box and not its mark.
+   * "Make it a record" in its panel is the way into the model. */
+  var SKETCH_SIZE = { w: 120, h: 64 }, SKETCH_STEP = { x: 190, y: 130 };
+
+  function placeSketch(item, at, joined) {
+    var eng = Canvas.engine && Canvas.engine.live() ? Canvas.engine : null;
+    if (!cv || !eng) return;
+    // With Shift, joined to the one shape picked, and placed beside it: a
+    // chain of services is a click each, the line drawn with the box.
+    var picked = joined ? eng.selected() : [];
+    var from = picked.length === 1 && (eng.item(picked[0]) || {}).role === "shape" ? picked[0] : null;
+    if (from) cv.lastSketch = from;
+    if (noRecords() && cv.data.look !== "tiles" && !ownShapes().length) {
+      cv.data.look = "tiles";
+      eng.setLook("tiles");
+    }
+    // Joined to a shape, it goes beside that shape; else into the boundary
+    // being worked in, where there is room; else where the sheet has room.
+    var home = from || (at && at.mx != null) ? null : roomIn(eng, SKETCH_SIZE);
+    var spot = home ? home.spot : at && at.mx != null ? { x: at.mx - SKETCH_SIZE.w / 2, y: at.my - SKETCH_SIZE.h / 2 } : sketchSpot(eng);
+    remember();
+    var key = eng.add({ role: "shape", shape: "rounded", label: item.short || item.name,
+      box: { x: Math.round(spot.x), y: Math.round(spot.y), w: SKETCH_SIZE.w, h: SKETCH_SIZE.h },
+      look: { icon: item.mark } }, home ? home.frame : undefined);
+    if (!key) return;
+    cv.lastSketch = key;
+    $("cvEmpty").hidden = true;
+    if (from) {
+      eng.add({ role: "line", from: from, to: key });
+      eng.select([key]);
+    }
+  }
+
+  /* ---- a sequence's blocks and numbers ----
+   * A loop, an alternative, what is optional, what runs side by side, a
+   * break: each a frame named for it, since a frame already holds what is
+   * drawn in it and moves with it. And the messages numbered down the
+   * sheet, as a sequence is read. */
+  var BLOCKS = [["loop", "Loop"], ["alt", "Alternative"], ["opt", "Optional"], ["par", "In parallel"], ["break", "Break"]];
+
+  function addBlock(word) {
+    var eng = Canvas.engine && Canvas.engine.live() ? Canvas.engine : null;
+    if (!cv || !eng || !state.cy) return;
+    var seen = state.cy.extent();
+    remember();
+    var key = eng.add({ role: "frame", label: word + " [when]",
+      box: { x: Math.round(seen.x1 + seen.w / 2 - 180), y: Math.round(seen.y1 + seen.h / 2 - 70), w: 360, h: 140 } });
+    if (key) $("cvEmpty").hidden = true;
+  }
+
+  // The messages of a sequence: the lines held on a lifeline at each end,
+  // from the top of the sheet down.
+  function messagesInOrder() {
+    var eng = Canvas.engine && Canvas.engine.live() ? Canvas.engine : null;
+    if (!cv || !eng) return [];
+    var life = {};
+    (cv.data.annotations || []).forEach(function (a) { if (a.role === "shape" && a.shape === "lifeline") life[a.key] = eng.boxOf(a.key); });
+    return (cv.data.annotations || []).filter(function (a) {
+      return a.role === "line" && life[a.from] && life[a.to] && Array.isArray(a.from_at);
+    }).map(function (a) {
+      var b = life[a.from];
+      return { key: a.key, label: String(a.label || ""), y: b.y1 + a.from_at[1] * (b.y2 - b.y1) };
+    }).sort(function (p, q) { return p.y - q.y; });
+  }
+
+  function numberMessages() {
+    var eng = Canvas.engine;
+    var list = messagesInOrder();
+    if (!list.length) return;
+    remember();
+    list.forEach(function (m, i) {
+      eng.update(m.key, { label: (i + 1) + ". " + m.label.replace(/^\d+\.\s*/, "") });
+    });
+    toast("ok", "Numbered " + list.length + " messages", "From the top of the sheet down. Press it again after one is moved.");
+  }
+
+  /* ---- a diagram from text ----
+   * A few lines say a diagram: a name is a box, `A > B: words` a line with
+   * its words, `Name { A, B }` a frame around what is in it, `[icon: ...]`
+   * the mark it carries; a name that is a product's carries that product's
+   * mark unasked. Laid out by what leads to what, left to right or down,
+   * and drawn as shapes of the diagram's own, to be moved and changed like
+   * any drawn by hand. The quickest way to a first drawing is to type it;
+   * the canvas had only the pointer. */
+  var TEXT_HOW = "A name is a box, and a name that is a product's carries its mark: Lambda, S3, Postgres.\n"
+    + "A > B: words   a line with its words.   A - B   no arrowhead.   A --> B   dashed.   A <> B   both ways.\n"
+    + "A > B > C   a chain.   A > B, C   one to several.\n"
+    + "Name { A, B }   a frame around them; a frame may sit in a frame, and a line may run to one.\n"
+    + "A [icon: aws-lambda, shape: diamond, color: red]   what a box or a frame is given.\n"
+    + "direction down   top to bottom, where it is left to right.\n"
+    + "An entity:  users { id string pk, name string }  and  orders.user_id > users.id\n"
+    + "A sequence:  Client > Server: request,  activate Server,  loop [label: until done] { ... }\n"
+    + "A process:  Lane { Approve [type: activity], Paid? [type: gateway], Done [type: event] }";
+  var TEXT_SAMPLE = "Users > CloudFront > API Gateway > Lambda\nLambda > DynamoDB: reads and writes\nLambda --> SQS: events\n"
+    + "Data { DynamoDB, SQS }";
+  var CONNECTORS = /\s(<-->|-->|<--|<>|--|>|<|-)\s/;
+  //: Lines that say how a whole diagram looks, in Eraser's words: read past.
+  //: A word and its one value, so a box named Order service is still a box.
+  var SETTINGS = /^(autoNumber|colorMode|styleMode|typeface|textSize|connectorStyle|notation|layout|wrap)\s+[\w-]+\s*$/i;
+
+  /* A line with what is inside "quotes" and [brackets] blanked, as long as
+   * the line itself: what is syntax is looked for in this, and the line cut
+   * where it was found. A name may hold anything in quotes
+   * ("https://localhost:8080"), and a property a comma or a colon; read
+   * without this, a link's `//` was a comment and the box was named `https`. */
+  function masked(s) {
+    var out = "", quote = false, depth = 0;
+    for (var i = 0; i < s.length; i += 1) {
+      var ch = s.charAt(i);
+      if (ch === '"') { out += depth ? "_" : ch; quote = !quote; }
+      else if (quote) out += "_";
+      else if (ch === "[") { out += depth ? "_" : ch; depth += 1; }
+      else if (ch === "]" && depth) { depth -= 1; out += depth ? "_" : ch; }
+      else out += depth ? "_" : ch;
+    }
+    return out;
+  }
+
+  // Without its comment: `//` at the line's head or after a space.
+  function uncomment(raw) {
+    var at = masked(raw).search(/(^|\s)\/\//);
+    return at === -1 ? raw : raw.slice(0, at);
+  }
+
+  function unquote(s) {
+    s = String(s || "").trim();
+    return s.length > 1 && s.charAt(0) === '"' && s.charAt(s.length - 1) === '"' ? s.slice(1, -1) : s;
+  }
+
+  // Cut at each comma that is syntax.
+  function severalOf(s) {
+    var m = masked(s), out = [], last = 0;
+    for (var i = 0; i < m.length; i += 1) if (m.charAt(i) === ",") { out.push(s.slice(last, i)); last = i + 1; }
+    out.push(s.slice(last));
+    return out;
+  }
+
+  // What is in a pair of brackets: `key: value` and commas between, a
+  // value in quotes whole and its `\n` a new line.
+  function textProps(raw) {
+    var out = {};
+    severalOf(raw).forEach(function (pair) {
+      var at = masked(pair).indexOf(":");
+      if (at !== -1) out[pair.slice(0, at).trim().toLowerCase()] = unquote(pair.slice(at + 1)).replace(/\\n/g, "\n");
+    });
+    return out;
+  }
+
+  // A name and the brackets after it, apart.
+  function takeProps(s) {
+    var hit = /\[_*\]\s*$/.exec(masked(s));
+    if (!hit) return { rest: s.trim(), props: {} };
+    return { rest: s.slice(0, hit.index).trim(), props: textProps(s.slice(hit.index + 1, hit.index + hit[0].lastIndexOf("]"))) };
+  }
+
+  /* A legend's block taken out of a text, with what it lists: read as the
+   * rest is, `legend { ... }` was a frame named legend, or an entity. */
+  function takeLegend(text) {
+    var kept = [], entries = [], inside = false;
+    text.split(/\r?\n/).forEach(function (raw) {
+      var line = uncomment(raw), m = masked(line);
+      if (!inside && /^\s*legend\b[^{]*\{/i.test(m)) { inside = true; line = line.slice(m.indexOf("{") + 1); m = masked(line); }
+      else if (!inside) { kept.push(raw); return; }
+      var re = /\[_*\]/g, hit;
+      while ((hit = re.exec(m))) {
+        var given = textProps(line.slice(hit.index + 1, hit.index + hit[0].length - 1));
+        if (given.label) entries.push(given);
+      }
+      if (m.indexOf("}") !== -1) inside = false;
+    });
+    return { text: kept.join("\n"), entries: entries };
+  }
+
+  function openFromText() {
+    if (!cv) return;
+    closeContextMenu();
+    closeCanvasPicker();
+    var menu = el("div", { class: "ctx-menu connect-menu cv-text-menu", id: "ctxMenu", role: "dialog", "aria-label": "Draw from text" });
+    menu.appendChild(el("div", { class: "ctx-head", text: "Draw from text" }));
+    var input = el("textarea", { "aria-label": "The diagram, as text", spellcheck: "false" });
+    // The text this diagram was last drawn from, to change and draw again:
+    // what it drew then is taken off first, so the text and the drawing
+    // stay one thing. Kept in this browser, with the diagram's id.
+    var kept = textKept();
+    var again = kept && kept.keys.some(function (k) { return Canvas.engine && Canvas.engine.item(k); });
+    input.value = kept ? kept.text : TEXT_SAMPLE;
+    var said = el("p", { class: "cv-text-how", text: (again
+      ? "Drawn from this text before: drawing it again replaces what it drew, and leaves what you drew by hand.\n" : "")
+      + TEXT_HOW });
+    var draw = function () {
+      var text = input.value;
+      drawFromText(text, again ? kept.keys : []).then(function (made) {
+        if (made.error) { said.textContent = made.error; return; }
+        keepText(text, made.keys);
+        closeContextMenu();
+        toast("ok", "Drew " + made.boxes + " boxes and " + made.lines + " lines", "They are this diagram's own: move, restyle or delete any of them.");
+      }).catch(fail);
+    };
+    menu.appendChild(input);
+    menu.appendChild(said);
+    menu.appendChild(el("div", { class: "cv-text-acts" }, [
+      el("button", { type: "button", class: "btn small", text: "Cancel", onclick: closeContextMenu }),
+      el("button", { type: "button", class: "btn small primary", text: "Draw it", onclick: draw }),
+    ]));
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); draw(); }
+      if (e.key === "Escape") { e.preventDefault(); closeContextMenu(); }
+      e.stopPropagation();
+    });
+    document.body.appendChild(menu);
+    input.focus();
+    input.select();
+  }
+
+  //: Where the text a diagram was drawn from is kept, by the diagram's id.
+  var TEXT_KEY = "aac.text.";
+
+  function textKept() {
+    if (cv.textDrawn) return cv.textDrawn;
+    try { return JSON.parse(localStorage.getItem(TEXT_KEY + (cv.id || "new")) || "null"); } catch (e) { return null; }
+  }
+
+  function keepText(text, keys) {
+    cv.textDrawn = { text: text, keys: keys || [] };
+    try { localStorage.setItem(TEXT_KEY + (cv.id || "new"), JSON.stringify(cv.textDrawn)); } catch (e) { /* this page only */ }
+  }
+
+  // What was typed, read: its boxes in the order they are first named,
+  // its lines, its frames and which way it runs; or what is wrong with it.
+  function readDiagramText(text) {
+    var nodes = {}, order = [], lines = [], groups = [], tree = {}, stack = [], down = false, error = "";
+    var direction = "", route = "", style = {};
+    var legend = takeLegend(text);
+    function node(raw) {
+      var taken = takeProps(raw.trim());
+      var name = unquote(taken.rest);
+      if (!name) return null;
+      // A frame named where a box would be: a line runs to the frame.
+      if (tree[name] && !nodes[name]) return name;
+      if (!nodes[name]) { nodes[name] = { name: name, props: {}, group: stack.length ? stack[stack.length - 1] : null }; order.push(name); }
+      Object.assign(nodes[name].props, taken.props);
+      if (stack.length && !nodes[name].group) nodes[name].group = stack[stack.length - 1];
+      return name;
+    }
+    function statement(s) {
+      s = s.trim();
+      if (!s) return;
+      var setting = /^connectorStyle\s+(\w+)\s*$/i.exec(s);
+      if (setting) { route = setting[1].toLowerCase(); return; }
+      // The settings that are a look here: how large the words are, and
+      // whether a shape casts its shadow.
+      var styled = /^(textSize|styleMode|colorMode)\s+([\w-]+)\s*$/i.exec(s);
+      if (styled) { style[styled[1].toLowerCase()] = styled[2].toLowerCase(); return; }
+      if (SETTINGS.test(s)) return;
+      var head = /^direction\s+(\w+)$/i.exec(s);
+      if (head) { direction = head[1].toLowerCase(); down = /^(down|up)$/.test(direction); return; }
+      if (/^title\s+/i.test(s)) { if (!cv.data.title || cv.data.title === "Untitled diagram") cv.data.title = unquote(s.replace(/^title\s+/i, "")); return; }
+      // Its words, and what the line itself is given, after the colon.
+      var label = "", given = {}, colon = masked(s).indexOf(":");
+      if (CONNECTORS.test(" " + masked(s) + " ") && colon !== -1) {
+        var said = takeProps(s.slice(colon + 1));
+        label = unquote(said.rest);
+        given = said.props;
+        s = s.slice(0, colon);
+      }
+      var padded = " " + s + " ", pm = masked(padded), re = /\s(<-->|-->|<--|<>|--|>|<|-)\s/g, parts = [], last = 0, hit;
+      while ((hit = re.exec(pm))) {
+        parts.push(padded.slice(last, hit.index).trim(), hit[1]);
+        last = hit.index + hit[0].length;
+        // The space after one arrow is the space before the next thing.
+        re.lastIndex = last - 1;
+        last -= 1;
+      }
+      parts.push(padded.slice(last).trim());
+      if (parts.length === 1) { severalOf(s).forEach(node); return; }
+      for (var i = 0; i + 2 < parts.length; i += 2) {
+        var op = parts[i + 1];
+        var from = severalOf(parts[i]).map(node).filter(Boolean), to = severalOf(parts[i + 2]).map(node).filter(Boolean);
+        if (!from.length || !to.length) { error = "A line needs a name at each end: \u201c" + s.trim() + "\u201d"; return; }
+        from.forEach(function (a) { to.forEach(function (b) {
+          lines.push({ from: op.indexOf("<") === 0 && op !== "<>" && op !== "<-->" ? b : a,
+            to: op.indexOf("<") === 0 && op !== "<>" && op !== "<-->" ? a : b,
+            dashed: op.indexOf("--") !== -1, ends: op === "-" || op === "--" ? "none" : op === "<>" || op === "<-->" ? "both" : "end",
+            label: parts.length === 3 ? label : "", route: String(given.connectorstyle || route).toLowerCase(),
+            color: given.color || "" });
+        }); });
+      }
+    }
+    legend.text.split(/\r?\n/).forEach(function (raw) {
+      var line = uncomment(raw).trim();
+      if (!line || error) return;
+      // A frame opened, with what is on its line; and closed.
+      var m = masked(line), brace = m.indexOf("{");
+      if (brace !== -1 && !CONNECTORS.test(" " + m.slice(0, brace) + " ")) {
+        var opened = takeProps(line.slice(0, brace));
+        var name = unquote(opened.rest) || "Frame";
+        if (!tree[name]) {
+          groups.push(name);
+          tree[name] = { parent: stack.length ? stack[stack.length - 1] : null, props: opened.props };
+        }
+        stack.push(name);
+        line = line.slice(brace + 1);
+        m = masked(line);
+      }
+      var closes = /\}\s*$/.test(m);
+      if (closes) line = line.slice(0, m.lastIndexOf("}"));
+      if (stack.length && !CONNECTORS.test(" " + masked(line) + " ")) severalOf(line).forEach(node);
+      else statement(line);
+      if (closes) { if (!stack.length) error = "A } closes a frame that was not opened."; else stack.pop(); }
+    });
+    if (!error && stack.length) error = "The frame " + stack[stack.length - 1] + " is opened with { and never closed.";
+    if (!error && !order.length) error = "Nothing to draw yet: name a box, or join two with >.";
+    return { nodes: nodes, order: order, lines: lines, groups: groups, tree: tree, down: down, direction: direction,
+      legend: legend.entries, style: style, error: error };
+  }
+
+  // The mark a name carries: the one asked for, else the product's it names.
+  // Asked for as Eraser and others name icons (`aws-ec2`,
+  // `aws-simple-storage-service`, `aws-vpc`): the provider first, then the
+  // product by its name, its file's name or its initials.
+  function markFor(name, asked) {
+    var products = cv.parts.products || [];
+    var plain = function (s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, ""); };
+    var bare = function (s) { return plain(s).replace(/^(amazon|aws|azure|microsoft|googlecloud|google|gcp|oraclecloud|oci|kubernetes|k8s|cisco|network|net)/, ""); };
+    var said = String(asked || name).trim().toLowerCase();
+    var set = (/^(aws|azure|gcp|oci|k8s|cisco|net)-/.exec(said) || [])[1] || "";
+    var want = bare(said), exact = plain(said.replace(/^(aws|azure|gcp)-/, "$1/"));
+    want = LONG_NAMES[want] || want;
+    var mine = products.filter(function (p) {
+      if (!set) return true;
+      // Asked for as Cisco's, a network's own symbol: Cisco publishes none to ship.
+      if (set === "cisco" || set === "net") return p.icon.indexOf("brands/net-") === 0;
+      return set === "oci" || set === "k8s" ? p.icon.indexOf("brands/" + set + "-") === 0 : p.icon.indexOf(set + "/") === 0;
+    });
+    var initials = function (p) {
+      return String(p.name || "").replace(/^(Amazon|AWS|Azure|Google Cloud|Google)\s+/, "").split(/[^A-Za-z0-9]+/)
+        .map(function (w) { return w.charAt(0); }).join("").toLowerCase();
+    };
+    // Asked for by a plain word and no provider, the general icon of that
+    // name comes before a vendor whose name is the word: `icon: box` is a
+    // box, and `icon: x` a cross.
+    var word = said.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    if (asked && !set && (window.TerraneOwnIcons || {})[word]) return word;
+    if (!asked && plain(said).length < 3) return "";
+    var hit = mine.filter(function (p) { return plain(p.icon) === exact; })[0]
+      || mine.filter(function (p) { return bare(p.short) === want || bare(p.name) === want || bare(p.icon.split("/")[1]) === want; })[0]
+      || (asked && want.length >= 2 ? mine.filter(function (p) { return initials(p) === want; })[0] : null);
+    if (hit) return hit.icon;
+    // Else a general icon of the name: Users, Database, Lock.
+    var general = said.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    return (window.TerraneOwnIcons || {})[general] ? general : "";
+  }
+
+  /* Read, laid out and drawn; the answer comes when the layout has (a
+   * promise: the layout is ELK's, which works apart). What this text drew
+   * before goes first, where it is being drawn again. One step for Undo,
+   * whatever it draws: each box and line was a step of its own, and a
+   * diagram of five boxes took twelve to take back. */
+  function drawFromText(text, replacing) {
+    var eng = Canvas.engine && Canvas.engine.live() ? Canvas.engine : null;
+    if (!cv || !eng) return Promise.resolve({ error: "The sheet is not ready to be drawn on yet." });
+    var kind = textKind(text);
+    if (kind === "er") return drawAsOne(eng, replacing, function () { return drawEntities(text, eng); }, "er");
+    if (kind === "sequence") return drawAsOne(eng, replacing, function () { return drawSequence(text, eng); }, "sequence");
+    var read = readDiagramText(text);
+    if (read.error) return Promise.resolve(read);
+    var mine = cv;
+    // What a frame holds, however deep; and each frame's own children.
+    var inside = {}, kids = {};
+    read.groups.forEach(function (g) { inside[g] = []; kids[g] = []; });
+    read.groups.forEach(function (g) { var up = read.tree[g].parent; if (up && kids[up]) kids[up].push(g); });
+    read.order.forEach(function (n) {
+      for (var g = read.nodes[n].group; g && inside[g]; g = read.tree[g].parent) inside[g].push(n);
+    });
+    var marks = {}, any = false;
+    // A process is drawn in its own shapes, an event, a task, a gateway,
+    // and carries no marks: given the small pictures Eraser hangs on a
+    // task (`icon: x`, `icon: box`), its gateways came out as a vendor's
+    // logo and the whole of it as tiles.
+    if (kind !== "process") {
+      read.order.forEach(function (n) { marks[n] = markFor(n, read.nodes[n].props.icon); if (marks[n]) any = true; });
+    } else {
+      // Its tasks keep the small picture the text gives them, a plain icon
+      // over the name; an event and a gateway are their own shapes.
+      read.order.forEach(function (n) {
+        var word = plainIcon(read.nodes[n].props.icon);
+        if (word && String(read.nodes[n].props.type || "").toLowerCase() === "activity") marks[n] = word;
+      });
+    }
+    // A text that asks for shapes by name is a flow chart, drawn in them:
+    // as tiles, every box is a tile and the oval it asked for was lost.
+    var shaped = read.order.some(function (n) { return SHAPE_WORDS[String(read.nodes[n].props.shape || "").toLowerCase()]; });
+    if (shaped) { any = false; read.order.forEach(function (n) { if (marks[n] && marks[n].indexOf("/") !== -1) delete marks[n]; }); }
+    var tiles = kind !== "process" && (cv.data.look === "tiles" || (any && noRecords() && !ownShapes().length));
+    var size = tiles ? SKETCH_SIZE : { w: 150, h: 64 };
+    // A process says what each thing is (`type: event`): an event with
+    // nothing leading to it starts the process and the others end it, a
+    // gateway is one, and they are small, their words under them.
+    var leads = {}, led = {};
+    read.lines.forEach(function (l) { leads[l.from] = true; led[l.to] = true; });
+    read.shapes = {};
+    read.sizes = {};
+    read.order.forEach(function (n) {
+      var given = read.nodes[n].props, type = String(given.type || "").toLowerCase();
+      var shape = SHAPE_WORDS[String(given.shape || "").toLowerCase()]
+        || (type === "event" ? (led[n] && !leads[n] ? "end-event" : "start-event") : type === "gateway" ? "gateway" : "rounded");
+      read.shapes[n] = shape;
+      read.sizes[n] = /event$/.test(shape) ? { w: 40, h: 40, words: 34, wide: 110 }
+        : /gateway$/.test(shape) ? { w: 52, h: 52, words: 34, wide: 110 }
+        : { w: size.w, h: size.h, words: tiles ? 30 : 0, wide: size.w };
+    });
+    if (kind === "process" && !diagramKind()) setDiagramKind("process", true);
+    // A process with pools is laid in lanes, one under another, the flow
+    // along them: laid as any graph, its pools stood side by side in one
+    // row and the flow could not be followed across them.
+    var lanes = kind === "process" && read.groups.length && !read.down;
+    return (lanes ? Promise.resolve(laidInLanes(read, inside, kids)) : laidByElk(read, kids, size, tiles).catch(function () {
+      return laidInBands(read, inside, kids, size, tiles);
+    })).then(function (laid) {
+      if (cv !== mine || !eng.live()) return { error: "The diagram was left before it was drawn." };
+      var old = (replacing || []).filter(function (k) { return eng.item(k); });
+      remember();
+      cv.holdUndo = true;
+      try {
+        if (old.length) eng.remove(old);
+        if (tiles && cv.data.look !== "tiles") {
+          cv.data.look = "tiles";
+          eng.setLook("tiles");
+        }
+        // Drawn with products' marks and no kind said: a cloud diagram.
+        if (any && !diagramKind()) setDiagramKind("cloud", true);
+        // No marks, and shapes asked for by name: a flow chart.
+        else if (!diagramKind() && read.order.some(function (n) { return SHAPE_WORDS[String(read.nodes[n].props.shape || "").toLowerCase()]; })) {
+          setDiagramKind("flow", true);
+        }
+        return drawLaid(read, eng, marks, laid, size);
+      } finally { cv.holdUndo = false; }
+    });
+  }
+
+  /* Which kind of diagram a text is, by how it is written: a sequence has
+   * what a sequence alone has (`activate`, a loop, numbering), an
+   * entity-relationship diagram has entities with a line for each column,
+   * a process says what each thing is. Else it is boxes and lines, which
+   * is a cloud architecture or a flow chart alike. The diagram's own kind
+   * settles what the text leaves open. */
+  function textKind(text) {
+    var lines = takeLegend(text).text.split(/\r?\n/).map(function (l) { return uncomment(l).trim(); }).filter(Boolean);
+    var has = function (re) { return lines.some(function (l) { return re.test(l); }); };
+    if (has(/^(activate|deactivate)\s+\S/i) || has(/^autoNumber\b/i) || has(/^(loop|alt|opt|par|break)\b.*\{\s*$/i)) return "sequence";
+    if (has(/\[[^\]]*\btype\s*:\s*(event|gateway|activity)/i)) return "process";
+    if (has(/^notation\b/i) || has(/^[\w"]+\.[\w"]+\s+(<>|<|>|-)\s+[\w"]+\.[\w"]+/)) return "er";
+    var open = false, columns = 0, plain = 0;
+    lines.forEach(function (l) {
+      if (/\{\s*$/.test(l)) { open = true; return; }
+      if (/^\}/.test(l)) { open = false; return; }
+      if (!open) return;
+      if (/^[\w"]+\s+[\w"(),. ]+$/.test(l) && !CONNECTORS.test(" " + l + " ") && l.indexOf(",") === -1) columns += 1; else plain += 1;
+    });
+    if (columns > plain && columns >= 2) return "er";
+    var said = diagramKind();
+    return said === "er" || said === "sequence" ? said : "";
+  }
+
+  // Drawn as one step of Undo, what this text drew before taken off first.
+  function drawAsOne(eng, replacing, draw, kind) {
+    var old = (replacing || []).filter(function (k) { return eng.item(k); });
+    var mine = cv;
+    return Promise.resolve().then(draw).then(function (made) { return made; }, function (err) {
+      return { error: String(err && err.message || err) };
+    }).then(function (plan) {
+      if (plan.error || cv !== mine) return plan;
+      remember();
+      cv.holdUndo = true;
+      try {
+        if (old.length) eng.remove(old);
+        if (kind && !diagramKind()) setDiagramKind(kind, true);
+        var made = plan.draw();
+        eng.select([]);
+        $("cvEmpty").hidden = true;
+        if (state.cy) fitSheet(state.cy);
+        return made;
+      } finally { cv.holdUndo = false; }
+    });
+  }
+
+  // Where what a text draws starts: under whatever the diagram has already.
+  function textOrigin(eng) {
+    var seen = state.cy ? state.cy.extent() : { x1: 0, y1: 0 };
+    var taken = (cv.data.annotations || []).filter(function (a) { return a.role !== "line"; })
+      .map(function (a) { return eng.boxOf(a.key); }).filter(Boolean);
+    return { x: Math.round(seen.x1 + 60), y: Math.round(taken.length
+      ? Math.max.apply(null, taken.map(function (b) { return b.y2; })) + 80 : seen.y1 + 90) };
+  }
+
+  /* An entity-relationship diagram from text, as Eraser writes one:
+   *   users [icon: user] {        an entity, a line for each column
+   *     id string pk
+   *   }
+   *   invite.inviterId > users.id     many to one; < one to many, - one
+   *                                   to one, <> many to many
+   * Each an entity of the diagram's own, laid out by ELK, its
+   * relationships in crow's foot. */
+  // An entity's columns on one line, a comma between: not a comma in a
+  // type's (brackets), nor one in quotes.
+  function columnsOf(s) {
+    var out = [], last = 0, depth = 0, quote = false;
+    for (var i = 0; i < s.length; i += 1) {
+      var ch = s.charAt(i);
+      if (ch === '"') quote = !quote;
+      else if (!quote && ch === "(") depth += 1;
+      else if (!quote && ch === ")" && depth) depth -= 1;
+      else if (!quote && !depth && ch === ",") { out.push(s.slice(last, i)); last = i + 1; }
+    }
+    out.push(s.slice(last));
+    return out;
+  }
+
+  function drawEntities(text, eng) {
+    var entities = {}, order = [], rels = [], open = null, error = "", pictures = {};
+    takeLegend(text).text.split(/\r?\n/).forEach(function (raw) {
+      var line = uncomment(raw).trim();
+      if (!line || error || SETTINGS.test(line) || /^title\s/i.test(line)) return;
+      var head = /^("?[^"\[{]+"?)\s*(?:\[[^\]]*\])?\s*\{\s*(.*)$/.exec(line);
+      if (!open && head) {
+        open = head[1].trim().replace(/^"|"$/g, "");
+        if (!entities[open]) { entities[open] = []; order.push(open); }
+        // The small picture the text gives it, kept in its name's band.
+        var pic = /\[[^\]]*icon\s*:\s*([^,\]]+)/i.exec(line);
+        if (pic && plainIcon(pic[1])) pictures[open] = plainIcon(pic[1]);
+        line = head[2];
+      }
+      if (open) {
+        var closes = /\}\s*$/.test(line);
+        line = line.replace(/\}\s*$/, "").trim();
+        if (line) columnsOf(line).forEach(function (c) { if (c.trim()) entities[open].push(c.trim().replace(/"/g, "").replace(/\s+/g, " ")); });
+        if (closes) open = null;
+        return;
+      }
+      // A relationship: an entity, or a column of one, each side of it; a
+      // name in quotes whole, and what follows a colon left out.
+      var lm = masked(line), tail = lm.indexOf(":"), body = tail === -1 ? line : line.slice(0, tail);
+      var side = '("[^"]+"|[\\w][\\w ]*?)(?:\\.(?:"[^"]+"|[\\w]+))?';
+      var rel = new RegExp("^" + side + "\\s+(<>|<|>|-)\\s+" + side + "\\s*$").exec(body.trim());
+      if (!rel) { error = "Not an entity nor a relationship: \u201c" + line + "\u201d"; return; }
+      var a = unquote(rel[1]), b = unquote(rel[3]);
+      [a, b].forEach(function (n) { if (!entities[n]) { entities[n] = []; order.push(n); } });
+      rels.push({ from: a, to: b, op: rel[2], color: tail === -1 ? "" : takeProps(line.slice(tail + 1)).props.color || "" });
+    });
+    if (!error && open) error = "The entity " + open + " is opened with { and never closed.";
+    if (!error && !order.length) error = "Nothing to draw yet: name an entity and its columns.";
+    if (error) return { error: error };
+    var sizes = {};
+    order.forEach(function (n) { sizes[n] = { w: 220, h: Math.max(64, 30 + 6 + entities[n].length * 14.6 + 10) }; });
+    var graph = { id: "root", layoutOptions: { "elk.algorithm": "layered", "elk.direction": "RIGHT",
+        "elk.layered.spacing.nodeNodeBetweenLayers": "90", "elk.spacing.nodeNode": "46" },
+      children: order.map(function (n) { return { id: n, width: sizes[n].w, height: sizes[n].h }; }),
+      edges: rels.filter(function (r) { return r.from !== r.to; }).map(function (r, i) { return { id: "e" + i, sources: [r.from], targets: [r.to] }; }) };
+    var HEADS = { ">": ["many", "one"], "<": ["one", "many"], "-": ["one", "one"], "<>": ["many", "many"] };
+    var laid = window.ELK ? new window.ELK().layout(graph).then(function (out) {
+      var at = {};
+      out.children.forEach(function (c) { at[c.id] = { x: c.x, y: c.y }; });
+      return at;
+    }) : Promise.resolve(order.reduce(function (at, n, i) { at[n] = { x: (i % 3) * 300, y: Math.floor(i / 3) * 220 }; return at; }, {}));
+    return laid.then(function (at) {
+      return { draw: function () {
+        var origin = textOrigin(eng), keys = {}, made = [], lines = 0;
+        order.forEach(function (n) {
+          keys[n] = eng.add({ role: "shape", shape: "entity", label: [n].concat(entities[n]).join("\n"),
+            look: pictures[n] ? { icon: pictures[n] } : {},
+            box: { x: Math.round(origin.x + at[n].x), y: Math.round(origin.y + at[n].y), w: sizes[n].w, h: Math.round(sizes[n].h) } });
+          if (keys[n]) made.push(keys[n]);
+        });
+        rels.forEach(function (r) {
+          if (r.from === r.to || !keys[r.from] || !keys[r.to]) return;
+          var joined = { role: "line", from: keys[r.from], to: keys[r.to], route: "square",
+            heads: { start: HEADS[r.op][0], end: HEADS[r.op][1] } };
+          if (fillFor(r.color) && fillFor(r.color) !== "white") joined.look = { fill: fillFor(r.color) };
+          var key = eng.add(joined);
+          if (key) { made.push(key); lines += 1; }
+        });
+        return { boxes: order.length, lines: lines, keys: made };
+      } };
+    });
+  }
+
+  /* A sequence from text, as Eraser writes one:
+   *   Client > Server: Data request      a message; --> dashed, <> both
+   *   activate Server / deactivate Server
+   *   loop [label: until success] { ... }   and alt, opt, par, break
+   *   autoNumber on
+   * Who takes part stands in the order first named, each on a lifeline;
+   * the messages run level down the page, one a step under the last. */
+  function drawSequence(text, eng) {
+    var who = [], steps = [], blocks = [], stack = [], bars = {}, done = [], numbered = false, error = "", looks = {};
+    var named = {}, first = [];
+    var seen = function (name) { name = unquote(name); if (name && who.indexOf(name) === -1) who.push(name); return name; };
+    // Who takes part, where it is first named or said ahead: its small
+    // picture, its color and the words it goes by kept.
+    var declare = function (raw) {
+      var taken = takeProps(raw.trim()), part = seen(taken.rest), dress = looks[part] || {};
+      if (plainIcon(taken.props.icon)) dress.icon = plainIcon(taken.props.icon);
+      if (fillFor(taken.props.color)) dress.fill = fillFor(taken.props.color);
+      if (taken.props.label) named[part] = taken.props.label;
+      if (Object.keys(dress).length) looks[part] = dress;
+      return part;
+    };
+    takeLegend(text).text.split(/\r?\n/).forEach(function (raw) {
+      var line = uncomment(raw).trim();
+      if (!line || error) return;
+      if (/^autoNumber\b/i.test(line)) { numbered = !/\boff\s*$/i.test(line); return; }
+      if (SETTINGS.test(line) || /^title\s/i.test(line)) return;
+      // The columns in the order asked, the rest after them.
+      var ordered = /^order\s+(.+)$/i.exec(line);
+      if (ordered && !CONNECTORS.test(" " + masked(line) + " ")) { first = severalOf(ordered[1]).map(unquote).filter(Boolean); return; }
+      var act = /^(activate|deactivate)\s+(.+)$/i.exec(line);
+      if (act) {
+        var name = seen(act[2]);
+        if (/^a/i.test(act[1])) bars[name] = steps.length;
+        else if (bars[name] !== undefined) { done.push({ who: name, from: bars[name], to: steps.length }); delete bars[name]; }
+        return;
+      }
+      var block = /^(loop|alt|opt|par|break|else|and)\b\s*(?:\[([^\]]*)\])?\s*\{?\s*$/i.exec(line.replace(/^\}\s*/, ""));
+      if (/^\}/.test(line) && !block) { var shut = stack.pop(); if (shut) shut.to = steps.length; else error = "A } closes a block that was not opened."; return; }
+      if (block) {
+        if (/^\}/.test(line)) { var prior = stack.pop(); if (prior) prior.to = steps.length; }
+        var label = /label\s*:\s*([^,\]]+)/i.exec(block[2] || "");
+        var made = { word: block[1].toLowerCase(), label: label ? label[1].trim() : "", from: steps.length, to: null };
+        blocks.push(made);
+        stack.push(made);
+        return;
+      }
+      var lm = masked(line), hit = /\s(<-->|-->|<--|<>|--|>|<|-)\s/.exec(lm);
+      if (!hit) {
+        if (/^[^>{}<]+$/.test(lm)) { declare(line); return; }
+        error = "Not a message: \u201c" + line + "\u201d";
+        return;
+      }
+      var colon = lm.indexOf(":", hit.index + hit[0].length);
+      var a = declare(line.slice(0, hit.index)), b = declare(line.slice(hit.index + hit[0].length, colon === -1 ? line.length : colon));
+      var told = colon === -1 ? { rest: "", props: {} } : takeProps(line.slice(colon + 1));
+      var op = hit[1], m = [null, null, null, null, unquote(told.rest)];
+      if (!a || !b) { error = "A message needs a name at each end: \u201c" + line + "\u201d"; return; }
+      var back = op === "<" || op === "<--";
+      steps.push({ from: back ? b : a, to: back ? a : b, label: (m[4] || "").trim(), dashed: op.indexOf("--") !== -1,
+        color: fillFor(told.props.color) === "white" ? "" : fillFor(told.props.color),
+        ends: op === "-" || op === "--" ? "none" : op === "<>" || op === "<-->" ? "both" : "end" });
+    });
+    stack.forEach(function (b) { b.to = steps.length; });
+    if (first.length) who = first.filter(function (n) { return who.indexOf(n) !== -1; }).concat(who.filter(function (n) { return first.indexOf(n) === -1; }));
+    Object.keys(bars).forEach(function (name) { done.push({ who: name, from: bars[name], to: steps.length }); });
+    if (!error && !who.length) error = "Nothing to draw yet: say who sends what to whom, as A > B: words.";
+    if (error) return { error: error };
+    var STEP = 52, GAP = 200, W = 140, HEAD = 40, tall = HEAD + 34 + Math.max(1, steps.length) * STEP + 16;
+    return { draw: function () {
+      var origin = textOrigin(eng), keys = {}, made = [], lines = 0;
+      var x = function (name) { return origin.x + who.indexOf(name) * GAP; };
+      var y = function (i) { return origin.y + HEAD + 34 + i * STEP; };
+      // Blocks first, under what they hold: around who their messages
+      // pass between, from its first message to its last.
+      blocks.forEach(function (b) {
+        if (b.to === null || b.to <= b.from) return;
+        var inside = steps.slice(b.from, b.to), cols = [];
+        inside.forEach(function (s) { cols.push(who.indexOf(s.from), who.indexOf(s.to)); });
+        var left = Math.min.apply(null, cols), right = Math.max.apply(null, cols);
+        // Wide enough for a message to itself on its last lifeline, whose
+        // loop and words run out to the right of it.
+        var reach = 140;
+        inside.forEach(function (s, k) {
+          if (s.from !== s.to || who.indexOf(s.from) !== right) return;
+          var said = (numbered ? (b.from + k + 1) + ". " : "") + s.label;
+          reach = Math.max(reach, 24 + 2 * Math.round(said.length * 3.3 + 8) + 22);
+        });
+        var key = eng.add({ role: "frame", label: b.word + (b.label ? " [" + b.label + "]" : ""),
+          box: { x: Math.round(origin.x + left * GAP + W / 2 - 70), y: Math.round(y(b.from) - 30),
+            w: Math.round((right - left) * GAP + 70 + reach), h: Math.round((b.to - b.from) * STEP + 18) } });
+        if (key) made.push(key);
+      });
+      who.forEach(function (name) {
+        keys[name] = eng.add({ role: "shape", shape: "lifeline", label: named[name] || name, look: looks[name] || {}, box: { x: Math.round(x(name)), y: origin.y, w: W, h: Math.round(tall) } });
+        if (keys[name]) made.push(keys[name]);
+      });
+      done.forEach(function (bar) {
+        if (bar.to <= bar.from) return;
+        var key = eng.add({ role: "shape", shape: "activation", label: "",
+          box: { x: Math.round(x(bar.who) + W / 2 - 6), y: Math.round(y(bar.from) - 8), w: 12, h: Math.round((bar.to - bar.from) * STEP - 12) } });
+        if (key) made.push(key);
+      });
+      steps.forEach(function (s, i) {
+        var words = (numbered ? (i + 1) + ". " : "") + s.label;
+        var share = (y(i) - origin.y) / tall, key;
+        if (s.from === s.to) {
+          // To itself: out from its line, down and back in, the two turns
+          // points of the sheet, as far out as half its words and a little,
+          // so they sit beside the lifeline at the loop's end and not over it. It was a line of text beside the
+          // lifeline, which said the message and did not draw it.
+          var sheet = eng.origin(), out = x(s.from) + W / 2 + 24 + Math.round(words.length * 3.3 + 8) - sheet.x, down = (y(i) + 34 - origin.y) / tall;
+          var loop = { role: "line", from: keys[s.from], to: keys[s.from], from_at: [0.5, Math.round(share * 1000) / 1000],
+            to_at: [0.5, Math.round(down * 1000) / 1000], label: words,
+            via: [[Math.round(out), Math.round(y(i) - sheet.y)], [Math.round(out), Math.round(y(i) + 34 - sheet.y)]] };
+          if (s.dashed) loop.look = { line: "dashed" };
+          if (s.color) loop.look = Object.assign(loop.look || {}, { fill: s.color });
+          key = eng.add(loop);
+          if (key) lines += 1;
+        } else {
+          var spec = { role: "line", from: keys[s.from], to: keys[s.to], from_at: [0.5, Math.round(share * 1000) / 1000],
+            to_at: [0.5, Math.round(share * 1000) / 1000], label: words };
+          if (s.dashed) spec.look = { line: "dashed" };
+          if (s.color) spec.look = Object.assign(spec.look || {}, { fill: s.color });
+          if (s.ends !== "end") spec.ends = s.ends;
+          key = eng.add(spec);
+          if (key) lines += 1;
+        }
+        if (key) made.push(key);
+      });
+      return { boxes: who.length, lines: lines, keys: made };
+    } };
+  }
+
+  //: The colors a line of text may ask for, as the canvas's fills.
+  var COLOR_WORDS = { red: "rose", pink: "rose", orange: "yellow", yellow: "yellow", green: "mint", teal: "mint",
+    blue: "accent", purple: "lavender", violet: "lavender", gray: "stone", white: "white" };
+
+  /* What Eraser's settings come to here, for a shape: `textSize` is the
+   * size of its words, `styleMode plain` no shadow, and `colorMode
+   * outline` its color left off, an outline being all it then is, and
+   * `colorMode bold` its color deep with white words on it. Each may be
+   * said for the whole text or for the one shape. A watercolor and a
+   * typeface are looks this canvas does not have, and are read past. */
+  function styleLook(style, props, look) {
+    var out = {}, said = function (k) { return String(props[k] || (style || {})[k] || "").toLowerCase(); };
+    var size = { small: "s", medium: "m", large: "l" }[said("textsize")];
+    if (size && size !== "m") out.text = size;
+    if (said("stylemode") === "plain") out.shadow = "none";
+    if (said("colormode") === "outline" && look.fill) delete look.fill;
+    // Bold: each color deep, its words in white on it.
+    if (said("colormode") === "bold" && look.fill && Canvas.engine.FILLS[look.fill + "-deep"]) out.fill = look.fill + "-deep";
+    return out;
+  }
+
+  //: A color by its number goes to the fill nearest it: the canvas's
+  //: fills are a set, and a diagram's colors are kept to it.
+  var FILL_HUES = [["rose", 8], ["yellow", 46], ["mint", 168], ["accent", 176], ["lavender", 252]];
+
+  function fillFor(asked) {
+    var word = String(asked || "").trim().toLowerCase();
+    if (COLOR_WORDS[word]) return COLOR_WORDS[word];
+    var hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/.exec(word);
+    if (!hex) return "";
+    var full = hex[1].length === 3 ? hex[1].replace(/./g, "$&$&") : hex[1];
+    var r = parseInt(full.slice(0, 2), 16) / 255, g = parseInt(full.slice(2, 4), 16) / 255, b = parseInt(full.slice(4, 6), 16) / 255;
+    var most = Math.max(r, g, b), least = Math.min(r, g, b), spread = most - least;
+    // No color to speak of: white where it is light, stone where it is not.
+    if (spread < 0.12) return most > 0.85 ? "white" : "stone";
+    var hue = most === r ? ((g - b) / spread) % 6 : most === g ? (b - r) / spread + 2 : (r - g) / spread + 4;
+    hue = (hue * 60 + 360) % 360;
+    // A deep green or teal is the accent, a light one mint.
+    var near = FILL_HUES.map(function (f) { var d = Math.abs(f[1] - hue); return [f[0], Math.min(d, 360 - d)]; })
+      .sort(function (x, y) { return x[1] - y[1]; })[0][0];
+    if (near === "accent" || near === "mint") return most < 0.6 ? "accent" : "mint";
+    return near;
+  }
+
+  //: Products asked for by their names in full, as each is better known.
+  var LONG_NAMES = { simplestorageservice: "s3", elasticcomputecloud: "ec2", relationaldatabaseservice: "rds",
+    elastickubernetesservice: "eks", elasticcontainerservice: "ecs", simplequeueservice: "sqs",
+    simplenotificationservice: "sns", elasticloadbalancing: "elb", virtualprivatecloud: "vpc",
+    kubernetesservice: "aks", kubernetesengine: "gke" };
+
+  /* Where everything goes, by ELK's layered layout with the frames as its
+   * compound nodes: a box a step past what leads to it, a frame around its
+   * own with room for its name, frames side by side where the lines let
+   * them be. The bands this had before gave each frame a strip of the
+   * sheet's whole width, and Eraser's own sample came out three screens
+   * tall at sixty in a hundred. Answers {at: box -> corner, boxes: frame ->
+   * rectangle}, from nought. */
+  function laidByElk(read, kids, size, tiles) {
+    if (!window.ELK) return Promise.reject(new Error("no ELK"));
+    var words = tiles ? 30 : 0;
+    function leaf(n) {
+      var s = (read.sizes || {})[n];
+      return s ? { id: "n:" + n, width: Math.max(s.w, s.wide), height: s.h + s.words }
+        : { id: "n:" + n, width: size.w, height: size.h + words };
+    }
+    function frame(g) {
+      return { id: "g:" + g,
+        layoutOptions: { "elk.padding": "[top=46,left=26,bottom=22,right=26]" },
+        children: read.order.filter(function (n) { return read.nodes[n].group === g; }).map(leaf)
+          .concat(kids[g].map(frame)) };
+    }
+    var id = function (name) { return (read.nodes[name] ? "n:" : "g:") + name; };
+    // Room between one step and the next for the longest words a line
+    // carries: at one fixed gap, a line's words covered the line and both
+    // its ends.
+    var longest = read.lines.reduce(function (most, l) { return Math.max(most, String(l.label || "").length); }, 0);
+    var between = Math.max(76, Math.min(280, 70 + Math.round(longest * 6.4)));
+    var graph = { id: "root",
+      layoutOptions: { "elk.algorithm": "layered", "elk.direction": { down: "DOWN", up: "UP", left: "LEFT" }[read.direction] || (read.down ? "DOWN" : "RIGHT"),
+        "elk.hierarchyHandling": "INCLUDE_CHILDREN", "elk.layered.spacing.nodeNodeBetweenLayers": String(between),
+        "elk.spacing.nodeNode": "44", "elk.spacing.edgeNode": "24", "elk.layered.spacing.edgeNodeBetweenLayers": "24",
+        "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES" },
+      children: read.order.filter(function (n) { return !read.nodes[n].group; }).map(leaf)
+        .concat(read.groups.filter(function (g) { return !read.tree[g].parent; }).map(frame)),
+      edges: read.lines.filter(function (l) { return l.from !== l.to; }).map(function (l, i) {
+        return { id: "e" + i, sources: [id(l.from)], targets: [id(l.to)] };
+      }) };
+    return new window.ELK().layout(graph).then(function (out) {
+      var at = {}, boxes = {};
+      (function walk(node, ox, oy) {
+        (node.children || []).forEach(function (c) {
+          var x = ox + c.x, y = oy + c.y, name = c.id.slice(2);
+          if (c.id.indexOf("n:") === 0) at[name] = { x: x, y: y };
+          else { boxes[name] = { x1: x, y1: y, x2: x + c.width, y2: y + c.height }; walk(c, x, y); }
+        });
+      })(out, 0, 0);
+      return { at: at, boxes: boxes };
+    });
+  }
+
+  /* The same without ELK: by what leads to what, each frame in a band of
+   * the sheet to itself, a frame's own under its frame's, and what is in
+   * none in the first, so a frame is drawn around its own and nothing
+   * else. */
+  function laidInBands(read, inside, kids, size, tiles) {
+    var ends = function (name) { return read.nodes[name] ? [name] : inside[name] || []; };
+    var rank = {}, inbound = {};
+    read.order.forEach(function (n) { rank[n] = 0; inbound[n] = []; });
+    read.lines.forEach(function (l) {
+      ends(l.to).forEach(function (to) { ends(l.from).forEach(function (from) { if (from !== to) inbound[to].push(from); }); });
+    });
+    for (var pass = 0; pass < read.order.length; pass += 1) {
+      var moved = false;
+      read.order.forEach(function (n) {
+        inbound[n].forEach(function (from) {
+          if (rank[from] + 1 > rank[n] && rank[from] + 1 <= read.order.length) { rank[n] = rank[from] + 1; moved = true; }
+        });
+      });
+      if (!moved) break;
+    }
+    var step = { x: size.w + (tiles ? 70 : 80), y: size.h + (tiles ? 66 : 46) };
+    var bands = [null];
+    (function walk(list) { list.forEach(function (g) { bands.push(g); walk(kids[g]); }); })(
+      read.groups.filter(function (g) { return !read.tree[g].parent; }));
+    var rows = {}, deep = {};
+    read.order.forEach(function (n) {
+      var band = bands.indexOf(read.nodes[n].group), slot = band + ":" + rank[n];
+      rows[n] = rows[slot] = (rows[slot] === undefined ? 0 : rows[slot] + 1);
+      deep[band] = Math.max(deep[band] || 0, rows[n] + 1);
+    });
+    var top = {}, run = 0;
+    bands.forEach(function (b, i) {
+      if (b) run += 52;
+      top[i] = run;
+      if (deep[i]) run += deep[i] * step.y;
+      if (!b && deep[i]) run += 24;
+    });
+    var at = {}, boxes = {};
+    read.order.forEach(function (n) {
+      var col = rank[n], band = bands.indexOf(read.nodes[n].group);
+      var along = col * step.x, across = top[band] + rows[n] * step.y;
+      at[n] = { x: read.down ? across * (step.x / step.y) : along, y: read.down ? col * step.y : across };
+    });
+    function around(g) {
+      if (boxes[g] !== undefined) return boxes[g];
+      var parts = read.order.filter(function (n) { return read.nodes[n].group === g; }).map(function (n) {
+        return { x1: at[n].x, y1: at[n].y, x2: at[n].x + size.w, y2: at[n].y + size.h + (tiles ? 30 : 0) };
+      }).concat(kids[g].map(around).filter(Boolean));
+      if (!parts.length) return (boxes[g] = null);
+      return (boxes[g] = { x1: Math.min.apply(null, parts.map(function (b) { return b.x1; })) - 26,
+        y1: Math.min.apply(null, parts.map(function (b) { return b.y1; })) - 38,
+        x2: Math.max.apply(null, parts.map(function (b) { return b.x2; })) + 26,
+        y2: Math.max.apply(null, parts.map(function (b) { return b.y2; })) + 22 });
+    }
+    read.groups.forEach(around);
+    return { at: at, boxes: boxes };
+  }
+
+  /* A process in its lanes: a column for each step along the flow, by
+   * what leads to what, and a band of the sheet for each lane, a pool's
+   * lanes inside it, every lane the whole width so the flow reads across
+   * them as it does on a BPMN drawing. */
+  function laidInLanes(read, inside, kids) {
+    var ends = function (name) { return read.nodes[name] ? [name] : inside[name] || []; };
+    var rank = {}, inbound = {};
+    read.order.forEach(function (n) { rank[n] = 0; inbound[n] = []; });
+    read.lines.forEach(function (l) {
+      ends(l.to).forEach(function (to) { ends(l.from).forEach(function (from) { if (from !== to) inbound[to].push(from); }); });
+    });
+    for (var pass = 0; pass < read.order.length; pass += 1) {
+      var moved = false;
+      read.order.forEach(function (n) {
+        inbound[n].forEach(function (from) {
+          if (rank[from] + 1 > rank[n] && rank[from] + 1 <= read.order.length) { rank[n] = rank[from] + 1; moved = true; }
+        });
+      });
+      if (!moved) break;
+    }
+    var gap = 44, row = 96, y = 0, at = {}, boxes = {};
+    var last = Math.max.apply(null, read.order.map(function (n) { return rank[n]; }).concat([0]));
+    // A column as wide as the widest thing in it: an event's is narrow.
+    var widths = [], left = [], wide = 0;
+    read.order.forEach(function (n) { var s = read.sizes[n]; widths[rank[n]] = Math.max(widths[rank[n]] || 0, s.w, s.wide); });
+    for (var c = 0; c <= last; c += 1) { left[c] = wide; wide += (widths[c] || 0) + (c < last ? gap : 0); }
+    var depth = function (g) { var d = 0; for (var up = read.tree[g].parent; up; up = read.tree[up].parent) d += 1; return d; };
+    var margin = 24 + 14 * Math.max.apply(null, read.groups.map(depth).concat([0]));
+    function band(names) {
+      var rows = {}, most = 0;
+      names.forEach(function (n) {
+        var r = rows[rank[n]] = (rows[rank[n]] === undefined ? 0 : rows[rank[n]] + 1);
+        var s = read.sizes[n], w = Math.max(s.w, s.wide), h = s.h + s.words;
+        // Its box in the middle of its row, its words under it where it
+        // has them: set by box and words together, an event stood higher
+        // than the task beside it and every line between them had a kink.
+        at[n] = { x: left[rank[n]] + (widths[rank[n]] - w) / 2, y: y + r * row + (row - 8 - s.h) / 2 };
+        most = Math.max(most, r + 1);
+      });
+      y += most * row;
+    }
+    var free = read.order.filter(function (n) { return !read.nodes[n].group; });
+    if (free.length) { band(free); y += 20; }
+    function lane(g, d) {
+      var top = y;
+      y += 30;
+      var own = read.order.filter(function (n) { return read.nodes[n].group === g; });
+      if (own.length) band(own);
+      kids[g].forEach(function (k) { lane(k, d + 1); y += 10; });
+      if (!own.length && !kids[g].length) y += row / 2;
+      y += 8;
+      boxes[g] = { x1: d * 14 - margin, y1: top, x2: wide + margin - d * 14, y2: y };
+    }
+    read.groups.filter(function (g) { return !read.tree[g].parent; }).forEach(function (g) { lane(g, 0); y += 18; });
+    return { at: at, boxes: boxes };
+  }
+
+  // Drawn where it was laid: the boxes, then the frames, the outer first
+  // so the inner lies on it, then the lines.
+  function drawLaid(read, eng, marks, laid, size) {
+    var seen = state.cy ? state.cy.extent() : { x1: 0, y1: 0 };
+    var taken = ownShapes().map(function (a) { return eng.boxOf(a.key); }).filter(Boolean);
+    var origin = { x: Math.round(seen.x1 + 60), y: Math.round(taken.length
+      ? Math.max.apply(null, taken.map(function (b) { return b.y2; })) + 80 : seen.y1 + 90) };
+    var keys = {}, made = [];
+    read.order.forEach(function (n) {
+      var p = read.nodes[n].props;
+      var shape = (read.shapes || {})[n] || SHAPE_WORDS[String(p.shape || "").toLowerCase()] || "rounded";
+      var own = (read.sizes || {})[n] || { w: size.w, h: size.h, wide: size.w };
+      var look = {};
+      if (marks[n]) look.icon = marks[n];
+      if (fillFor(p.color)) look.fill = fillFor(p.color);
+      Object.assign(look, styleLook(read.style, p, look));
+      // A small one sits in the middle of the room its words were given.
+      var spec0 = { role: "shape", shape: shape, label: p.label || n, look: look,
+        box: { x: Math.round(origin.x + laid.at[n].x + (Math.max(own.w, own.wide) - own.w) / 2),
+          y: Math.round(origin.y + laid.at[n].y), w: own.w, h: own.h } };
+      if (/^(https?:\/\/|mailto:)\S+$/.test(String(p.link || ""))) spec0.link = p.link;
+      keys[n] = eng.add(spec0);
+      if (keys[n]) made.push(keys[n]);
+    });
+    var depth = function (g) { var d = 0; for (var up = read.tree[g].parent; up; up = read.tree[up].parent) d += 1; return d; };
+    read.groups.slice().sort(function (a, b) { return depth(a) - depth(b); }).forEach(function (g) {
+      var b = laid.boxes[g];
+      if (!b) return;
+      var given = read.tree[g].props, look = {};
+      if (fillFor(given.color)) look.fill = fillFor(given.color);
+      keys[g] = eng.add({ role: "frame", label: given.label || g, look: look,
+        box: { x: Math.round(origin.x + b.x1), y: Math.round(origin.y + b.y1), w: Math.round(b.x2 - b.x1), h: Math.round(b.y2 - b.y1) } });
+      if (keys[g]) made.push(keys[g]);
+    });
+    var drawn = 0;
+    read.lines.forEach(function (l) {
+      if (l.from === l.to || !keys[l.from] || !keys[l.to]) return;
+      // Square, as an architecture is drawn: straight, a line from a box
+      // to one a row down cut across whatever lay between.
+      // Unless the text says how its lines run: straight, or in an arc.
+      var spec = { role: "line", from: keys[l.from], to: keys[l.to] };
+      var way = { straight: "", arc: "curved" }[l.route];
+      if (way === undefined) way = "square";
+      if (way) spec.route = way;
+      if (l.label) spec.label = l.label;
+      var drawn0 = {};
+      if (l.dashed) drawn0.line = "dashed";
+      if (fillFor(l.color) && fillFor(l.color) !== "white") drawn0.fill = fillFor(l.color);
+      if (Object.keys(drawn0).length) spec.look = drawn0;
+      if (l.ends !== "end") spec.ends = l.ends;
+      var key = eng.add(spec);
+      if (key) { made.push(key); drawn += 1; }
+    });
+    // Its legend, a note under it: what each line or color stands for.
+    if ((read.legend || []).length) {
+      var foot = 0;
+      read.order.forEach(function (n) { var s = (read.sizes || {})[n] || size; foot = Math.max(foot, laid.at[n].y + s.h + (s.words || 0)); });
+      Object.keys(laid.boxes).forEach(function (g) { if (laid.boxes[g]) foot = Math.max(foot, laid.boxes[g].y2); });
+      var told = read.legend.map(function (e) {
+        var what = e.connection ? e.connection : e.color ? e.color : e.shape ? e.shape : e.icon ? e.icon : "";
+        return (what ? what + "  " : "") + e.label;
+      });
+      var note = eng.add({ role: "note", label: ["Legend"].concat(told).join("\n"),
+        box: { x: origin.x, y: Math.round(origin.y + foot + 40), w: 220, h: 34 + 18 * told.length } });
+      if (note) made.push(note);
+    }
+    eng.select([]);
+    $("cvEmpty").hidden = true;
+    if (state.cy) {
+      fitSheet(state.cy);
+      // Opened at a size its words can be read at: a long process fitted
+      // whole came out at a third of its size. It starts at its start, and
+      // the rest is a drag or Fit away.
+      if (state.cy.zoom() < READABLE) {
+        var all = eng.around({ x1: Infinity, y1: Infinity, x2: -Infinity, y2: -Infinity, w: 0, h: 0 });
+        var whole = state.cy.zoom();
+        state.cy.zoom(READABLE);
+        var pan = state.cy.pan();
+        // Its left edge where the fit had its middle's, its height kept in the middle.
+        state.cy.pan({ x: 40 - all.x1 * READABLE, y: pan.y + (all.y1 + all.y2) / 2 * (whole - READABLE) });
+      }
+    }
+    return { boxes: read.order.length, lines: drawn, keys: made };
+  }
+
+  //: Plain icons asked for by a name the set has since given another.
+  var OLD_ICON_NAMES = { tool: "wrench", "bar-chart": "chart-bar", edit: "pencil", "alert-circle": "circle-alert", "help-circle": "circle-help" };
+
+  // The plain icon a word asks for, or nothing.
+  function plainIcon(asked) {
+    var word = String(asked || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    var icons = window.TerraneOwnIcons || {};
+    return icons[word] ? word : icons[OLD_ICON_NAMES[word]] ? OLD_ICON_NAMES[word] : "";
+  }
+
+  //: The least a drawing from text is opened at, of its full size.
+  var READABLE = 0.7;
+
+  //: The shapes a line of text may ask for, by the words Eraser and others
+  //: use, as the canvas's own.
+  var SHAPE_WORDS = { rectangle: "rectangle", rounded: "rounded", circle: "ellipse", ellipse: "ellipse", oval: "ellipse",
+    diamond: "diamond", hexagon: "hexagon", cylinder: "cylinder", database: "cylinder", document: "document", cloud: "cloud",
+    person: "person", parallelogram: "parallelogram", trapezoid: "trapezoid", triangle: "triangle", star: "star" };
+
+  /* A sketch made a record: the estate gets a technology service of the
+   * kind its product is, named as the shape is, and the shape stands for
+   * it from then on (`stands_for`), drawn as it was. Sketched first; the
+   * model's once someone says so. */
+  function productOf(a) {
+    var mark = (a.look || {}).icon;
+    return mark ? ((cv.parts.products || []).filter(function (p) { return p.icon === mark; })[0] || null) : null;
+  }
+
+  function makeRecord(key, redo) {
+    var eng = Canvas.engine, a = eng.item(key), product = a && productOf(a), mine = cv;
+    if (!product) return;
+    var cloud = ["AWS", "Azure", "GCP"].indexOf(product.cloud) !== -1 ? product.cloud : "";
+    setCanvasStatus("saving");
+    api("/api/canvas/record", { part: product.kind, name: firstLine(a.label) || product.name, product: product.name,
+      into: cloud ? [{ field: "cloud_provider", value: cloud, label: cloud }] : [] }).then(function (res) {
+      if (cv !== mine) return null;
+      eng.update(key, { stands_for: res.id });
+      return loadIndex().then(function () {
+        if (cv !== mine) return;
+        savedBehind();
+        toast("ok", "Made " + res.name + " a record", "Saved in " + res.path + ". The shape stands for it on this diagram.");
+        redo();
+      });
+    }).catch(function (err) { if (cv === mine) setCanvasStatus("failed", err.message); });
+  }
+
+  // What a shape says of the model: the record it stands for, or the way
+  // to make one of it where its mark is a product's.
+  function modelSection(a, key, redo) {
+    var eng = Canvas.engine;
+    if (a.stands_for) {
+      var rec = indexItem(a.stands_for);
+      return section("In the model", null, [
+        el("p", { class: "cv-small", text: "It stands for " + (rec ? rec.name : a.stands_for) + " (" + a.stands_for
+          + "), a record of the estate. It is drawn here as you drew it." }),
+        el("div", { class: "cv-acts" }, [
+          el("button", { type: "button", class: "cv-link-b", text: "Stand for nothing", onclick: function () {
+            eng.update(key, { stands_for: null });
+            redo();
+          } }),
+        ]),
+      ]);
+    }
+    var product = productOf(a);
+    if (!product || !product.kind) return null;
+    return section("In the model", null, [
+      el("p", { class: "cv-small", text: "A sketch: on this diagram only. Made a record, it is a "
+        + lowerFirst(product.name) + " in the estate, and this shape stands for it." }),
+      el("button", { type: "button", class: "btn small", onclick: function () { makeRecord(key, redo); } },
+        [svgIcon("i-plus"), el("span", { text: "Make it a record" })]),
+    ]);
+  }
+
+  /* Room inside the boundary being worked in: the one picked, else the one
+   * placed last, where a thing of this size fits clear of what is in it.
+   * A service placed after a VPC landed on the VPC's edge, half in and
+   * half out, and belonged to neither. Nothing for a boundary too small,
+   * or with no room left, and the sheet has it then. */
+  function roomIn(eng, size) {
+    var picked = eng.selected();
+    var one = picked.length === 1 && (eng.item(picked[0]) || {}).role === "frame" ? picked[0] : null;
+    var frame = one || (cv.lastFrame && eng.item(cv.lastFrame) ? cv.lastFrame : null);
+    var box = frame ? eng.boxOf(frame) : null;
+    if (!box) return null;
+    var pad = { x: 28, top: 46, bottom: 38 }, gap = { x: 34, y: 44 };
+    if (box.x2 - box.x1 < size.w + 2 * pad.x || box.y2 - box.y1 < size.h + pad.top + pad.bottom) return null;
+    var taken = (cv.data.annotations || []).filter(function (a) { return a.key !== frame && a.role !== "line"; })
+      .map(function (a) { return eng.boxOf(a.key); }).filter(function (b) {
+        return b && b.x1 >= box.x1 && b.x2 <= box.x2 && b.y1 >= box.y1 && b.y2 <= box.y2;
+      });
+    for (var y = box.y1 + pad.top; y + size.h + pad.bottom <= box.y2; y += size.h + gap.y) {
+      for (var x = box.x1 + pad.x; x + size.w + pad.x <= box.x2; x += size.w + gap.x) {
+        var clash = taken.some(function (b) { return b.x1 < x + size.w + 12 && x - 12 < b.x2 && b.y1 < y + size.h + 12 && y - 12 < b.y2; });
+        if (!clash) return { frame: frame, spot: { x: x, y: y } };
+      }
+    }
+    return null;
+  }
+
+  // The shapes of the diagram's own, as its file holds them.
+  function ownShapes() {
+    return (cv.data.annotations || []).filter(function (a) { return a.role === "shape"; });
+  }
+
+  /* Where the next sketch goes when it was clicked rather than dropped:
+   * a step right of the last one placed, down a row where that is taken,
+   * and the first in the middle of what the sheet shows. */
+  function sketchSpot(eng, size) {
+    var SKETCH_SIZE = size || { w: 120, h: 64 }, SKETCH_STEP = { x: SKETCH_SIZE.w + 70, y: SKETCH_SIZE.h + 66 };
+    var cy = state.cy, taken = [];
+    // What is in the way of one of this size: the shapes, and for a
+    // boundary the boundaries too, which a shape may be put inside.
+    (cv.data.annotations || []).filter(function (a) {
+      return a.role === "shape" || (size && size.w > 200 && a.role === "frame");
+    }).forEach(function (a) { var b = eng.boxOf(a.key); if (b) taken.push(b); });
+    var last = cv.lastSketch && eng.item(cv.lastSketch) ? eng.boxOf(cv.lastSketch) : taken[taken.length - 1];
+    var spot;
+    if (last) spot = { x: last.x1 + SKETCH_STEP.x, y: last.y1 };
+    else {
+      var seen = cy ? cy.extent() : { x1: 0, y1: 0, w: 800, h: 500 };
+      spot = { x: seen.x1 + seen.w / 2 - SKETCH_SIZE.w * 2, y: seen.y1 + seen.h / 2 - SKETCH_SIZE.h };
+      // Clear of Add while it is open, so what a click places is seen.
+      var pick = $("cvPicker");
+      if (cy && pick && !pick.hidden) {
+        var right = (pick.getBoundingClientRect().right - $("cy").getBoundingClientRect().left - cy.pan().x) / cy.zoom();
+        spot.x = Math.max(spot.x, right + 40);
+      }
+    }
+    // Clear of every shape, and of every boundary whole: put here it is in
+    // no boundary (roomIn found no room in one), and one that lay across a
+    // boundary's edge belonged to neither side of it.
+    var walls = taken.concat((cv.data.annotations || []).filter(function (a) { return a.role === "frame"; })
+      .map(function (a) { return eng.boxOf(a.key); }).filter(Boolean));
+    var clash = function (s) {
+      return walls.some(function (b) {
+        return b.x1 < s.x + SKETCH_SIZE.w + 30 && s.x - 30 < b.x2 && b.y1 < s.y + SKETCH_SIZE.h + 30 && s.y - 30 < b.y2;
+      });
+    };
+    // Past the edge of what is shown, the next row starts under the first.
+    var edge = cy ? cy.extent().x2 - SKETCH_SIZE.w - 20 : Infinity;
+    for (var n = 0; n < 200 && (clash(spot) || spot.x > edge); n += 1) {
+      if (spot.x > edge) {
+        var left = taken.reduce(function (m, b) { return Math.min(m, b.x1); }, spot.x);
+        // Wider than the room there is, it goes where it is all the same: a
+        // boundary wider than what showed beside Add was sent down a row
+        // two hundred times, sixty thousand pixels off the sheet.
+        if (left > edge || !taken.length) { edge = Infinity; if (!taken.length) break; }
+        spot = { x: left, y: spot.y + SKETCH_STEP.y };
+      } else spot = { x: spot.x + SKETCH_STEP.x, y: spot.y };
+    }
+    return spot;
+  }
+
   /* Placing: a part is a new record, a system is pinned, a view or an
    * account or a zone is a place on the diagram's file. Every one saves and
    * redraws, and selects what was placed. */
-  function canvasPlace(item, into, at) {
+  function canvasPlace(item, into, at, row, joined) {
     if (!cv) return;
     // Chosen after a quick connect arrow: joined to the record it was on.
     var link = item.link || ((item.kind === "part" || item.kind === "system" || item.kind === "record") && cv.connect) || null;
-    closeCanvasPicker();
+    // One of the estate's own, clicked in Add: Add stays open for the next
+    // one, and the row says it is on the diagram. It closed after every box,
+    // so five systems were five trips through the button and the shelf.
+    if (item.kind === "own") {
+      if (!row || at) closeCanvasPicker();
+      placeOwn(item, at);
+      return;
+    }
+    if (item.kind === "sketch") {
+      // Clicked, Add stays open for the next; dropped, it is put down.
+      if (!row || at) closeCanvasPicker();
+      placeSketch(item, at, joined);
+      return;
+    }
+    var stays = !!row && !link && !at && (item.kind === "system" || item.kind === "record");
+    if (stays) row.classList.add("is-on");
+    else closeCanvasPicker();
     if (item.kind === "kit") {
       openKitPanel(item, into || [], at);
       return;
@@ -5313,10 +6988,12 @@
       api("/api/canvas/record", { part: item.id, into: into || [], name: item.named, product: item.chosen || "" }).then(function (res) {
         if (cv !== mine) return null;
         cv.made[res.id] = res.part;
-        cv.focus = { id: res.id };
+        holdStill();
+        cv.focus = { id: res.id, near: true, keep: true, zoom: state.cy ? state.cy.zoom() : null };
         pinsOf().push(res.id);
         if (at && at.group) canvasDropAt(res.id, at.group, { x: at.mx, y: at.my });
-        return loadIndex().then(canvasSave).then(canvasDraw).then(function () {
+        savedBehind();
+        return Promise.all([loadIndex(), canvasDraw()]).then(function () {
           canvasSelect({ kind: "record", id: res.id });
           if (link) joinQuick(link.from, res.id);
           var where = saidInto(into || []);
@@ -5329,16 +7006,20 @@
     // lines that join it to what is there.
     if (item.kind === "system" || item.kind === "record") {
       if (pinsOf().indexOf(item.id) !== -1 || drawnHere(item.id)) {
-        if (!link) toast("ok", item.name + " is on it already");
+        if (!link && !stays) toast("ok", item.name + " is on it already");
         canvasSelect({ kind: "record", id: item.id });
         if (link) joinQuick(link.from, item.id);
         return;
       }
+      holdStill();
       pinsOf().push(item.id);
       if (item.type) addLines(item.type);
-      cv.focus = { id: item.id };
+      // Brought into view at the size the sheet is at: nothing else moves.
+      cv.focus = { id: item.id, near: true, keep: true, zoom: state.cy ? state.cy.zoom() : null };
       if (at && at.group) canvasDropAt(item.id, at.group, { x: at.mx, y: at.my });
-      canvasSave().then(canvasDraw).then(function () {
+      savedBehind();
+      canvasDraw().then(function () {
+        if (cv !== mine) return;
         canvasSelect({ kind: "record", id: item.id });
         if (link) joinQuick(link.from, item.id);
         // Dropped into a boundary it does not sit in: that is a change to
@@ -5412,6 +7093,11 @@
   Canvas.movedGroup = canvasMovedGroup;
   Canvas.open = openCanvas;
   Canvas.openPicker = openCanvasPicker;
+  Canvas.fromText = openFromText;
+  Canvas.kinds = renderKinds;
+  Canvas.setKind = setDiagramKind;
+  Canvas.readText = readDiagramText;
+  Canvas.drawText = drawFromText;
   Canvas.openShapes = openShapeMenu;
   Canvas.openLines = openLineMenu;
   Canvas.ownChanged = canvasOwnChanged;

@@ -14,13 +14,13 @@ Boundary(b_Azure, "Azure") {
   Boundary(b_Azure__azure_data_prod, "subscription azure-data-prod") {
     Boundary(b_Azure__azure_data_prod__Private_Data, "Private-Data") {
       System(SYS_DATA_INGEST, "Enterprise Data Ingestion Hub", "Landing zone and ingestion orchestration for inbound file and event feeds before they reach the warehouse. Built with Service Bus · Snowflake Data Cloud.", $tags="systems")
-      ' aac SYS_DATA_INGEST: company_domain="Data and Analytics"; hosting="Azure"; technology="Service Bus · Snowflake Data Cloud"
+      ' aac SYS_DATA_INGEST: company_domain="Cross-Functional Services"; hosting="Azure"; technology="Service Bus · Snowflake Data Cloud"
     }
   }
   Boundary(b_Azure__azure_risk_prod, "subscription azure-risk-prod") {
     Boundary(b_Azure__azure_risk_prod__Private_App, "Private-App") {
       System(SYS_REG_REPORTING, "Regulatory Reporting Engine", "Planned replacement for the spreadsheet-based regulatory reporting process, sourcing from the warehouse rather than from the ledger directly. Built with AKS · Snowflake Data Cloud.", $tags="systems")
-      ' aac SYS_REG_REPORTING: company_domain="Risk and Compliance"; hosting="Azure"; technology="AKS · Snowflake Data Cloud"
+      ' aac SYS_REG_REPORTING: company_domain="Cross-Functional Services"; hosting="Azure"; technology="AKS · Snowflake Data Cloud"
     }
   }
 }
@@ -32,11 +32,11 @@ Deployment_Node(TS_COLLIBRA, "Collibra", "Data catalog", "Governance catalog and
   ' aac TS_COLLIBRA: company_domain="Data and Analytics"; technology="Data catalog"
 }
 SystemDb(DA_CUST360_CURATED, "Customer 360 curated dataset", "Curated, governed dataset produced by Customer 360.", $tags="data_assets")
-' aac DA_CUST360_CURATED: company_domain="Data and Analytics"
+' aac DA_CUST360_CURATED: company_domain="Cross-Functional Services"
 System(SYS_CUST360_PIPELINE, "Customer 360 Pipeline", "Ingestion and curation jobs building Customer 360. Built with Snowflake Data Cloud +1.", $tags="systems")
-' aac SYS_CUST360_PIPELINE: company_domain="Data and Analytics"; hosting="Azure"; technology="Snowflake Data Cloud +1"
+' aac SYS_CUST360_PIPELINE: company_domain="Cross-Functional Services"; hosting="Azure"; technology="Snowflake Data Cloud +1"
 System_Ext(SYS_CUST360_SEMANTIC, "Customer 360 Semantic Layer", "Governed models and metrics exposed to analysts for Customer 360. Built with Snowflake Data Cloud.", $tags="systems")
-' aac SYS_CUST360_SEMANTIC: company_domain="Data and Analytics"; hosting="SaaS"; technology="Snowflake Data Cloud"
+' aac SYS_CUST360_SEMANTIC: company_domain="Cross-Functional Services"; hosting="SaaS"; technology="Snowflake Data Cloud"
 SystemDb(DA_CUSTOMER_PROFILE, "Customer profile", "Contact details, preferences and servicing history.", $tags="data_assets")
 ' aac DA_CUSTOMER_PROFILE: company_domain="Servicing"
 Deployment_Node(TS_SNOWFLAKE, "Snowflake", "Data warehouse", "The enterprise warehouse and analytics compute.", $tags="tech_services") {
