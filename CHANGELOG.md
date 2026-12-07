@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.4.0 (2026-12-04)
+## 1.4.0 (2026-12-07)
 
 - **A new diagram asks what it is.** New diagram offers six kinds: cloud
   architecture, entity relationship, sequence, process (BPMN), flow chart,
