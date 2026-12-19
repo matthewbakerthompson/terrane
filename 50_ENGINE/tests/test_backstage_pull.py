@@ -1135,7 +1135,10 @@ class TestTheCommand(unittest.TestCase):
         # it, and named no field.
         from terrane import importer
 
-        catalog = self._catalog(self.entities + [_component("gateway-api", "API:")], "colon.json")
+        # An open quote, which neither reader takes: `API:` unquoted stops
+        # PyYAML alone, and the reader the package carries, the only one the
+        # public check has, read it back as itself and the record was written.
+        catalog = self._catalog(self.entities + [_component("gateway-api", '"API')], "quote.json")
         with mock.patch.object(importer, "_yaml_scalar", lambda value, flow=False: str(value)):
             code, out, err = self._pull(catalog=catalog)
         self.assertEqual(code, 0, err)
