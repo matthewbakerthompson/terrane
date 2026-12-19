@@ -49,4 +49,4 @@ Every system and the organizational unit that owns it. This is the "who do I cal
 | Technology <br>`ORG-TECH` | owner | NICE Actimize Screening Private Egress <br>`SYS-SCREENING-EGRESS` | owns |
 | Technology <br>`ORG-TECH` | owner | Open Banking Affordability Private Egress <br>`SYS-OBAFF-EGRESS` | owns |
 
-42 relationships across 103 entities. Generated from the model; this is a report rather than a diagram, so it is a table.
+42 relationships across 104 entities. Generated from the model; this is a report rather than a diagram, so it is a table.

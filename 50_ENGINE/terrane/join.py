@@ -103,6 +103,7 @@ READ_VIEW = "imported"
 #: every drawing adopted went under Other, while the canvas it opens on
 #: offered Application as its layer.
 LAYER_OF = {"systems": "Application", "interfaces": "Application", "offered_interfaces": "Application",
+            "software_components": "Application",
             "actors": "Application", "products": "Application", "flows": "Application",
             "data_assets": "Data", "business_objects": "Data", "tech_services": "Technology",
             "capabilities": "Business", "frameworks": "Business", "value_streams": "Business",

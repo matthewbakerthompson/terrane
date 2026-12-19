@@ -384,7 +384,7 @@ class TestCanvas(unittest.TestCase):
         text = (Path(__file__).resolve().parents[2] / "80_APP" / "web" / "canvas" / "canvas.js").read_text(encoding="utf-8")
         reader = text[text.index("  var CONNECTORS = "):text.index("  function openFromText(")] \
             + text[text.index("  function readDiagramText("):text.index("  // The mark a name carries")]
-        script = "const cv = {data: {}};\n" + reader + """
+        script = "const cv = {data: {}};\nfunction bag() { return Object.create(null); }\n" + reader + """
 const said = require('fs').readFileSync(0, 'utf8');
 const out = said.split(/\\r?\\n===\\r?\\n/).map(readDiagramText).map(r => ({
   order: r.order, groups: r.groups, down: r.down, error: r.error, tree: r.tree,
@@ -403,9 +403,17 @@ console.log(JSON.stringify(out));
             "  Queue [icon: aws-auto-scaling]\n\n  Compute Nodes [color: red] {\n    Worker1 [icon: aws-ec2]\n"
             "    Worker2 [icon: aws-ec2]\n    Worker3 [icon: aws-ec2]\n  }\n}\n\nAnalytics [icon: aws-redshift]\n\n"
             "API gateway > Lambda > Server > Data\nServer > Queue\nQueue > Worker1, Worker2, Worker3\nS3 < Data\n"
-            "Compute Nodes > Analytics"])
+            "Compute Nodes > Analytics",
+            # Words every JavaScript object already has: each was found in
+            # the reader's map before it was made, and so was no box.
+            "constructor > toString\nvalueOf {\n  hasOwnProperty\n  __proto__\n}"])
         got = json.loads(subprocess.run([node, "-e", script], input=said, capture_output=True, text=True,
                                         check=True, encoding="utf-8").stdout)
+        named = got.pop()
+        self.assertEqual((named["error"], named["order"], named["groups"]),
+                         ("", ["constructor", "toString", "hasOwnProperty", "__proto__"], ["valueOf"]))
+        self.assertEqual(named["lines"], [["constructor", "toString", "end", False, ""]])
+        self.assertEqual(named["inside"], [["hasOwnProperty", "valueOf"], ["__proto__", "valueOf"]])
         first, second = got[0], got[1]
         self.assertEqual(first["order"], ["Users", "CDN", "API", "Store", "Queue", "A", "B", "C", "D", "E", "P", "Q"])
         self.assertEqual(first["lines"], [
@@ -465,7 +473,11 @@ console.log(JSON.stringify(out));
             + text[text.index("  function readDiagramText("):text.index("  // The mark a name carries")] \
             + text[text.index("  function textKind("):text.index("  // Drawn as one step of Undo")] \
             + text[text.index("  function laidInLanes("):text.index("  // Drawn where it was laid")]
-        script = "const cv = {data: {}};\nlet said = '';\nfunction diagramKind() { return said; }\n" + source + """
+        # textKind asks uml.js whether a text is Mermaid's class diagram; read
+        # by node itself, since the whole of it is too long for a command line.
+        uml_js = Path(__file__).resolve().parents[2] / "80_APP" / "web" / "canvas" / "uml.js"
+        script = "const window = {};\neval(require('fs').readFileSync(%s, 'utf8'));\nconst cv = {data: {}};\nfunction bag() { return Object.create(null); }\n" \
+            "let said = '';\nfunction diagramKind() { return said; }\n" % json.dumps(uml_js.as_posix()) + source + """
 const texts = require('fs').readFileSync(0, 'utf8').split(/\\r?\\n===\\r?\\n/);
 const kinds = texts.map(textKind);
 said = 'sequence';
@@ -542,7 +554,7 @@ console.log(JSON.stringify({kinds, asked, error: read.error, laid: laidInLanes(r
             + text[text.index("  function readDiagramText("):text.index("  // The mark a name carries")] \
             + text[text.index("  //: A color by its number"):text.index("  //: Products asked for by their names in full")] \
             + text[text.index("  // An entity's columns on one line"):text.index("  function drawEntities(")]
-        script = "const cv = {data: {}};\nvar COLOR_WORDS = {red: 'rose', blue: 'accent', green: 'mint'};\n" + source + """
+        script = "const cv = {data: {}};\nfunction bag() { return Object.create(null); }\nvar COLOR_WORDS = {red: 'rose', blue: 'accent', green: 'mint'};\n" + source + """
 const said = require('fs').readFileSync(0, 'utf8').split(/\\r?\\n===\\r?\\n/);
 const out = said.map(readDiagramText).map(r => ({order: r.order, groups: r.groups, error: r.error, direction: r.direction,
   legend: r.legend, lines: r.lines.map(l => [l.from, l.to, l.label, l.route, l.dashed, l.ends]),
@@ -611,12 +623,12 @@ console.log(JSON.stringify({out, fills: ['#ff0000', '#0f766e', '#b7dad3', '#fbef
         self.assertIn("<h2>What are you drawing?</h2>", page)
         self.assertIn('id="cvKinds"', page)
         kinds = text[text.index("var DIAGRAM_KINDS = ["):text.index("var KIND_KEY")]
-        for kind in ("cloud", "er", "sequence", "process", "flow", "estate"):
+        for kind in ("cloud", "er", "uml", "sequence", "process", "flow", "estate"):
             self.assertIn('{ id: "%s", name: ' % kind, kinds)
         # Each kind but the estate's has what it is drawn with, and the
         # shelf of them is the first Add lists and the one it opens on.
         starters = text[text.index("var STARTERS = {"):text.index("function starterItems(")]
-        for kind in ("cloud", "er", "sequence", "process", "flow"):
+        for kind in ("cloud", "er", "uml", "sequence", "process", "flow"):
             self.assertRegex(starters, r"\n    %s: \[" % kind)
         self.assertLess(text.index('{ id: "starter", side: "library"'), text.index('{ id: "products", side: "library"'))
         self.assertIn('if (tab === "library" && ids.indexOf("starter") !== -1) kept = "starter";', text)
@@ -635,7 +647,8 @@ console.log(JSON.stringify({out, fills: ['#ff0000', '#0f766e', '#b7dad3', '#fbef
         self.assertEqual(parse_view(dict(base, drawing="Cloud")).drawing, "cloud")
         with self.assertRaises(ViewError):
             parse_view(dict(base, drawing="poster"))
-        self.assertEqual(set(VIEW_DRAWINGS), {"cloud", "er", "sequence", "process", "flow", "estate"})
+        self.assertEqual(set(VIEW_DRAWINGS), {"cloud", "er", "uml", "sequence", "process", "flow",
+                                            "estate"})
         saved = self.server.api_canvas_save({}, {"data": dict(base, title="Kind sketch", drawing="sequence", annotations=[])})
         self.assertIn("drawing: sequence", (self.root / saved["path"]).read_text(encoding="utf-8"))
         self.assertIn("if (cv.data.drawing) return (cv.kindOf = String(cv.data.drawing));", text)

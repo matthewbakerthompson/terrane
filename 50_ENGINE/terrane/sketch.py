@@ -24,6 +24,7 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 from pathlib import Path
 
+from . import yamlish
 from .archetype import ArchetypeError, substitute
 from .loader import read_data_file
 from .model import Model
@@ -77,13 +78,13 @@ def _scalar(value: Any) -> str:
     if isinstance(value, (int, float)):
         return str(value)
     text = str(value)
-    if text == "":
-        return '""'
-    if text.lower() in ("true", "false", "null", "yes", "no", "~") or text.strip() != text:
-        return '"%s"' % text.replace('"', '\\"')
-    if _BARE.match(text) and not text.isdigit() and not text.startswith(("-", " ")):
+    # Plain only for the plainest words, this writer's habit, and only where
+    # `yamlish.must_quote` agrees: `on`, `1.5` and `1_000` passed the first
+    # test alone and came back a boolean and numbers.
+    if (_BARE.match(text) and not text.isdigit() and not text.startswith(("-", " "))
+            and not yamlish.must_quote(text, flow=True)):
         return text
-    return '"%s"' % text.replace("\\", "\\\\").replace('"', '\\"')
+    return yamlish.quoted(text)
 
 
 def _flow_list(items: Sequence[Any]) -> str:
@@ -93,12 +94,29 @@ def _flow_list(items: Sequence[Any]) -> str:
 def _key(key: Any) -> str:
     """A mapping key as written. A field name goes as it is; a key made from
     what a person typed -- a position on the canvas, keyed by a boundary
-    named `Lending: Ops` -- is quoted when a reader would take it apart."""
-    text = str(key)
-    if (not text or text.strip() != text or ": " in text or text.endswith(":") or " #" in text
-            or text[0] in "-?:,[]{}#&*!|>'\"%@`"):
-        return '"%s"' % text.replace("\\", "\\\\").replace('"', '\\"')
-    return text
+    named `Lending: Ops` -- is quoted when a reader would take it apart, or
+    take it for a number or a boolean, as PyYAML does with a key `yes`."""
+    return yamlish.scalar_text(str(key), key=True)
+
+
+def _literal(text: str) -> bool:
+    """Whether `|-` carries `text` back as it is, its trailing breaks aside
+    (they are dropped, as they always were). A first line that starts with a
+    space set the block's indent for both readers and lost its spaces; a
+    line of only spaces, a tab in a line's indent and a carriage return or
+    other unprintable character did not come back either."""
+    lines = text.rstrip("\n").split("\n")
+    first = next((line for line in lines if line), "")
+    if first[:1] in (" ", "\t"):
+        return False
+    for line in lines:
+        if line and not line.strip():
+            return False
+        if "\t" in line[: len(line) - len(line.lstrip())]:
+            return False
+        if not re.match("^[\t%s]*$" % yamlish.PRINTABLE, line):
+            return False
+    return True
 
 
 def dump_yaml(value: Any, indent: int = 0) -> List[str]:
@@ -121,7 +139,7 @@ def dump_yaml(value: Any, indent: int = 0) -> List[str]:
                 else:
                     lines.append("%s%s:" % (pad, _key(key)))
                     lines.extend(dump_yaml(item, indent + 1))
-            elif isinstance(item, str) and "\n" in item:
+            elif isinstance(item, str) and "\n" in item and _literal(item):
                 # Literal, its last break stripped: the words come back as
                 # they were written. Folded (`>`) joined a shape's name and
                 # its caption into one line on the way back in.

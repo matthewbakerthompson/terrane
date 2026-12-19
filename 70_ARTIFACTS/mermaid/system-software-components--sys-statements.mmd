@@ -1,0 +1,19 @@
+%%{init: {'flowchart': {'curve': 'basis'}} }%%
+flowchart LR
+  %% Statement Generation — Software Components
+  %% Generated from the model by `terrane render`. Do not edit by hand.
+
+  subgraph grp_Customer_Servicing["Customer Servicing"]
+    direction LR
+    SYS_STATEMENTS["Statement Generation"]
+    SWC_STATEMENT_RENDERER["Statement Renderer"]
+  end
+
+  SWC_STATEMENT_RENDERER -->|"part of"| SYS_STATEMENTS
+
+  classDef s_software_components__software_components fill:#dbeafe,stroke:#1d4ed8,color:#0f172a,stroke-width:1.4px;
+  classDef s_systems__systems fill:#c7d6ff,stroke:#4338ca,color:#0f172a,stroke-width:1.4px;
+  class SWC_STATEMENT_RENDERER s_software_components__software_components;
+  class SYS_STATEMENTS s_systems__systems;
+  classDef boundary1 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
+  class grp_Customer_Servicing boundary1;

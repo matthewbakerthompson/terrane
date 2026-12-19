@@ -1,0 +1,28 @@
+@startuml
+' Authorization Switch — Software Components
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Authorization Switch — Software Components
+
+AddElementTag("software_components", $bgColor="#dbeafe", $borderColor="#1d4ed8", $fontColor="#0f172a", $legendText="software component")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Authorization_Operations, "Authorization Operations") {
+  System(SWC_STAND_IN_AUTHORIZER, "Stand-in Authorizer", "Approves or declines within the stand-in limits when the issuer host does not answer in time.", $tags="software_components")
+  ' aac SWC_STAND_IN_AUTHORIZER: company_domain=""
+}
+Boundary(b_Payments_Operations, "Payments Operations") {
+  System(SYS_AUTH_SWITCH, "Authorization Switch", "Real-time card authorization switch connected to the scheme networks.", $tags="systems")
+  ' aac SYS_AUTH_SWITCH: company_domain="Servicing"; hosting="On-prem"
+}
+Boundary(b_Scheme_Connectivity, "Scheme Connectivity") {
+  System(SWC_SCHEME_GATEWAY, "Scheme Gateway", "Holds the connections to the card schemes and turns their messages into the switch's own.", $tags="software_components")
+  ' aac SWC_SCHEME_GATEWAY: company_domain=""
+}
+
+Rel(SWC_SCHEME_GATEWAY, SYS_AUTH_SWITCH, "part of")
+Rel(SWC_STAND_IN_AUTHORIZER, SYS_AUTH_SWITCH, "part of")
+
+SHOW_LEGEND()
+@enduml

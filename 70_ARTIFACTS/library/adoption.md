@@ -18,7 +18,7 @@ Moves counts every way a product differs from a bare instance of its shape: an a
 
 | Product | Shape | Answers | Overrides | Extra | Added | Dropped | Choices | Kept ids | Moves |
 |---|---|---|---|---|---|---|---|---|---:|
-| Card Servicing (`PRD-CARD-SERVICING`) | `azure-digital-product` | `classification`, `criticality` | `DA-CARDSVC-OPERATIONAL`, `INT-CARDSVC-API-STORE`, `SYS-CARDSVC-API`, `SYS-CARDSVC-EVENTS`, `SYS-CARDSVC-STORE`, `SYS-CARDSVC-WEB` | — | — | — | — | — | 8 |
+| Card Servicing (`PRD-CARD-SERVICING`) | `azure-digital-product` | `classification`, `criticality` | `DA-CARDSVC-OPERATIONAL`, `INT-CARDSVC-API-STORE`, `OI-CARDSVC-API`, `SYS-CARDSVC-API`, `SYS-CARDSVC-EVENTS`, `SYS-CARDSVC-STORE`, `SYS-CARDSVC-WEB` | — | — | — | — | — | 9 |
 | Collections Workspace (`PRD-COLLECTIONS-WORKSPACE`) | `azure-digital-product` | `classification` | `DA-COLLECT-OPERATIONAL`, `INT-COLLECT-API-STORE`, `SYS-COLLECT-API`, `SYS-COLLECT-STORE`, `SYS-COLLECT-WEB` | — | — | `event-publisher` | — | — | 7 |
 | Customer 360 (`PRD-CUSTOMER-360`) | `batch-data-product` | `classification` | `INT-CUST360-INGEST`, `INT-CUST360-PIPE-SEMANTIC` | — | — | — | — | — | 3 |
 | Dispute Management (`PRD-DISPUTES`) | `vendor-saas-service` | `classification` | `DA-DISPUTES-VENDOR-FEED`, `INT-DISPUTES-GATEWAY-SAAS`, `INT-DISPUTES-SAAS-FEED`, `INT-DISPUTES-UP-GATEWAY`, `SYS-DISPUTES-GATEWAY`, `SYS-DISPUTES-SAAS` | — | — | — | reach: `public-call`, return: `sftp-return-feed` | `DA-DISPUTES-OUTCOMES`, `INT-DISPUTES-CALLER-GATEWAY`, `INT-DISPUTES-GATEWAY-VENDOR`, `INT-DISPUTES-VENDOR-RETURN`, `SYS-DISPUTES-VENDOR` | 12 |

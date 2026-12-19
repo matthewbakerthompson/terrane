@@ -175,7 +175,7 @@ VIEW_STATUSES = ("Draft", "Proposed", "Approved", "Retired")
 #: that kind is drawn with. Blank on a view that is not drawn by hand. It
 #: was kept in the browser alone, so the next person to open the diagram
 #: was offered every shelf alike.
-VIEW_DRAWINGS = ("cloud", "er", "sequence", "process", "flow", "estate")
+VIEW_DRAWINGS = ("cloud", "er", "uml", "sequence", "process", "flow", "estate")
 
 #: An architecture diagram past this many boxes has stopped being one. Maps and
 #: reports have no such limit, because nobody reads them linearly.
@@ -992,6 +992,12 @@ def _related(model: Model, entity_id: str, relation: Optional[str]) -> Set[str]:
                 found.add(str(record["source_of_truth"]))
         return found
     reference = reference_fields(relation)
+    if "." in str(relation):
+        # `software_components.system_id`: one kind's reference field. The
+        # bare `system_id` is any kind's, and a system that only offers an
+        # interface answered for one made of software components.
+        kind, _, name = str(relation).partition(".")
+        reference = [(t, field) for t, field in reference_fields(name) if t == kind]
     if reference:
         found = set()
         for type_name, field in reference:

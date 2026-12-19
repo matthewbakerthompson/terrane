@@ -35,7 +35,8 @@ from xml.sax.saxutils import escape
 from ..annotations import (CONTAINERS, DEFAULT_LOOK, FILLS, KIND_ICONS, LINE_WEIGHTS, TEXT_SIZES, WEIGHTS, WORDS_ON,
                            heads_of)
 from ..icons import mark_file
-from .metrics import Metrics
+from ..uml import as_line, band_height, class_rows, compartment_heights, end_words, is_relation, self_loop
+from .metrics import Metrics, default_metrics
 
 Box = Tuple[float, float, float, float]
 Point = Tuple[float, float]
@@ -66,6 +67,8 @@ PATHS: Dict[str, List[tuple]] = {
     # An entity's outline is a box; its name's band and its rows are drawn
     # inside it (_entity).
     "entity": [("M", 0, 0), ("L", 1, 0), ("L", 1, 1), ("L", 0, 1), ("Z",)],
+    # A class's outline is a box too; its compartments are drawn inside it.
+    "class": [("M", 0, 0), ("L", 1, 0), ("L", 1, 1), ("L", 0, 1), ("Z",)],
     # A lifeline's box is the room it stands in; what is drawn is its head
     # and the line down from it (_lifeline).
     "lifeline": [("M", 0, 0), ("L", 1, 0), ("L", 1, 1), ("L", 0, 1), ("Z",)],
@@ -587,6 +590,13 @@ def _words(item: Mapping, box: Box, m: Metrics, size: float, ink: str = INK) -> 
     return out
 
 
+def looked(item: Mapping, look: str) -> str:
+    """The look an item is drawn in: its diagram's, except a UML class,
+    which is a class in the Icon tiles look too: a tile has no room for
+    its rows, and a class that turned into a square was no longer one."""
+    return DEFAULT_LOOK if item.get("role") == "shape" and item.get("shape") == "class" else look
+
+
 def casts_shadow(item: Mapping, look: str = DEFAULT_LOOK) -> bool:
     """Whether it stands on the sheet with a hard shadow under it, drawn
     Illustrated: a shape or a note with an edge, unless its look says
@@ -594,7 +604,7 @@ def casts_shadow(item: Mapping, look: str = DEFAULT_LOOK) -> bool:
     everything does as tiles. A see-through fill casts none either: the
     ink under it showed through as a muddy patch."""
     mine = item.get("look") or {}
-    return (look != "tiles" and item.get("role") in ("shape", "note")
+    return (looked(item, look) != "tiles" and item.get("role") in ("shape", "note")
             and mine.get("line") != "none" and mine.get("shadow") != "none" and (mine.get("opacity") or 100) >= 100)
 
 
@@ -839,6 +849,7 @@ def _swim(item: Mapping, box: Box, m: Metrics, names: str) -> str:
 def _box(item: Mapping, box: Box, m: Metrics, look: str = DEFAULT_LOOK, ground: str = TILE_SHEET,
          names: str = "left") -> str:
     role = item.get("role")
+    look = looked(item, look)
     if role in ("pool", "lane"):
         return _swim(item, box, m, names)
     if look == "tiles":
@@ -890,6 +901,9 @@ def _box(item: Mapping, box: Box, m: Metrics, look: str = DEFAULT_LOOK, ground: 
         out.extend(_tab(item, box, m, size))
     elif role == "shape" and kind == "entity" and not radius:
         out.extend(_entity(item, box, m, size, words, edge))
+    elif role == "shape" and kind == "class":
+        from .uml import class_svg
+        out.extend(class_svg(item, box, m, size, words, edge))
     elif role == "shape" and kind in WORDS_UNDER:
         # Under it, as a tile's are: forty across holds no name.
         out.extend(tile_words(item, box, m, "none"))
@@ -1131,6 +1145,13 @@ def line_route(item: Mapping, ends: Tuple[object, object], shapes: Tuple[str, st
         b = boxed(end)
         return ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
 
+    loop = _loop_box(item, ends)
+    item = as_line(item)
+    if loop:
+        pts = self_loop(loop)
+        start, end = heads_of(item)
+        return pts, [(tip, toward, head) for tip, toward, head in ((pts[-1], pts[-2], end), (pts[0], pts[1], start))
+                     if head != "none"]
     a, b = ends
     ca, cb = middle(a), middle(b)
     route = str(item.get("route") or "straight")
@@ -1173,14 +1194,31 @@ def line_route(item: Mapping, ends: Tuple[object, object], shapes: Tuple[str, st
     return pts, heads
 
 
+def _loop_box(item: Mapping, ends: Tuple[object, object]) -> Optional[Box]:
+    """The class a relationship joins to itself, whose loop it is drawn as
+    (`self_loop`); None for any other line. A relationship alone loops: a
+    sequence's message to itself says its own bends, and a plain line from
+    a box to itself is drawn as it always was."""
+    a, b = ends
+    if (is_relation(item) and item.get("from") == item.get("to") and not item.get("via")
+            and isinstance(a, tuple) and len(a) == 4 and a == b):
+        return a  # type: ignore[return-value]
+    return None
+
+
 def _line(item: Mapping, ends: Tuple[object, object], m: Metrics, shapes: Tuple[str, str] = ("", ""),
           origin: Point = (0.0, 0.0), obstacles: Sequence[Box] = (), drawn: str = DEFAULT_LOOK) -> Tuple[str, List[Box]]:
-    look = item.get("look") or {}
-    tiles = drawn == "tiles"
-    route = str(item.get("route") or "straight")
     # Each end where the line toward its first turn leaves the outline, as
     # maxGraph's perimeters put it, and each head along the run it ends.
     pts, heads = line_route(item, ends, shapes, origin, obstacles)
+    # A loop's turns are sharp whatever its route says: its points are the
+    # loop's, not a route's.
+    loop = _loop_box(item, ends) is not None
+    related = is_relation(item)
+    item = as_line(item)
+    look = item.get("look") or {}
+    tiles = drawn == "tiles"
+    route = "straight" if loop else str(item.get("route") or "straight")
     p2 = pts[-1]
     dash = dash_of(look.get("line"))
     heavy = LINE_WEIGHTS.get(str(look.get("weight") or "m"), LINE_WEIGHTS["m"])
@@ -1199,7 +1237,7 @@ def _line(item: Mapping, ends: Tuple[object, object], m: Metrics, shapes: Tuple[
             d.append("Q%s %s %s %s" % (fmt(line[i][0]), fmt(line[i][1]), fmt(mx), fmt(my)))
         d.append("Q%s %s %s %s" % (fmt(line[-2][0]), fmt(line[-2][1]), fmt(line[-1][0]), fmt(line[-1][1])))
         path_d = " ".join(d)
-    elif item.get("turns") == "rounded" and len(line) > 2:
+    elif item.get("turns") == "rounded" and len(line) > 2 and not loop:
         path_d = " ".join(("%s%s %s" % (op[0], fmt(op[1][0]), fmt(op[1][1]))) if op[0] != "Q" else
                           "Q%s %s %s %s" % (fmt(op[1][0]), fmt(op[1][1]), fmt(op[2][0]), fmt(op[2][1]))
                           for op in rounded(line))
@@ -1228,9 +1266,18 @@ def _line(item: Mapping, ends: Tuple[object, object], m: Metrics, shapes: Tuple[
     # edge's label halfway along its length; its start's and its end's a
     # share in from each end (V16); each on a paper tag edged in ink, as the
     # app's pictures label a joint.
-    words = [(str(item.get("label") or ""), _halfway(pts))] + [
-        (str((item.get("labels") or {}).get(place) or ""), along(pts, share))
-        for place, share in (("start", END_LABELS_AT), ("end", 1 - END_LABELS_AT))]
+    words = [(str(item.get("label") or ""), _halfway(pts))]
+    if related:
+        # A relationship's end words are set as UML sets a role and a
+        # multiplicity: plain, in the caption's ink, beside the line next
+        # to the class (end_words), not on a tag over the line.
+        for _place, said, (x1, y1, x2, y2) in related_words(item, pts, ends, size, m):
+            out.append('<text x="%s" y="%s" font-size="%s" font-weight="400" fill="%s">%s</text>' % (
+                fmt(x1), fmt(y1 + (y2 - y1 - size) / 2 + BASELINE * size), fmt(size), CAPTION_INK, escape(said)))
+            taken.append((x1, y1, x2, y2))
+    else:
+        words += [(str((item.get("labels") or {}).get(place) or ""), along(pts, share))
+                  for place, share in (("start", END_LABELS_AT), ("end", 1 - END_LABELS_AT))]
     for label, (cx, cy) in words:
         if not label:
             continue
@@ -1247,6 +1294,15 @@ def _line(item: Mapping, ends: Tuple[object, object], m: Metrics, shapes: Tuple[
         taken.append((cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2))
     out.append("</g>")
     return "\n".join(out), taken
+
+
+def related_words(item: Mapping, pts: Sequence[Point], ends: Tuple[object, object], size: float,
+                  m: Metrics) -> List[Tuple[str, str, Box]]:
+    """A relationship's end words and the boxes they are set in, as
+    `end_words` places them, the classes' boxes being the line's ends that
+    are boxes. `item` is the line as the painters have it (`as_line`)."""
+    boxed = tuple(e if isinstance(e, tuple) and len(e) == 4 else None for e in ends)
+    return end_words(pts, boxed, item.get("labels") or {}, size, lambda t, s: m.width(t, "Geist", 400, s))
 
 
 def _halfway(pts: Sequence[Point]) -> Point:
@@ -1281,7 +1337,7 @@ def paint(items: Sequence[Mapping], origin: Point, records: Mapping[str, Box], m
         box = boxes[str(item["key"])]
         taken.append(_reach(item, box, m, look))
         # As tiles, a tile is drawn last, over the lines (below).
-        if look != "tiles" or item.get("role") != "shape":
+        if looked(item, look) != "tiles" or item.get("role") != "shape":
             out.append(_box(item, box, m, look, names=names_of(item, by_key)))
     drawn = len(out)
     if layer == "over":
@@ -1306,7 +1362,7 @@ def paint(items: Sequence[Mapping], origin: Point, records: Mapping[str, Box], m
             # draws its tiles in maxGraph's foreground the same way.
             out = out[drawn:] + out[:drawn]
             for item in items:
-                if item.get("role") == "shape":
+                if item.get("role") == "shape" and looked(item, look) == "tiles":
                     out.append(_box(item, boxes[str(item["key"])], m, look, tile_ground(item, by_key)))
     return "\n".join(out), taken
 
@@ -1317,7 +1373,7 @@ def _reach(item: Mapping, box: Box, m: Optional[Metrics] = None, look: str = DEF
     tile's words, under its box and wider. The drawing's extent holds them,
     as the canvas's export does."""
     x1, y1, x2, y2 = box
-    if look == "tiles":
+    if looked(item, look) == "tiles":
         if item.get("role") == "shape" and m is not None:
             rows = tile_rows(item, box, m)
             wide = max([m.width(t, f[0], f[1], s) for t, f, s in rows] or [0.0])
@@ -1336,7 +1392,7 @@ def _reach(item: Mapping, box: Box, m: Optional[Metrics] = None, look: str = DEF
 def _outlines(items: Sequence[Mapping], look: str) -> Dict[str, str]:
     """Each shape's outline, which a line joined to it ends on: its own, or
     as tiles the tile in the middle of its box."""
-    return {str(a["key"]): "tile" if look == "tiles" else str(a.get("shape") or "")
+    return {str(a["key"]): "tile" if looked(a, look) == "tiles" else str(a.get("shape") or "")
             for a in items if a.get("role") == "shape"}
 
 
@@ -1370,7 +1426,7 @@ def _tiles(items: Sequence[Mapping], look: str) -> frozenset:
     """The keys of the shapes drawn as tiles: every shape, as Icon tiles."""
     if look != "tiles":
         return frozenset()
-    return frozenset(str(i["key"]) for i in items if i.get("role") == "shape")
+    return frozenset(str(i["key"]) for i in items if i.get("role") == "shape" and looked(i, look) == "tiles")
 
 
 def _ends(item: Mapping, origin: Point, boxes: Mapping[str, Box],
@@ -1458,6 +1514,18 @@ class Own(NamedTuple):
     turns: str = ""
     #: A line's heads at its start and its end (V16), as `heads_of` says.
     heads: Tuple[str, str] = ("none", "arrow")
+    #: A UML class's rows for a painter that sets its own: the words over its
+    #: name, each compartment's rows as text, what each row says of itself
+    #: (`"static"`, `"abstract"`, both or blank), and the room it is made of
+    #: from `terrane.uml`: the band's height then each compartment's.
+    stereotype: str = ""
+    compartments: Tuple[Tuple[str, ...], ...] = ()
+    row_marks: Tuple[Tuple[str, ...], ...] = ()
+    tiers: Tuple[float, ...] = ()
+    #: A relationship's words at its start and its end, each its place, its
+    #: words and the box they are set in (`related_words`); nothing for any
+    #: other line, whose words are `labels`, on tags.
+    end_words: Tuple[Tuple[str, str, Box], ...] = ()
 
 
 def _plain_icon(item: Mapping) -> str:
@@ -1498,7 +1566,6 @@ def _swim_own(item: Mapping, box: Box, layer: object, names: str) -> List["Own"]
     it, then its band and its words, each a part of it. The words go as a
     note with no fill or edge, whose ten in from its box the box gives
     back, so they sit where the picture sets them."""
-    from .metrics import default_metrics
     key = str(item["key"])
     inside = list(item.get("in") or [])
     out: List[Own] = []
@@ -1538,13 +1605,16 @@ def scene(items: Sequence[Mapping], origin: Point, records: Mapping[str, Box],
             frm, to = item.get("from"), item.get("to")
             pts, _heads = line_route(item, ends, (shape_of.get(str(frm), ""), shape_of.get(str(to), "")), origin,
                                      walls)
+            loop = _loop_box(item, ends) is not None
+            related = is_relation(item)
+            item = as_line(item)
             mine = item.get("look") or {}
             out.append(Own(key, role, (min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts),
                                        max(p[1] for p in pts)), "over", "", "none",
                            line_ink(item, look == "tiles"),
                            mine.get("line") in DASHES, float(TEXT_SIZES.get(mine.get("text"), 11)),
                            str(item.get("label") or ""), "", tuple(pts), str(item.get("ends") or "end"),
-                           str(item.get("route") or "straight"),
+                           "straight" if loop else str(item.get("route") or "straight"),
                            "" if isinstance(frm, (list, tuple)) else str(frm),
                            "" if isinstance(to, (list, tuple)) else str(to),
                            from_at=tuple(float(v) for v in item.get("from_at") or ()),
@@ -1553,24 +1623,35 @@ def scene(items: Sequence[Mapping], origin: Point, records: Mapping[str, Box],
                            dotted=mine.get("line") == "dotted",
                            labels=tuple((place, str(words)) for place, words in sorted((item.get("labels") or {}).items())
                                         if words),
-                           turns=str(item.get("turns") or ""), heads=heads_of(item)))
+                           turns="" if loop else str(item.get("turns") or ""), heads=heads_of(item),
+                           end_words=tuple(related_words(item, pts, ends, float(TEXT_SIZES.get(mine.get("text"), 11)),
+                                                         default_metrics())) if related else ()))
             continue
         inside = list(item.get("in") or [])
-        if look == "tiles":
+        mine_look = looked(item, look)
+        if mine_look == "tiles":
             fill, edge, words = _tiled_paint(item)
+        rows: Dict[str, object] = {}
+        if role == "shape" and item.get("shape") == "class":
+            stereotype, parts = class_rows(item)
+            rows = dict(stereotype=stereotype, compartments=tuple(tuple(r["text"] for r in part) for part in parts),
+                        row_marks=tuple(tuple(" ".join(f for f in ("static", "abstract") if r.get(f)) for r in part)
+                                        for part in parts),
+                        tiers=tuple([band_height(item)] + compartment_heights(item)))
         out.append(Own(key, role, boxes[key], layer_of(item, boxes, bounds),
                        str(item.get("shape") or ("rectangle" if role == "shape" else "")), fill, edge, bool(dash),
                        size, str(item.get("label") or ""), str(inside[-1]) if inside else "",
                        rotate=float(item.get("rotate") or 0), words=words, shadow=casts_shadow(item, look),
                        dotted=(item.get("look") or {}).get("line") == "dotted",
-                       look=look, opacity=opacity_of(item), weight=weight_of(item), corners=corners_of(item, look),
+                       look=mine_look, opacity=opacity_of(item), weight=weight_of(item), corners=corners_of(item, mine_look),
                        **words_of(item), link=str(item.get("link") or ""),
                        tint=TILE_FILLS[str((item.get("look") or {}).get("fill") or "white")]
-                       if look == "tiles" and role == "shape" and (item.get("look") or {}).get("fill", "white") in TILE_FILLS
+                       if mine_look == "tiles" and role == "shape" and (item.get("look") or {}).get("fill", "white") in TILE_FILLS
                        else (),
-                       icon=icon_of(item) if look == "tiles" and role == "shape"
-                       else _plain_icon(item) if role == "shape" else ""))
+                       icon=icon_of(item) if mine_look == "tiles" and role == "shape"
+                       else _plain_icon(item) if role == "shape" else "", **rows))
     if look == "tiles":
         # Every tile over the lines, as the picture and the canvas draw them.
-        out = [o for o in out if o.role != "shape"] + [o._replace(layer="over") for o in out if o.role == "shape"]
+        out = ([o for o in out if o.role != "shape" or o.look != "tiles"]
+               + [o._replace(layer="over") for o in out if o.role == "shape" and o.look == "tiles"])
     return out

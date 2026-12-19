@@ -9861,6 +9861,7 @@
         "archetype_instance": "PRD-CARD-SERVICING",
         "architecture_domain": "Application",
         "auth_method": "OAuth2",
+        "backstage_ref": "api:default/oi-cardsvc-api",
         "company_domain": "Servicing",
         "data_classification": "Restricted",
         "description": "The domain API Card Servicing offers its channels, its jobs and its partners.",
@@ -9967,6 +9968,14 @@
     ],
     "org_units": [
       {
+        "backstage_ref": "group:default/scheme-connectivity",
+        "description": "Keeps the links to the card schemes up: certificates, message formats and the scheme gateways.",
+        "name": "Scheme Connectivity",
+        "org_unit_id": "ORG-SCHEME-CONNECTIVITY",
+        "source": "Backstage",
+        "status": "Active"
+      },
+      {
         "abstraction_level": "Conceptual",
         "architecture_domain": "Business",
         "description": "Analytics organizational unit.",
@@ -10012,6 +10021,7 @@
       {
         "abstraction_level": "Conceptual",
         "architecture_domain": "Business",
+        "backstage_ref": "group:default/org-auth-ops",
         "description": "Runs the authorization switch's parameters, stand-in limits and network connectivity.",
         "name": "Authorization Operations",
         "org_unit_id": "ORG-AUTH-OPS",
@@ -10162,6 +10172,7 @@
       {
         "abstraction_level": "Conceptual",
         "architecture_domain": "Business",
+        "backstage_ref": "group:default/org-digital",
         "description": "Digital Servicing organizational unit.",
         "name": "Digital Servicing",
         "org_unit_id": "ORG-DIGITAL",
@@ -10446,6 +10457,7 @@
       {
         "abstraction_level": "Conceptual",
         "architecture_domain": "Business",
+        "backstage_ref": "group:default/org-servicing",
         "description": "Customer Servicing organizational unit.",
         "name": "Customer Servicing",
         "org_unit_id": "ORG-SERVICING",
@@ -15519,6 +15531,7 @@
         "abstraction_level": "Conceptual",
         "archetype": "azure-digital-product",
         "architecture_domain": "Business",
+        "backstage_ref": "domain:default/prd-card-servicing",
         "build_type": "digital-product",
         "company_domain": "Servicing",
         "criticality": "High",
@@ -15861,6 +15874,99 @@
         "togaf_layer": "Business"
       }
     ],
+    "software_components": [
+      {
+        "backstage_ref": "component:default/card-servicing-client",
+        "catalog_url": "https://backstage.example.com/catalog/default/component/card-servicing-client",
+        "description": "The typed client the channels and partners call the Card Servicing API through.",
+        "name": "Card Servicing API Client",
+        "owner_org_id": "ORG-DIGITAL",
+        "repository_url": "https://git.example.com/card-servicing/card-servicing-client/",
+        "software_component_id": "SWC-CARD-SERVICING-CLIENT",
+        "software_type": "library",
+        "source": "Backstage",
+        "status": "Active",
+        "system_id": "SYS-CARDSVC-API"
+      },
+      {
+        "backstage_ref": "component:default/card-servicing-events",
+        "catalog_url": "https://backstage.example.com/catalog/default/component/card-servicing-events",
+        "description": "Publishes Card Servicing domain events onto the enterprise bus, on its way out with the system.",
+        "name": "Card Servicing Event Publisher",
+        "owner_org_id": "ORG-DIGITAL",
+        "repository_url": "https://git.example.com/card-servicing/card-servicing-events/",
+        "software_component_id": "SWC-CARD-SERVICING-EVENTS",
+        "software_type": "service",
+        "source": "Backstage",
+        "status": "Deprecated",
+        "system_id": "SYS-CARDSVC-EVENTS"
+      },
+      {
+        "backstage_ref": "component:default/card-servicing-service",
+        "catalog_url": "https://backstage.example.com/catalog/default/component/card-servicing-service",
+        "description": "The service behind the Card Servicing API: balances, statements, limits and payments.",
+        "name": "Card Servicing Backend",
+        "owner_org_id": "ORG-DIGITAL",
+        "repository_url": "https://git.example.com/card-servicing/card-servicing-service/",
+        "software_component_id": "SWC-CARD-SERVICING-SERVICE",
+        "software_type": "service",
+        "source": "Backstage",
+        "status": "Active",
+        "system_id": "SYS-CARDSVC-API"
+      },
+      {
+        "backstage_ref": "component:default/card-servicing-web",
+        "catalog_url": "https://backstage.example.com/catalog/default/component/card-servicing-web",
+        "description": "The browser front end cardholders service their card in.",
+        "name": "Card Servicing Web App",
+        "owner_org_id": "ORG-DIGITAL",
+        "repository_url": "https://git.example.com/card-servicing/card-servicing-web/",
+        "software_component_id": "SWC-CARD-SERVICING-WEB",
+        "software_type": "website",
+        "source": "Backstage",
+        "status": "Active",
+        "system_id": "SYS-CARDSVC-WEB"
+      },
+      {
+        "backstage_ref": "component:default/scheme-gateway",
+        "catalog_url": "https://backstage.example.com/catalog/default/component/scheme-gateway",
+        "description": "Holds the connections to the card schemes and turns their messages into the switch's own.",
+        "name": "Scheme Gateway",
+        "owner_org_id": "ORG-SCHEME-CONNECTIVITY",
+        "repository_url": "https://git.example.com/authorization/scheme-gateway/",
+        "software_component_id": "SWC-SCHEME-GATEWAY",
+        "software_type": "service",
+        "source": "Backstage",
+        "status": "Active",
+        "system_id": "SYS-AUTH-SWITCH"
+      },
+      {
+        "backstage_ref": "component:default/stand-in-authorizer",
+        "catalog_url": "https://backstage.example.com/catalog/default/component/stand-in-authorizer",
+        "description": "Approves or declines within the stand-in limits when the issuer host does not answer in time.",
+        "name": "Stand-in Authorizer",
+        "owner_org_id": "ORG-AUTH-OPS",
+        "repository_url": "https://git.example.com/authorization/stand-in-authorizer/",
+        "software_component_id": "SWC-STAND-IN-AUTHORIZER",
+        "software_type": "service",
+        "source": "Backstage",
+        "status": "Active",
+        "system_id": "SYS-AUTH-SWITCH"
+      },
+      {
+        "backstage_ref": "component:default/statement-renderer",
+        "catalog_url": "https://backstage.example.com/catalog/default/component/statement-renderer",
+        "description": "Lays out each customer statement as a PDF from the month's ledger extract.",
+        "name": "Statement Renderer",
+        "owner_org_id": "ORG-SERVICING",
+        "repository_url": "https://git.example.com/servicing/statement-renderer/",
+        "software_component_id": "SWC-STATEMENT-RENDERER",
+        "software_type": "service",
+        "source": "Backstage",
+        "status": "Active",
+        "system_id": "SYS-STATEMENTS"
+      }
+    ],
     "systems": [
       {
         "abstraction_level": "Logical",
@@ -15917,6 +16023,7 @@
       {
         "abstraction_level": "Physical",
         "architecture_domain": "Application",
+        "backstage_ref": "system:default/sys-auth-switch",
         "cloud_provider": "On-prem",
         "cmdb_ci_class": "cmdb_ci_appl",
         "cmdb_ci_sys_id": "b2c3d4e5f6071829",
@@ -16638,6 +16745,7 @@
       {
         "abstraction_level": "Logical",
         "architecture_domain": "Application",
+        "backstage_ref": "system:default/sys-mobile",
         "company_domain": "Servicing",
         "criticality": "Medium",
         "data_classification_supported": "Restricted",
@@ -16898,6 +17006,7 @@
       {
         "abstraction_level": "Physical",
         "architecture_domain": "Application",
+        "backstage_ref": "system:default/statement-generation",
         "cloud_provider": "On-prem",
         "cmdb_ci_class": "cmdb_ci_appl",
         "company_domain": "Servicing",
@@ -17051,6 +17160,7 @@
         "archetype": "azure-digital-product",
         "archetype_instance": "PRD-CARD-SERVICING",
         "architecture_domain": "Application",
+        "backstage_ref": "system:default/sys-cardsvc-api",
         "cloud_account": "azure-cards-prod",
         "cloud_provider": "Azure",
         "cmdb_ci_sys_id": "f60718293040506a",
@@ -17081,6 +17191,7 @@
         "archetype": "azure-digital-product",
         "archetype_instance": "PRD-CARD-SERVICING",
         "architecture_domain": "Application",
+        "backstage_ref": "system:default/sys-cardsvc-web",
         "cloud_account": "azure-cards-prod",
         "cloud_provider": "Azure",
         "cmdb_ci_sys_id": "e5f6071829304050",
@@ -17111,6 +17222,7 @@
         "archetype": "azure-digital-product",
         "archetype_instance": "PRD-CARD-SERVICING",
         "architecture_domain": "Data",
+        "backstage_ref": "system:default/sys-cardsvc-store",
         "cloud_account": "azure-cards-prod",
         "cloud_provider": "Azure",
         "company_domain": "Servicing",
@@ -17140,6 +17252,7 @@
         "archetype": "azure-digital-product",
         "archetype_instance": "PRD-CARD-SERVICING",
         "architecture_domain": "Application",
+        "backstage_ref": "system:default/sys-cardsvc-events",
         "cloud_account": "azure-cards-prod",
         "cloud_provider": "Azure",
         "company_domain": "Servicing",

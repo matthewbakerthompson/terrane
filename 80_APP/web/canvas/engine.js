@@ -134,6 +134,9 @@
     // An entity's outline is a box; its name's band and its rows are drawn
     // inside it (the Entity shape below, and entityLabel).
     entity: [["M", 0, 0], ["L", 1, 0], ["L", 1, 1], ["L", 0, 1], ["Z"]],
+    // A class's outline is a box too; its compartments are drawn inside it.
+    // It is no part of OWN_SHAPES: a class is made from the toolbar.
+    class: [["M", 0, 0], ["L", 1, 0], ["L", 1, 1], ["L", 0, 1], ["Z"]],
     // A lifeline's box is the room it stands in; what is drawn is its head
     // and the line down from it (the Lifeline shape below).
     lifeline: [["M", 0, 0], ["L", 1, 0], ["L", 1, 1], ["L", 0, 1], ["Z"]],
@@ -286,6 +289,27 @@
     // connector, hopping the straight lines drawn under it where it crosses
     // them (V14's line jumps), its corners rounded as maxGraph rounds them.
     class Hopping extends mg.ConnectorShape {
+      // A relationship's end words, plain beside the line next to each
+      // class (endWords), from the points before the heads take their ends
+      // in: maxGraph's markers move the end points to the heads' bases.
+      paintEdgeShape(c, pts) {
+        var ends = pts.map(function (p) { return [p.x, p.y]; });
+        super.paintEdgeShape(c, pts);
+        if (this.state) endWordsOn(this.state, c, ends);
+      }
+      // The words lie off the line, past its points: the shape's box,
+      // which the drawing's bounds, the exported picture and Fit are made
+      // from, takes them in, or they were cut off at the drawing's edge.
+      augmentBoundingBox(bbox) {
+        super.augmentBoundingBox(bbox);
+        var s = this.scale || 1;
+        var pts = (this.points || []).filter(Boolean).map(function (p) { return [p.x / s, p.y / s]; });
+        if (!this.state) return;
+        wordsOf(this.state, pts).forEach(function (w) {
+          var b = w.box;
+          bbox.add(new mg.Rectangle(b[0] * s, b[1] * s, (b[2] - b[0]) * s, (b[3] - b[1]) * s));
+        });
+      }
       paintLine(c, pts, rounded) {
         var hops = jumpsOn && this.state ? hopsOf(this, pts) : null;
         this.hopsDrawn = 0;
@@ -319,6 +343,35 @@
       }
     }
     mg.ShapeRegistry.add("own-entity", Entity);
+    // A UML class: its box in its fill, the band its name sits in, and a
+    // rule over each compartment, from the rows' own numbers (class_svg in
+    // the picture); its words are classLabel's.
+    class UmlClass extends mg.ActorShape {
+      paintVertexShape(c, x, y, w, h) {
+        var item = this.state && this.state.cell && this.state.cell.terraneOwn, U = window.TerraneUml;
+        c.rect(x, y, w, h);
+        c.fillAndStroke();
+        if (!item || !U) return;
+        // The band and the rules lie on the box: no shadow of their own, no
+        // dash, and the band as solid as the picture's.
+        c.setShadow(false);
+        c.setDashed(false);
+        c.setFillAlpha(1);
+        var band = Math.min(U.bandHeight(item), h), down = y + band;
+        c.setFillColor(BAND);
+        c.rect(x, y, w, band);
+        c.fillAndStroke();
+        U.compartmentHeights(item).forEach(function (deep) {
+          if (down + 0.5 >= y + h) return;
+          c.begin();
+          c.moveTo(x, down);
+          c.lineTo(x + w, down);
+          c.stroke();
+          down += deep;
+        });
+      }
+    }
+    mg.ShapeRegistry.add("own-class", UmlClass);
     // A lifeline of a sequence diagram: who takes part, in a box at its
     // head, and the dashed line its messages leave and arrive on down to
     // its foot (_box's lifeline in the picture). The box around them both
@@ -382,6 +435,18 @@
       if (sa && sa.out) turns.unshift(sa.out);
       if (sb && sb.out) turns.push(sb.out);
       turns.forEach(function (p) { result.push(new mg.Point((p[0] + tr.x) * k, (p[1] + tr.y) * k)); });
+    }, { isOrthogonal: true });
+    // A class's relationship to itself, as the picture draws it (self_loop):
+    // its three turns from the class's box where it is now, so the loop goes
+    // with the class it is on and none of it is kept in the file's `via`.
+    // Orthogonal, so maxGraph sets each end square under its turn, on the
+    // right side a quarter down and on the top three quarters across.
+    mg.EdgeStyleRegistry.add("terrane-loop", function (state, source, target, points, result) {
+      if (!source) return;
+      var view = state.view, k = view.scale, tr = view.translate;
+      var pts = window.TerraneUml.selfLoop([source.x / k - tr.x, source.y / k - tr.y,
+        (source.x + source.width) / k - tr.x, (source.y + source.height) / k - tr.y]);
+      pts.slice(1, -1).forEach(function (p) { result.push(new mg.Point((p[0] + tr.x) * k, (p[1] + tr.y) * k)); });
     }, { isOrthogonal: true });
   }
 
@@ -695,6 +760,24 @@
     s.graph.view.validate();
   }
 
+  /* A relationship whose end was dragged to another class: its loop and
+   * its heads are drawn from the from and the to its item keeps, which the
+   * style is made from (loops), so the item takes its ends from its cell
+   * and the style is made again. After the change is said: the file is
+   * written from the cells, and this is the engine keeping in step. */
+  function relink(s) {
+    var at = origin();
+    s.layers.over.getChildren().forEach(function (c) {
+      var a = c.terraneOwn;
+      if (!a || !c.isEdge() || !window.TerraneUml.isRelation(a)) return;
+      var from = endOf(c, true, at), to = endOf(c, false, at);
+      if (JSON.stringify([from, to]) === JSON.stringify([a.from, a.to])) return;
+      a.from = from;
+      a.to = to;
+      quiet(function () { s.model.setStyle(c, ownStyle(a)); });
+    });
+  }
+
   /* The turns of a square line between two boxes: across the middle of
    * the gap between them, or down it, whichever gap is the wider, and none
    * when they overlap both ways, which leaves it straight. The picture's
@@ -803,7 +886,7 @@
     cylinder: "database", cloud: "cloud", document: "file-text", person: "user", callout: "message-square",
     entity: "database", lifeline: "user", "start-event": "circle", "end-event": "circle", gateway: "diamond",
     "parallel-gateway": "diamond", parallelogram: "box", trapezoid: "box", triangle: "box", star: "box",
-    activation: "box",
+    activation: "box", class: "box",
   };
   //: The providers' and vendors' marks a tile can carry instead, by folder
   //: under icons/ and the name the panel lists them under (MARK_SETS in
@@ -859,6 +942,44 @@
   function headsOf(item) {
     if (item.heads) return [item.heads.start || "none", item.heads.end || "none"];
     return [item.ends === "both" ? "arrow" : "none", item.ends === "none" ? "none" : "arrow"];
+  }
+
+  // A relationship from a class to itself, drawn as its loop (selfLoop);
+  // a sequence's message to itself says its own bends and is not one.
+  function loops(item) {
+    return window.TerraneUml.isRelation(item) && typeof item.from === "string" && item.from === item.to && !bent(item);
+  }
+
+  /* A relationship's role and multiplicity at each end, in the caption's
+   * ink at the end words' size, where endWords puts them; `pts` are the
+   * line's points as the shape paints them, in the drawing's units with the
+   * view's offset, and the classes are put in the same. */
+  function endWordsOn(state, c, pts) {
+    var words = wordsOf(state, pts);
+    if (!words.length) return;
+    c.save();
+    c.setFontColor(window.TerraneUml.CAPTION_INK);
+    c.setFontSize(endWordsSize(state.cell.terraneOwn));
+    c.setFontFamily(FACE);
+    words.forEach(function (w) {
+      var b = w.box;
+      c.text(b[0], (b[1] + b[3]) / 2, 0, 0, w.words, "left", "middle", false, "", null, false, 0, null);
+    });
+    c.restore();
+  }
+
+  function endWordsSize(a) { return TEXT_SIZES[(a.look || {}).text || "s"]; }
+
+  // Where a relationship's end words go (endWords), in the frame the
+  // line's shape paints in: the drawing's units with the view's offset, its
+  // classes put in the same by the view's scale; none for any other line.
+  function wordsOf(state, pts) {
+    var a = state.cell && state.cell.terraneOwn, U = window.TerraneUml;
+    if (!a || !U.isRelation(a) || pts.length < 2) return [];
+    var k = state.view.scale;
+    var boxOf = function (st) { return st ? [st.x / k, st.y / k, (st.x + st.width) / k, (st.y + st.height) / k] : null; };
+    return U.endWords(pts, [boxOf(state.getVisibleTerminalState(true)), boxOf(state.getVisibleTerminalState(false))],
+      U.asLine(a).labels, endWordsSize(a), function (t, s) { return measureText(t, s, 400); });
   }
 
   function markerOf(head) { return head && head !== "none" && HEAD_GLYPHS[head] ? "terrane-" + head : "none"; }
@@ -921,7 +1042,8 @@
   // 0 for square, null for what has no corners to round (corners_of).
   function cornersOf(item) {
     var role = item.role, kind = item.shape || "rectangle";
-    if ((role !== "shape" && role !== "note" && role !== "frame") ||
+    // A class is a class in either look, and its corners are square.
+    if ((role !== "shape" && role !== "note" && role !== "frame") || isClass(item) ||
         (role === "shape" && LOOK !== "tiles" && kind !== "rectangle" && kind !== "rounded")) return null;
     var mine = (item.look || {}).corners;
     if (mine !== undefined && mine !== null) return Number(mine);
@@ -936,7 +1058,12 @@
   function ownStyle(item) {
     var look = item.look || {}, role = item.role;
     if (role === "line") {
-      var routed = item.route === "square" || item.route === "curved";
+      // A relationship's heads, dash and end words are its relation's; the
+      // cell keeps the relation, and only its style is the plain line's.
+      var loop = loops(item);
+      item = window.TerraneUml.asLine(item);
+      look = item.look || {};
+      var routed = !loop && (item.route === "square" || item.route === "curved");
       var line = {
         curved: item.route === "curved",
         strokeColor: LINE_INKS[look.fill] || (LOOK === "tiles" ? TILE_LINE : LINE_INK),
@@ -953,8 +1080,9 @@
         spacing: 3,
         // A straight line bends where a person drags it; the others turn
         // by themselves.
-        editable: false, rotatable: false, cloneable: false, bendable: !routed,
+        editable: false, rotatable: false, cloneable: false, bendable: !routed && !loop,
       };
+      if (loop) Object.assign(line, { edgeStyle: "terrane-loop", curved: false, rounded: false });
       // A straight line has no edge style at all; maxGraph has none named so.
       if (routed) line.edgeStyle = "terrane-square";
       // An end held at a point of its box, a share of it across and down.
@@ -963,6 +1091,7 @@
       return line;
     }
     if (role === "pool" || role === "lane") return swimStyle(item);
+    if (isClass(item)) return classStyle(item);
     if (LOOK === "tiles") return tilesStyle(item);
     var fill = ownFill(item);
     var stroke = role === "text" || look.line === "none" ? "none" : INK;
@@ -1017,6 +1146,64 @@
     return style;
   }
 
+  /* A UML class, drawn one way whatever the diagram's look: as tiles it
+   * would be a square with an icon, and no longer a class (looked() in the
+   * picture). Its words are laid out by classLabel across the whole box, at
+   * the left and from the top; and it is not turned, since its rows would
+   * turn too. */
+  function classStyle(item) {
+    var look = item.look || {}, fill = ownFill(item);
+    return {
+      shape: "own-class", fillColor: FILLS[fill], strokeColor: look.line === "none" ? "none" : INK,
+      strokeWidth: weightOf(item), fillOpacity: fillOpacityOf(item), dashed: !!DASHES[look.line],
+      dashPattern: DASHES[look.line] || DASHES.dashed, shadow: castsShadow(item),
+      fontFamily: FACE, fontSize: TEXT_SIZES[look.text] || 13, fontColor: WORDS_ON[fill] || INK, html: true,
+      whiteSpace: "nowrap", overflow: "visible", align: "left", verticalAlign: "top", spacing: 0,
+      editable: false, rotatable: false, cloneable: false, foldable: false,
+    };
+  }
+
+  function isClass(item) { return !!item && item.role === "shape" && item.shape === "class"; }
+
+  /* Whether one of its own may be turned: a shape, a note or text, never a
+   * class, whose rows would turn too and whose file the reader refuses
+   * turned. Asked by the handle, by a group turned and by the file: a class
+   * turned by its handle or with its group was saved with `rotate`, and
+   * every save after that was refused. */
+  function turns(item) {
+    return !!item && TURNS[item.role] === true && !isClass(item);
+  }
+
+  //: A class's words measured as the page sets them, for its natural width.
+  var measurer = null;
+  function measureText(text, size, weight) {
+    measurer = measurer || document.createElement("canvas").getContext("2d");
+    measurer.font = weight + " " + size + "px " + (weight === 700 ? NAME_FACE : FACE);
+    return measurer.measureText(text).width;
+  }
+
+  function naturalWidth(item) { return window.TerraneUml.naturalWidth(item, measureText); }
+
+  /* A class's height is its rows', whatever the box was; its width follows
+   * them when it was the width they gave it (`before`, the class as it was),
+   * and a width a person dragged is only ever grown to, never shrunk. */
+  function fitClass(cell, before) {
+    var s = surface, a = Object.assign({}, cell.terraneOwn, { label: String(cell.value || "") });
+    var g = cell.geometry, w = g.width, h = window.TerraneUml.classHeight(a);
+    // Within two units of its rows' width it is still theirs: a width
+    // measured before the faces loaded came out a little off, and then
+    // counted as one a person dragged and never shrank again.
+    if (before) {
+      var now = naturalWidth(a);
+      w = Math.abs(w - naturalWidth(before)) <= 2 ? now : Math.max(w, now);
+    }
+    if (w === g.width && h === g.height) return;
+    var fitted = g.clone();
+    fitted.width = w;
+    fitted.height = h;
+    s.model.setGeometry(cell, fitted);
+  }
+
   // A swimlane's pool or lane, drawn one way whatever the diagram's look,
   // its name where swim_parts sets it.
   function swimStyle(item) {
@@ -1045,7 +1232,7 @@
   function castsShadow(item) {
     var look = item.look || {};
     // A see-through fill casts none: its ink would show through.
-    return LOOK !== "tiles" && (item.role === "shape" || item.role === "note") && look.line !== "none" &&
+    return (LOOK !== "tiles" || isClass(item)) && (item.role === "shape" || item.role === "note") && look.line !== "none" &&
       look.shadow !== "none" && !(look.opacity < 100);
   }
 
@@ -1410,7 +1597,7 @@
       orphans: [], syncing: 0, tool: null, toolShape: "rectangle", edit: null };
     behave(surface);
     takePointer(surface);
-    if (wanted) { setTool(wanted[0], wanted[1]); wanted = null; }
+    if (wanted) { setTool(wanted[0], wanted[1], wanted[2]); wanted = null; }
     return surface;
   }
 
@@ -1520,9 +1707,11 @@
     // reordered from the panel.
     graph.isCellMovable = function (cell) { return mine(cell) && !lockedCell(cell) && cell.terraneOwn.role !== "lane"; };
     graph.isCellResizable = function (cell) { return mine(cell) && cell.isVertex() && !lockedCell(cell); };
-    // Turned by its handle as it is resized: not a frame, nor what is locked.
+    // Turned by its handle as it is resized: not a frame, nor a class, nor
+    // what is locked. This decides, not the style's `rotatable`, which a
+    // class says false and was turned all the same.
     graph.isCellRotatable = function (cell) {
-      return mine(cell) && cell.isVertex() && TURNS[cell.terraneOwn.role] === true && !lockedCell(cell);
+      return mine(cell) && cell.isVertex() && turns(cell.terraneOwn) && !lockedCell(cell);
     };
     graph.isCellEditable = function () { return false; };
     graph.isCellFoldable = function () { return false; };
@@ -1530,6 +1719,15 @@
     // the whole line moved stays joined (setDisconnectOnMove).
     graph.isCellDisconnectable = function (cell) { return mine(cell) && cell.isEdge() && !lockedCell(cell); };
     graph.setDisconnectOnMove(false);
+    // A relationship's end carried only to a class: a file with one held
+    // at a point or by another shape does not read. It goes back where it
+    // was, as an end let go where none may be held.
+    var validation = graph.getEdgeValidationError;
+    graph.getEdgeValidationError = function (edge, source, target) {
+      if (edge && window.TerraneUml.isRelation(edge.terraneOwn) &&
+          !(source && isClass(source.terraneOwn) && target && isClass(target.terraneOwn))) return "";
+      return validation.apply(this, arguments);
+    };
     // The points of a box, the estate's or the diagram's own, an end
     // carried over it can be held at.
     graph.getAllConnectionConstraints = function (st) {
@@ -1548,7 +1746,8 @@
     var connectionPoint = graph.getConnectionPoint;
     graph.getConnectionPoint = function (vertex, constraint, round) {
       var own = vertex && vertex.cell && vertex.cell.terraneOwn;
-      if (LOOK !== "tiles" || !own || own.role !== "shape" || !constraint || !constraint.point || constraint.perimeter) {
+      if (LOOK !== "tiles" || !own || own.role !== "shape" || isClass(own) || !constraint || !constraint.point ||
+          constraint.perimeter) {
         return connectionPoint.apply(this, arguments);
       }
       var side = Math.min(vertex.width, vertex.height, TILE * vertex.view.scale);
@@ -1577,6 +1776,11 @@
         var v = String(cell.value || "");
         if (cell.terraneOwn.role === "lane") return laneLabel(cell, v);
         if (cell.terraneOwn.role === "pool") return poolLabel(cell, v);
+        // A class has its rows to show though it be nameless, in either look.
+        if (isClass(cell.terraneOwn)) {
+          return window.TerraneUml.classLabel(Object.assign({}, cell.terraneOwn, { label: v }),
+            cell.geometry ? cell.geometry.width : 0);
+        }
         if (LOOK === "tiles" && cell.terraneOwn.role === "shape") return tileLabel(cell, v);
         if (!v.trim() && !(cell.terraneOwn.role === "shape" && (window.TerraneOwnIcons || {})[(cell.terraneOwn.look || {}).icon])) return "";
         if (LOOK === "tiles") {
@@ -1706,6 +1910,11 @@
     mg.VertexHandler.prototype.getRotationHandlePosition = function () {
       return new mg.Point(this.bounds.x + this.bounds.width + 12, this.bounds.y - 12);
     };
+    // A class is as tall as its rows, so only its sides are dragged: the
+    // west and east of maxGraph's eight, the fourth and the fifth.
+    mg.VertexHandler.prototype.isSizerVisible = function (index) {
+      return !isClass(this.state.cell.terraneOwn) || (!this.singleSizer && (index === 3 || index === 4));
+    };
     mg.EdgeHandlerConfig.selectionColor = accent;
     mg.EdgeHandlerConfig.selectionDashed = false;
     // A handle halfway along each stretch of a picked straight line, dragged
@@ -1728,6 +1937,7 @@
       reroute(s);
       rehop(s);
       changed();
+      relink(s);
       linkMarks(s);
       stretches();
     });
@@ -2170,6 +2380,8 @@
         if (a.role === "lane") a = Object.assign({}, a, { _names: inside && inside.terraneOwn.names === "top" ? "top" : "left" });
         // A frame goes to the layer its place says once it is on the sheet.
         var p = a.at || [0, 0], z = a.size || DEFAULT_SIZE[a.role] || [120, 64];
+        // The rows win over a height a hand wrote, as the reader has it.
+        if (isClass(a)) z = [z[0], window.TerraneUml.classHeight(a)];
         var x = Number(p[0]) + (inside ? 0 : at.x), y = Number(p[1]) + (inside ? 0 : at.y);
         var cell = graph.insertVertex({ parent: parent, id: idOf(a.key), value: a.label || "",
           position: [x, y], size: [Number(z[0]), Number(z[1])], style: ownStyle(a) });
@@ -2285,20 +2497,24 @@
           var turn = Math.round(Number(c.style && c.style.rotation) || 0) % 360;
           if (turn > 180) turn -= 360;
           if (turn <= -180) turn += 360;
-          if (turn && TURNS[a.role]) { a.rotate = turn; item.rotate = turn; } else delete a.rotate;
+          if (turn && turns(a)) { a.rotate = turn; item.rotate = turn; } else delete a.rotate;
           if (a.link) item.link = a.link;
           if (a.group) item.group = a.group;
           if (a.role === "pool" && a.runs === "down") item.runs = "down";
           if (a.role === "pool" && a.names === "top") item.names = "top";
           if ((a.role === "lane" || a.role === "shape") && a.stands_for) item.stands_for = a.stands_for;
+          // A class's kind, a class being the default and left out, and its
+          // rows, each list only while it holds one.
+          if (isClass(a)) {
+            if (a.kind && a.kind !== "class") item.kind = a.kind;
+            ["attributes", "operations", "values"].forEach(function (k) {
+              if (Array.isArray(a[k]) && a[k].length) item[k] = copy(a[k]);
+            });
+          }
         } else {
           item.from = endOf(c, true, at);
           item.to = endOf(c, false, at);
-          if (a.heads) item.heads = copy(a.heads);
-          else if (a.ends && a.ends !== "end") item.ends = a.ends;
-          if (a.route && a.route !== "straight") item.route = a.route;
-          if (a.turns === "rounded") item.turns = "rounded";
-          if (a.labels && Object.keys(a.labels).length) item.labels = copy(a.labels);
+          Object.assign(item, savedLine(a));
           // Where maxGraph holds each end on its box, if it does: a share of
           // the box, to the hundredth.
           [["from_at", true, "exitX", "exitY"], ["to_at", false, "entryX", "entryY"]].forEach(function (e) {
@@ -2327,6 +2543,23 @@
     walk(s.layers.bounds, []);
     walk(s.layers.over, []);
     return out.concat(s.orphans);
+  }
+
+  /* What a line's file says of it beside its ends, bends and look, from
+   * the item its cell keeps: a relationship's name and what goes with it,
+   * never the heads, end words or dash it is drawn with (asLine), which
+   * the file does not take on a relationship. */
+  function savedLine(a) {
+    var item = {};
+    if (a.heads) item.heads = copy(a.heads);
+    else if (a.ends && a.ends !== "end") item.ends = a.ends;
+    if (a.route && a.route !== "straight") item.route = a.route;
+    if (a.turns === "rounded") item.turns = "rounded";
+    if (a.labels && Object.keys(a.labels).length) item.labels = copy(a.labels);
+    ["relation", "roles", "multiplicity", "navigable"].forEach(function (k) {
+      if (a[k] !== undefined) item[k] = copy(a[k]);
+    });
+    return item;
   }
 
   function endOf(edge, source, at) {
@@ -2513,14 +2746,55 @@
     return copy(s.own.filter(function (a) { return a.key === key; })[0] || cell.terraneOwn);
   }
 
-  // A change from the panel: its words, its look, its shape or its ends.
+  //: What a class has beside a box's keys (CLASS_KEYS in uml.py).
+  var CLASS_KEYS = ["kind", "attributes", "operations", "values"];
+  //: What a relationship has beside a line's keys (RELATION_KEYS in uml.py).
+  var RELATION_KEYS = ["relation", "roles", "multiplicity", "navigable"];
+
+  /* A line turned round, in the change it is part of: its ends, where each
+   * is held on its box, and its bends in the order it now runs. The end
+   * words go with their ends (relationPatch). */
+  function swapEnds(cell, a) {
+    var s = surface, src = cell.getTerminal(true), tgt = cell.getTerminal(false), g = cell.geometry.clone();
+    var p0 = g.getTerminalPoint(true), p1 = g.getTerminalPoint(false);
+    s.model.setTerminal(cell, tgt, true);
+    s.model.setTerminal(cell, src, false);
+    g.setTerminalPoint(p1, true);
+    g.setTerminalPoint(p0, false);
+    if (g.points && g.points.length) g.points = g.points.slice().reverse();
+    s.model.setGeometry(cell, g);
+    var from = a.from, at = a.from_at;
+    a.from = a.to;
+    a.to = from;
+    if (a.to_at) a.from_at = a.to_at; else delete a.from_at;
+    if (at) a.to_at = at; else delete a.to_at;
+    if (a.via) a.via = a.via.slice().reverse();
+  }
+
+  // A change from the panel: its words, its look, its shape or its ends;
+  // a class's kind and rows, null or an empty list taking one away.
   function update(key, patch) {
     var s = surface;
     var cell = s && s.model.getCell(idOf(key));
     if (!cell) return;
     var a = cell.terraneOwn;
+    // A relationship's change as its file can say it: no heads, labels or
+    // dash of its own, whichever panel or paint brush sent them.
+    if (cell.isEdge()) patch = window.TerraneUml.relationPatch(a, patch);
+    // A class's keys on anything else would be a file that does not read:
+    // a box may not say `kind` or hold rows.
+    var cls = isClass(a), classKeys = cls && CLASS_KEYS.some(function (k) { return patch[k] !== undefined; });
+    // The class as it was, for whether its width was its rows' own.
+    var rows = cls && (patch.label !== undefined || (patch.look && patch.look.text !== undefined) || classKeys);
+    var before = rows ? Object.assign(copy(a), { label: String(cell.value || "") }) : null;
     s.graph.batchUpdate(function () {
       if (patch.label !== undefined && patch.label !== cell.value) s.model.setValue(cell, patch.label);
+      CLASS_KEYS.forEach(function (k) {
+        if (!cls || patch[k] === undefined) return;
+        var v = patch[k];
+        if (v === null || (Array.isArray(v) && !v.length) || (k === "kind" && v === "class")) delete a[k];
+        else a[k] = copy(v);
+      });
       if (patch.look) a.look = Object.assign({}, a.look || {}, patch.look);
       if (patch.look) Object.keys(a.look).forEach(function (k) { if (a.look[k] == null) delete a.look[k]; });
       if (patch.shape) a.shape = patch.shape;
@@ -2545,7 +2819,7 @@
         s.model.setGeometry(cell, kept);
         a.via = patch.via;
       }
-      if (patch.rotate !== undefined) { if (patch.rotate) a.rotate = patch.rotate; else delete a.rotate; }
+      if (patch.rotate !== undefined && turns(a)) { if (patch.rotate) a.rotate = patch.rotate; else delete a.rotate; }
       // Its size, typed in the Arrange tab, as a corner dragged would set it,
       // held to what the sheet can draw: a box 150200 wide, a width typed
       // onto the one there, made the overview's canvas too big to paint.
@@ -2572,17 +2846,42 @@
       if (patch.labels !== undefined) {
         if (patch.labels && Object.keys(patch.labels).length) a.labels = patch.labels; else delete a.labels;
       }
+      var relating = cell.isEdge() && RELATION_KEYS.some(function (k) { return patch[k] !== undefined; });
+      if (relating) {
+        RELATION_KEYS.forEach(function (k) {
+          var v = patch[k];
+          if (v === undefined) return;
+          if (v === null || v === "" || (typeof v === "object" && !Object.keys(v).length)) delete a[k];
+          else a[k] = copy(v);
+        });
+        // A plain line made a relationship: what it drew by hand is the
+        // relation's now, and the file may not say both.
+        if (window.TerraneUml.isRelation(a)) {
+          delete a.heads;
+          delete a.ends;
+          delete a.labels;
+          if (a.look) delete a.look.line;
+        }
+      }
+      if (patch.swap && cell.isEdge()) swapEnds(cell, a);
       // A link changes no style, but the style set again is the change
       // maxGraph says, which saves it and makes it a step for Undo.
       if (patch.look || patch.shape || patch.ends || patch.heads !== undefined || patch.route || patch.rotate !== undefined ||
           patch.link !== undefined || patch.group !== undefined || patch.stands_for !== undefined ||
-          patch.layer !== undefined || patch.turns !== undefined || patch.labels !== undefined) {
+          patch.layer !== undefined || patch.turns !== undefined || patch.labels !== undefined || classKeys ||
+          relating || patch.swap) {
         s.model.setStyle(cell, ownStyle(a));
         // Its words at its start and its end, in the line's look.
         if (cell.isEdge()) endLabels(cell, a);
         // As tiles, what a frame holds sets its words on the frame's fill.
         if (LOOK === "tiles" && a.role === "frame" && patch.look) s.graph.refresh(cell);
+        // A relationship's end words are its shape's to paint, from the
+        // item and not the style, which a role typed leaves as it was: the
+        // words typed next were not drawn.
+        if (relating) s.graph.refresh(cell);
       }
+      // Last, so a size typed for a class keeps its width and not its height.
+      if (cls && (before || patch.size)) fitClass(cell, before);
     });
   }
 
@@ -2633,7 +2932,8 @@
         g.x += Math.round(cx + dx * cos - dy * sin - mx);
         g.y += Math.round(cy + dx * sin + dy * cos - my);
         s.model.setGeometry(b.c, g);
-        if (TURNS[b.c.terraneOwn.role]) {
+        // A class is carried round upright, as a frame is.
+        if (turns(b.c.terraneOwn)) {
           var turn = Math.round((Number(b.c.style && b.c.style.rotation) || 0) + degrees) % 360;
           if (turn > 180) turn -= 360;
           if (turn <= -180) turn += 360;
@@ -2649,8 +2949,13 @@
    * nothing picks; its middle's words are the line's own label. Kept in the
    * line's `labels`, never in the file as cells. */
   function endLabels(edge, a) {
-    var s = surface, look = a.look || {};
+    var s = surface, related = window.TerraneUml.isRelation(a);
+    a = window.TerraneUml.asLine(a);
+    var look = a.look || {};
     edge.getChildren().slice().forEach(function (c) { if (c.terraneLabel) s.model.remove(c); });
+    // A relationship's end words are the line's shape's to paint, beside
+    // it next to each class (endWordsOn), not tags riding on it.
+    if (related) return;
     ["start", "end"].forEach(function (place) {
       var words = (a.labels || {})[place];
       if (!words) return;
@@ -3098,7 +3403,7 @@
       if ((c.overlays || []).length || link) graph.removeCellOverlays(c);
       if (!link || !g) return false;
       var dx = -11, dy = 11;
-      if (LOOK === "tiles" && c.terraneOwn.role === "shape") {
+      if (LOOK === "tiles" && c.terraneOwn.role === "shape" && !isClass(c.terraneOwn)) {
         var side = Math.min(g.width, g.height, TILE);
         dx -= (g.width - side) / 2;
         dy += (g.height - side) / 2;
@@ -3172,6 +3477,12 @@
       } else {
         var parent = frame || (HOLDS[a.role] ? s.layers.under : s.layers.over);
         var x = a.box.x, y = a.box.y;
+        // A class is as tall as its rows whatever it was asked to be, and
+        // as wide as them when it was not asked.
+        if (isClass(a)) {
+          a.box.h = window.TerraneUml.classHeight(a);
+          if (!(a.box.w > 0)) a.box.w = naturalWidth(a);
+        }
         if (frame) {
           var o = absolute(frame);
           x -= o.x;
@@ -3222,7 +3533,11 @@
         var st = s.graph.view.getState(c);
         if (!st) return;
         var scale = s.graph.view.scale, t = s.graph.view.translate;
-        var b = { x1: st.x / scale - t.x, y1: st.y / scale - t.y, x2: (st.x + st.width) / scale - t.x, y2: (st.y + st.height) / scale - t.y };
+        // A relationship's end words lie off its line, in its shape's box
+        // (augmentBoundingBox), and Fit should show them.
+        var r = c.isEdge() && window.TerraneUml.isRelation(c.terraneOwn) && st.shape && st.shape.boundingBox
+          ? st.shape.boundingBox : st;
+        var b = { x1: r.x / scale - t.x, y1: r.y / scale - t.y, x2: (r.x + r.width) / scale - t.x, y2: (r.y + r.height) / scale - t.y };
         box = box ? { x1: Math.min(box.x1, b.x1), y1: Math.min(box.y1, b.y1), x2: Math.max(box.x2, b.x2), y2: Math.max(box.y2, b.y2) } : b;
       });
     });
@@ -3251,15 +3566,18 @@
     if (cell.terraneOwn.role === "lane" && cell.terraneOwn.stands_for) return;
     closeEditor(true);
     var box = document.createElement("textarea");
+    // A class is named on the sheet and nothing more: its rows are the
+    // panel's, and its name is one line.
+    var named = isClass(cell.terraneOwn);
     box.className = "mg-edit is-" + cell.terraneOwn.role;
     box.value = String(cell.value || "");
-    box.setAttribute("aria-label", "Words");
+    box.setAttribute("aria-label", named ? "The class's name" : "Words");
     s.div.parentNode.appendChild(box);
     s.edit = { cell: cell, box: box, was: box.value };
     placeEditor();
     box.addEventListener("keydown", function (ev) {
       if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); closeEditor(false); }
-      else if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey || cell.terraneOwn.role === "line")) {
+      else if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey || cell.terraneOwn.role === "line" || named)) {
         ev.preventDefault();
         closeEditor(true);
       }
@@ -3283,13 +3601,16 @@
             y: (st.absolutePoints[0].y + st.absolutePoints[st.absolutePoints.length - 1].y) / 2 } : { x: x, y: y };
       w = 160 * scale; h = 28 * scale; x = m.x - w / 2; y = m.y - h / 2;
     }
+    // A class's name is typed over its band, the rows left in sight.
+    var named = isClass(s.edit.cell.terraneOwn);
+    if (named) h = window.TerraneUml.bandHeight(s.edit.cell.terraneOwn) * scale;
     var style = ownStyle(s.edit.cell.terraneOwn);
     box.style.left = (s.div.offsetLeft + x) + "px";
     box.style.top = (s.div.offsetTop + y) + "px";
     box.style.width = Math.max(40, w) + "px";
     box.style.height = Math.max(24, h) + "px";
     box.style.fontSize = (style.fontSize * scale) + "px";
-    box.style.textAlign = style.align === "center" || line ? "center" : "left";
+    box.style.textAlign = style.align === "center" || line || named ? "center" : "left";
     box.style.padding = ((style.spacing || 2) * scale) + "px";
   }
 
@@ -3300,7 +3621,12 @@
     s.edit = null;
     if (e.box.parentNode) e.box.parentNode.removeChild(e.box);
     var text = e.box.value.replace(/ /g, " ").replace(/\s+$/, "");
-    if (keep && text !== e.was && e.cell.parent) s.model.setValue(e.cell, text);
+    if (!keep || text === e.was || !e.cell.parent) return;
+    // A class renamed is one step with the width its new name gives it.
+    s.graph.batchUpdate(function () {
+      s.model.setValue(e.cell, text);
+      if (isClass(e.cell.terraneOwn)) fitClass(e.cell, Object.assign(copy(e.cell.terraneOwn), { label: e.was }));
+    });
   }
 
   /* ---- the pointer
@@ -3779,24 +4105,68 @@
   // A tool chosen before the canvas's first drawing is on the page.
   var wanted = null;
 
-  function setTool(tool, shape) {
+  // `relation`, with the line tool, is the UML relationship it draws: from
+  // a class to a class only, refused on the drop where UML has none.
+  function setTool(tool, shape, relation) {
     var s = surface;
-    if (!s) { wanted = tool ? [tool, shape] : null; return; }
+    if (!s) { wanted = tool ? [tool, shape, relation] : null; return; }
     s.tool = tool && tool !== "select" ? tool : null;
     if (shape) s.toolShape = shape;
+    s.toolRelation = s.tool === "line" && relation ? relation : null;
     s.div.classList.toggle("is-drawing", !!s.tool && s.tool !== "pan");
     s.div.classList.toggle("is-panning", s.tool === "pan" || !!s.spaceDown);
     if (s.tool && s.tool !== "pan") s.graph.clearSelection();
   }
 
+  // The class a point is on, by its key, or nothing.
+  function classAt(s, p) {
+    var end = endAt(s, p);
+    return end && end.key && isClass(item(end.key)) ? end.key : null;
+  }
+
   function startDrawing(s, p, ev) {
-    s.div.setPointerCapture(ev.pointerId);
     ev.preventDefault();
+    // A relationship is drawn from a class; pressed anywhere else, nothing
+    // is begun, and the tool stays in hand for a press on one.
+    if (s.tool === "line" && s.toolRelation && !classAt(s, p)) return;
+    s.div.setPointerCapture(ev.pointerId);
     var ghost = document.createElement("div");
     ghost.className = "mg-ghost" + (s.tool === "line" ? " is-line" : "");
+    if (s.tool === "line" && s.toolRelation) {
+      // Its head already on it, and its dash, as it will be drawn.
+      var drawn = window.TerraneUml.asLine({ relation: s.toolRelation });
+      if (drawn.look.line !== "dashed") ghost.classList.add("is-solid");
+      ghost.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "svg"));
+    }
     s.div.appendChild(ghost);
-    s.drawing = { tool: s.tool, start: p, now: p, ghost: ghost, from: s.tool === "line" ? endAt(s, p) : null };
+    s.drawing = { tool: s.tool, start: p, now: p, ghost: ghost, from: s.tool === "line" ? endAt(s, p) : null,
+      relation: s.tool === "line" ? s.toolRelation : null };
     drawingTo(s, p);
+  }
+
+  /* A line's heads {start, end} as SVG paths on a level line `len` long
+   * from 0, from the glyphs it is drawn with: along it from each tip, then
+   * across it. {line, hollow, fill}, a path each, for the menu's picture
+   * and the drag's line alike. */
+  function headPaths(heads, len) {
+    var out = { line: "", hollow: "", fill: "" };
+    [["start", 0, 1], ["end", len, -1]].forEach(function (e) {
+      (HEAD_GLYPHS[heads[e[0]]] || HEAD_GLYPHS.none).parts.forEach(function (part) {
+        var v = part[1], path = "";
+        for (var i = 0; i < v.length; i += 2) path += (i ? "L" : "M") + (e[1] + e[2] * v[i]) + " " + v[i + 1];
+        if (part[0] === "line") out.line += path;
+        else if (part[0] === "fill") out.fill += path + "Z";
+        else out.hollow += path + "Z";
+      });
+    });
+    return out;
+  }
+
+  // A relationship's heads on the drag's line, `len` long.
+  function ghostHeads(svg, relation, len) {
+    var p = headPaths(window.TerraneUml.asLine({ relation: relation }).heads, len);
+    svg.innerHTML = '<path d="' + p.line + '" fill="none"/><path d="' + p.hollow + '" fill="var(--sheet, #fff)"/>' +
+      '<path d="' + p.fill + '" fill="currentColor"/>';
   }
 
   function drawingTo(s, p) {
@@ -3809,6 +4179,7 @@
       g.style.top = d.start.y + "px";
       g.style.width = len + "px";
       g.style.transform = "rotate(" + Math.atan2(dy, dx) + "rad)";
+      if (d.relation) ghostHeads(g.firstChild, d.relation, len);
       return;
     }
     var x = Math.min(d.start.x, p.x), y = Math.min(d.start.y, p.y);
@@ -3841,6 +4212,22 @@
     return null;
   }
 
+  /* Why a relationship cannot be dropped here, in the words a person
+   * reads, or "": not on a class, or what misfit says of the two, a class
+   * joined to itself included. */
+  function refusal(relation, from, to) {
+    if (!to) return "Drop it on a class.";
+    var why = window.TerraneUml.misfit(relation, item(from).kind || "class", item(to).kind || "class", from === to);
+    return why ? why.charAt(0).toUpperCase() + why.slice(1) + "." : "";
+  }
+
+  // A relationship not drawn keeps its tool in hand, for the drag that was
+  // meant.
+  function keepTool(s, d) {
+    s.tool = d.tool;
+    s.div.classList.add("is-drawing");
+  }
+
   function finishDrawing(s, p, kept) {
     var d = s.drawing;
     s.drawing = null;
@@ -3853,7 +4240,18 @@
     s.div.classList.remove("is-drawing");
     var a = toModel(d.start), b = toModel(p), sheet = origin(), key;
     var moved = Math.hypot(p.x - d.start.x, p.y - d.start.y) >= TAP;
-    if (d.tool === "line") {
+    if (d.tool === "line" && d.relation) {
+      if (!moved) { keepTool(s, d); return; }
+      var why = refusal(d.relation, d.from.key, classAt(s, p));
+      if (why) {
+        keepTool(s, d);
+        if (Canvas.relationRefused) Canvas.relationRefused(why);
+        return;
+      }
+      // Square, as UML is mostly drawn; its heads, dash and end words are
+      // the relation's (asLine).
+      key = add({ role: "line", from: d.from.key, to: classAt(s, p), relation: d.relation, route: "square", fromAt: a, toAt: b });
+    } else if (d.tool === "line") {
       if (!moved) return;
       var to = endAt(s, p);
       var spec = { role: "line" };
@@ -4177,6 +4575,8 @@
     SHAPES: OWN_SHAPES, FILLS: FILLS, FILL_ORDER: FILL_ORDER, INK: INK, LINE_INKS: LINE_INKS, LINE_INK: LINE_INK, TILE_FILLS: TILE_FILLS, KIND_ICONS: KIND_ICONS,
     MARK_SETS: MARK_SETS, WEIGHTS: WEIGHTS, cornersOf: cornersOf, together: together,
     setLook: setLook, look: function () { return LOOK; }, pathData: pathData, ROUTES: OWN_ROUTES,
-    HEAD_GLYPHS: HEAD_GLYPHS, headsOf: headsOf,
+    HEAD_GLYPHS: HEAD_GLYPHS, headsOf: headsOf, headPaths: headPaths,
+    // A class's width as its rows give it, for From text to lay classes out.
+    naturalWidth: naturalWidth,
   };
 })(window.TerraneApp);

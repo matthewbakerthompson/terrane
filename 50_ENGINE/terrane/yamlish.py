@@ -19,6 +19,7 @@ quarter.
 
 from __future__ import annotations
 
+import re
 from typing import Any, List, Optional, Tuple
 
 
@@ -58,18 +59,50 @@ def _strip_comment(line: str) -> str:
     return "".join(out).rstrip()
 
 
+#: A double-quoted scalar's escapes, as PyYAML's scanner reads them.
+_ESCAPES = {
+    "0": "\0", "a": "\a", "b": "\b", "t": "\t", "\t": "\t", "n": "\n", "v": "\v",
+    "f": "\f", "r": "\r", "e": "\x1b", " ": " ", '"': '"', "/": "/", "\\": "\\",
+    "N": "\x85", "_": "\xa0", "L": "\u2028", "P": "\u2029",
+}
+_HEX_ESCAPES = {"x": 2, "u": 4, "U": 8}
+
+
+def _unescape(body: str) -> str:
+    """A double-quoted body decoded left to right, one escape at a time.
+
+    The escapes were once undone by a chain of `replace` calls, `\\n` first:
+    a literal backslash before an `n` (`C:\\\\new`, written as YAML must
+    write it) came back as a line break, and `\\u00e9` came back as six
+    characters where PyYAML read one. An escape PyYAML does not know is
+    refused, as PyYAML refuses it."""
+    out: List[str] = []
+    i = 0
+    while i < len(body):
+        ch = body[i]
+        if ch != "\\":
+            out.append(ch)
+            i += 1
+            continue
+        code = body[i + 1 : i + 2]
+        if code in _ESCAPES and code:
+            out.append(_ESCAPES[code])
+            i += 2
+            continue
+        width = _HEX_ESCAPES.get(code)
+        digits = body[i + 2 : i + 2 + width] if width else ""
+        if not width or len(digits) != width or any(c not in "0123456789abcdefABCDEF" for c in digits):
+            raise YamlishError("unknown escape in a double-quoted string: %r" % body[i : i + 2 + (width or 0)])
+        out.append(chr(int(digits, 16)))
+        i += 2 + width
+    return "".join(out)
+
+
 def _unquote(text: str) -> str:
     body = text[1:-1]
     if text[0] == '"':
-        body = (
-            body.replace("\\n", "\n")
-            .replace("\\t", "\t")
-            .replace('\\"', '"')
-            .replace("\\\\", "\\")
-        )
-    else:
-        body = body.replace("''", "'")
-    return body
+        return _unescape(body)
+    return body.replace("''", "'")
 
 
 def _scalar(raw: str) -> Any:
@@ -125,17 +158,30 @@ def _scalar(raw: str) -> Any:
     return text
 
 
+def _in_quote(ch: str, quote: str, escaped: bool) -> Tuple[bool, Optional[str]]:
+    """One character inside a quoted span: (escaped, quote) after it.
+
+    A backslash in double quotes takes the character after it with it, so
+    `"say \\"hi\\", then"` is one span. Read as the end of the span, that
+    quote let a comma inside the string split a [list] in two."""
+    if escaped:
+        return False, quote
+    if quote == '"' and ch == "\\":
+        return True, quote
+    return False, (None if ch == quote else quote)
+
+
 def _split_flow(body: str) -> List[str]:
     """Split a flow collection body on top-level commas."""
     parts: List[str] = []
     depth = 0
     quote: Optional[str] = None
     current: List[str] = []
+    escaped = False
     for ch in body:
         if quote:
             current.append(ch)
-            if ch == quote:
-                quote = None
+            escaped, quote = _in_quote(ch, quote, escaped)
             continue
         if ch in _QUOTES:
             quote = ch
@@ -159,10 +205,10 @@ def _flow_depth(text: str) -> int:
     """How many flow collections `text` opens and never closes, quotes aside."""
     depth = 0
     quote: Optional[str] = None
+    escaped = False
     for ch in text:
         if quote:
-            if ch == quote:
-                quote = None
+            escaped, quote = _in_quote(ch, quote, escaped)
             continue
         if ch in _QUOTES:
             quote = ch
@@ -177,10 +223,10 @@ def _split_key(text: str) -> Optional[Tuple[str, str]]:
     """Split `key: value`, ignoring colons inside quotes or flow collections."""
     depth = 0
     quote: Optional[str] = None
+    escaped = False
     for i, ch in enumerate(text):
         if quote:
-            if ch == quote:
-                quote = None
+            escaped, quote = _in_quote(ch, quote, escaped)
             continue
         if ch in _QUOTES:
             quote = ch
@@ -389,3 +435,113 @@ def loads(text: str) -> Any:
     if reader._peek() is not None:
         raise YamlishError("trailing content at line %d" % (reader.pos + 1))
     return result
+
+
+# ---------------------------------------------------------------------------
+# Writing a scalar. The other side of the rule this reader keeps: a string
+# goes out plain only when this reader and PyYAML both read it back as that
+# same string, and in double quotes otherwise. Every writer of the engine and
+# the app decides by `must_quote`; a writer may quote more, as its own habit,
+# never less. `tests/test_yaml_round_trip.py` holds the rule to both readers.
+# ---------------------------------------------------------------------------
+
+#: What YAML 1.1 reads as something other than text, as PyYAML's safe
+#: loader resolves a plain scalar (its `resolver.py`), dates aside: the
+#: engine's loader drops the timestamp resolver so a date stays text, and the
+#: model writes `last_reviewed: 2026-08-24` plain. `12:30` is an integer
+#: here (base sixty), `0b101` and `017` are, `.inf` is a float and `=` and
+#: `<<` are tags `safe_load` refuses.
+_IMPLICIT = re.compile(r"""^(?:
+      yes|Yes|YES|no|No|NO|true|True|TRUE|false|False|FALSE|on|On|ON|off|Off|OFF
+    | ~|null|Null|NULL
+    | [-+]?(?:[0-9][0-9_]*)\.[0-9_]*(?:[eE][-+][0-9]+)?
+    | \.[0-9][0-9_]*(?:[eE][-+][0-9]+)?
+    | [-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+\.[0-9_]*
+    | [-+]?\.(?:inf|Inf|INF)
+    | \.(?:nan|NaN|NAN)
+    | [-+]?0b[0-1_]+
+    | [-+]?0[0-7_]+
+    | [-+]?(?:0|[1-9][0-9_]*)
+    | [-+]?0x[0-9a-fA-F_]+
+    | [-+]?[1-9][0-9_]*(?::[0-5]?[0-9])+
+    | <<
+    | =
+    | [!&*]
+)$""", re.X)
+
+#: The characters a plain scalar may hold: printable, no tab, no break of
+#: any kind (PyYAML takes U+0085, U+2028 and U+2029 for line breaks), no
+#: byte-order mark. A tab before `#` began a comment, and one anywhere in a
+#: plain value is a scanner error to PyYAML.
+PRINTABLE = r"\x20-\x7e\xa0-\u2027\u202a-\ud7ff\ue000-\ufefe\uff00-\ufffd\U00010000-\U0010ffff"
+_PLAIN_CHARS = re.compile("^[%s]*$" % PRINTABLE)
+
+#: A plain scalar may not start with one of these: each opens something else.
+_INDICATORS = "-?:,[]{}#&*!|>'\"%@`"
+
+#: Inside a [flow list] these end a plain item, or, for the quotes, open a
+#: span the bundled reader would look for the end of.
+_FLOW = ",?[]{}'\""
+
+
+#: How `quoted` writes the characters it escapes. The short forms and the
+#: lowercase `\u00XX` are what `json.dumps` writes, so a writer that used to
+#: call it writes the same bytes for the same text.
+_ESCAPED = {"\\": "\\\\", '"': '\\"', "\n": "\\n", "\r": "\\r", "\t": "\\t", "\b": "\\b", "\f": "\\f"}
+
+
+def must_quote(text: str, flow: bool = False, key: bool = False) -> bool:
+    """Whether `text`, written plain, would read back as something else.
+
+    `flow` for an item of a [flow list], `key` for a mapping key. Each clause
+    is a way a value has been, or could be, misread: "Ledger #2" came back
+    "Ledger", "API:" made its file unreadable, "1.5" came back a number."""
+    if text == "" or text != text.strip():
+        return True
+    if not _PLAIN_CHARS.match(text):
+        return True
+    if text[0] in _INDICATORS:
+        return True
+    # `: ` opens a mapping and a colon at the end does too; ` #` starts a
+    # comment (a tab before `#` is refused above).
+    if ": " in text or text.endswith(":") or " #" in text:
+        return True
+    if flow and any(ch in text for ch in _FLOW):
+        return True
+    # The bundled reader finds a key's colon by skipping quoted spans and
+    # brackets: a quote in a key, or a bracket left open (`a]b`), hid it. A
+    # key such as `references@{framework}` closes what it opens and is found.
+    if key and ("'" in text or '"' in text
+                or text.count("[") + text.count("{") != text.count("]") + text.count("}")):
+        return True
+    if _IMPLICIT.match(text):
+        return True
+    # And this reader's own reading, which is wider than PyYAML's in places:
+    # it takes `1e3`, `inf`, `1_000` and `yEs` as numbers and booleans.
+    try:
+        read = _scalar(text)
+    except YamlishError:
+        return True
+    return not isinstance(read, str) or read != text
+
+
+def quoted(text: str) -> str:
+    """`text` in double quotes, escaped so both readers read it back whole:
+    a backslash, a quote, a line break and anything unprintable as escapes,
+    the rest as it is."""
+    out: List[str] = []
+    for ch in text:
+        if ch in _ESCAPED:
+            out.append(_ESCAPED[ch])
+        elif _PLAIN_CHARS.match(ch):
+            out.append(ch)
+        elif ord(ch) > 0xFFFF:
+            out.append("\\U%08x" % ord(ch))
+        else:
+            out.append("\\u%04x" % ord(ch))
+    return '"%s"' % "".join(out)
+
+
+def scalar_text(text: str, flow: bool = False, key: bool = False) -> str:
+    """`text` as YAML: plain when it reads back as itself, quoted otherwise."""
+    return quoted(text) if must_quote(text, flow=flow, key=key) else text

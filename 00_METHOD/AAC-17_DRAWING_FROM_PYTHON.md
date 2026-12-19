@@ -258,6 +258,62 @@ draws a UML or ArchiMate line as its notation does when the head is
 picked, and a file says it with `look`. A shape, a note
 or text may be turned about its middle, `rotate` degrees clockwise; a
 frame is not, since what sits in it would turn too.
+
+A diagram whose file says `drawing: uml` draws UML classes, and its
+`annotations` may hold them. A class is a shape with `shape: class`: its
+`kind` (class, interface, abstract or enum; a class is the default and is
+left out), `attributes` and `operations` as lists of members, each with a
+`name`, a `type` and a `visibility` (public, private, protected or package),
+and `static: true` where it applies; an attribute also takes a `default`,
+an operation `params` and `abstract: true`, and an enumeration has `values`
+and neither list. Its `size` is written as any shape's is, `[width,
+height]`, but its height follows its rows and its text size: the reader
+takes the height its rows give it, whatever the file says, so the example's
+heights below are the ones its rows make. A class is not turned, and a
+`rotate` on one is refused. A relationship is a line with `relation`:
+association, aggregation, composition, inheritance, realization or
+dependency. The relation says the heads, the dash and the words at the
+ends, so a line that also says `heads`, `ends`, `labels` or `look.line` is
+refused; an association, aggregation or
+composition may have `roles` and `multiplicity`, each `{start: ..., end:
+...}`, and an association may be `navigable: true`. The canvas refuses a
+relationship UML does not have, such as a realization onto a class, and says
+why; a file that holds one is still read, and the line says what is wrong.
+`terrane.annotations.read` reads these and refuses what else is wrong.
+
+```yaml
+drawing: uml
+annotations:
+  - key: class-1
+    role: shape
+    shape: class
+    label: Account
+    at: [0, 0]
+    size: [220, 98]
+    attributes:
+      - {name: accountId, type: UUID, visibility: private}
+      - {name: openedOn, type: Date, default: today}
+    operations:
+      - {name: close, params: "reason: Text", type: void}
+  - key: class-2
+    role: shape
+    shape: class
+    kind: interface
+    label: Owner
+    at: [400, 0]
+    size: [180, 66]
+  - key: line-1
+    role: line
+    from: class-1
+    to: class-2
+    relation: association
+    roles: {start: accounts, end: owner}
+    multiplicity: {start: "0..*", end: "1"}
+    navigable: true
+```
+
+The picture, the PowerPoint shapes and the draw.io page draw a class in its
+compartments and a relationship with its heads, from the same words.
 They are drawn Illustrated, in the app's own picture language, the one
 its Diagrams page draws in: a paper or tinted fill edged in ink, a hard ink
 shadow under a shape or a note, a frame unfilled with its name on an ink
@@ -479,13 +535,16 @@ From Python, `pictures.pack(path, title=..., editable=True)`.
 model's own terms; `--picture change.svg` draws it: what was added in full,
 what was removed dashed in red (put back into a scratch copy of the later
 model for the drawing, since a picture of what is gone has to hold it),
-what changed with a heavy border, and what is there unchanged one hop away,
+what changed with a heavy border, what was retired with a heavy red one and
+"(retired)" after its name, and what is there unchanged one hop away,
 faded; a line added in full, a line removed dashed, a line that changed
-heavy, a line that did not move faded. The change-scoped drawing reaches
+heavy, a line that was retired heavy and red, a line that did not move
+faded. The change-scoped drawing reaches
 one hop along the structural relations only, counted off the rows from what
 was added or removed, so a new line to the ledger brings the ledger and not
 the estate; `--view application-landscape` puts the same marks on a
-view of the whole estate. From Python, `terrane.since(root, "HEAD~5", view=...)`.
+view of the whole estate, and a system retired since the revision is drawn there
+though the view keeps to live ones. From Python, `terrane.since(root, "HEAD~5", view=...)`.
 
 The same change is a workbook: `terrane diff SINCE --excel change.xlsx` writes
 what was added, what was removed, each field that changed with its value

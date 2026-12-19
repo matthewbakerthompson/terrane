@@ -517,7 +517,9 @@ class TestTheSameNumbersAsTheCanvas(unittest.TestCase):
 
     def test_the_menu_lists_the_shapes_the_file_takes(self) -> None:
         menu = self.literal("OWN_SHAPES", "\n  ]")
-        self.assertEqual(tuple(name for name, _ in menu), SHAPES)
+        # A class is made from the toolbar's UML tool and not from this menu:
+        # its rows are what it is, and a plain pick would make an empty one.
+        self.assertEqual(tuple(name for name, _ in menu), tuple(s for s in SHAPES if s != "class"))
 
     def test_the_fills_and_the_sizes_are_the_same(self) -> None:
         self.assertEqual(self.literal("FILLS", "\n  }"), FILLS)

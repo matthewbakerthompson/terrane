@@ -194,6 +194,102 @@ class TestChangePicture(unittest.TestCase):
         scoped = {(inc["type"], tuple(inc["where"]["id_in"])) for inc in view.scope["include"]}
         self.assertEqual(scoped, {("systems", ("SYS-A", "SYS-B", "SYS-E", "SYS-F", "SYS-C")), ("data_assets", ("DA-D",))})
 
+    def test_a_software_component_is_drawn_with_its_system_and_an_org_unit_is_counted_apart(self) -> None:
+        from terrane.diff import Change, Diff, Snapshot
+        from terrane.diff_picture import _change_view
+        part = lambda system: {"system_id": system}
+        after = Snapshot({("software_components", "SWC-NEW"): part("SYS-A"),
+                          ("software_components", "SWC-MOVED"): part("SYS-B"),
+                          ("software_components", "SWC-EDITED"): part("SYS-C"),
+                          ("org_units", "ORG-NEW"): {}}, {}, {}, {}, {})
+        before = Snapshot({("software_components", "SWC-OLD"): part("SYS-D")}, {}, {}, {}, {})
+        d = Diff("a", "b", [("org_units", "ORG-NEW", "New team"), ("software_components", "SWC-NEW", "New")],
+                 [("software_components", "SWC-OLD", "Old")],
+                 [("software_components", "SWC-MOVED", "Moved", [Change("system_id", "SYS-Z", "SYS-B")]),
+                  ("software_components", "SWC-EDITED", "Edited", [Change("name", "a", "b")])],
+                 {}, {}, [], [], [], [], [], [])
+        view = _change_view(d, before, after, "a", "b")
+        scoped = {inc["type"]: set(inc["where"]["id_in"]) for inc in view.scope["include"]}
+        self.assertEqual(scoped, {"software_components": {"SWC-NEW", "SWC-OLD", "SWC-MOVED", "SWC-EDITED"},
+                                  "systems": {"SYS-A", "SYS-B", "SYS-C", "SYS-D"}})
+        self.assertIn("(1 added, 1 removed, 2 changed, and 1 org unit not drawn)", view.description)
+        self.assertIn({"via": "system_id", "text": "part of"}, view.edges)
+        lines = {swc: {"id": swc + "-line", "source": swc, "target": "SYS", "kind": "system_id"}
+                 for swc in ("SWC-NEW", "SWC-OLD", "SWC-MOVED", "SWC-EDITED")}
+        mark({"elements": [{"data": data} for data in lines.values()]}, d)
+        self.assertNotIn("faded", lines["SWC-NEW"])
+        self.assertEqual(lines["SWC-OLD"]["lineStyle"], "dashed")
+        self.assertEqual(lines["SWC-MOVED"]["strokeWidth"], 3.0)
+        self.assertTrue(lines["SWC-EDITED"]["faded"])
+
+    def test_a_retirement_is_told_from_an_edit(self) -> None:
+        """Both are changes to a record that is still there, and both were
+        a heavy border: a pull that retired a component and renamed another
+        drew the two alike."""
+        from terrane.diff import Change, Diff, Snapshot
+        from terrane.diff_picture import _change_view
+        gone = [Change("status", "Active", "Retired")]
+        d = Diff("a", "b", [], [],
+                 [("systems", "SYS-GONE", "Gone", gone), ("systems", "SYS-EDITED", "Edited", [Change("name", "a", "b")]),
+                  ("systems", "SYS-BACK", "Back", [Change("status", "Retired", "Active")]),
+                  ("interfaces", "INT-GONE", "Gone line", gone), ("org_units", "ORG-GONE", "Gone team", gone)],
+                 {}, {}, [], [], [], [], [], [])
+        payload = {"elements": [
+            # A view colored by status fades what is retired; the mark wins.
+            {"data": {"id": "SYS-GONE", "label": "Gone", "dash": "solid", "faded": True}},
+            {"data": {"id": "SYS-EDITED", "label": "Edited"}}, {"data": {"id": "SYS-BACK", "label": "Back"}},
+            {"data": {"id": "e0", "source": "SYS-GONE", "target": "SYS-BACK", "kind": "interfaces", "ref": "INT-GONE",
+                      "label": "HTTPS"}},
+            {"data": {"id": "e1", "source": "SYS-BACK", "target": "SYS-GONE", "kind": "interfaces", "ref": "INT-GONE"}},
+        ]}
+        mark(payload, d)
+        by_id = {e["data"]["id"]: e["data"] for e in payload["elements"]}
+        gone_box = by_id["SYS-GONE"]
+        self.assertEqual((gone_box["label"], gone_box["stroke"], gone_box["ink"], gone_box["strokeWidth"]),
+                         ("Gone (retired)", "#dc2626", "#dc2626", 3.0))
+        # Solid, where a thing that is removed is dashed: the record is still there.
+        self.assertEqual(gone_box["dash"], "solid")
+        self.assertFalse(gone_box.get("faded"))
+        for other in ("SYS-EDITED", "SYS-BACK"):
+            self.assertEqual(by_id[other]["strokeWidth"], 3.0)
+            self.assertNotIn("stroke", by_id[other])
+            self.assertNotIn("retired", by_id[other]["label"])
+        self.assertEqual((by_id["e0"]["label"], by_id["e0"]["strokeWidth"], by_id["e0"]["stroke"]),
+                         ("HTTPS (retired)", 3.0, "#dc2626"))
+        self.assertEqual(by_id["e1"]["label"], "retired")
+
+        snap = Snapshot({("interfaces", "INT-GONE"): {"source_system_id": "SYS-GONE", "target_system_id": "SYS-BACK"}},
+                        {}, {}, {}, {})
+        said = _change_view(d, snap, snap, "a", "b").description
+        # Counted among the changed, as the page counts them, and the org unit apart.
+        self.assertIn("(0 added, 0 removed, 4 changed, 2 of them retired, and 1 org unit not drawn)", said)
+        self.assertIn("retired in red", said)
+        none = _change_view(d._replace(changed=d.changed[1:3]), snap, snap, "a", "b").description
+        self.assertNotIn("retired", none)
+
+    def test_a_retired_system_says_so_on_the_drawing(self) -> None:
+        after = _estate("retired", self.addCleanup)
+        record = after / "10_MODEL" / "systems" / "SYS-CREDIT-BUREAU.yaml"
+        text = record.read_text(encoding="utf-8")
+        self.assertEqual(text.count("status: Active"), 1)
+        record.write_text(text.replace("status: Active", "status: Retired"), encoding="utf-8")
+        line = after / "10_MODEL" / "interfaces" / "INT-CARDSVC-API-IDENTITY.yaml"
+        text = line.read_text(encoding="utf-8")
+        self.assertEqual(text.count("status: Active"), 1)
+        line.write_text(text.replace("status: Active", "status: Retired"), encoding="utf-8")
+        for view_id in (None, "application-landscape"):
+            with self.subTest(view=view_id):
+                svg = changes_between(self.before, after, since="a", until="b", view_id=view_id).svg
+                box = ET.tostring(_nodes(svg)["SYS-CREDIT-BUREAU"], encoding="unicode")
+                self.assertIn("(retired)", box)
+                self.assertIn("#dc2626", box)
+                self.assertNotIn("stroke-dasharray", box)
+                # The connection too: a map's lines carry no words, so the ink says it.
+                red = [el for el in ET.fromstring(svg).iter(SVG + "g") if el.get("class") == "edge"
+                       and "#dc2626" in ET.tostring(el, encoding="unicode")]
+                self.assertEqual(len(red), 1)
+                self.assertIn("::SYS-CARDSVC-API::", red[0].get("data-id"))
+
 
 if __name__ == "__main__":
     unittest.main()

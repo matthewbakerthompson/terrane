@@ -29,6 +29,7 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from . import yamlish
 from .library import PACKAGE, SHIPPED
 from .loader import read_data_file
 from .places import with_places
@@ -288,7 +289,9 @@ def default_requirement(version: str) -> str:
 
 
 def _quoted(text: str) -> str:
-    return '"%s"' % str(text).replace("\\", "\\\\").replace('"', '\\"')
+    # Always quoted, by the shared escapes: a line break in a name went out
+    # raw inside the quotes and the settings file did not read back.
+    return yamlish.quoted(str(text))
 
 
 def _model_yaml(name: str, requirement: str, repository: str, ref: str) -> str:

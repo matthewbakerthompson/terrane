@@ -59,6 +59,10 @@ ELEMENT_TYPES: Dict[str, str] = {
     "policies": "Principle", "controls": "Requirement", "tech_services": "Node", "org_units": "BusinessActor",
     "frameworks": "Grouping", "offered_interfaces": "ApplicationInterface",
     "business_objects": "BusinessObject",
+    # A part of a system is an application component in ArchiMate as the
+    # system is; its `Type` property says which it is, and the reader
+    # takes it back by that.
+    "software_components": "ApplicationComponent",
 }
 SOFTWARE = re.compile(r"\b(database|db|sql|postgres|postgresql|oracle|mongo|mongodb|dynamo|cache|redis|runtime|"
                       r"middleware|broker|queue|kafka|message)\b", re.I)

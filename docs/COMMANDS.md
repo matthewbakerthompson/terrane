@@ -67,7 +67,20 @@ Compare a Backstage catalog with the model, read-only.
 | `--catalog FILE` | a saved catalog: one JSON or YAML document holding a list of entities, or an object with items (a catalog-info.yaml of several documents is not one) |
 | `--url BASE` | the Backstage backend's address to read the catalog from; a token, if needed, goes in the environment variable BACKSTAGE_TOKEN |
 | `--field-sot PATH` | path to field_sot.yaml (default 60_SOURCES/backstage/field_sot.yaml) |
-| `--out DIR` | output directory (default 70_ARTIFACTS/backstage) |
+| `--out DIR` | output directory (default 70_ARTIFACTS/backstage; required for any catalog but the estate's own sample, whose report lives there) |
+
+### terrane backstage pull
+
+Bring Backstage's software components, and the teams that own them, into the model.
+
+| Argument | What it is |
+|---|---|
+| `--catalog FILE` | a saved catalog: one JSON or YAML document holding a list of entities, or an object with items |
+| `--url BASE` | the Backstage backend's address to read the catalog from; a token, if needed, goes in the environment variable BACKSTAGE_TOKEN |
+| `--field-sot PATH` | path to field_sot.yaml (default 60_SOURCES/backstage/field_sot.yaml) |
+| `--dry-run` | say what the pull would write, and write nothing |
+| `--picture PATH` | draw the change against the estate to PATH (an SVG) before anything is written |
+| `--confirm-retire` | retire more than a fifth of the software components the model holds: the catalog read is whole, not a slice of it |
 
 ## terrane connect
 
@@ -107,7 +120,7 @@ Scaffold a new model entry.
 
 | Argument | What it is |
 |---|---|
-| `entity_type` | one of: actors, architecture_change_requests, business_objects, capabilities, controls, data_assets, flows, frameworks, interfaces, offered_interfaces, org_units, policies, processes, products, roadmaps, systems, tech_services, value_stream_stages, value_streams, work_packages |
+| `entity_type` | one of: actors, architecture_change_requests, business_objects, capabilities, controls, data_assets, flows, frameworks, interfaces, offered_interfaces, org_units, policies, processes, products, roadmaps, software_components, systems, tech_services, value_stream_stages, value_streams, work_packages |
 | `id` | the identifier, e.g. SYS-CARDS-WEB |
 | `--archetype ARCHETYPE` | build this instance from an archetype |
 | `--set SET` | field=value, repeatable |
@@ -137,7 +150,7 @@ What changed in the architecture between two revisions.
 | `since` | a git revision, e.g. HEAD~5 or a tag |
 | `[until]` | a later revision (default: the working tree) |
 | `--out OUT` | write the Markdown here instead of printing it |
-| `--picture PATH` | draw the change: what was added in full, what was removed dashed in red, what changed with a heavy border or a heavy line, and what is there unchanged one hop away, faded; an SVG, or a PNG by its suffix; the page is printed only with --out |
+| `--picture PATH` | draw the change: what was added in full, what was removed dashed in red, what changed with a heavy border or a heavy line, what was retired in red and marked so, and what is there unchanged one hop away, faded; an SVG, or a PNG by its suffix; the page is printed only with --out |
 | `--view VIEW_ID` | with --picture: put the marks on this view of the whole estate (application-landscape, system-context) instead of the change-scoped drawing |
 | `--date DATE` | with --picture: the date on the sheet; none by default |
 | `--excel PATH` | write the change as a workbook: what was added, removed and changed field by field, the relation rows, the views, the shapes and the parts, a sheet each |
@@ -159,7 +172,7 @@ The records a query finds, best first, and by which words.
 | Argument | What it is |
 |---|---|
 | `query` | words of a name, an id, a description or a tag |
-| `--type TYPE` | only records of this type; one of: actors, architecture_change_requests, business_objects, capabilities, controls, data_assets, flows, frameworks, interfaces, offered_interfaces, org_units, policies, processes, products, roadmaps, systems, tech_services, value_stream_stages, value_streams, work_packages |
+| `--type TYPE` | only records of this type; one of: actors, architecture_change_requests, business_objects, capabilities, controls, data_assets, flows, frameworks, interfaces, offered_interfaces, org_units, policies, processes, products, roadmaps, software_components, systems, tech_services, value_stream_stages, value_streams, work_packages |
 | `--limit LIMIT` | how many to list (default 10; 0 for all) |
 
 ## terrane impact

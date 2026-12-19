@@ -244,7 +244,8 @@ def build_pack(root: Path, out: Path, names: Sequence[str] = (), *, date: str = 
                                       "%d changed" % len(moved.changed), "since %s" % since, "Changes"])
                     entries.insert(0, Entry(
                         change.title, "What moved since %s: added drawn in full, removed dashed in red, changed "
-                        "with a heavy border, and what is there unchanged one hop away, faded." % since,
+                        "with a heavy border, retired in red and marked so, and what is there unchanged one hop "
+                        "away, faded." % since,
                         shoot(change.svg), facts, "Changes", "change"))
     finally:
         if elk is not None:

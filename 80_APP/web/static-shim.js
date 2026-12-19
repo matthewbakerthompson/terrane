@@ -13,11 +13,17 @@
 
   var realFetch = window.fetch.bind(window);
   var BASE = document.baseURI;
-  //: The tone tools/export_site.py bakes at the plain paths (the first of
-  //: terrane.palette.TONES); every other tone's drawings are under api/<tone>/.
+  //: The tone tools/export_site.py bakes (the first of terrane.palette.TONES).
+  //: Every other tone is that one recolored here, from api/tones/<tone>.json:
+  //: the colors it puts for this one's, and the few answers baked whole under
+  //: api/<tone>/ because the colors alone do not make them.
   var PLAIN_TONE = "stone";
-  //: What a tone colors, and so what is baked once per tone.
+  //: What a tone colors.
   var TONED = /^api\/(overview|flows|chunks|graph|focus)(\.json|\/)/;
+  //: A color as the server writes one (HEX in tools/export_site.py).
+  var HEX = /#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9A-Za-z_])/g;
+  //: What an edge says, in the order a slim neighborhood keeps it (EDGE_KEYS).
+  var EDGE_KEYS = ["source", "target", "label", "kind", "lineStyle", "ref"];
   //: How many hops of neighborhood tools/export_site.py bakes.
   var FOCUS_DEPTHS = 2;
   var MSG =
@@ -26,6 +32,84 @@
     "machine: pip install terrane, then terrane init and terrane app.";
 
   window.__AAC_STATIC__ = true;
+
+  // A baked file's text in another tone (recolor in tools/export_site.py).
+  function recolor(text, colors) {
+    return text.replace(HEX, function (hex) {
+      var to = colors[hex.toLowerCase()];
+      return typeof to === "string" ? to : hex;
+    });
+  }
+
+  // A neighborhood as the server answers it, from one that names its boxes
+  // by their place in the table and keeps each line as six values
+  // (expand_focus in tools/export_site.py). Any other answer is itself.
+  function expand(data, nodes) {
+    if (!data || data.slim !== true) return data;
+    var out = {}, lines = 0;
+    Object.keys(data).forEach(function (k) { if (k !== "slim") out[k] = data[k]; });
+    out.elements = data.elements.map(function (e) {
+      if (typeof e === "number") return nodes[e];
+      if (Array.isArray(e)) {
+        var d = {};
+        EDGE_KEYS.forEach(function (k, i) { d[k] = e[i]; });
+        d.id = "e" + lines + "::" + d.source + "::" + d.target;
+        e = { data: d };
+      }
+      lines += 1;
+      return e;
+    });
+    return out;
+  }
+
+  // One file of the site as text, or null where there is none.
+  function textOf(file) {
+    return realFetch(new URL(file, BASE).href).then(function (res) { return res.ok ? res.text() : null; });
+  }
+
+  // Asked once each: a tone's colors, and the table of boxes in a tone.
+  var asked = {};
+  function once(key, make) { return asked[key] || (asked[key] = make()); }
+
+  function toneOf(tone) {
+    return once("tone:" + tone, function () {
+      return textOf("api/tones/" + tone + ".json").then(function (text) {
+        var said = text ? JSON.parse(text) : {};
+        return { colors: said.colors || {}, whole: said.whole || [] };
+      });
+    });
+  }
+
+  function boxesOf(colors, tone) {
+    return once("boxes:" + tone, function () {
+      return textOf("api/focus/nodes.json").then(function (text) {
+        return text ? JSON.parse(colors ? recolor(text, colors) : text) : [];
+      });
+    });
+  }
+
+  // What the server would answer from `file`, or null: in the tone asked
+  // for, a neighborhood given its boxes back.
+  function answerOf(file, tone) {
+    var toned = tone && tone !== PLAIN_TONE && /^[a-z]+$/.test(tone) && TONED.test(file);
+    return (toned ? toneOf(tone) : Promise.resolve(null)).then(function (said) {
+      var rel = file.slice(4);
+      if (said && said.whole.indexOf(rel) !== -1) {
+        return textOf("api/" + tone + "/" + rel).then(function (text) { return text === null ? null : JSON.parse(text); });
+      }
+      return textOf(file).then(function (text) {
+        if (text === null) return null;
+        var data = JSON.parse(said ? recolor(text, said.colors) : text);
+        if (!data || data.slim !== true) return data;
+        return boxesOf(said ? said.colors : null, said ? tone : PLAIN_TONE).then(function (nodes) {
+          return expand(data, nodes);
+        });
+      });
+    });
+  }
+
+  //: For the test that holds these to the exporter's own.
+  window.TerraneStatic = { recolor: recolor, expand: expand };
 
   function reply(obj, status) {
     return new Response(JSON.stringify(obj), {
@@ -128,24 +212,27 @@
 
     var file = staticPath(path, params);
     if (!file) return Promise.resolve(reply({ error: "Not part of the static demo. " + MSG }, 404));
-    var tone = params.get("tone");
-    if (tone && tone !== PLAIN_TONE && /^[a-z]+$/.test(tone) && TONED.test(file)) {
-      file = "api/" + tone + "/" + file.slice(4);
-    }
-
-    return realFetch(new URL(file, BASE).href).then(function (res) {
-      if (!res.ok) {
-        return reply({ error: "Not part of the static demo. " + MSG }, 404);
+    return answerOf(file, params.get("tone")).then(function (data) {
+      if (data === null) return reply({ error: "Not part of the static demo. " + MSG }, 404);
+      // A view that resolved to nothing was baked as its error; hand it back
+      // with the status the app expects so it renders the empty state.
+      if (data && data.error && path === "/api/graph") return reply(data, 409);
+      // Only one and two hops are baked, so tell the app that rather than
+      // letting it offer a control that can only produce an error.
+      if (data && path === "/api/focus") data.maxDepth = FOCUS_DEPTHS;
+      // A record's source is the file it is in, kept once for every record
+      // in it: its path and text are that file's.
+      if (data && path === "/api/entity/source" && data.file) {
+        return textOf("api/files/" + data.file + ".json").then(function (text) {
+          if (text === null) return reply({ error: "Not part of the static demo. " + MSG }, 404);
+          var kept = JSON.parse(text), whole = {};
+          Object.keys(data).forEach(function (k) { if (k !== "file") whole[k] = data[k]; });
+          whole.path = kept.path;
+          whole.text = kept.text;
+          return reply(whole);
+        });
       }
-      return res.json().then(function (data) {
-        // A view that resolved to nothing was baked as its error; hand it back
-        // with the status the app expects so it renders the empty state.
-        if (data && data.error && path === "/api/graph") return reply(data, 409);
-        // Only one and two hops are baked, so tell the app that rather than
-        // letting it offer a control that can only produce an error.
-        if (data && path === "/api/focus") data.maxDepth = FOCUS_DEPTHS;
-        return reply(data);
-      });
+      return reply(data);
     });
   };
 

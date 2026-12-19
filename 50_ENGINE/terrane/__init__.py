@@ -15,7 +15,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Dict, List
 
-__version__ = "1.4.0"
+__version__ = "1.5.0"
 __all__ = ["__version__", "adopt", "change", "diagrams", "example", "examples", "export_archimate", "export_drawio",
            "connect", "export_changes", "export_excel", "export_plantuml", "from_parts", "made_by", "on_shape",
            "part", "presets", "since", "views"]
@@ -374,7 +374,8 @@ def since(root: Any, revision: str, until: str = None, *, view: str = None, date
     """What changed in the repository at `root` since the git `revision`
     (to `until`, or to the working tree), as a picture (`terrane.quick.Drawing`):
     added in full, removed dashed in red, changed with a heavy border or a
-    heavy line, and what is there unchanged one hop away, faded. `view`
+    heavy line, retired in red and marked so, and what is there unchanged
+    one hop away, faded. `view`
     puts the marks on a
     view of the whole estate (`application-landscape`) instead of the
     change-scoped drawing. `DiffError` when nothing changed."""

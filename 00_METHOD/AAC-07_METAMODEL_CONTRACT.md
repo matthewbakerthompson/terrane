@@ -206,6 +206,13 @@ On `org_units`:
 |---|---|
 | `parent_org_unit_id` | Org hierarchy, for rolling ownership up |
 
+On `systems`, `org_units`, `products`, `offered_interfaces`, `interfaces`
+and `software_components`, the kinds a Backstage catalog has an entity for:
+
+| Field | Purpose |
+|---|---|
+| `backstage_ref` | The Backstage entity the record stands for, as Backstage writes a reference: `<kind>:<namespace>/<name>` in lower case (`component:default/payments-api`). A system is a Backstage System, an org unit a Group, a product a Domain, an offered interface or an interface an API, a software component a Component. The drift report and the pull find a record by it before they try its name (AAC-06) |
+
 On `capabilities`:
 
 | Field | Purpose |
@@ -258,6 +265,30 @@ holds. A system's use of a business object is usually reached through the
 stores it reads and writes rather than written, since the store already says
 what it holds; `system_uses_business_object` is for a source that records
 the use directly, as a portfolio tool's application-to-data-object link does.
+
+## Extension: the `software_components` entity
+
+**Primary key:** `software_component_id`, ids `SWC-...`. **Fields:** the
+common set plus `system_id` (required: the system it is part of),
+`owner_org_id` (required: the team that owns it), `software_type`
+(Backstage's `spec.type` as written: `service`, `website`, `library`; free
+text, as Backstage's is), `repository_url` (where its code is),
+`catalog_url` (its page in Backstage) and `backstage_ref`.
+
+What a system is built from, as the teams that build it count it: the
+services, websites and libraries a developer portal lists, each with a
+repository and an owner. A system is what the architecture names, governs
+and draws on a landscape; a software component is one part under it, which
+the portal keeps and the model reads, so a system's diagram can go one level
+down to what its teams ship. It is the kind a Backstage Component comes in
+as. Called a software component wherever a person reads it, never a
+component alone: a component here is already a component type from
+`25_COMPONENTS/`, and in ArchiMate an application component, which is what
+a system is. The ArchiMate export writes it as an ApplicationComponent too,
+with its type in the element's `Type` property, which the reader takes it
+back by. On a diagram it is a square box where a system's is rounded, in a
+hue beside its system's, with a code mark in its corner, so it never reads
+as a system.
 
 ## Extension: the `frameworks` entity
 

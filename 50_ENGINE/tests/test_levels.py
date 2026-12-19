@@ -172,11 +172,11 @@ class TestLevels(unittest.TestCase):
         self.assertEqual([lv["viewId"] for lv in up], ["application-landscape"])
 
     def test_the_views_about_a_system_are_its_tabs(self) -> None:
-        tabs = levels.across(self.views, self.by_id["hub-and-spoke"])
+        tabs = levels.across(self.model, self.views, self.by_id["hub-and-spoke"], {"system": "SYS-AUTH-SWITCH"})
         self.assertEqual([t["viewId"] for t in tabs if t["current"]], ["hub-and-spoke"])
         self.assertIn("system-architecture", [t["viewId"] for t in tabs])
         self.assertTrue(all(t["parameter"] == "system" for t in tabs))
-        self.assertEqual(levels.across(self.views, self.by_id["domain-landscape"]), [])
+        self.assertEqual(levels.across(self.model, self.views, self.by_id["domain-landscape"], {"domain": "Servicing"}), [])
 
     def test_a_boundary_that_is_a_domain_opens_its_landscape(self) -> None:
         found = levels.boundary_diagrams(self.model, self.views, "company_domain", "Servicing")

@@ -346,6 +346,81 @@
         }
       }
     },
+    "software_components": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/entry"
+        }
+      ],
+      "properties": {
+        "columns": {
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "anyOf": [
+                  {
+                    "const": "software_component_id"
+                  },
+                  {
+                    "$ref": "#/$defs/software_components-fields"
+                  }
+                ]
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "anyOf": [
+                    {
+                      "const": "software_component_id"
+                    },
+                    {
+                      "$ref": "#/$defs/software_components-fields"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "values": {
+          "propertyNames": {
+            "$ref": "#/$defs/software_components-fields"
+          },
+          "allOf": [
+            {
+              "$ref": "#/$defs/common-values"
+            }
+          ],
+          "properties": {
+            "system_id": {
+              "$ref": "#/$defs/id-values"
+            },
+            "owner_org_id": {
+              "$ref": "#/$defs/id-values"
+            }
+          }
+        },
+        "defaults": {
+          "propertyNames": {
+            "$ref": "#/$defs/software_components-fields"
+          },
+          "allOf": [
+            {
+              "$ref": "#/$defs/common-defaults"
+            }
+          ],
+          "properties": {
+            "system_id": {
+              "$ref": "#/$defs/id"
+            },
+            "owner_org_id": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        }
+      }
+    },
     "data_assets": {
       "allOf": [
         {
@@ -2500,7 +2575,8 @@
         "auth_method",
         "data_classification",
         "patterns",
-        "offered_interface_id"
+        "offered_interface_id",
+        "backstage_ref"
       ]
     },
     "network_zone": {
@@ -2552,7 +2628,8 @@
         "data_classification",
         "frequency",
         "specification",
-        "patterns"
+        "patterns",
+        "backstage_ref"
       ]
     },
     "org_units-fields": {
@@ -2571,7 +2648,8 @@
         "source",
         "source_key",
         "dama_role",
-        "parent_org_unit_id"
+        "parent_org_unit_id",
+        "backstage_ref"
       ]
     },
     "pii_flag": {
@@ -2667,7 +2745,8 @@
         "product_category",
         "launch_date",
         "patterns",
-        "build_type"
+        "build_type",
+        "backstage_ref"
       ]
     },
     "resilience": {
@@ -2740,6 +2819,29 @@
           }
         ]
       }
+    },
+    "software_components-fields": {
+      "enum": [
+        "name",
+        "description",
+        "status",
+        "togaf_layer",
+        "architecture_domain",
+        "abstraction_level",
+        "last_reviewed",
+        "company_domain",
+        "company_subdomain",
+        "tags",
+        "module",
+        "source",
+        "source_key",
+        "system_id",
+        "owner_org_id",
+        "software_type",
+        "repository_url",
+        "catalog_url",
+        "backstage_ref"
+      ]
     },
     "status": {
       "enum": [
@@ -2837,7 +2939,8 @@
         "technical_fit",
         "time_disposition",
         "successor_system_id",
-        "extends_system_id"
+        "extends_system_id",
+        "backstage_ref"
       ]
     },
     "tech_services-fields": {

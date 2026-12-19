@@ -300,6 +300,11 @@ _register(
             # it is read off whether it reaches the host through an
             # interface (`clean_core.in_core`), not recorded twice.
             Field("extends_system_id", ref="systems", extension=True),
+            # The Backstage entity this record stands for, written as
+            # Backstage writes a reference: `<kind>:<namespace>/<name>` in
+            # lower case. Set by a pull or by hand; the drift report and the
+            # pull find a record by it before they try its name.
+            Field("backstage_ref", extension=True),
         ),
     )
 )
@@ -333,6 +338,7 @@ _register(
             # systems and every reader of a connection asks for both; the
             # offered interface's own system has to be one of them.
             Field("offered_interface_id", ref="offered_interfaces", extension=True),
+            Field("backstage_ref", extension=True),
         ),
     )
 )
@@ -367,6 +373,41 @@ _register(
             # file, a schema registry subject, a URL.
             Field("specification"),
             Field("patterns"),
+            # A Backstage API, when the catalog has this one.
+            Field("backstage_ref", extension=True),
+        ),
+    )
+)
+
+#: What a system is built from, as the teams that build it count them: a
+#: service, a website, a library, each with a repository and an owner. An
+#: extension, and the kind a Backstage Component comes in as. Not a system: a
+#: system is what the architecture names and governs, and a software component
+#: is one of the deployable or buildable parts under it, which the developer
+#: portal keeps and the model reads. Called "software component" wherever a
+#: person reads it, because "component" alone already means a component type
+#: from `25_COMPONENTS/` here and an application component in ArchiMate.
+_register(
+    EntityType(
+        name="software_components",
+        pk="software_component_id",
+        folder="software_components",
+        label="software component",
+        extension=True,
+        fields=_COMMON
+        + (
+            # The system it is part of, which a pull never creates: a
+            # Component under a System the model lacks is held back.
+            Field("system_id", required=True, ref="systems"),
+            Field("owner_org_id", required=True, ref="org_units"),
+            # Backstage's spec.type as written: free text, as Backstage's is
+            # (`service`, `website`, `library` are its suggestions, not a list).
+            Field("software_type"),
+            # Where its code is, and where its page in Backstage is, so a
+            # person can open either from the record.
+            Field("repository_url"),
+            Field("catalog_url"),
+            Field("backstage_ref", extension=True),
         ),
     )
 )
@@ -562,6 +603,8 @@ _register(
         + (
             Field("dama_role"),
             Field("parent_org_unit_id", ref="org_units", extension=True),
+            # A Backstage Group, when the catalog has this team.
+            Field("backstage_ref", extension=True),
         ),
     )
 )
@@ -715,6 +758,8 @@ _register(
             # Assemble panel asks first, and what `terrane validate` holds the
             # product's parts to.
             Field("build_type", extension=True),
+            # A Backstage Domain, when the catalog has this product.
+            Field("backstage_ref", extension=True),
         ),
     )
 )

@@ -6,6 +6,7 @@ CANDIDATE_MATCH,systems,SYS-CRM,system:default/dynamics-customer-services,Dynami
 LINKED_OK,systems,SYS-CARDSVC-API,system:default/sys-cardsvc-api,Card Servicing Service,Card Servicing Service,,,,annotation,
 LINKED_OK,systems,SYS-CARDSVC-STORE,system:default/sys-cardsvc-store,Card Servicing Datastore,Card Servicing Datastore,,,,annotation,
 LINKED_OK,systems,SYS-CARDSVC-WEB,system:default/sys-cardsvc-web,Card Servicing Web,Card Servicing Web,,,,annotation,
+LINKED_OK,systems,SYS-STATEMENTS,system:default/statement-generation,Statement Generation,Statement Generation,,,,linked,
 MODEL_ONLY,systems,SYS-AML,,Financial crimes platform,,,,,none,No Backstage entity is linked to it.
 MODEL_ONLY,systems,SYS-APPFRAUD,,Application fraud screening,,,,,none,No Backstage entity is linked to it.
 MODEL_ONLY,systems,SYS-ARCHREPO,,Architecture repository,,,,,none,No Backstage entity is linked to it.
@@ -110,10 +111,10 @@ MODEL_ONLY,systems,SYS-TOKEN,,Tokenization and credential management,,,,,none,No
 MODEL_ONLY,systems,SYS-TREASURY,,Treasury management,,,,,none,No Backstage entity is linked to it.
 MODEL_ONLY,systems,SYS-VULN,,Vulnerability management,,,,,none,No Backstage entity is linked to it.
 MODEL_ONLY,systems,SYS-WORKTRACK,,Work and change tracking,,,,,none,No Backstage entity is linked to it.
-UNLINKED_MATCH,systems,SYS-STATEMENTS,system:default/statement-generation,Statement Generation,Statement Generation,backstage_ref,,system:default/statement-generation,name-exact,Matched on name. Annotate the entity to make the link durable.
 UNMAPPED_VALUE,systems,SYS-MOBILE,system:default/sys-mobile,Cardholder mobile application,Cardholder mobile application,status,Proposed,sunsetting,annotation,No entry for this lifecycle in the source's lifecycles.
 LINKED_OK,org_units,ORG-AUTH-OPS,group:default/org-auth-ops,Authorization Operations,Authorization Operations,,,,annotation,
 LINKED_OK,org_units,ORG-DIGITAL,group:default/org-digital,Digital Servicing,Digital Servicing,,,,annotation,
+LINKED_OK,org_units,ORG-SCHEME-CONNECTIVITY,group:default/scheme-connectivity,Scheme Connectivity,Scheme Connectivity,,,,linked,
 LINKED_OK,org_units,ORG-SERVICING,group:default/org-servicing,Customer Servicing,Customer Servicing,,,,annotation,
 MODEL_ONLY,org_units,ORG-ANALYTICS,,Analytics,,,,,none,No Backstage entity is linked to it.
 MODEL_ONLY,org_units,ORG-APPDEV,,Application Development,,,,,none,No Backstage entity is linked to it.
@@ -186,3 +187,11 @@ MODEL_ONLY,offered_interfaces,OI-LENDING-API,,Installment Lending API,,,,,none,N
 MODEL_ONLY,offered_interfaces,OI-MERCHANT-API,,Merchant Portal API,,,,,none,No Backstage entity is linked to it.
 MODEL_ONLY,offered_interfaces,OI-POSFIN-API,,Point-of-Sale Finance API,,,,,none,No Backstage entity is linked to it.
 MODEL_ONLY,offered_interfaces,OI-REWARDS-API,,Rewards Redemption API,,,,,none,No Backstage entity is linked to it.
+BACKSTAGE_ONLY,,,component:default/teller-cash-drawer,,Teller Cash Drawer,,,Component,none,"In Backstage, absent from the model; a pull holds it back: Its system, system:default/branch-teller, is linked to no system in the model, and a pull never creates one."
+LINKED_OK,software_components,SWC-CARD-SERVICING-CLIENT,component:default/card-servicing-client,Card Servicing API Client,Card Servicing API Client,,,,linked,
+LINKED_OK,software_components,SWC-CARD-SERVICING-EVENTS,component:default/card-servicing-events,Card Servicing Event Publisher,Card Servicing Event Publisher,,,,linked,
+LINKED_OK,software_components,SWC-CARD-SERVICING-SERVICE,component:default/card-servicing-service,Card Servicing Backend,Card Servicing Backend,,,,linked,
+LINKED_OK,software_components,SWC-CARD-SERVICING-WEB,component:default/card-servicing-web,Card Servicing Web App,Card Servicing Web App,,,,linked,
+LINKED_OK,software_components,SWC-SCHEME-GATEWAY,component:default/scheme-gateway,Scheme Gateway,Scheme Gateway,,,,linked,
+LINKED_OK,software_components,SWC-STAND-IN-AUTHORIZER,component:default/stand-in-authorizer,Stand-in Authorizer,Stand-in Authorizer,,,,linked,
+LINKED_OK,software_components,SWC-STATEMENT-RENDERER,component:default/statement-renderer,Statement Renderer,Statement Renderer,,,,linked,

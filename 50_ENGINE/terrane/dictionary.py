@@ -95,6 +95,12 @@ ENTRIES: Tuple[Entry, ...] = (
     Entry('availability_zone', 'systems,tech_services', 'field',
           'The availability zone a subnet or zonal resource sits in. Left blank for anything that spans zones, so a multi-zone diagram does not draw it inside a single zone. Free text, set by hand.',
           'Free text, for example eu-west-2a, or zone-redundant as the sample writes it for Azure services.'),
+    Entry('backstage_ref', 'systems,interfaces,offered_interfaces,software_components,org_units,products', 'field',
+          "The Backstage entity this record stands for, as Backstage writes a reference: kind, namespace and name in lower case. "
+          "A system is a Backstage System, an org unit a Group, a product a Domain, an offered interface or an interface an API, "
+          "and a software component a Component. Written by terrane backstage pull or by hand; the drift report and the pull "
+          "find a record by it before they try its name, and two records with the same one are reported rather than guessed between.",
+          'kind:namespace/name in lower case, for example component:default/payments-api or system:default/core-ledger; blank when the record has no Backstage entity.'),
     Entry('basis', 'capability_governed_by_control, capability_subject_to_policy', 'qualifier',
           'Why the capability is linked to the control or policy. Derived by the business-layer import from which processes the control or policy governs and which capabilities those processes support; never edited by hand, and the next import overwrites it.',
           'Process = a process supporting this capability is governed by it directly; Descendant = rolled up from a capability beneath this one, so the roll-up is never mistaken for something the business said'),
@@ -128,6 +134,10 @@ ENTRIES: Tuple[Entry, ...] = (
     Entry('capability_level', 'capabilities', 'field',
           "Where the capability sits in the depth of the map: L0 is a top-level domain, L1 a capability under it, L2 one under that. It is the map level, not the TOGAF abstraction_level, which means something else. Carried from the business architecture repository's import or set by hand.",
           'L0, L1, L2, L3. The sample uses L0, L1 and L2.'),
+    Entry('catalog_url', 'software_components', 'field',
+          "Where the software component's page in Backstage is, so a person can open it from the record: the entity's "
+          "backstage.io/view-url annotation when it has one. Written by terrane backstage pull or by hand; nothing checks it.",
+          'A URL, or blank.'),
     Entry('change_request_id', 'work_packages', 'field',
           'The id of the architecture change request whose decision authorized the work. A work package proceeds on one authorization. A blank means the work was funded without going to the board, which raises the warning change.no_decision. A package that is still open (not Deprecated or Retired) on a request the board rejected or deferred raises the warning change.against_decision. A package on a request still undecided raises nothing.',
           'A change_request_id, for example ACR-2026-035, or blank (1 of 9 sample work packages is blank).'),
@@ -353,8 +363,8 @@ ENTRIES: Tuple[Entry, ...] = (
     Entry('outline', 'frameworks', 'field',
           "The id of the framework's structure file in 22_FRAMEWORKS/ (its domains, categories or practices, in order). A capability's place in the framework is checked against this outline, coverage is counted against it and the framework's landscape is drawn from it; a framework with none is followed but not placed in. Entered by hand; moving to a newer release is changing this one value.",
           'An outline_id from 22_FRAMEWORKS/, e.g. bian-14, apqc-pcf-7-4, itil-4, dmbok-2, cobit-2019, cri-2. An id no outline file holds is the error framework.outline_unknown. Blank for frameworks without an outline (5 of 11 in the sample).'),
-    Entry('owner_org_id', 'systems,interfaces,offered_interfaces,business_objects,tech_services,capabilities,value_streams,value_stream_stages,policies,controls,actors,flows,processes,products,roadmaps,work_packages', 'field',
-          'The id of the org unit accountable for the record: the business unit you call about it, not necessarily the team that built it. Set by hand or on import; it must name an org unit in the model or validation fails. It is required on systems, products, roadmaps and work packages, and optional on the other types.',
+    Entry('owner_org_id', 'systems,interfaces,offered_interfaces,software_components,business_objects,tech_services,capabilities,value_streams,value_stream_stages,policies,controls,actors,flows,processes,products,roadmaps,work_packages', 'field',
+          'The id of the org unit accountable for the record: the business unit you call about it, not necessarily the team that built it. Set by hand or on import; it must name an org unit in the model or validation fails. It is required on systems, software components, products, roadmaps and work packages, and optional on the other types.',
           'An org unit id such as ORG-LENDING or ORG-TECH.'),
     Entry('parent_business_object_id', 'business_objects', 'field',
           "The id of the broader business object this one falls under, as in a card account under an account (BIZBOK's information map). Set by hand, and it must name a business object in the model.",
@@ -434,6 +444,11 @@ ENTRIES: Tuple[Entry, ...] = (
     Entry('relation', 'workbook relations sheet', 'relation column',
           'The name of the relationship type the row belongs to, for example system_realizes_capability. On read-back a name the method does not know is reported and its rows left out.',
           'One of the relation names in schema.py RELATION_TYPES'),
+    Entry('repository_url', 'software_components', 'field',
+          "Where the software component's code is kept. Written by terrane backstage pull from the entity's "
+          "backstage.io/source-location annotation with its url: prefix removed, else from its github.com/project-slug "
+          "annotation; blank when it has neither. Set by hand otherwise; nothing checks it.",
+          'A URL, for example https://github.com/example/payments-api, or blank.'),
     Entry('request_date', 'architecture_change_requests', 'field',
           'The date the change request was raised. Entered by hand; no format is enforced.',
           'Date, written YYYY-MM-DD in the sample.'),
@@ -482,6 +497,10 @@ ENTRIES: Tuple[Entry, ...] = (
     Entry('Sheet', 'Contents', 'table column',
           'The name of a sheet in this workbook; click it to go there.',
           ''),
+    Entry('software_type', 'software_components', 'field',
+          "What kind of software component it is, in Backstage's words: the Component's spec.type as written. Free text, "
+          "because Backstage's is; the engine defines no list and does not check it.",
+          'Free text. Backstage suggests service, website and library.'),
     Entry('source', 'all', 'field',
           'Where the record came from when it was imported rather than written in this model, as free text naming the source (all 791 imported records in the sample say Business architecture repository). Empty for records authored here; written by the import.',
           ''),
@@ -527,6 +546,10 @@ ENTRIES: Tuple[Entry, ...] = (
     Entry('system_id', 'offered_interfaces', 'field',
           'The id of the system that offers the interface for others to connect to. Required, and it must name a system in the model. Impact analysis treats the interface as going away when this system does.',
           'A system id.'),
+    Entry('system_id', 'software_components', 'field',
+          'The id of the system the software component is part of. Required, and it must name a system in the model. '
+          'terrane backstage pull sets it from the Backstage System the Component names, and never creates a system to do so.',
+          'A system id, for example SYS-CORE-LEDGER.'),
     Entry('table_name', 'data_assets', 'field',
           'The physical database table that holds the data, where one table does. Free text, set by hand.',
           'Free text, for example CARD_ACCOUNT.'),

@@ -31,13 +31,12 @@ import copy
 import csv
 import datetime
 import io
-import json
 import re
 from collections import OrderedDict
 from pathlib import Path
 from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
 
-from . import inventory, validate
+from . import inventory, validate, yamlish
 from .excel_import import ExcelError, sheet_table
 from .inventory import MappingError, fold, parse_mapping, slug
 from .loader import read_data_file
@@ -49,6 +48,10 @@ NOTE = "source.yaml"
 
 #: What an export brings in. Records a shape makes, and plans and decisions,
 #: are authored in the model rather than exported from somewhere else.
+#: Software components are not here, as offered interfaces are not: they
+#: come in through the Backstage pull, not a spreadsheet, and as a choice
+#: here a sheet of systems with a system column and an owner was guessed as
+#: them, the two required fields outscoring the systems' one.
 KINDS = ("systems", "interfaces", "org_units", "data_assets", "business_objects", "tech_services", "actors",
          "capabilities", "processes", "controls", "policies")
 
@@ -397,8 +400,10 @@ def infer_source(code: str, name: str) -> str:
 
 def _q(value) -> str:
     """A scalar in double quotes, which every YAML reader takes as text:
-    an export's own words are often `Yes`, `01` or `1.50`."""
-    return json.dumps(str(value), ensure_ascii=False)
+    an export's own words are often `Yes`, `01` or `1.50`. The engine's
+    escapes rather than JSON's, which are the same bytes for printable text
+    but left U+0085 and U+2028 raw, and PyYAML reads those as line breaks."""
+    return yamlish.quoted(str(value))
 
 
 def render_mapping(data: dict) -> str:
@@ -557,9 +562,19 @@ def _backstage_counts(model, folder: Path, source: dict) -> dict:
     for name in source.get("files") or []:
         entities.extend(backstage.read_catalog_file(folder / name).entities)
     result = backstage.reconcile(model, backstage.Catalog(entities, 0, source["export"]), settings, sot)
-    # The entities reconciled, as the report counts them: with Components
-    # and other set-aside entities in, the card and the report disagreed.
-    return {"records": len(entities) - sum(result.set_aside.values()), "counts": dict(result.counts)}
+    # The entities reconciled, as the report counts them: with set-aside
+    # entities in (Components, before they were compared), the card and
+    # the report disagreed.
+    return {"records": len(entities) - sum(result.set_aside.values()), "counts": dict(result.counts),
+            "pulled": pulled_from_backstage(model)}
+
+
+def pulled_from_backstage(model) -> int:
+    """The records `terrane backstage pull` brought in. The card said "Never
+    written" of a source whose pull had written eight."""
+    from .records import from_backstage
+
+    return sum(1 for record_type in ENTITY_TYPES for r in model.all_of(record_type) if from_backstage(r))
 
 
 def list_sources(root: Path) -> List[dict]:

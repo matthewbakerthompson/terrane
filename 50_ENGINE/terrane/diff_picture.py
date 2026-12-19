@@ -4,7 +4,8 @@
 as a page; this draws it. The things added since the revision are drawn in
 full, the things removed are drawn dashed in red (they are put back into a
 scratch copy of the later model for the drawing, since a picture of what is
-gone has to hold it), the things changed get a heavy border, and what is
+gone has to hold it), the things changed get a heavy border, one that was
+retired is in red as well and says so after its name, and what is
 there unchanged one hop away is faded, so the change reads against its
 surroundings: the new system beside the ones it calls, the retired one
 still showing where it sat. A line added is drawn in full, a line
@@ -33,6 +34,7 @@ from typing import Dict, List, Optional, Set, Tuple
 from .diff import Diff, DiffError, diff, exported, snapshot
 from .model import ModelError, load
 from .pictures import scratch_model
+from .query import reference_fields
 from .schema import ENTITY_TYPES, RELATION_TYPES
 
 #: The hop out from what changed: the structural relations only. The
@@ -47,13 +49,24 @@ REACH = (
     ("system_uses_tech_service", ["systems", "tech_services"]),
     ("product_includes_system", ["products", "systems"]),
 )
+#: The reference field that says what a thing is part of: a software
+#: component and an offered interface each name their system. Drawn as a
+#: line from the part, and the system is on the picture with it: a pull's
+#: seven new software components were boxes with nothing to say whose.
+PART_OF = "system_id"
 #: The ink of a thing that is gone.
 REMOVED = "#dc2626"
+#: The status a thing is retired to, and the word the picture says it with.
+RETIRED = "Retired"
 #: The border of a thing that changed.
 CHANGED_WIDTH = 3.0
 #: Things drawn as lines or not drawn at all, which are never boxes on
 #: the picture: an interface is a line, an org unit a boundary's name.
 NOT_BOXES = ("interfaces", "org_units")
+
+
+#: The kinds that name the system they are part of.
+_PARTS = frozenset(type_name for type_name, _field in reference_fields(PART_OF))
 
 
 def _edge_keys(rows_by_relation: Dict[str, List[Dict[str, str]]]) -> Set[Tuple[str, str, str]]:
@@ -67,11 +80,26 @@ def _edge_keys(rows_by_relation: Dict[str, List[Dict[str, str]]]) -> Set[Tuple[s
     return keys
 
 
+def _retired(d: Diff) -> Dict[Tuple[str, str], str]:
+    """The things retired since the revision, by type and id, with the
+    status each had: its record is still there, so the diff counts it among
+    the changed, and drawn as one it could not be told from a rename."""
+    return {(type_name, entity_id): change.before for type_name, entity_id, _name, changes in d.changed
+            for change in changes if change.field == "status" and change.after == RETIRED}
+
+
 def _with_removed(after_root: Path, before, d: Diff):
     """The later model with the removed things put back, so the drawing can
     hold what is gone; an id that cannot go back (reused by another type)
-    is left to the page."""
+    is left to the page. A thing that was retired has the status it had, for
+    the same reason: the application landscape draws what is live, and a
+    system retired since the revision was nowhere on it, where a deleted one
+    was. `mark` says which they are."""
     scratch = scratch_model(load(after_root))
+    for (type_name, entity_id), status in _retired(d).items():
+        record = scratch.get(type_name, entity_id)
+        if record is not None:
+            scratch.entities[type_name][entity_id] = dict(record, status=status)
     for type_name, entity_id, _name in d.removed:
         record = before.entities.get((type_name, entity_id))
         if record is None:
@@ -104,6 +132,13 @@ def _ends(d: Diff, before, after) -> List[Tuple[str, str]]:
             for column in ("source_system_id", "target_system_id"):
                 if record.get(column):
                     ends.append(("systems", str(record[column])))
+    for snap, moved in ((after, d.added), (before, d.removed), (after, [c[:3] for c in d.changed])):
+        for type_name, entity_id, _name in moved:
+            if type_name in NOT_BOXES or type_name not in _PARTS:
+                continue
+            system = (snap.entities.get((type_name, entity_id)) or {}).get(PART_OF)
+            if system:
+                ends.append(("systems", str(system)))
     drawn = {relation for relation, _types in REACH}
     for rows_by_relation in (d.relations_added, d.relations_removed):
         for relation, rows in rows_by_relation.items():
@@ -155,17 +190,27 @@ def _change_view(d: Diff, before, after, since: str, until: str, model=None):
             if entity_id not in ids:
                 ids.append(entity_id)
     if not boxes:
-        raise DiffError("nothing to draw: what changed between %s and %s is views or the library, and the page "
-                        "says it" % (since, until))
-    counts = "%d added, %d removed, %d changed" % (len(d.added), len(d.removed), len(d.changed))
+        raise DiffError("nothing to draw: what changed between %s and %s is org units, views or the library, and "
+                        "the page says it" % (since, until))
+    counts = "%d added, %d removed, %d changed" % tuple(
+        sum(1 for item in moved if item[0] != "org_units") for moved in (d.added, d.removed, d.changed))
+    # Counted among the changed, as the page counts them.
+    retired = sum(1 for type_name, _id in _retired(d) if type_name != "org_units")
+    if retired:
+        counts += ", %d of them retired" % retired
+    # An org unit has no box, so it is counted apart: "8 added" was read
+    # over seven boxes.
+    units = sum(1 for moved in (d.added, d.removed, d.changed) for item in moved if item[0] == "org_units")
+    if units:
+        counts += ", and %d org unit%s not drawn" % (units, "" if units == 1 else "s")
     return parse_view({
         "view_id": "changes", "title": "What changed since %s" % since, "kind": "diagram", "layout": "LR",
         "description": "The things that moved between %s and %s (%s): added drawn in full, removed dashed in red, "
-                       "changed with a heavy border or a heavy line, and what is there unchanged one hop away, faded."
-                       % (since, until, counts),
+                       "changed with a heavy border or a heavy line, %sand what is there unchanged one hop away, faded."
+                       % (since, until, counts, "retired in red and marked so, " if retired else ""),
         "node_label": "name", "renderers": ["mermaid"], "group_by": "company_domain",
         "scope": {"include": [{"type": t, "where": {"id_in": ids}} for t, ids in boxes.items()]},
-        "edges": [{"via": relation} for relation, _types in REACH],
+        "edges": [{"via": relation} for relation, _types in REACH] + [{"via": PART_OF, "text": "part of"}],
         "style": {"color_by": "type"}, "limits": {"max_nodes": 200},
     }, Path("changes"))
 
@@ -185,14 +230,18 @@ def _named_view(after_root: Path, view_id: str):
 
 def mark(payload: dict, d: Diff) -> None:
     """The marks on a payload: added in full, removed dashed in red, changed
-    with a heavy border, the rest faded; a line added in full, a line
-    removed dashed, a line that changed heavy, a line that did not move
-    faded."""
+    with a heavy border, retired with a heavy red one and the word after the
+    name, the rest faded; a line added in full, a line removed dashed, a
+    line that changed heavy, one that was retired red as well, a line that did
+    not move faded."""
     added = {entity_id for _t, entity_id, _n in d.added}
     removed = {entity_id for _t, entity_id, _n in d.removed}
     changed = {entity_id for _t, entity_id, _n, _c in d.changed}
+    retired = {entity_id for _t, entity_id in _retired(d)}
     added_edges = _edge_keys(d.relations_added)
     removed_edges = _edge_keys(d.relations_removed)
+    # A thing that moved to another system: its line is the one that changed.
+    rehomed = {entity_id for _t, entity_id, _n, changes in d.changed if any(c.field == PART_OF for c in changes)}
     for element in payload.get("elements", []):
         data = element["data"]
         if data.get("isGroup"):
@@ -200,11 +249,24 @@ def mark(payload: dict, d: Diff) -> None:
         if data.get("source"):
             key = (str(data.get("kind") or ""), str(data["source"]), str(data["target"]))
             ref = str(data.get("ref") or "")
+            if key[0] == PART_OF:
+                # A field on the part, not a row: the line moved as the part did.
+                if key[1] in removed:
+                    data["lineStyle"] = "dashed"
+                    data["removed"] = True
+                elif key[1] in rehomed:
+                    data["strokeWidth"] = CHANGED_WIDTH
+                elif key[1] not in added:
+                    data["faded"] = True
+                continue
             if (ref and ref in removed) or key in removed_edges:
                 data["lineStyle"] = "dashed"
                 data["removed"] = True
             elif ref and ref in changed:
                 data["strokeWidth"] = CHANGED_WIDTH
+                if ref in retired:
+                    data["stroke"] = REMOVED
+                    data["label"] = "%s (retired)" % data["label"] if data.get("label") else "retired"
             elif not ((ref and ref in added) or key in added_edges):
                 data["faded"] = True
             continue
@@ -217,6 +279,13 @@ def mark(payload: dict, d: Diff) -> None:
             pass
         elif node_id in changed:
             data["strokeWidth"] = CHANGED_WIDTH
+            if node_id in retired:
+                # Solid, where a thing that is gone is dashed: its record is still there.
+                data["dash"] = "solid"
+                data["stroke"] = REMOVED
+                data["ink"] = REMOVED
+                data["faded"] = False
+                data["label"] = "%s (retired)" % (data.get("label") or node_id)
         else:
             data["faded"] = True
 

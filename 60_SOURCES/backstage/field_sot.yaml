@@ -1,12 +1,11 @@
 # Per-field source of truth for Backstage reconciliation, by kind of record.
 #
 # `model`     means the architecture model wins and a difference is catalog drift.
-# `backstage` means Backstage wins. Nothing pulls from Backstage yet, so a field
-#             flipped to `backstage` will, once the pull exists, make a
-#             difference a gap in the model instead of drift in the catalog.
+# `backstage` means Backstage wins: a difference is a gap in the model, and
+#             `terrane backstage pull` writes Backstage's value into it.
 #
-# Everything starts on `model`. Flipping a field is a governance decision,
-# recorded here, and needs no code change.
+# Every field of a record the model authors starts on `model`. Flipping a
+# field is a governance decision, recorded here, and needs no code change.
 
 systems:
   name: model
@@ -33,3 +32,15 @@ interfaces:
   description: model
   owner_org_id: model
   status: model
+# A software component came from a Component and has no other author, so
+# every field of it is Backstage's. The block says so for the reader; the
+# engine holds to it whatever is written here.
+software_components:
+  name: backstage
+  description: backstage
+  status: backstage
+  system_id: backstage
+  owner_org_id: backstage
+  software_type: backstage
+  repository_url: backstage
+  catalog_url: backstage

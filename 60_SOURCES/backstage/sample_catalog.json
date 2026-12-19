@@ -49,6 +49,19 @@
   },
   {
     "apiVersion": "backstage.io/v1alpha1",
+    "kind": "Group",
+    "metadata": {
+      "name": "scheme-connectivity",
+      "title": "Scheme Connectivity",
+      "description": "Keeps the links to the card schemes up: certificates, message formats and the scheme gateways."
+    },
+    "spec": {
+      "type": "team",
+      "children": []
+    }
+  },
+  {
+    "apiVersion": "backstage.io/v1alpha1",
     "kind": "Domain",
     "metadata": {
       "name": "prd-card-servicing",
@@ -225,9 +238,11 @@
     "kind": "Component",
     "metadata": {
       "name": "card-servicing-service",
-      "title": "Card Servicing Service code",
+      "title": "Card Servicing Backend",
+      "description": "The service behind the Card Servicing API: balances, statements, limits and payments.",
       "annotations": {
-        "backstage.io/source-location": "url:https://git.example.com/card-servicing/card-servicing-service/"
+        "backstage.io/source-location": "url:https://git.example.com/card-servicing/card-servicing-service/",
+        "backstage.io/view-url": "https://backstage.example.com/catalog/default/component/card-servicing-service"
       }
     },
     "spec": {
@@ -241,14 +256,35 @@
     "apiVersion": "backstage.io/v1alpha1",
     "kind": "Component",
     "metadata": {
-      "name": "card-servicing-web",
-      "title": "Card Servicing Web code",
+      "name": "card-servicing-client",
+      "title": "Card Servicing API Client",
+      "description": "The typed client the channels and partners call the Card Servicing API through.",
       "annotations": {
-        "backstage.io/source-location": "url:https://git.example.com/card-servicing/card-servicing-web/"
+        "backstage.io/source-location": "url:https://git.example.com/card-servicing/card-servicing-client/",
+        "backstage.io/view-url": "https://backstage.example.com/catalog/default/component/card-servicing-client"
       }
     },
     "spec": {
-      "type": "service",
+      "type": "library",
+      "owner": "org-digital",
+      "lifecycle": "production",
+      "system": "sys-cardsvc-api"
+    }
+  },
+  {
+    "apiVersion": "backstage.io/v1alpha1",
+    "kind": "Component",
+    "metadata": {
+      "name": "card-servicing-web",
+      "title": "Card Servicing Web App",
+      "description": "The browser front end cardholders service their card in.",
+      "annotations": {
+        "backstage.io/source-location": "url:https://git.example.com/card-servicing/card-servicing-web/",
+        "backstage.io/view-url": "https://backstage.example.com/catalog/default/component/card-servicing-web"
+      }
+    },
+    "spec": {
+      "type": "website",
       "owner": "org-digital",
       "lifecycle": "production",
       "system": "sys-cardsvc-web"
@@ -259,16 +295,94 @@
     "kind": "Component",
     "metadata": {
       "name": "card-servicing-events",
-      "title": "Card Servicing Event Publisher code",
+      "title": "Card Servicing Event Publisher",
+      "description": "Publishes Card Servicing domain events onto the enterprise bus, on its way out with the system.",
       "annotations": {
-        "backstage.io/source-location": "url:https://git.example.com/card-servicing/card-servicing-events/"
+        "backstage.io/source-location": "url:https://git.example.com/card-servicing/card-servicing-events/",
+        "backstage.io/view-url": "https://backstage.example.com/catalog/default/component/card-servicing-events"
       }
     },
     "spec": {
       "type": "service",
       "owner": "org-digital",
-      "lifecycle": "production",
+      "lifecycle": "deprecated",
       "system": "sys-cardsvc-events"
+    }
+  },
+  {
+    "apiVersion": "backstage.io/v1alpha1",
+    "kind": "Component",
+    "metadata": {
+      "name": "stand-in-authorizer",
+      "title": "Stand-in Authorizer",
+      "description": "Approves or declines within the stand-in limits when the issuer host does not answer in time.",
+      "annotations": {
+        "backstage.io/source-location": "url:https://git.example.com/authorization/stand-in-authorizer/",
+        "backstage.io/view-url": "https://backstage.example.com/catalog/default/component/stand-in-authorizer"
+      }
+    },
+    "spec": {
+      "type": "service",
+      "owner": "org-auth-ops",
+      "lifecycle": "production",
+      "system": "sys-auth-switch"
+    }
+  },
+  {
+    "apiVersion": "backstage.io/v1alpha1",
+    "kind": "Component",
+    "metadata": {
+      "name": "scheme-gateway",
+      "title": "Scheme Gateway",
+      "description": "Holds the connections to the card schemes and turns their messages into the switch's own.",
+      "annotations": {
+        "backstage.io/source-location": "url:https://git.example.com/authorization/scheme-gateway/",
+        "backstage.io/view-url": "https://backstage.example.com/catalog/default/component/scheme-gateway"
+      }
+    },
+    "spec": {
+      "type": "service",
+      "owner": "scheme-connectivity",
+      "lifecycle": "production",
+      "system": "sys-auth-switch"
+    }
+  },
+  {
+    "apiVersion": "backstage.io/v1alpha1",
+    "kind": "Component",
+    "metadata": {
+      "name": "statement-renderer",
+      "title": "Statement Renderer",
+      "description": "Lays out each customer statement as a PDF from the month's ledger extract.",
+      "annotations": {
+        "backstage.io/source-location": "url:https://git.example.com/servicing/statement-renderer/",
+        "backstage.io/view-url": "https://backstage.example.com/catalog/default/component/statement-renderer"
+      }
+    },
+    "spec": {
+      "type": "service",
+      "owner": "org-servicing",
+      "lifecycle": "production",
+      "system": "statement-generation"
+    }
+  },
+  {
+    "apiVersion": "backstage.io/v1alpha1",
+    "kind": "Component",
+    "metadata": {
+      "name": "teller-cash-drawer",
+      "title": "Teller Cash Drawer",
+      "description": "Counts and balances each teller's cash drawer at the end of the day.",
+      "annotations": {
+        "backstage.io/source-location": "url:https://git.example.com/branch/teller-cash-drawer/",
+        "backstage.io/view-url": "https://backstage.example.com/catalog/default/component/teller-cash-drawer"
+      }
+    },
+    "spec": {
+      "type": "service",
+      "owner": "org-servicing",
+      "lifecycle": "production",
+      "system": "branch-teller"
     }
   }
 ]

@@ -35,8 +35,10 @@ from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 from xml.sax.saxutils import escape, quoteattr
 
-from .draw.annotations import BAND, TILE_GAP, Own, icon_place, tile_box
+from . import uml
+from .draw.annotations import BAND, CAPTION_INK, CAPTION_STEP, INK, TILE_GAP, Own, icon_place, tile_box
 from .draw.shapes import HEADLESS
+from .draw.uml import PAD as CLASS_PAD
 from .icons import mark_file
 from .draw.svg import EDGE, Scene, SceneBoundary, SceneEdge, SceneNode
 from .schema import ENTITY_TYPES, RELATION_TYPES
@@ -96,6 +98,15 @@ def _own_label(o: Own) -> str:
     bold, and the rest a caption two sizes down; anything else's as they
     are."""
     lines = [p for p in o.label.split("\n") if p.strip()]
+    if o.role == "shape" and o.shape == "class" and o.tiers:
+        # Its kind over its name in the header, as the picture sets them; HTML,
+        # so what is typed is escaped and shown as typed.
+        name = escape(lines[0].strip()) if lines else ""
+        if o.stereotype == uml.STEREOTYPES["abstract"]:
+            name = "<i>%s</i>" % name
+        kind = ('<span style="font-weight:normal;font-size:%spx;color:%s">%s</span><br>'
+                % (_f(o.size - CAPTION_STEP), CAPTION_INK, escape(o.stereotype)) if o.stereotype else "")
+        return kind + name
     if o.role == "shape" and o.shape == "entity" and not o.corners:
         # Its name alone, in its band; its columns are a cell of their own.
         return escape(lines[0]) if lines else ""
@@ -125,6 +136,64 @@ def own_rows_cell(o: Own, cell_id: str) -> List[str]:
                 quoteattr(cell_id)),
             '      <mxGeometry x="0" y="30" width="%s" height="%s" as="geometry"/>' % (_f(x2 - x1), _f(max(1.0, y2 - y1 - 30))),
             "    </mxCell>"]
+
+
+def _exact(value: float) -> str:
+    """A length to the hundredth, for the cells of a stack that add up to
+    a class's height; `_f`'s tenth drifts by a few hundredths in a column."""
+    return ("%.2f" % value).rstrip("0").rstrip(".")
+
+
+#: The height of the rule between a class's compartments, draw.io's own for
+#: its `line` cell; half of it is taken from the room each side holds.
+DIVIDER = 8.0
+CLASS_STYLE = ("swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;"
+               "startSize=%s;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;"
+               "marginBottom=0;")
+
+
+def own_class_cells(o: Own, cell_id: str) -> List[str]:
+    """A class's members as draw.io's own class shape has them: a text cell
+    for each, one under the other from under the band, and a `line` cell
+    between compartments, so each can be edited where it is and the stack
+    lays itself out again. The cells add up to `terrane.uml`'s heights: the
+    room a compartment has over and under its rows is held by the first
+    row's and the last row's own, less the half of the rule beside it."""
+    if o.role != "shape" or o.shape != "class" or not o.tiers:
+        return []
+    width = o.box[2] - o.box[0]
+    size = o.size - CAPTION_STEP
+    row = size * uml.ROW_LEADING
+    last = len(o.compartments) - 1
+    down = o.tiers[0]
+    out: List[str] = []
+
+    def cell(name: str, value: str, style: str, height: float) -> None:
+        nonlocal down
+        out.extend(['    <mxCell id=%s value=%s style=%s vertex="1" parent=%s>' % (
+                        quoteattr("%s-%s" % (cell_id, name)), quoteattr(value), quoteattr(style), quoteattr(cell_id)),
+                    '      <mxGeometry x="0" y="%s" width="%s" height="%s" as="geometry"/>' % (_exact(down), _f(width), _exact(height)),
+                    "    </mxCell>"])
+        down += height
+
+    for i, (rows, marks) in enumerate(zip(o.compartments, o.row_marks)):
+        above = uml.COMPARTMENT_PAD - (DIVIDER / 2 if i else 0.0)
+        below = uml.COMPARTMENT_PAD - (DIVIDER / 2 if i < last else 0.0)
+        if not rows:
+            cell("c%d" % i, "", "text;html=1;strokeColor=none;fillColor=none;connectable=0;", o.tiers[1 + i] - (
+                DIVIDER / 2 if i else 0.0) - (DIVIDER / 2 if i < last else 0.0))
+        for j, (text, mark) in enumerate(zip(rows, marks)):
+            bits = (2 if "abstract" in mark else 0) | (4 if "static" in mark else 0)
+            style = ("text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=%s;"
+                     "spacingTop=%s;whiteSpace=nowrap;overflow=hidden;rotatable=0;connectable=0;fontSize=%s;fontColor=%s;%s"
+                     % (_f(CLASS_PAD), _f(above if j == 0 else 0.0), _f(size), o.words, "fontStyle=%d;" % bits if bits else ""))
+            cell("c%dr%d" % (i, j), escape(text), style,
+                 row + (above if j == 0 else 0.0) + (below if j == len(rows) - 1 else 0.0))
+        if i < last:
+            cell("l%d" % (i + 1), "", "line;strokeWidth=%s;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;"
+                 "spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;"
+                 "strokeColor=%s;connectable=0;" % (_f(o.weight), o.edge), DIVIDER)
+    return out
 
 
 def own_icon_cell(o: Own, cell_id: str, corner: Tuple[float, float]) -> List[str]:
@@ -252,6 +321,10 @@ def own_style(o: Own) -> str:
         look = "rounded=0;align=left;verticalAlign=top;spacing=10;"
     elif o.role == "text":
         look = "text;align=left;verticalAlign=top;spacing=2;"
+    elif o.role == "shape" and o.shape == "class" and o.tiers:
+        # draw.io's own class shape: the band is its header, the members
+        # cells in it (own_class_cells).
+        look = CLASS_STYLE % _f(o.tiers[0])
     else:
         look = OWN_SHAPES.get(o.shape, "rounded=0;") + "align=center;verticalAlign=middle;spacing=8;"
         # Its plain icon is a cell of its own over its name (own_icon_cell):
@@ -283,7 +356,10 @@ def own_style(o: Own) -> str:
                    words.replace("align=%s;" % o.align, ""), turn))
     # An entity's band in the band's color, its box under it in its own.
     banded = ("fillColor=%s;swimlaneFillColor=%s;fontStyle=1;" % (BAND, o.fill)
-              if o.role == "shape" and o.shape == "entity" and not o.corners else "")
+              if o.role == "shape" and o.shape == "entity" and not o.corners else
+              # A class's name is ink on the band whatever its fill.
+              "fillColor=%s;swimlaneFillColor=%s;fontStyle=1;fontColor=%s;" % (BAND, o.fill, INK)
+              if o.role == "shape" and o.shape == "class" and o.tiers else "")
     return (look + "whiteSpace=wrap;html=1;" + paint + (("dashed=1;dashPattern=%s;" % ("2 3" if o.dotted else "6 4"))
                                                         if o.dashed else "") + corners
             + words + banded + turn)
@@ -505,6 +581,7 @@ def diagram_xml(scene: Scene, kinds: Optional[Dict[str, str]] = None,
             out.append("      </mxCell>")
             out.append("    </UserObject>")
             out.extend(own_rows_cell(o, own_cell_id[o.key]))
+            out.extend(own_class_cells(o, own_cell_id[o.key]))
             out.extend(own_icon_cell(o, own_cell_id[o.key], (x1, y1)))
 
     def own_lines() -> None:
@@ -535,7 +612,7 @@ def diagram_xml(scene: Scene, kinds: Optional[Dict[str, str]] = None,
             # Its words at its start and its end, as draw.io labels an edge
             # more than once: a label of its own riding on it, a share in
             # from each end as the canvas places them.
-            for place, words in o.labels:
+            for place, words in (() if o.end_words else o.labels):
                 out.append('    <mxCell id=%s value=%s style=%s vertex="1" connectable="0" parent=%s>' % (
                     quoteattr("%s~%s" % (own_cell_id[o.key], place)), quoteattr(_html(words)),
                     quoteattr("edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=%s;"
@@ -543,6 +620,20 @@ def diagram_xml(scene: Scene, kinds: Optional[Dict[str, str]] = None,
                     quoteattr(own_cell_id[o.key])))
                 out.append('      <mxGeometry x="%s" relative="1" as="geometry"><mxPoint as="offset"/></mxGeometry>'
                            % ("-0.7" if place == "start" else "0.7"))
+                out.append("    </mxCell>")
+            # A relationship's role and multiplicity: plain words, no tag,
+            # centered on the spot the picture sets them at, which is the
+            # nearest point of the line and the rest as the offset.
+            for place, words, (bx1, by1, bx2, by2) in o.end_words:
+                cx, cy = (bx1 + bx2) / 2, (by1 + by2) / 2
+                t, (px, py) = _along(o.points, (cx, cy))
+                out.append('    <mxCell id=%s value=%s style=%s vertex="1" connectable="0" parent=%s>' % (
+                    quoteattr("%s~%s" % (own_cell_id[o.key], place)), quoteattr(_html(words)),
+                    quoteattr("edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=%s;"
+                              "fontColor=%s;labelBackgroundColor=none;" % (_f(o.size), CAPTION_INK)),
+                    quoteattr(own_cell_id[o.key])))
+                out.append('      <mxGeometry x="%s" y="0" relative="1" as="geometry"><mxPoint x="%s" y="%s" as="offset"/>'
+                           '</mxGeometry>' % (("%.3f" % (2 * t - 1)).rstrip("0").rstrip("."), _f(cx - px), _f(cy - py)))
                 out.append("    </mxCell>")
 
     own_cells("under", "1")

@@ -404,6 +404,11 @@ def promote_sketch(root: Path, out_dir: Path, diagram: str, key: str, type: str 
     box = next((item for item in _own(data) if item["key"] == key and item.get("role") != "line"), None)
     if box is None:
         raise AgentError("there is no sketch box %r on this diagram; read_diagram lists them" % (key,))
+    # Promoted, a class's lines were settled onto the record's id, and a
+    # relationship that ends at a record does not load.
+    if box.get("shape") == "class":
+        raise AgentError("%s is a class, which is drawn on its diagram and is not a record of the catalog, so it "
+                         "cannot be promoted; a sketch box can" % key)
     if type not in ENTITY_TYPES:
         return {"state": "refused", "problems": ["the catalog has no record type %r, and a proposal cannot add one; "
                                                  "its types are %s" % (type, ", ".join(ENTITY_TYPES))]}

@@ -105,6 +105,12 @@ these filled in:
   tables, the record's id as each row's correlation id; the drift report
   compares a CMDB export with the model for systems, capabilities, business
   objects and services; a LeanIX inventory comes in through a mapping.
+- **Backstage.** Where Backstage owns the software components and the teams
+  that own them, `terrane backstage pull` brings them into the model from a
+  saved catalog or the backend's address: `--dry-run` says what it would
+  write, `--picture` draws the change first, and a component Backstage has
+  dropped is retired, not deleted. `terrane backstage drift` compares the
+  two and writes nothing, and `terrane export backstage` goes the other way.
 - **The portfolio.** Lifecycles, fit, the TIME decision, and a clean-core
   check for an ERP estate moving to S/4HANA.
 
@@ -119,6 +125,13 @@ you are drawing:
 - **Entity relationship, sequence, process (BPMN) and flow chart.** Tables
   with columns and keys; lifelines and numbered messages; events, tasks and
   gateways in lanes; steps and decisions.
+- **UML class diagram.** Classes, interfaces, abstract classes and
+  enumerations, each with its attributes and operations filled in as rows of
+  a form (name, type, visibility, static, abstract) and a box that grows with
+  them. A line is one of the six UML relationships (association,
+  aggregation, composition, inheritance, realization, dependency) with its
+  roles and multiplicities, and Mermaid's `classDiagram` text is read as it
+  is.
 - **From text.** A few typed lines (names, `>` between them, groups in
   braces, `[icon: aws-lambda]`) become any of those, laid out for you.
 - **From this estate.** The systems, data and teams the model holds, with
@@ -144,6 +157,7 @@ catalog's owner to approve, writing nothing itself.
 | `terrane render` | draw every view into `70_ARTIFACTS/` |
 | `terrane pack` | the review pack: a PowerPoint slide per view |
 | `terrane export` | the estate as ArchiMate, draw.io, C4-PlantUML, Excel, CSV, JSON, Backstage or ServiceNow's CSDM |
+| `terrane backstage` | bring Backstage's components and owning teams into the model, or compare the two |
 | `terrane diff` | what changed between two revisions, drawn |
 | `terrane needs` | what each diagram needs from the records, and how many lack it |
 | `terrane search` | the records a query finds, best first, and by which words |

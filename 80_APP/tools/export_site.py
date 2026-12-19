@@ -13,9 +13,20 @@ Anything that would change the model is refused by the shim with an explanation,
 because Pages is static hosting: there is nothing to write to.
 
 The app draws in a tone (Stone or Graphite), and the server styles every
-drawing in the tone asked for. So everything a tone colors is baked once per
-tone: the first at the plain paths, each other under `api/<tone>/`, which is
-where the shim looks when the page asks for it.
+drawing in the tone asked for. A tone changes colors and nothing else, so the
+site holds each drawing once, in the first tone, and for every other tone the
+colors to put in place of the first's (`api/tones/<tone>.json`): the shim
+recolors what it reads. A drawing the colors alone do not turn into the
+server's own is baked whole under `api/<tone>/` and listed there.
+
+Nothing is written twice. A record's neighborhood names its boxes by their
+place in one table (`api/focus/nodes.json`), since a box is the same in every
+neighborhood it is in; a record's source is the file it is in, kept once
+(`api/files/`). Baked whole, the sample estate's site was 920 MB: 263 of them
+the second tone, 244 the neighborhoods, 94 a hundred and fifty files copied
+into thirteen hundred answers. Each is checked as it is written: what the shim
+will rebuild is compared with what the server answers, and what does not match
+is written whole.
 
     python 80_APP/tools/export_site.py --out site
     python 80_APP/tools/export_site.py --root 90_EXAMPLE/thurman-health --out site/thurman-health
@@ -30,8 +41,10 @@ deletes nothing, so a second bake goes to a new folder.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import posixpath
+import re
 import shutil
 import subprocess
 import sys
@@ -83,9 +96,91 @@ SAMPLE = ("The sample estate", "A card issuer, the model the engine is tested on
 ESTATES_FILE = "estates.json"
 
 
+#: The folders of this machine a baked answer may name, each with what the
+#: site says in its place. The overview and the project carried the estate's
+#: whole path, and a second estate's validation the checkout's, so the
+#: published demo told every reader where its builder keeps their work.
+_PLACES: List[Tuple[str, str]] = []
+
+
+def hide_places(root: Path) -> None:
+    """Have every file written from here on name `root` by its folder and
+    what sits inside it, or inside the checkout, by its path from there."""
+    del _PLACES[:]
+    for folder in dict.fromkeys((Path(root).resolve(), REPO_ROOT.resolve())):
+        for spelled in dict.fromkeys((str(folder), folder.as_posix())):
+            sep = "/" if "/" in spelled else "\\"
+            _PLACES.append((json.dumps(spelled + sep)[1:-1], ""))
+            _PLACES.append((json.dumps(spelled)[1:-1], folder.name))
+
+
+def _text(payload: Any) -> str:
+    text = json.dumps(payload, separators=(",", ":"), sort_keys=True)
+    for place, shown in _PLACES:
+        text = text.replace(place, shown)
+    return text
+
+
+#: A color as the server writes one. Not followed by a letter, a digit or an
+#: underscore, said outright so the shim's JavaScript reads it the same.
+HEX = re.compile(r"#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9A-Za-z_])")
+
+
+def recolor(text: str, colors: Dict[str, str]) -> str:
+    """A baked file's text in another tone: each color the first tone wrote,
+    put for the one that tone writes in its place (`recolor` in the shim)."""
+    return HEX.sub(lambda m: colors.get(m.group(0).lower(), m.group(0)), text)
+
+
+#: What an edge of a drawing says, and nothing else: one that does is kept as
+#: these six in a row, and its id made again from where it comes in the list.
+EDGE_KEYS = ("source", "target", "label", "kind", "lineStyle", "ref")
+
+
+def slim_focus(payload: dict, table: Dict[str, int]) -> dict:
+    """A neighborhood with each box as its place in `table` (the box's own
+    text to its number, added to here) and each line as its six values."""
+    elements: List[Any] = []
+    lines = 0
+    for element in payload.get("elements") or []:
+        data = element.get("data") if isinstance(element, dict) and set(element) == {"data"} else None
+        if isinstance(data, dict) and data.get("source"):
+            if (set(data) == set(EDGE_KEYS) | {"id"}
+                    and data["id"] == "e%d::%s::%s" % (lines, data["source"], data["target"])):
+                elements.append([data[k] for k in EDGE_KEYS])
+            else:
+                elements.append(element)
+            lines += 1
+        else:
+            elements.append(table.setdefault(_text(element), len(table)))
+    return dict(payload, elements=elements, slim=True)
+
+
+def expand_focus(slim: dict, nodes: List[Any]) -> dict:
+    """What `slim_focus` was made from (`expand` in the shim)."""
+    elements: List[Any] = []
+    lines = 0
+    for element in slim["elements"]:
+        if isinstance(element, int) and not isinstance(element, bool):
+            elements.append(nodes[element])
+            continue
+        if isinstance(element, list):
+            data = dict(zip(EDGE_KEYS, element))
+            data["id"] = "e%d::%s::%s" % (lines, data["source"], data["target"])
+            element = {"data": data}
+        lines += 1
+        elements.append(element)
+    out = dict(slim, elements=elements)
+    del out["slim"]
+    return out
+
+
 def _write(path: Path, payload: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=1, sort_keys=True), encoding="utf-8")
+    # No indentation: a page reads these, not a person, and a space of indent
+    # on every line was a quarter of a site that had come to 920 MB, near the
+    # gigabyte GitHub Pages serves.
+    path.write_text(_text(payload), encoding="utf-8")
 
 
 def _call(handler: Callable, query: Dict[str, List[str]] | None = None) -> Any:
@@ -233,42 +328,123 @@ def _bake(api: Path, written: int) -> int:
         )
         written += 1
 
+    files: Dict[str, str] = {}
     for item in everything["items"]:
         _write(api / "entity" / ("%s.json" % item["id"]), _call(server.api_entity, {"id": [item["id"]]}))
         _write(
             api / "impact" / ("%s.json" % item["id"]),
             _call(server.api_impact, {"id": [item["id"]], "depth": ["3"]}),
         )
-        _write(
-            api / "relations" / ("%s.json" % item["id"]),
-            _call(server.api_relations, {"id": [item["id"]]}),
-        )
+        # What it is linked to, which the page lists. What it could be linked
+        # to is for the form that links, and nothing is linked here: every
+        # record of the other type, in every record's answer, was 74 MB.
+        relations = _call(server.api_relations, {"id": [item["id"]]})
+        _write(api / "relations" / ("%s.json" % item["id"]), dict(relations, options=[]))
         written += 3
         try:
-            _write(
-                api / "entity-source" / ("%s.json" % item["id"]),
-                _call(server.api_entity_source, {"id": [item["id"]]}),
-            )
-            written += 1
+            source = _call(server.api_entity_source, {"id": [item["id"]]})
         except server.ApiError:
             # A generated entity has no file of its own; nothing to bake.
-            pass
-    written += _bake_focus(api, everything["items"], server.TONES[0])
+            continue
+        # The file it is in, once for all the records in it: the capabilities'
+        # one file was in each of their answers.
+        name = hashlib.sha1(str(source["path"]).encode("utf-8")).hexdigest()[:12]
+        if name not in files:
+            files[name] = source["path"]
+            _write(api / "files" / ("%s.json" % name), {"path": source["path"], "text": source["text"]})
+            written += 1
+        _write(api / "entity-source" / ("%s.json" % item["id"]),
+               dict({k: v for k, v in source.items() if k not in ("path", "text")}, file=name))
+        written += 1
+    nodes, count = _bake_focus(api, everything["items"])
+    written += count
 
-    # The other tones: only what a tone colors, under a folder of its own.
+    # The other tones: the colors each puts for the first's, and whole only
+    # what those colors do not make.
     for tone in server.TONES[1:]:
-        toned = api / tone
-        _write(toned / "overview.json", _call(server.api_overview, {"tone": [tone]}))
-        _write(toned / "flows.json", _call(server.api_flows, {"tone": [tone]}))
-        _write(toned / "chunks.json", _call(server.api_chunks, {"tone": [tone]}))
-        written += 3 + _bake_graphs(toned, overview, tone) + _bake_focus(toned, everything["items"], tone)
+        written += _bake_tone(api, tone, overview, everything["items"], nodes)
     return written
 
 
+def _bake_tone(api: Path, tone: str, overview: dict, items: list, nodes: List[Any]) -> int:
+    """One tone past the first: `api/tones/<tone>.json`, the colors it puts
+    for the first tone's, and under `api/<tone>/` each answer those colors
+    do not turn the first tone's file into."""
+    colors: Dict[str, str] = {}
+    #: The colors a file had the same in both tones. One of them given
+    #: another color by a later file would recolor the earlier one, which was
+    #: checked before that color was known; so it is never given one, and the
+    #: later file is written whole.
+    kept: set = set()
+    whole: List[str] = []
+    table = _text(nodes)
+    tinted: List[Any] = [0, nodes]
+
+    def boxes() -> List[Any]:
+        # The table in this tone, made again only when a color was learned:
+        # recolored for each of five thousand neighborhoods it was minutes.
+        if tinted[0] != len(colors):
+            tinted[0], tinted[1] = len(colors), json.loads(recolor(table, colors))
+        return tinted[1]
+
+    def toned(rel: str, answer: Any, slim: bool = False) -> None:
+        text = (api / rel).read_text(encoding="utf-8")
+        plain = json.loads(text)
+        _learn(_unslim(plain, nodes) if slim else plain, answer, colors, kept)
+        made = json.loads(recolor(text, colors))
+        if (_unslim(made, boxes()) if slim else made) != answer:
+            _write(api / tone / rel, answer)
+            whole.append(rel)
+
+    toned("overview.json", _call(server.api_overview, {"tone": [tone]}))
+    toned("flows.json", _call(server.api_flows, {"tone": [tone]}))
+    toned("chunks.json", _call(server.api_chunks, {"tone": [tone]}))
+    for rel, answer in _graphs(overview, tone):
+        toned(rel, answer)
+    for rel, answer in _focuses(items, tone):
+        toned(rel, answer, slim=True)
+    _write(api / "tones" / ("%s.json" % tone), {"colors": colors, "whole": sorted(whole)})
+    return 1 + len(whole)
+
+
+def _unslim(payload: Any, nodes: List[Any]) -> Any:
+    return expand_focus(payload, nodes) if isinstance(payload, dict) and payload.get("slim") else payload
+
+
+def _learn(plain: Any, toned: Any, colors: Dict[str, str], kept: set) -> None:
+    """The colors `toned` has where `plain` has others, added to `colors`,
+    the first said for a color kept; and the colors the two have alike, to
+    `kept`. Nothing is learned where the two are not the same but for their
+    colors: that answer is written whole."""
+    if isinstance(plain, dict) and isinstance(toned, dict):
+        for key in plain.keys() & toned.keys():
+            _learn(plain[key], toned[key], colors, kept)
+    elif isinstance(plain, list) and isinstance(toned, list):
+        for a, b in zip(plain, toned):
+            _learn(a, b, colors, kept)
+    elif isinstance(plain, str) and isinstance(toned, str):
+        was, now = HEX.findall(plain), HEX.findall(toned)
+        if len(was) != len(now) or HEX.sub("#", plain) != HEX.sub("#", toned):
+            return
+        for a, b in zip(was, now):
+            if a == b:
+                if a.lower() not in colors:
+                    kept.add(a.lower())
+            elif a.lower() not in kept:
+                colors.setdefault(a.lower(), b)
+
+
 def _bake_graphs(api: Path, overview: dict, tone: str) -> int:
-    """Every view's drawing in one tone, and every subject's for the views
-    that take one."""
     written = 0
+    for rel, payload in _graphs(overview, tone):
+        _write(api / rel, payload)
+        written += 1
+    return written
+
+
+def _graphs(overview: dict, tone: str):
+    """Every view's drawing in one tone, and every subject's for the views
+    that take one: where each is kept under `api/`, and the answer."""
     for view in overview["views"]:
         view_id = view["viewId"]
         try:
@@ -277,14 +453,20 @@ def _bake_graphs(api: Path, overview: dict, tone: str) -> int:
             # A view that resolves to nothing is baked as its error, so the
             # hosted page explains itself the same way the local app does.
             payload = {"error": exc.message}
-        _write(api / "graph" / ("%s.json" % view_id), payload)
-        written += 1
+        yield "graph/%s.json" % view_id, payload
         # A view that takes a subject is baked once per subject the picker
         # offers, not only for the one `render_for` picks first. Without this
         # the hosted demo answered every subject with the same diagram.
         for param in view.get("parameters") or []:
             spec = next((p for p in payload.get("parameters", []) if p["name"] == param), None)
             type_name = spec.get("type") if spec else None
+            # A view with no `render_for` subject resolves to nothing unbound,
+            # so its payload is only an error and names no parameter; the
+            # overview still says what it is about, and the app offers it for
+            # every record of that type (the software components view, 2026-12).
+            about = view.get("subject") or {}
+            if not spec and about.get("name") == param and about.get("type"):
+                type_name = about["type"]
             # A subject that is a field's value (a business domain) has no
             # records to list; the payload carries the values it is drawn for.
             if type_name:
@@ -297,24 +479,40 @@ def _bake_graphs(api: Path, overview: dict, tone: str) -> int:
                                     {"view": [view_id], "p_" + param: [value], "tone": [tone]})
                 except server.ApiError as exc:
                     subject = {"error": exc.message}
-                _write(api / "graph" / view_id / ("%s--%s.json" % (param, value)), subject)
-                written += 1
-    return written
+                yield "graph/%s/%s--%s.json" % (view_id, param, value), subject
 
 
-def _bake_focus(api: Path, items: list, tone: str) -> int:
+def _focuses(items: list, tone: str):
     """Every record's neighborhood in one tone, at one and two hops. Past
     that a neighborhood view has become the landscape, and the files get
     large enough to be worth not shipping."""
-    written = 0
     for item in items:
         for depth in ("1", "2"):
-            _write(
-                api / "focus" / ("%s-%s.json" % (item["id"], depth)),
-                _call(server.api_focus, {"id": [item["id"]], "depth": [depth], "tone": [tone]}),
-            )
-            written += 1
-    return written
+            yield ("focus/%s-%s.json" % (item["id"], depth),
+                   _call(server.api_focus, {"id": [item["id"]], "depth": [depth], "tone": [tone]}))
+
+
+def _bake_focus(api: Path, items: list) -> Tuple[List[Any], int]:
+    """The neighborhoods in the first tone, each naming its boxes by their
+    place in `focus/nodes.json`, written after them: the table, and how many
+    files. One that does not come back as it was is written whole."""
+    table: Dict[str, int] = {}
+    kept: List[Tuple[str, dict, dict]] = []
+    for rel, payload in _focuses(items, server.TONES[0]):
+        kept.append((rel, slim_focus(payload, table), payload))
+        if len(kept) >= 200:
+            _flush(api, kept, table)
+    _flush(api, kept, table)
+    nodes = [json.loads(text) for text in table]
+    _write(api / "focus" / "nodes.json", nodes)
+    return nodes, 2 * len(items) + 1
+
+
+def _flush(api: Path, kept: List[Tuple[str, dict, dict]], table: Dict[str, int]) -> None:
+    nodes = [json.loads(text) for text in table]
+    for rel, slim, payload in kept:
+        _write(api / rel, slim if expand_focus(slim, nodes) == payload else payload)
+    del kept[:]
 
 
 def copy_assets(out: Path) -> None:
@@ -406,6 +604,7 @@ def _refused(out: Path) -> bool:
 def bake_site(root: Path, out: Path) -> Tuple[int, int]:
     """One model into one folder: the assets, every answer, the page's name."""
     server.REPO_ROOT = root
+    hide_places(root)
     out.mkdir(parents=True, exist_ok=True)
     copy_assets(out)
     written = bake_api(out)

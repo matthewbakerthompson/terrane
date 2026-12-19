@@ -11,25 +11,23 @@ Each kind the catalog holds entities of; a kind it holds none of is not reconcil
 | Kind | Record type | In the model | Linked to an entity | Coverage |
 |---|---|---:|---:|---:|
 | System | Systems | 111 | 7 | 6% |
-| Group | Org units | 53 | 3 | 6% |
+| Group | Org units | 54 | 4 | 7% |
 | Domain | Products | 13 | 1 | 8% |
 | API | Offered interfaces | 8 | 1 | 12% |
+| Component | Software components | 7 | 7 | 100% |
 
 No API in the catalog is a connection of the model's, so interfaces are not compared.
 
-3 Components set aside: software components are not compared with the model yet.
-
 ## Findings
 
-| Category | System | Group | Domain | API | What to do |
-|---|---:|---:|---:|---:|---|
-| `LINKED_OK` | 3 | 3 | 1 | 1 | Nothing. Linked and agreeing. |
-| `ATTR_MISMATCH` | 2 | 0 | 0 | 0 | Decide per field. `field_sot.yaml` records who wins. |
-| `UNLINKED_MATCH` | 1 | 0 | 0 | 0 | Annotate the entity with `architecture-as-code/id` to make the link durable. |
-| `CANDIDATE_MATCH` | 1 | 0 | 0 | 0 | Human confirmation. Not applied automatically. |
-| `MODEL_ONLY` | 104 | 50 | 12 | 7 | Either the entity is missing from Backstage, or the record is stale. |
-| `BACKSTAGE_ONLY` | 1 | 0 | 0 | 0 | Either the model is incomplete, or the entity is not architecture. Never created in the model. |
-| `UNMAPPED_VALUE` | 1 | 0 | 0 | 0 | Give the lifecycle word an entry in `lifecycles` in `source.yaml`, then re-run. |
+| Category | System | Group | Domain | API | Component | What to do |
+|---|---:|---:|---:|---:|---:|---|
+| `LINKED_OK` | 4 | 4 | 1 | 1 | 7 | Nothing. Linked and agreeing. |
+| `ATTR_MISMATCH` | 2 | 0 | 0 | 0 | 0 | Decide per field. `field_sot.yaml` records who wins. |
+| `CANDIDATE_MATCH` | 1 | 0 | 0 | 0 | 0 | Human confirmation. Not applied automatically. |
+| `MODEL_ONLY` | 104 | 50 | 12 | 7 | 0 | Either the entity is missing from Backstage, or the record is stale. |
+| `BACKSTAGE_ONLY` | 1 | 0 | 0 | 0 | 1 | Either the model is incomplete, or the entity is not architecture. Never created in the model, except a Component, which a pull adds as a software component, and a Group that owns one a pull adds or re-owns, which it brings in as an org unit. |
+| `UNMAPPED_VALUE` | 1 | 0 | 0 | 0 | 0 | Give the lifecycle word an entry in `lifecycles` in `source.yaml`, then re-run. |
 
 The `MODEL_ONLY` and `BACKSTAGE_ONLY` rows, one per record or entity, are listed in `drift.csv` beside this report.
 

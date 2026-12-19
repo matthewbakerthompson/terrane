@@ -131,6 +131,17 @@ class TestSuggesting(unittest.TestCase):
         self.assertEqual(got["columns"]["Target Application"], ["target_system_id"])
         self.assertEqual(got["prefix"], "INT-")
 
+    def test_a_sheet_of_systems_with_a_system_column_reads_as_systems(self) -> None:
+        # A system's id column and an owner claimed a software component's
+        # two required fields, worth two each, and both sheets were guessed
+        # as software components, which a spreadsheet never brings: they
+        # come in through the Backstage pull.
+        for header in (["System ID", "Name", "Owner", "Status"], ["Name", "System", "Owner"]):
+            with self.subTest(header=header):
+                text = ",".join(header) + "\n" + ",".join("x" for _ in header) + "\n"
+                table = sources.read_table("inventory.csv", text.encode("utf-8"))
+                self.assertEqual(sources.suggest(table, _SHARED["model"])["kind"], "systems")
+
     def test_a_kind_the_person_chooses_is_read_for_that_kind(self) -> None:
         table = sources.read_table("application_portfolio.csv", PORTFOLIO)
         got = sources.suggest(table, _SHARED["model"], "org_units")

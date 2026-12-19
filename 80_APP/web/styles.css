@@ -272,6 +272,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
     border-left: 1px solid var(--rule-2);
   }
   .shell.insp-over .inspector { display: block; }
+  /* On a UML diagram, over the drawing's floating toolbar too: wider with
+     Relationship named, it ran over the panel's first fields. */
+  .shell.insp-over.uml-drawing .inspector { z-index: calc(var(--z-chrome) + 1); }
   .shell.panel-open .inspector { display: none; }
   .insp-close { display: inline-block; }
 }
@@ -5702,10 +5705,15 @@ button.lv-row:hover, button.lv-row:focus-visible { background: var(--accent-wash
 /* Room for the chips on a narrower sheet: the drawing tools say their names
  * in their titles. */
 @media (max-width: 1480px) { .cv-tools .cv-tool.cv-own > span { display: none; } .cv-tools .cv-tool.cv-own { padding: 6px 8px; } }
+/* A pencil alone says nothing of text, so this one keeps its name. */
+.cv-tools #cvTypeIt > span { display: inline; }
 .cv-empty { pointer-events: none; }
 .cv-empty-card { pointer-events: auto; }
 .cv-shape-menu {
   position: absolute; top: 62px; left: 16px; z-index: var(--z-chrome); width: 268px;
+  /* Never past the sheet's foot: the sheet cuts what runs over it, and the
+     last shapes could not be reached in a short window. */
+  max-height: calc(100% - 78px); overflow-y: auto; box-sizing: border-box;
   display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 6px;
   background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; box-shadow: var(--shadow-float);
 }
@@ -5812,7 +5820,7 @@ button.lv-row:hover, button.lv-row:focus-visible { background: var(--accent-wash
 .cv-shape-item:hover, .cv-shape-item:focus-visible, .cv-shape-item[aria-pressed="true"] { background: var(--ground); outline: none; }
 .cv-shape-pic { width: 28px; height: 21px; flex: none; fill: var(--sheet); stroke: var(--ink-2); stroke-width: 1.4; }
 .cv-badge.is-own { background: var(--ground); color: var(--ink-2); }
-.cv-swatches { display: flex; gap: 8px; }
+.cv-swatches { display: flex; flex-wrap: wrap; gap: 8px; }
 .cv-swatch { width: 26px; height: 26px; padding: 0; border-radius: 13px; border: 1.5px solid var(--sw-edge); background: var(--sw); cursor: pointer; }
 .cv-swatch[aria-checked="true"] { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 4px var(--accent); }
 /* No fill: the sheet showing through, struck across. */
@@ -5826,8 +5834,10 @@ button.lv-row:hover, button.lv-row:focus-visible { background: var(--accent-wash
 .cv-sec-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 22px; }
 .cv-sec-r { display: inline-flex; align-items: center; gap: 8px; }
 .cv-aside { font-size: var(--t-small); color: var(--ink-3); }
-.cv-fill-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.cv-fill-row .cv-swatches { gap: 6px; }
+/* Twelve fills are two rows of the panel: on one they pushed the opacity
+   off its edge. */
+.cv-fill-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.cv-fill-row .cv-swatches { gap: 6px; flex: 1; min-width: 0; }
 .cv-opacity-box { display: inline-flex; align-items: center; gap: 3px; flex: none; }
 .cv-opacity { width: 50px; padding-left: 6px; padding-right: 4px; text-align: right; }
 .cv-unit { font-size: var(--t-small); color: var(--ink-3); }
@@ -5971,3 +5981,55 @@ body.cv-painting .mg-surface, body.cv-painting .mg-surface * { cursor: copy !imp
 .group-title.rated-title { display: flex; justify-content: space-between; align-items: baseline; }
 .group-title .rated-rule { font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--ink-3); font-family: var(--sans, inherit); }
 .brief-hint.rated-hint { margin: 6px 0 0; padding-top: 0; border-top: 0; }
+
+/* A UML class diagram: Class stands where Shapes does, its name always
+   said, since a box with two rules is not yet a sign anyone reads. */
+.cv-tool[hidden] { display: none; }
+.cv-tools #cvClass > span { display: inline; }
+/* And Relationship where Line does, its name said: an arrow alone is a
+   line, and the six are picked by name. */
+.cv-tools #cvRelation > span { display: inline; }
+.cv-shape-pic.is-relation .is-filled { fill: currentColor; }
+.cv-shape-pic.is-relation .is-hollow { fill: var(--sheet); }
+/* A relationship being dragged: its heads already on it, and its dash its
+   own, where a plain line's drag is dashed whatever it will be. */
+.mg-ghost.is-line.is-solid { border-top-style: solid; }
+.mg-ghost.is-line svg { position: absolute; left: 0; top: -1px; width: 100%; height: 1px; overflow: visible; color: var(--accent);
+  stroke: var(--accent); stroke-width: 1.5; stroke-linejoin: round; }
+/* A relationship's panel: which one and Swap on a line, the swap at the
+   foot of the field beside it. */
+/* Its panel and the line's color, weight and route under it, one block
+   spaced as the details panel spaces its own. */
+.cv-relation { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.cv-uml-relrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+.cv-uml-swap { height: 34px; white-space: nowrap; }
+/* A class's panel: its name and kind, then its members as rows, each a
+   grid of fields that fits the inspector without scrolling sideways. */
+.cv-uml { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.cv-uml-rows { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.cv-uml-row { display: grid; gap: 4px; align-items: center; min-width: 0; }
+.cv-uml-in { min-width: 0; padding: 5px 7px; }
+select.cv-uml-in { padding: 5px 2px 5px 6px; }
+.cv-uml-b { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 28px; padding: 0;
+  border: 0; border-radius: 6px; background: none; color: var(--ink-3); cursor: pointer; }
+.cv-uml-b:hover { background: var(--ground); color: var(--ink); }
+.cv-uml-b:focus-visible { outline: 2px solid var(--focus); outline-offset: -1px; }
+.cv-uml-b .i { width: 14px; height: 14px; transition: transform 0.15s var(--ease); }
+.cv-uml-b.is-open .i { transform: rotate(180deg); }
+.cv-uml-more { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 14px; margin: 0 0 4px 48px; }
+.cv-uml-more[hidden] { display: none; }
+.cv-uml-rare { display: flex; flex-direction: column; gap: 3px; flex: 1 1 140px; min-width: 0;
+  font-size: var(--t-small); color: var(--ink-2); }
+.cv-uml-flag { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-small); color: var(--ink-2);
+  cursor: pointer; padding: 5px 0; }
+.cv-uml-flag input { width: 15px; height: 15px; margin: 0; accent-color: var(--ink-900); }
+.cv-uml-mark { margin: -2px 0 2px 48px; font-size: var(--t-small); color: var(--high); }
+.cv-uml > .cv-uml-mark { margin-left: 0; }
+.cv-uml-add { align-self: flex-start; margin-top: 2px; }
+.cv-uml-shifts { display: inline-flex; gap: 6px; flex-basis: 100%; }
+.cv-uml-shifts .btn { --btn-bg: var(--sheet); --btn-rule: var(--rule-2); }
+.cv-uml-ask { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--rule-2);
+  border-radius: 8px; background: var(--med-wash); }
+.cv-uml-ask[hidden] { display: none; }
+.cv-uml-ask .cv-small { color: var(--ink); }
+.cv-uml-ask .cv-acts { margin-top: 0; }

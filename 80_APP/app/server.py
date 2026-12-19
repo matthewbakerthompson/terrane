@@ -423,7 +423,7 @@ def api_overview(query, _body) -> dict:
                     "kind": view.kind,
                     "canvas": _on_canvas(view),
                     "parameters": [p.name for p in view.parameters],
-                    "subject": _subject_of(view),
+                    "subject": _subject_of(model, view),
                     "up": view.up,
                     "description": view.description,
                     "nodes": len(graph.nodes),
@@ -449,7 +449,7 @@ def api_overview(query, _body) -> dict:
                     "kind": view.kind,
                     "canvas": _on_canvas(view),
                     "parameters": [p.name for p in view.parameters],
-                    "subject": _subject_of(view),
+                    "subject": _subject_of(model, view),
                     "up": view.up,
                     "description": view.description,
                     "nodes": 0,
@@ -501,14 +501,21 @@ def api_overview(query, _body) -> dict:
     }
 
 
-def _subject_of(view):
+def _subject_of(model, view):
     """What a view is about, for the views about one thing: the parameter's
     name and the type of record or the field whose value it takes."""
     param = levels_module.subject_parameter(view)
     if param is None:
         return None
-    return {"name": param.name, "type": param.type, "field": param.field,
-            "short": levels_module.short_title(view, param)}
+    out = {"name": param.name, "type": param.type, "field": param.field,
+           "short": levels_module.short_title(view, param)}
+    # The records a `picker` view is drawn for, so a box's menu and a
+    # double-click, which do not ask the server, offer it for those alone.
+    if param.type and not param.field and (view.render_for or {}).get("picker"):
+        pk = ENTITY_TYPES[param.type].pk
+        out["only"] = sorted(str(r[pk]) for r in model.all_of(param.type)
+                             if levels_module.drawn_for(model, view, param, str(r[pk])))
+    return out
 
 
 def api_schema(_query, _body) -> dict:
@@ -647,7 +654,7 @@ def api_graph(query, _body) -> dict:
     # The levels above a view about one thing, for the crumb, and the other
     # views about the same subject, for the tabs beside its picker.
     payload["up"] = levels_module.way_up(model, views, declared, supplied)
-    payload["across"] = levels_module.across(views, declared)
+    payload["across"] = levels_module.across(model, views, declared, supplied)
     _boundary_diagrams(model, views, payload)
     return payload
 
@@ -998,7 +1005,9 @@ def _home_payload(type_name: str, record: dict) -> dict:
             where = str(home.path.relative_to(REPO_ROOT))
         except ValueError:
             where = str(home.path)
-    return {"kind": home.kind, "file": where, "note": home.note}
+    return {"kind": home.kind, "file": where, "note": home.note,
+            # Why a delete here would not last, or "" when it would.
+            "kept": records_module.kept_by_backstage(type_name, record)}
 
 
 def api_impact(query, _body) -> dict:
@@ -3915,7 +3924,7 @@ def _append_extra(path: Path, type_name: str, record: dict) -> str:
             continue
         prefix = "    - " if first else "      "
         if isinstance(value, list):
-            item.append("%s%s: [%s]" % (prefix, key, ", ".join(_yaml_value(v) for v in value)))
+            item.append("%s%s: [%s]" % (prefix, key, ", ".join(_yaml_value(v, flow=True) for v in value)))
         else:
             item.append("%s%s: %s" % (prefix, key, _yaml_value(value)))
         first = False
@@ -4070,6 +4079,9 @@ def api_delete(_query, body) -> dict:
         home = records_module.home_of(type_name, record)
         if home.kind == "imported":
             raise ApiError(home.note, 409)
+        kept = records_module.kept_by_backstage(type_name, record)
+        if kept:
+            raise ApiError(kept, 409)
         if home.kind == "harvested":
             raise ApiError(
                 "%s was harvested from the business layer, and the next import would "

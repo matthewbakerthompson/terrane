@@ -369,16 +369,7 @@ class TestStaticSiteExport(unittest.TestCase):
                     (out / "api" / "graph" / ("%s.json" % view["viewId"])).exists(),
                     "view %s was not baked" % view["viewId"],
                 )
-                # And in every other tone, under its own folder, which is where
-                # the shim looks when the page asks for that tone.
-                for tone in overview["tones"][1:]:
-                    self.assertTrue(
-                        (out / "api" / tone / "graph" / ("%s.json" % view["viewId"])).exists(),
-                        "view %s was not baked in %s" % (view["viewId"], tone),
-                    )
-            for tone in overview["tones"][1:]:
-                toned = json.loads((out / "api" / tone / "overview.json").read_text(encoding="utf-8"))
-                self.assertNotEqual(toned["swatches"], overview["swatches"], "the %s overview is not its own" % tone)
+            self._each_thing_once(export_site, out, overview)
             # A view that takes a subject is baked once per subject the
             # picker offers, so the hosted demo can change the diagram.
             systems = json.loads((out / "api" / "list" / "systems.json").read_text(encoding="utf-8"))["items"]
@@ -408,6 +399,110 @@ class TestStaticSiteExport(unittest.TestCase):
                     "entity %s was not baked" % item["id"],
                 )
 
+    def _each_thing_once(self, export_site, out: Path, overview: dict) -> None:
+        """The site holds each thing once, and the shim gives back what the
+        server answers: a drawing in another tone from the first tone's file
+        and that tone's colors, a neighborhood from the table of boxes, a
+        record's source from the file it is in. Baked whole it was 920 MB,
+        most of it copies."""
+        import json
+        import shutil
+        import subprocess
+
+        server = export_site.server
+        api = out / "api"
+
+        def kept(rel: str) -> str:
+            return (api / rel).read_text(encoding="utf-8")
+
+        def ask(handler, **query):
+            return handler({k: [v] for k, v in query.items()}, {})
+
+        nodes_text = kept("focus/nodes.json")
+        nodes = json.loads(nodes_text)
+        items = json.loads(kept("list.json"))["items"]
+        first = server.TONES[0]
+        cases = []
+        for tone in server.TONES:
+            said = json.loads(kept("tones/%s.json" % tone)) if tone != first else {"colors": {}, "whole": []}
+            if tone != first:
+                self.assertTrue(said["colors"], "%s has no colors of its own" % tone)
+                # A color is put for another, never for itself, and the keys
+                # are as the shim looks them up.
+                for was, now in said["colors"].items():
+                    self.assertEqual(was, was.lower())
+                    self.assertNotEqual(was, now.lower())
+                # Whole only what is listed, and that is the exception.
+                listed = sorted(p.relative_to(api / tone).as_posix() for p in (api / tone).rglob("*.json")) \
+                    if (api / tone).exists() else []
+                self.assertEqual(listed, said["whole"])
+                self.assertLess(len(listed), 5, listed)
+            # A view the seeded systems draw, which the others here do not.
+            wanted = [("overview.json", ask(server.api_overview, tone=tone)),
+                      ("graph/application-landscape.json", ask(server.api_graph, view="application-landscape", tone=tone))]
+            for item in items[:6]:
+                for depth in ("1", "2"):
+                    wanted.append(("focus/%s-%s.json" % (item["id"], depth),
+                                   ask(server.api_focus, id=item["id"], depth=depth, tone=tone)))
+            for rel, answer in wanted:
+                if rel in said["whole"]:
+                    self.assertEqual(json.loads(kept("%s/%s" % (tone, rel))), answer)
+                    continue
+                text = kept(rel)
+                # As the exporter rebuilds it, which is what it checked.
+                made = json.loads(export_site.recolor(text, said["colors"]))
+                if made.get("slim"):
+                    made = export_site.expand_focus(made, json.loads(export_site.recolor(nodes_text, said["colors"])))
+                self.assertEqual(made, answer, "%s in %s" % (rel, tone))
+                cases.append({"text": text, "colors": said["colors"], "want": answer})
+        # A neighborhood is slim, and its boxes are in the table once.
+        slim = json.loads(kept("focus/%s-2.json" % items[0]["id"]))
+        self.assertIs(slim.get("slim"), True)
+        self.assertTrue(any(isinstance(e, int) for e in slim["elements"]))
+        self.assertEqual(len(nodes), len({json.dumps(n, sort_keys=True) for n in nodes}))
+        # A record's source: the file it is in, once.
+        seen = 0
+        for item in items:
+            path = api / "entity-source" / ("%s.json" % item["id"])
+            if not path.exists():
+                continue
+            pointer = json.loads(path.read_text(encoding="utf-8"))
+            self.assertNotIn("text", pointer)
+            file = json.loads(kept("files/%s.json" % pointer["file"]))
+            answer = ask(server.api_entity_source, id=item["id"])
+            self.assertEqual(dict({k: v for k, v in pointer.items() if k != "file"}, **file), answer)
+            seen += 1
+        self.assertTrue(seen)
+        self.assertLess(len(list((api / "files").glob("*.json"))), seen, "a file each record, not a file each file")
+        # What a record is linked to is kept; what it could be linked to is not.
+        linked = json.loads(kept("relations/%s.json" % items[0]["id"]))
+        self.assertEqual(linked["existing"], ask(server.api_relations, id=items[0]["id"])["existing"])
+        self.assertEqual(linked["options"], [])
+        # No file is indented.
+        self.assertNotIn("\n", kept("overview.json"))
+
+        # And the shim itself, run: the same answers from the same files.
+        node = shutil.which("node")
+        if node is None:
+            self.skipTest("node is not installed")
+        shim = (REPO / "80_APP" / "web" / "static-shim.js").read_text(encoding="utf-8")
+        script = """
+const window = {fetch: function () {}}, document = {baseURI: "http://x/", addEventListener: function () {}};
+%s
+const S = window.TerraneStatic, said = JSON.parse(require("fs").readFileSync(0, "utf8"));
+const nodes = {};
+console.log(JSON.stringify(said.cases.map(function (c) {
+  const key = JSON.stringify(c.colors);
+  nodes[key] = nodes[key] || JSON.parse(S.recolor(said.nodes, c.colors));
+  return S.expand(JSON.parse(S.recolor(c.text, c.colors)), nodes[key]);
+})));
+""" % shim
+        got = json.loads(subprocess.run([node, "-e", script], input=json.dumps({"cases": cases, "nodes": nodes_text}),
+                                        capture_output=True, text=True, check=True, encoding="utf-8").stdout)
+        self.assertEqual(len(got), len(cases))
+        for case, made in zip(cases, got):
+            self.assertEqual(made, case["want"])
+
     def test_a_folder_that_holds_anything_is_refused_and_left_alone(self) -> None:
         """The bake once cleared `--out` with `shutil.rmtree`, whatever it
         named, and `--out .` named the repository. A folder that holds
@@ -431,6 +526,26 @@ class TestStaticSiteExport(unittest.TestCase):
             self.assertEqual(sorted(p.name for p in root.iterdir()), before)
             self.assertEqual([p.name for p in mine.parent.iterdir()], ["mine.txt"])
             self.assertEqual(mine.read_text(encoding="utf-8"), "kept")
+
+    def test_a_published_file_names_no_folder_of_the_machine_that_built_it(self) -> None:
+        """The overview and the project carried the estate's whole path and a
+        second estate's validation the checkout's, so the hosted demo told
+        every reader where its builder keeps their work."""
+        import json
+        with _Sandbox() as root:
+            export_site = self._export(root)
+            estate = root / "90_EXAMPLE" / "other"
+            export_site.hide_places(estate)
+            said = json.loads(export_site._text({
+                "estate": {"path": str(estate), "folder": estate.name},
+                "where": str(root / "20_ARCHETYPES" / "a.yaml"),
+                "posix": (estate / "10_MODEL" / "x.yaml").as_posix(),
+                "checkout": str(root),
+            }))
+            self.assertEqual(said["estate"], {"path": "other", "folder": "other"})
+            self.assertEqual(said["where"].replace("\\", "/"), "20_ARCHETYPES/a.yaml")
+            self.assertEqual(said["posix"], "10_MODEL/x.yaml")
+            self.assertEqual(said["checkout"], root.name)
 
     def test_shim_is_installed_before_the_app(self) -> None:
         with _Sandbox(seed=True) as root:
@@ -587,10 +702,14 @@ class TestTheCanvasScript(unittest.TestCase):
 
     def test_the_page_loads_the_canvas_after_the_app(self) -> None:
         html = (self.WEB / "index.html").read_text(encoding="utf-8")
-        for script in ("canvas/canvas.js", "canvas/engine.js"):
+        for script in ("canvas/uml.js", "canvas/uml-panel.js", "canvas/canvas.js", "canvas/engine.js"):
             with self.subTest(script=script):
                 self.assertLess(html.index('src="app.js"'), html.index('src="%s"' % script),
                                 "the canvas reads window.TerraneApp as it loads, and app.js sets it")
+        # The canvas's UML rules are there before anything of the canvas asks.
+        self.assertLess(html.index('src="canvas/uml.js"'), html.index('src="canvas/canvas.js"'))
+        # And the class's panel, which canvas.js hands its helpers to as it loads.
+        self.assertLess(html.index('src="canvas/uml-panel.js"'), html.index('src="canvas/canvas.js"'))
         # The bundle is the canvas's to load when it first draws, not the page's.
         self.assertNotIn("maxgraph", html)
 
@@ -702,3 +821,35 @@ class TestTheTour(unittest.TestCase):
         self.assertEqual(titles, ["Every diagram, by layer", "Open one", "Press a box", "What depends on it",
                                   "Move around", "The model underneath", "Draw your own"])
         self.assertNotIn("coach", self._app().replace("COACH", ""), "the strip the tour replaced is gone")
+
+
+class TestTheSourcesPage(unittest.TestCase):
+    """What Settings > Sources says of a comparing source. The Backstage card
+    said "Never written", and the side panel "Nothing is written either
+    way", of a source whose pull had written eight records."""
+
+    def _app(self) -> str:
+        return (REPO / "80_APP" / "web" / "app.js").read_text(encoding="utf-8")
+
+    def test_the_backstage_card_says_what_a_pull_brought_in(self) -> None:
+        row = TestTheTour._function(self._app(), "sourceRow")
+        backstage = row.split('if (s.tool === "backstage") {', 1)[1].split("} else {", 1)[0]
+        # The engine's count, not one worked out in the page.
+        self.assertIn("s.compared.pulled", backstage)
+        self.assertIn(" brought in by a pull", backstage)
+        self.assertIn("A pull has brought nothing in yet", backstage)
+        self.assertNotIn("Never written", backstage)
+        # The CMDB's card keeps its words.
+        self.assertIn('stateText = "Never written";', row.split('if (s.tool === "backstage") {', 1)[1])
+
+    def test_the_side_panel_does_not_say_nothing_is_ever_written(self) -> None:
+        side = self._app().split('sideNote(side, "Compares"', 1)[1].split(");", 1)[0]
+        # The sentence as the page shows it, its JavaScript pieces joined.
+        side = re.sub(r'"\s*\+\s*"', "", side)
+        self.assertNotIn("Nothing is written either way", side)
+        self.assertIn("terrane backstage pull", side)
+        # Checks' Drift tab reads a CMDB's exports alone: the panel once said
+        # every comparing source's differences were listed there.
+        self.assertNotIn("what differs is listed in Checks", side)
+        self.assertIn("A CMDB's differences are listed in Checks", side)
+        self.assertIn("terrane backstage drift", side)

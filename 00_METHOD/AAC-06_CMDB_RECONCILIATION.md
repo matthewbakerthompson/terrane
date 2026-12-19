@@ -235,20 +235,25 @@ is authoritative" position.
 A Backstage software catalog is compared with the model the same way, and for
 the same reason: the catalog is what the engineering teams keep, the model is
 what the architecture team keeps, and the drift between them is a work list for
-both. Nothing is written to Backstage and nothing is written to the model.
+both. The drift report writes nothing to Backstage and nothing to the model;
+the pull (below) is the one command that writes, and only into the model.
 
 ```bash
-cd 50_ENGINE && python -m terrane backstage drift --catalog ~/backstage-catalog.json
-cd 50_ENGINE && python -m terrane backstage drift --url https://backstage.example.com
+cd 50_ENGINE && python -m terrane backstage drift --catalog ~/backstage-catalog.json --out ~/backstage-drift
+cd 50_ENGINE && python -m terrane backstage drift --url https://backstage.example.com --out ~/backstage-drift
 ```
 
 The catalog comes in as a saved file, or is read from Backstage's catalog API
 with a token taken from the environment variable `BACKSTAGE_TOKEN` and nowhere
 else (`60_SOURCES/backstage/README.md` says how to get either, and how to set
 the token without leaving it in the shell's history). Either way the command
-writes `70_ARTIFACTS/backstage/drift_report.md` and `drift.csv`, and `terrane
+writes `drift_report.md` and `drift.csv` into the folder `--out` names.
+Without `--out` that folder is `70_ARTIFACTS/backstage/`, where `terrane
 render` writes the same two from the sample catalog kept beside the settings,
-so the committed report moves with the model. **Settings > Sources** lists the
+so the committed report moves with the model; while the estate keeps that
+sample, any other catalog needs `--out`, and the command says so and stops.
+An entity the catalog lists twice is read once, as first listed, and the
+command says how many repeats it left out. **Settings > Sources** lists the
 folder as a comparing source beside the CMDB's, counted from that file; the app
 never reads from an address, and Checks' Drift tab is still the CMDB's alone.
 
@@ -266,33 +271,169 @@ CI's. Four passes, weakest last, as for the CMDB:
    entity Terrane exported carries it, so it is linked already.
 2. **The record's `backstage_ref`** equals the entity's reference.
 3. **Normalized name, exact**, against the entity's title and then its name.
-   Reported as `UNLINKED_MATCH`: annotate the entity to make the link durable
-   (the model takes no `backstage_ref` until the pull writes it). Several
-   records sharing the name are `AMBIGUOUS`, as is an entity two records'
-   `backstage_ref` both name.
+   Reported as `UNLINKED_MATCH`: annotate the entity, or pull, which writes
+   `backstage_ref` on the record. Several records sharing the name are
+   `AMBIGUOUS`, as is an entity two records' `backstage_ref` both name.
 4. **Name, scored** by the same matcher at the same threshold, only against a
    record nothing links yet: `CANDIDATE_MATCH`, shown and **never applied**.
 
-Two entities claiming one record are both `AMBIGUOUS`: Backstage holding a
-record twice is the finding, whichever pass each came by. On a linked pair the
+Several entities claiming one record are weighed by how they claim it. When
+exactly one claims it explicitly, by the annotation or by the record's
+`backstage_ref`, that one is linked, and an entity that only shares the
+record's name is matched as if the name pass had found nothing. Claims of
+equal strength, several explicit or several by name, are all `AMBIGUOUS`:
+Backstage holding a record twice is the finding. On a linked pair the
 name, description, owner (the entity's owning Group through its own link) and
 lifecycle are compared, and for a System its Domain against the product that
 includes it; `60_SOURCES/backstage/field_sot.yaml` says per kind and per field
-which side wins, and everything starts on `model`. An owner or Domain that
-resolves to no linked record is not compared: an unlinked Group read as a
-disagreement on every system it owned.
+which side wins: every field of a record the model authors starts on `model`,
+and every field of a software component is Backstage's. An owner or Domain
+that resolves to no linked record is not compared: an unlinked Group read as
+a disagreement on every system it owned. Text is compared as a record's file
+holds it, on one line, so a description Backstage wraps over several lines
+agrees with the same words in the model, in the report as in the pull.
 
-Three categories are the catalog's own; the rest read as the CMDB's do.
+A software component is compared as the pull would bring it up to date: on
+every field the pull keeps (its system, owner, status, type and the two
+addresses as well as its name and description), each difference an
+`ATTR_MISMATCH` that Backstage wins. A linked Component the pull would hold
+back is one row on the field it is held on, whose note is the pull's own
+reason: `UNRESOLVED_REF` when it names a System or Group the model links
+nothing to, `UNMAPPED_VALUE` for a lifecycle word with no entry, and
+`HELD_BACK` for the rest. So after a pull the report lists nothing for a
+software component that the next pull would change by itself.
+
+Four categories are the catalog's own; the rest read as the CMDB's do.
 
 | Category | Meaning | Action |
 |---|---|---|
-| `BACKSTAGE_ONLY` | In the catalog, not in the model | Either the model is incomplete, or the entity is not architecture. Never created in the model |
+| `BACKSTAGE_ONLY` | In the catalog, not in the model | Either the model is incomplete, or the entity is not architecture. Never created in the model, except a Component, which a pull adds as a software component unless it holds it back, and a Group that owns a software component a pull adds or re-owns, which the pull brings in as an org unit |
 | `UNMAPPED_VALUE` | A lifecycle word `source.yaml`'s `lifecycles` has no entry for | Give the word an entry, then run again. A status is never guessed |
-| `UNRESOLVED_REF` | An owner or Domain that names no Group or Domain in the catalog, one that links to no record, or a user | Link the Group or Domain first; then the comparison can be made. The pair still counts as linked |
+| `UNRESOLVED_REF` | An owner or Domain that names no Group or Domain in the catalog, one that links to no record, or an entity of another kind (a user as an owner, for one); for a software component, a System or owning Group the model links nothing to | Link the System, Group or Domain first, unless the note says a pull brings the Group in (it does for a Group that owns a software component the pull adds or re-owns); then the comparison can be made. The pair still counts as linked |
+| `HELD_BACK` | A linked Component a pull holds back for another reason: no system, owner or lifecycle, an owner that is a User, a system that is not a System | Put right what the note names, in Backstage or in the model, then pull again |
 
 A kind the catalog holds no entity of is not reconciled, as with the CMDB's
-tables. Entities in another namespace, of another kind, and Components are
-counted and set aside: software components have no record kind in the model
-yet. That kind, and `terrane backstage pull`, which writes `backstage_ref` and
-the fields Backstage is given in `field_sot.yaml` into the model, are the next
-round; then the export, which writes only the kinds `source.yaml` publishes.
+tables. Entities in another namespace and of another kind are counted and set
+aside. A Component is reconciled against the software components: one the
+model lacks is `BACKSTAGE_ONLY`, and its note says what a pull would do with
+it, "a pull adds it" or "a pull holds it back" with the reason; a software
+component no Component links is `MODEL_ONLY`, and its note says when a pull
+would retire it.
+
+### Software components and the pull
+
+A **software component** is a unit of code with a repository and an owner, as
+Backstage's Component is: `SWC-` and the Component's name (`payments-api`
+gives `SWC-PAYMENTS-API`), with the system it is part of (`system_id`), the
+team that owns it (`owner_org_id`), its status, its type as Backstage writes
+it (`service`, `website`, `library`), where its code is (`repository_url`)
+and its page in Backstage (`catalog_url`). A system's box offers the diagram
+of its software components, each in a box for the team that owns it.
+
+They come into the model by a pull, and by nothing else that reads Backstage:
+
+```bash
+cd 50_ENGINE && python -m terrane backstage pull --catalog ~/backstage-catalog.json --dry-run --picture ~/pull.svg
+cd 50_ENGINE && python -m terrane backstage pull --catalog ~/backstage-catalog.json
+```
+
+`--url` reads the catalog from Backstage itself, as the drift report does. The
+pull matches the catalog by the passes above and makes one plan, which the
+dry run prints, `--picture` draws against the estate, and the real run prints
+and writes:
+
+* **Adds** a software component for each Component whose system is linked to
+  a system of the model and whose owner and lifecycle resolve. An owning
+  Group no org unit links to comes in as an org unit (`ORG-` and its name)
+  with the first software component it owns, added or re-owned, and only
+  then: a directory of
+  hundreds of Groups brings in the few that own something.
+* **Links**: writes `backstage_ref` on every record the passes link that does
+  not carry it yet, systems, org units, products and offered interfaces
+  included.
+* **Updates** a field of a linked record that differs from the catalog, only
+  where `field_sot.yaml` gives the field to Backstage. For a software
+  component that is every field; a field Backstage no longer has is taken off
+  the record, not written empty. A system's `product` is the exception: it is
+  the product that includes the system, set on the product, so a pull never
+  writes it, and says so when `field_sot.yaml` gives it to Backstage.
+* **Retires** a software component whose Component is gone: `status` set to
+  `Retired`, the file left where it is. One that comes back takes its
+  lifecycle's status again.
+
+What the plan never does, whatever the catalog says: create a system, apply
+a `CANDIDATE_MATCH`, overwrite a record no Component links to, or delete a
+file. Each Component it cannot place is **held back** and listed with a
+sentence saying why and what would settle it: no system, a system linked to
+no system of the model, an owner that is not a Group, is no Group in the
+catalog, could be more than one org unit or is only a close name for one, a
+lifecycle word with no entry in `lifecycles`, an id another record already
+holds, or several Components with equal claims on one record.
+
+**Retiring is guarded,** since a catalog that is a slice of the real one (a
+kind filter, one team's export) reads as most of the estate gone. Only
+software components of the namespace read are considered; a catalog holding
+no Component retires nothing and says so; a read from `--url` that fails part
+way writes nothing; and a pull that would retire more than a fifth of the
+software components the model holds prints the whole plan as the dry run
+does, so what `--confirm-retire` would also let through is seen, writes
+nothing and exits 2 unless `--confirm-retire` is given. A dry run that would
+meet the guard says so, with how many it would retire of how many.
+
+**A link cannot always be written where the record is.** A record a shape
+makes, a product's system or offered interface, is made again from the shape
+each time the model loads; a record in a file an import rewrites whole, the
+business layer's org units, would lose the line at the next import. The pull
+changes neither: on every run it prints one `cannot link ... in its file`
+line with the reason, which names where the line belongs, and says that the
+record is matched for this pull all the same, by the annotation or by its
+name; it writes the rest and exits 0. The line goes where the reason says,
+by hand, once: a `backstage_ref` in the product's `overrides` for the record
+its shape makes, beside the `cmdb_ci_sys_id` that sits there for the same
+reason, or a `backstage_ref` in the import's source. After that the record
+carries the link, and the pull plans nothing for it. A record whose file no
+longer reads, or no longer holds it, since the model was loaded is refused
+with the reason, never written from the loaded copy.
+
+Each record a pull writes is read back from the text made for it before
+anything is written, so a value the YAML writer cannot carry is refused and
+named rather than written wrong. Run twice on the same catalog, the second
+pull writes no file. `terrane validate` afterward is the gate, and `terrane
+diff` shows the change in git's terms.
+
+### Before the first pull
+
+A pull writes what the drift report already shows, so read the report first.
+
+* **Run `terrane backstage drift` and read the System rows.** A Component
+  comes in only under a System the model links, and every Component of an
+  unlinked System is held back. An exact name is enough to link: a System
+  whose title (or name) is the name of one system, and of no other, is
+  linked by the pull, which writes the `backstage_ref` itself.
+* **A `CANDIDATE_MATCH` is never applied.** If the close name is the record,
+  put `backstage_ref` on the record by hand, naming the entity the row
+  names, and pull again; if it is not, leave it.
+* **Add your organization's lifecycle words to `source.yaml`.** A Component
+  whose lifecycle has no entry in `lifecycles` is held back, never given a
+  guessed status. A `lifecycles` block replaces the usual words whole, so
+  list them all.
+* **Expect `cannot link` lines** for records a shape makes or an import
+  rewrites. They mean the pull matched the record and could not write the
+  link to its file; the reason says where the `backstage_ref` line goes (the
+  product's `overrides`, or the import's source), and the line is printed on
+  every pull until it is there.
+* **Expect the retire guard on a small estate.** With seven software
+  components, two gone from the catalog is more than a fifth, and the pull
+  stops. `--confirm-retire` is for a catalog known to be whole: it tells the
+  pull the Components it no longer finds are gone, not merely left out of a
+  slice.
+* **A rename in Backstage keeps the record only while the title is
+  unchanged.** The new name matches the old record by its title, and the
+  pull rewrites its `backstage_ref`. Rename and retitle at once (or rename a
+  Component that has no title, whose name is its title), and the old record
+  is retired and a new one added under the new name.
+* **An entity listed twice is read once**, as first listed, and both
+  commands say how many repeats they left out.
+
+The export is the next round: it writes only the kinds `source.yaml`
+publishes, and never a software component, which came from Backstage.

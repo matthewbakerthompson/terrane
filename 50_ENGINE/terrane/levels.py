@@ -28,7 +28,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from . import rollup
 from .model import Model
-from .query import Parameter, View, ViewError, bind, field_values, render_targets, resolve
+from .query import Parameter, View, ViewError, bind, field_values, matches, render_targets, resolve
 from .schema import ENTITY_TYPES, RELATION_TYPES
 
 #: Fields whose name is not the word for them, where a level is named after
@@ -63,6 +63,20 @@ def views_about(views: Sequence[View], type_name: str = "", field: str = "") -> 
         if (type_name and param.type == type_name) or (field and param.field == field):
             out.append((view, param))
     return out
+
+
+def drawn_for(model: Model, view: View, param: Parameter, value: str) -> bool:
+    """Whether a view is offered for a record. Every view is, but one that
+    says `picker: true`: it draws nothing useful for the records its
+    `render_for` leaves out, and the picker alone knew it, so a box's panel,
+    its menu and the tabs still offered a system with no software component
+    a drawing of itself. Asked of the record, not of `render_targets`, whose
+    limit is on the drawings made ahead."""
+    spec = view.render_for or {}
+    if not spec.get("picker") or spec.get("field") or not param.type or spec.get("type") != param.type:
+        return True
+    record = model.get(param.type, value)
+    return record is not None and matches(model, record, spec.get("where"))
 
 
 def short_title(view: View, param: Parameter) -> str:
@@ -143,12 +157,14 @@ def diagrams_of(model: Model, views: Sequence[View], entity_id: str) -> List[dic
         return []
     type_name, record = found
     groups: List[dict] = []
-    about = [drawn(model, view, param, entity_id) for view, param in views_about(views, type_name=type_name)]
+    about = [drawn(model, view, param, entity_id) for view, param in views_about(views, type_name=type_name)
+             if drawn_for(model, view, param, entity_id)]
     if about:
         groups.append({"kind": "about", "head": "About it", "name": str(record.get("name") or entity_id),
                        "subject": entity_id, "items": about})
     for other_type, other_id, words in containers(model, type_name, record):
-        listed = views_about(views, type_name=other_type)
+        listed = [(view, param) for view, param in views_about(views, type_name=other_type)
+                  if drawn_for(model, view, param, other_id)]
         other = model.get(other_type, other_id)
         if not listed or other is None:
             continue
@@ -248,14 +264,17 @@ def way_up(model: Model, views: Sequence[View], view: View, supplied: Dict[str, 
     return list(reversed(levels))
 
 
-def across(views: Sequence[View], view: View) -> List[dict]:
-    """The views about the same kind of subject as this one, this one marked:
-    a system's architecture beside its hub, its processes and its
-    governance."""
+def across(model: Model, views: Sequence[View], view: View, supplied: Dict[str, str]) -> List[dict]:
+    """The views about the same subject as this one, this one marked: a
+    system's architecture beside its hub, its processes and its governance.
+    One not drawn for the subject on screen is left out, this one never."""
     param = subject_parameter(view)
     if param is None:
         return []
-    listed = views_about(views, type_name=param.type or "", field=param.field or "")
+    value = str(supplied.get(param.name) or "")
+    listed = [(other, other_param)
+              for other, other_param in views_about(views, type_name=param.type or "", field=param.field or "")
+              if other.view_id == view.view_id or not value or drawn_for(model, other, other_param, value)]
     if len(listed) < 2:
         return []
     return [{"viewId": other.view_id, "parameter": other_param.name, "short": short_title(other, other_param),

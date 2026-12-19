@@ -119,7 +119,8 @@
               "trapezoid",
               "triangle",
               "star",
-              "activation"
+              "activation",
+              "class"
             ]
           },
           "in": {
@@ -171,6 +172,139 @@
             "exclusiveMinimum": -360,
             "exclusiveMaximum": 360,
             "description": "Degrees clockwise about its middle: a shape, a note or text, not a frame."
+          },
+          "kind": {
+            "enum": [
+              "class",
+              "interface",
+              "abstract",
+              "enum"
+            ],
+            "description": "What a class is; a class when left out."
+          },
+          "attributes": {
+            "type": "array",
+            "description": "A class's attributes, a row each, in the order drawn.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "visibility": {
+                  "enum": [
+                    "public",
+                    "private",
+                    "protected",
+                    "package"
+                  ]
+                },
+                "static": {
+                  "const": true,
+                  "description": "Shown underlined: it belongs to the class."
+                },
+                "default": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "operations": {
+            "type": "array",
+            "description": "A class's operations, a row each, in the order drawn.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "visibility": {
+                  "enum": [
+                    "public",
+                    "private",
+                    "protected",
+                    "package"
+                  ]
+                },
+                "static": {
+                  "const": true,
+                  "description": "Shown underlined: it belongs to the class."
+                },
+                "params": {
+                  "type": "string"
+                },
+                "abstract": {
+                  "const": true,
+                  "description": "Shown in italics: no body here."
+                }
+              }
+            }
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "An enumeration's values, and no attributes or operations."
+          },
+          "relation": {
+            "enum": [
+              "association",
+              "aggregation",
+              "composition",
+              "inheritance",
+              "realization",
+              "dependency"
+            ],
+            "description": "What a line between two classes is; it draws its heads and its dash."
+          },
+          "roles": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "start": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "end": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              }
+            },
+            "description": "The roles at a relationship's start and at its end; an association, an aggregation or a composition has them."
+          },
+          "multiplicity": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "start": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "end": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              }
+            },
+            "description": "The multiplicities at a relationship's start and at its end; an association, an aggregation or a composition has them."
+          },
+          "navigable": {
+            "type": "boolean",
+            "description": "An association that can be followed from its start to its end."
           },
           "from": {
             "oneOf": [
@@ -504,12 +638,13 @@
       "enum": [
         "cloud",
         "er",
+        "uml",
         "sequence",
         "process",
         "flow",
         "estate"
       ],
-      "description": "What a diagram drawn on the canvas is a drawing of: a cloud architecture, an entity-relationship diagram, a sequence, a process, a flow chart, or the estate's own records."
+      "description": "What a diagram drawn on the canvas is a drawing of: a cloud architecture, an entity-relationship diagram, a UML class diagram, a sequence, a process, a flow chart, or the estate's own records."
     },
     "parameters": {
       "type": "array",
@@ -546,6 +681,7 @@
                   "processes",
                   "products",
                   "roadmaps",
+                  "software_components",
                   "systems",
                   "tech_services",
                   "value_stream_stages",
@@ -592,6 +728,7 @@
             "processes",
             "products",
             "roadmaps",
+            "software_components",
             "systems",
             "tech_services",
             "value_stream_stages",
@@ -923,6 +1060,7 @@
                   "processes",
                   "products",
                   "roadmaps",
+                  "software_components",
                   "systems",
                   "tech_services",
                   "value_stream_stages",
@@ -964,6 +1102,7 @@
                   "processes",
                   "products",
                   "roadmaps",
+                  "software_components",
                   "systems",
                   "tech_services",
                   "value_stream_stages",
@@ -1027,6 +1166,7 @@
                     "processes",
                     "products",
                     "roadmaps",
+                    "software_components",
                     "systems",
                     "tech_services",
                     "value_stream_stages",
@@ -1198,6 +1338,7 @@
                 "processes",
                 "products",
                 "roadmaps",
+                "software_components",
                 "systems",
                 "tech_services",
                 "value_stream_stages",
@@ -1398,6 +1539,7 @@
                         "processes",
                         "products",
                         "roadmaps",
+                        "software_components",
                         "systems",
                         "tech_services",
                         "value_stream_stages",
@@ -1439,6 +1581,7 @@
                         "processes",
                         "products",
                         "roadmaps",
+                        "software_components",
                         "systems",
                         "tech_services",
                         "value_stream_stages",
@@ -1502,6 +1645,7 @@
                           "processes",
                           "products",
                           "roadmaps",
+                          "software_components",
                           "systems",
                           "tech_services",
                           "value_stream_stages",
@@ -1578,7 +1722,8 @@
                     "trapezoid",
                     "triangle",
                     "star",
-                    "activation"
+                    "activation",
+                    "class"
                   ]
                 },
                 "in": {
@@ -1630,6 +1775,139 @@
                   "exclusiveMinimum": -360,
                   "exclusiveMaximum": 360,
                   "description": "Degrees clockwise about its middle: a shape, a note or text, not a frame."
+                },
+                "kind": {
+                  "enum": [
+                    "class",
+                    "interface",
+                    "abstract",
+                    "enum"
+                  ],
+                  "description": "What a class is; a class when left out."
+                },
+                "attributes": {
+                  "type": "array",
+                  "description": "A class's attributes, a row each, in the order drawn.",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "visibility": {
+                        "enum": [
+                          "public",
+                          "private",
+                          "protected",
+                          "package"
+                        ]
+                      },
+                      "static": {
+                        "const": true,
+                        "description": "Shown underlined: it belongs to the class."
+                      },
+                      "default": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "operations": {
+                  "type": "array",
+                  "description": "A class's operations, a row each, in the order drawn.",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "visibility": {
+                        "enum": [
+                          "public",
+                          "private",
+                          "protected",
+                          "package"
+                        ]
+                      },
+                      "static": {
+                        "const": true,
+                        "description": "Shown underlined: it belongs to the class."
+                      },
+                      "params": {
+                        "type": "string"
+                      },
+                      "abstract": {
+                        "const": true,
+                        "description": "Shown in italics: no body here."
+                      }
+                    }
+                  }
+                },
+                "values": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "An enumeration's values, and no attributes or operations."
+                },
+                "relation": {
+                  "enum": [
+                    "association",
+                    "aggregation",
+                    "composition",
+                    "inheritance",
+                    "realization",
+                    "dependency"
+                  ],
+                  "description": "What a line between two classes is; it draws its heads and its dash."
+                },
+                "roles": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "minProperties": 1,
+                  "properties": {
+                    "start": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    },
+                    "end": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    }
+                  },
+                  "description": "The roles at a relationship's start and at its end; an association, an aggregation or a composition has them."
+                },
+                "multiplicity": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "minProperties": 1,
+                  "properties": {
+                    "start": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    },
+                    "end": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    }
+                  },
+                  "description": "The multiplicities at a relationship's start and at its end; an association, an aggregation or a composition has them."
+                },
+                "navigable": {
+                  "type": "boolean",
+                  "description": "An association that can be followed from its start to its end."
                 },
                 "from": {
                   "oneOf": [

@@ -45,7 +45,7 @@ back: the relations are the model. ([AAC-02](AAC-02_MODEL_CONVENTIONS.md),
 | Part | Types | How it joins the rest |
 |---|---|---|
 | The business | value streams and their stages, capabilities, processes, business objects | a stage crosses capabilities; a process supports a capability; a capability manages business objects |
-| The applications | systems, interfaces, offered interfaces | a system realizes capabilities; an interface joins two systems |
+| The applications | systems, interfaces, offered interfaces, software components | a system realizes capabilities; an interface joins two systems; a software component is part of one system |
 | The data | data assets, the stores | a system reads or writes a store; a store holds business objects; an interface carries a store's data |
 | The technology | technology services | a system uses them; they connect to one another |
 | Governance | frameworks, policies, controls | a capability is placed in a framework; policies and controls apply to capabilities, processes, systems and data |

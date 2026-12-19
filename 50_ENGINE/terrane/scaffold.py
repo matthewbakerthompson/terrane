@@ -11,6 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Dict, List, Optional
 
+from . import yamlish
 from .archetype import Archetype
 from .model import Model
 from .schema import ENTITY_TYPES, field_map
@@ -24,10 +25,12 @@ def _yaml_value(value) -> str:
     if value is None:
         return '""'
     text = str(value)
-    if text == "":
-        return '""'
-    if any(ch in text for ch in ":#{}[],&*?|-<>=!%@`") or text != text.strip():
-        return '"%s"' % text.replace('"', '\\"')
+    # Quoted whenever it holds a character YAML gives a meaning to, this
+    # writer's habit, and whenever `yamlish.must_quote` says so: `yes`, `1.5`
+    # and a value in quotes of its own went out plain and came back a
+    # boolean, a number and the words without their quotes.
+    if any(ch in text for ch in ":#{}[],&*?|-<>=!%@`") or yamlish.must_quote(text):
+        return yamlish.quoted(text)
     return text
 
 

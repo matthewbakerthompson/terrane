@@ -246,6 +246,29 @@ class TestSaveWhereItLives(unittest.TestCase):
             server.api_delete(None, {"id": "SYS-HARVEST"})
         self.assertIn("aliases.yaml", str(caught.exception))
 
+    def test_a_software_component_a_pull_brought_in_is_not_deleted_here(self) -> None:
+        # The app offered the delete and the next pull added the record back.
+        root, server = self._sandbox()
+        folder = root / "10_MODEL" / "software_components"
+        folder.mkdir(parents=True, exist_ok=True)
+        text = ("software_component_id: %s\nname: Probe\nstatus: %s\n%ssystem_id: SYS-ALPHA\n"
+                "owner_org_id: ORG-TECH\n")
+        pulled = "source: Backstage\nbackstage_ref: component:default/%s\n"
+        for swc, status, came in (("SWC-LIVE", "Active", pulled % "live"), ("SWC-GONE", "Retired", pulled % "gone"),
+                                  ("SWC-HAND", "Active", "backstage_ref: component:default/hand\n")):
+            (folder / (swc + ".yaml")).write_text(text % (swc, status, came), encoding="utf-8")
+        with self.assertRaises(server.ApiError) as caught:
+            server.api_delete(None, {"id": "SWC-LIVE"})
+        self.assertIn("the next pull would add it back", str(caught.exception))
+        self.assertTrue((folder / "SWC-LIVE.yaml").exists())
+        # The panel says the same in place of the button.
+        self.assertEqual(server.api_entity({"id": ["SWC-LIVE"]}, None)["home"]["kept"], str(caught.exception))
+        # Retired, its Component has left the catalog; written by hand, no pull made it.
+        for swc in ("SWC-GONE", "SWC-HAND"):
+            self.assertEqual(server.api_entity({"id": [swc]}, None)["home"]["kept"], "")
+            server.api_delete(None, {"id": swc})
+            self.assertFalse((folder / (swc + ".yaml")).exists())
+
     def test_the_inspector_is_told_where_it_lives(self) -> None:
         _root, server = self._sandbox()
         payload = server.api_entity({"id": ["SYS-HARVEST"]}, None)

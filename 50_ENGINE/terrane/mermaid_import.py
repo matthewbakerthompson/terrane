@@ -70,6 +70,8 @@ CLASS_WORDS = {
     "store": "data_assets", "capability": "capabilities", "process": "processes", "control": "controls",
     "policy": "policies", "framework": "frameworks", "tech": "tech_services", "technology": "tech_services",
     "object": "business_objects", "entity": "business_objects",
+    # "software", not "component": a C4 Component is read as a system.
+    "software": "software_components",
     "platform": "tech_services", "product": "products", "org": "org_units", "team": "org_units",
     "flow": "flows", "package": "work_packages", "stream": "value_streams", "roadmap": "roadmaps",
     "change": "architecture_change_requests",
@@ -104,7 +106,7 @@ TYPE_PREFIX = {
     "frameworks": "FW", "value_streams": "VS", "value_stream_stages": "VS", "org_units": "ORG", "policies": "POL",
     "controls": "CTL", "actors": "ACT", "flows": "FLOW", "processes": "P", "products": "PRD", "roadmaps": "RDM",
     "work_packages": "WP", "architecture_change_requests": "ACR", "offered_interfaces": "OI",
-    "business_objects": "BO",
+    "business_objects": "BO", "software_components": "SWC",
 }
 #: The words on a line between a system and an interface it offers. Any
 #: other line between the two is a connection through the interface.

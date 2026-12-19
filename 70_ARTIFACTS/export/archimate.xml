@@ -13138,6 +13138,18 @@
         </property>
       </properties>
     </element>
+    <element identifier="id-ORG-SCHEME-CONNECTIVITY" xsi:type="BusinessActor">
+      <name xml:lang="en">Scheme Connectivity</name>
+      <documentation xml:lang="en">Keeps the links to the card schemes up: certificates, message formats and the scheme gateways.</documentation>
+      <properties>
+        <property propertyDefinitionRef="propid-type">
+          <value xml:lang="en">org_units</value>
+        </property>
+        <property propertyDefinitionRef="propid-company-domain">
+          <value xml:lang="en"></value>
+        </property>
+      </properties>
+    </element>
     <element identifier="id-ORG-SERVICING" xsi:type="BusinessActor">
       <name xml:lang="en">Customer Servicing</name>
       <documentation xml:lang="en">Customer Servicing organizational unit.</documentation>
@@ -14174,6 +14186,90 @@
       <properties>
         <property propertyDefinitionRef="propid-type">
           <value xml:lang="en">business_objects</value>
+        </property>
+        <property propertyDefinitionRef="propid-company-domain">
+          <value xml:lang="en"></value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-SWC-CARD-SERVICING-CLIENT" xsi:type="ApplicationComponent">
+      <name xml:lang="en">Card Servicing API Client</name>
+      <documentation xml:lang="en">The typed client the channels and partners call the Card Servicing API through.</documentation>
+      <properties>
+        <property propertyDefinitionRef="propid-type">
+          <value xml:lang="en">software_components</value>
+        </property>
+        <property propertyDefinitionRef="propid-company-domain">
+          <value xml:lang="en"></value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-SWC-CARD-SERVICING-EVENTS" xsi:type="ApplicationComponent">
+      <name xml:lang="en">Card Servicing Event Publisher</name>
+      <documentation xml:lang="en">Publishes Card Servicing domain events onto the enterprise bus, on its way out with the system.</documentation>
+      <properties>
+        <property propertyDefinitionRef="propid-type">
+          <value xml:lang="en">software_components</value>
+        </property>
+        <property propertyDefinitionRef="propid-company-domain">
+          <value xml:lang="en"></value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-SWC-CARD-SERVICING-SERVICE" xsi:type="ApplicationComponent">
+      <name xml:lang="en">Card Servicing Backend</name>
+      <documentation xml:lang="en">The service behind the Card Servicing API: balances, statements, limits and payments.</documentation>
+      <properties>
+        <property propertyDefinitionRef="propid-type">
+          <value xml:lang="en">software_components</value>
+        </property>
+        <property propertyDefinitionRef="propid-company-domain">
+          <value xml:lang="en"></value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-SWC-CARD-SERVICING-WEB" xsi:type="ApplicationComponent">
+      <name xml:lang="en">Card Servicing Web App</name>
+      <documentation xml:lang="en">The browser front end cardholders service their card in.</documentation>
+      <properties>
+        <property propertyDefinitionRef="propid-type">
+          <value xml:lang="en">software_components</value>
+        </property>
+        <property propertyDefinitionRef="propid-company-domain">
+          <value xml:lang="en"></value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-SWC-SCHEME-GATEWAY" xsi:type="ApplicationComponent">
+      <name xml:lang="en">Scheme Gateway</name>
+      <documentation xml:lang="en">Holds the connections to the card schemes and turns their messages into the switch's own.</documentation>
+      <properties>
+        <property propertyDefinitionRef="propid-type">
+          <value xml:lang="en">software_components</value>
+        </property>
+        <property propertyDefinitionRef="propid-company-domain">
+          <value xml:lang="en"></value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-SWC-STAND-IN-AUTHORIZER" xsi:type="ApplicationComponent">
+      <name xml:lang="en">Stand-in Authorizer</name>
+      <documentation xml:lang="en">Approves or declines within the stand-in limits when the issuer host does not answer in time.</documentation>
+      <properties>
+        <property propertyDefinitionRef="propid-type">
+          <value xml:lang="en">software_components</value>
+        </property>
+        <property propertyDefinitionRef="propid-company-domain">
+          <value xml:lang="en"></value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-SWC-STATEMENT-RENDERER" xsi:type="ApplicationComponent">
+      <name xml:lang="en">Statement Renderer</name>
+      <documentation xml:lang="en">Lays out each customer statement as a PDF from the month's ledger extract.</documentation>
+      <properties>
+        <property propertyDefinitionRef="propid-type">
+          <value xml:lang="en">software_components</value>
         </property>
         <property propertyDefinitionRef="propid-company-domain">
           <value xml:lang="en"></value>
@@ -24402,6 +24498,62 @@
       </properties>
     </relationship>
     <relationship identifier="id-rel-owner-ORG-VENDORMGMT-BO-VENDOR" source="id-ORG-VENDORMGMT" target="id-BO-VENDOR" xsi:type="Association">
+      <name xml:lang="en">owns</name>
+      <properties>
+        <property propertyDefinitionRef="propid-field">
+          <value xml:lang="en">owner_org_id</value>
+        </property>
+      </properties>
+    </relationship>
+    <relationship identifier="id-rel-owner-ORG-DIGITAL-SWC-CARD-SERVICING-CLIENT" source="id-ORG-DIGITAL" target="id-SWC-CARD-SERVICING-CLIENT" xsi:type="Association">
+      <name xml:lang="en">owns</name>
+      <properties>
+        <property propertyDefinitionRef="propid-field">
+          <value xml:lang="en">owner_org_id</value>
+        </property>
+      </properties>
+    </relationship>
+    <relationship identifier="id-rel-owner-ORG-DIGITAL-SWC-CARD-SERVICING-EVENTS" source="id-ORG-DIGITAL" target="id-SWC-CARD-SERVICING-EVENTS" xsi:type="Association">
+      <name xml:lang="en">owns</name>
+      <properties>
+        <property propertyDefinitionRef="propid-field">
+          <value xml:lang="en">owner_org_id</value>
+        </property>
+      </properties>
+    </relationship>
+    <relationship identifier="id-rel-owner-ORG-DIGITAL-SWC-CARD-SERVICING-SERVICE" source="id-ORG-DIGITAL" target="id-SWC-CARD-SERVICING-SERVICE" xsi:type="Association">
+      <name xml:lang="en">owns</name>
+      <properties>
+        <property propertyDefinitionRef="propid-field">
+          <value xml:lang="en">owner_org_id</value>
+        </property>
+      </properties>
+    </relationship>
+    <relationship identifier="id-rel-owner-ORG-DIGITAL-SWC-CARD-SERVICING-WEB" source="id-ORG-DIGITAL" target="id-SWC-CARD-SERVICING-WEB" xsi:type="Association">
+      <name xml:lang="en">owns</name>
+      <properties>
+        <property propertyDefinitionRef="propid-field">
+          <value xml:lang="en">owner_org_id</value>
+        </property>
+      </properties>
+    </relationship>
+    <relationship identifier="id-rel-owner-ORG-SCHEME-CONNECTIVITY-SWC-SCHEME-GATEWAY" source="id-ORG-SCHEME-CONNECTIVITY" target="id-SWC-SCHEME-GATEWAY" xsi:type="Association">
+      <name xml:lang="en">owns</name>
+      <properties>
+        <property propertyDefinitionRef="propid-field">
+          <value xml:lang="en">owner_org_id</value>
+        </property>
+      </properties>
+    </relationship>
+    <relationship identifier="id-rel-owner-ORG-AUTH-OPS-SWC-STAND-IN-AUTHORIZER" source="id-ORG-AUTH-OPS" target="id-SWC-STAND-IN-AUTHORIZER" xsi:type="Association">
+      <name xml:lang="en">owns</name>
+      <properties>
+        <property propertyDefinitionRef="propid-field">
+          <value xml:lang="en">owner_org_id</value>
+        </property>
+      </properties>
+    </relationship>
+    <relationship identifier="id-rel-owner-ORG-SERVICING-SWC-STATEMENT-RENDERER" source="id-ORG-SERVICING" target="id-SWC-STATEMENT-RENDERER" xsi:type="Association">
       <name xml:lang="en">owns</name>
       <properties>
         <property propertyDefinitionRef="propid-field">
@@ -78970,6 +79122,66 @@
         <connection identifier="id-view-system-processes--sys-worktrack-c26" relationshipRef="id-rel-process_supports_capability-P-TECH-012-CAP-TECH-03-03" xsi:type="Relationship" source="id-view-system-processes--sys-worktrack-P-TECH-012" target="id-view-system-processes--sys-worktrack-CAP-TECH-03-03"/>
         <connection identifier="id-view-system-processes--sys-worktrack-c27" relationshipRef="id-rel-process_supports_capability-P-TECH-013-CAP-TECH-04-01" xsi:type="Relationship" source="id-view-system-processes--sys-worktrack-P-TECH-013" target="id-view-system-processes--sys-worktrack-CAP-TECH-04-01"/>
         <connection identifier="id-view-system-processes--sys-worktrack-c28" relationshipRef="id-rel-process_supports_capability-P-TECH-014-CAP-TECH-04-02" xsi:type="Relationship" source="id-view-system-processes--sys-worktrack-P-TECH-014" target="id-view-system-processes--sys-worktrack-CAP-TECH-04-02"/>
+      </view>
+      <view identifier="id-view-system-software-components--sys-auth-switch" xsi:type="Diagram">
+        <name xml:lang="en">Authorization Switch — Software Components</name>
+        <node identifier="id-view-system-software-components--sys-auth-switch-grp-Authorization-Operations" xsi:type="Container" x="20" y="130" w="345" h="87">
+          <label xml:lang="en">Authorization Operations</label>
+          <node identifier="id-view-system-software-components--sys-auth-switch-SWC-STAND-IN-AUTHORIZER" elementRef="id-SWC-STAND-IN-AUTHORIZER" xsi:type="Element" x="109" y="156" w="167" h="36">
+          </node>
+        </node>
+        <node identifier="id-view-system-software-components--sys-auth-switch-grp-Payments-Operations" xsi:type="Container" x="413" y="67" w="284" h="103">
+          <label xml:lang="en">Payments Operations</label>
+          <node identifier="id-view-system-software-components--sys-auth-switch-SYS-AUTH-SWITCH" elementRef="id-SYS-AUTH-SWITCH" xsi:type="Element" x="470" y="93" w="170" h="52">
+          </node>
+        </node>
+        <node identifier="id-view-system-software-components--sys-auth-switch-grp-Scheme-Connectivity" xsi:type="Container" x="20" y="20" w="284" h="87">
+          <label xml:lang="en">Scheme Connectivity</label>
+          <node identifier="id-view-system-software-components--sys-auth-switch-SWC-SCHEME-GATEWAY" elementRef="id-SWC-SCHEME-GATEWAY" xsi:type="Element" x="79" y="46" w="167" h="36">
+          </node>
+        </node>
+      </view>
+      <view identifier="id-view-system-software-components--sys-cardsvc-api" xsi:type="Diagram">
+        <name xml:lang="en">Card Servicing Service — Software Components</name>
+        <node identifier="id-view-system-software-components--sys-cardsvc-api-grp-Digital-Servicing" xsi:type="Container" x="20" y="20" w="417" h="239">
+          <label xml:lang="en">Digital Servicing</label>
+          <node identifier="id-view-system-software-components--sys-cardsvc-api-SWC-CARD-SERVICING-CLIENT" elementRef="id-SWC-CARD-SERVICING-CLIENT" xsi:type="Element" x="46" y="46" w="170" h="52">
+          </node>
+          <node identifier="id-view-system-software-components--sys-cardsvc-api-SWC-CARD-SERVICING-SERVICE" elementRef="id-SWC-CARD-SERVICING-SERVICE" xsi:type="Element" x="242" y="46" w="170" h="52">
+          </node>
+          <node identifier="id-view-system-software-components--sys-cardsvc-api-SYS-CARDSVC-API" elementRef="id-SYS-CARDSVC-API" xsi:type="Element" x="138" y="170" w="182" h="63">
+          </node>
+        </node>
+      </view>
+      <view identifier="id-view-system-software-components--sys-cardsvc-events" xsi:type="Diagram">
+        <name xml:lang="en">Card Servicing Event Publisher — Software Components</name>
+        <node identifier="id-view-system-software-components--sys-cardsvc-events-grp-Digital-Servicing" xsi:type="Container" x="20" y="20" w="259" h="239">
+          <label xml:lang="en">Digital Servicing</label>
+          <node identifier="id-view-system-software-components--sys-cardsvc-events-SWC-CARD-SERVICING-EVENTS" elementRef="id-SWC-CARD-SERVICING-EVENTS" xsi:type="Element" x="65" y="46" w="170" h="52">
+          </node>
+          <node identifier="id-view-system-software-components--sys-cardsvc-events-SYS-CARDSVC-EVENTS" elementRef="id-SYS-CARDSVC-EVENTS" xsi:type="Element" x="59" y="170" w="182" h="63">
+          </node>
+        </node>
+      </view>
+      <view identifier="id-view-system-software-components--sys-cardsvc-web" xsi:type="Diagram">
+        <name xml:lang="en">Card Servicing Web — Software Components</name>
+        <node identifier="id-view-system-software-components--sys-cardsvc-web-grp-Digital-Servicing" xsi:type="Container" x="20" y="20" w="259" h="223">
+          <label xml:lang="en">Digital Servicing</label>
+          <node identifier="id-view-system-software-components--sys-cardsvc-web-SWC-CARD-SERVICING-WEB" elementRef="id-SWC-CARD-SERVICING-WEB" xsi:type="Element" x="65" y="46" w="170" h="52">
+          </node>
+          <node identifier="id-view-system-software-components--sys-cardsvc-web-SYS-CARDSVC-WEB" elementRef="id-SYS-CARDSVC-WEB" xsi:type="Element" x="64" y="170" w="172" h="47">
+          </node>
+        </node>
+      </view>
+      <view identifier="id-view-system-software-components--sys-statements" xsi:type="Diagram">
+        <name xml:lang="en">Statement Generation — Software Components</name>
+        <node identifier="id-view-system-software-components--sys-statements-grp-Customer-Servicing" xsi:type="Container" x="20" y="20" w="272" h="212">
+          <label xml:lang="en">Customer Servicing</label>
+          <node identifier="id-view-system-software-components--sys-statements-SWC-STATEMENT-RENDERER" elementRef="id-SWC-STATEMENT-RENDERER" xsi:type="Element" x="76" y="46" w="160" h="36">
+          </node>
+          <node identifier="id-view-system-software-components--sys-statements-SYS-STATEMENTS" elementRef="id-SYS-STATEMENTS" xsi:type="Element" x="71" y="154" w="170" h="52">
+          </node>
+        </node>
       </view>
       <view identifier="id-view-data-landscape" xsi:type="Diagram">
         <name xml:lang="en">Data Landscape</name>

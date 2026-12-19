@@ -37,28 +37,38 @@ parameters:
 # card platform is being modernized one capability at a time.
 patterns: [stateless-request-service, event-fanout, strangler-facade, observed-service]
 
+# A record the shape makes takes its Backstage link here, as it takes its
+# CMDB id: a pull cannot write it onto the made record, which the shape
+# would make again without it.
 overrides:
   SYS-CARDSVC-API:
     description: The service behind the Card Servicing API, backing the channel.
     service_tier: Tier 1
     tags: [digital, service]
     cmdb_ci_sys_id: f60718293040506a
+    backstage_ref: system:default/sys-cardsvc-api
   SYS-CARDSVC-WEB:
     description: Browser front end for Card Servicing.
     service_tier: Tier 1
     tags: [digital, customer-facing]
     cmdb_ci_sys_id: e5f6071829304050
+    backstage_ref: system:default/sys-cardsvc-web
   SYS-CARDSVC-STORE:
     name: Card Servicing Datastore
     description: Operational datastore owned by Card Servicing.
     tags: [digital, datastore]
+    backstage_ref: system:default/sys-cardsvc-store
   SYS-CARDSVC-EVENTS:
     # Not in the servicing path, and the API's interface to it says the
     # events carry nothing above Internal.
     criticality: Medium
     data_classification_supported: Internal
     tags: [digital, eventing]
+    backstage_ref: system:default/sys-cardsvc-events
+  OI-CARDSVC-API:
+    backstage_ref: api:default/oi-cardsvc-api
   INT-CARDSVC-API-STORE:
     name: Card Servicing Service to Datastore
   DA-CARDSVC-OPERATIONAL:
     tags: [digital]
+backstage_ref: domain:default/prd-card-servicing

@@ -1,0 +1,21 @@
+@startuml
+' Card Servicing Event Publisher — Software Components
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Card Servicing Event Publisher — Software Components
+
+AddElementTag("software_components", $bgColor="#dbeafe", $borderColor="#1d4ed8", $fontColor="#0f172a", $legendText="software component")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Digital_Servicing, "Digital Servicing") {
+  System(SWC_CARD_SERVICING_EVENTS, "Card Servicing Event Publisher", "Publishes Card Servicing domain events onto the enterprise bus, on its way out with the system.", $tags="software_components")
+  ' aac SWC_CARD_SERVICING_EVENTS: company_domain=""
+  System(SYS_CARDSVC_EVENTS, "Card Servicing Event Publisher", "Publishes Card Servicing domain events onto the enterprise bus. Built with Service Bus.", $tags="systems")
+  ' aac SYS_CARDSVC_EVENTS: company_domain="Servicing"; hosting="Azure"; technology="Service Bus"
+}
+
+Rel(SWC_CARD_SERVICING_EVENTS, SYS_CARDSVC_EVENTS, "part of")
+
+SHOW_LEGEND()
+@enduml

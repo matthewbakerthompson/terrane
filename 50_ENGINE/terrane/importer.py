@@ -32,6 +32,7 @@ import csv
 from pathlib import Path
 from typing import Dict, List, NamedTuple, Optional, Sequence
 
+from . import yamlish
 from .model import Model
 from .schema import ENTITY_TYPES, FIELD_ALIASES, RELATION_TYPES, SCALED_FIELDS, EntityType, rating_of
 
@@ -59,17 +60,20 @@ class Outcome(NamedTuple):
     held: List[str] = []
 
 
-def _yaml_scalar(value: str) -> str:
+def _yaml_scalar(value: str, flow: bool = False) -> str:
+    """A value as a record's file holds it, by `yamlish.must_quote`'s rule.
+
+    The rule was this function's own until 2026-12-14, and it missed a space
+    before `#` and a colon at the end: "Ledger #2" was written plain and read
+    back as "Ledger", "API:" made its file unreadable, and the Backstage pull
+    refused such titles rather than write them. `flow` for an item of a
+    [list]."""
     text = str(value)
-    if text == "":
-        return '""'
-    if text.lower() in ("true", "false", "null", "yes", "no", "on", "off", "~"):
-        return '"%s"' % text
-    # Quote anything that could be misread as structure, a number, or a date.
-    if text[0] in "-?:,[]{}#&*!|>'\"%@`" or ": " in text or text != text.strip():
-        return '"%s"' % text.replace('"', '\\"')
-    if text.replace(".", "", 1).replace("-", "", 1).isdigit():
-        return '"%s"' % text
+    # The function's habit, older than the rule and kept so that a record
+    # rewritten by the app keeps its lines: anything that looks like a number
+    # to a person (`12-34`, `1.2`) is quoted so a code stays text.
+    if yamlish.must_quote(text, flow=flow) or text.replace(".", "", 1).replace("-", "", 1).isdigit():
+        return yamlish.quoted(text)
     return text
 
 
@@ -83,7 +87,7 @@ def _render_record(record: dict, entity_type: EntityType, indent: str = "") -> L
             continue
         if key in LIST_FIELDS and isinstance(value, str) and value:
             items = [t.strip() for t in value.replace(";", ",").split(",") if t.strip()]
-            lines.append("%s%s: [%s]" % (indent, key, ", ".join(items)))
+            lines.append("%s%s: [%s]" % (indent, key, ", ".join(yamlish.scalar_text(t, flow=True) for t in items)))
             continue
         lines.append("%s%s: %s" % (indent, key, scaled_scalar(key, value)))
     return lines

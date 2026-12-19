@@ -10,6 +10,8 @@
     terrane impact ID                what is affected if this changes
     terrane cmdb drift --export FILE
     terrane backstage drift --catalog FILE | --url BASE   compare a Backstage catalog with the model, read-only
+    terrane backstage pull --catalog FILE | --url BASE    bring Backstage's software components into the model;
+                                                          --dry-run and --picture show it first
     terrane new system|product ...
     terrane stats
 """
@@ -844,35 +846,63 @@ def cmd_cmdb(args: argparse.Namespace) -> int:
     return 0
 
 
+def _backstage_inputs(args: argparse.Namespace, root: Path):
+    """The settings, the field owners and the catalog a Backstage command
+    reads, settings first; `CatalogError` says what is wrong in a line."""
+    folder = root / "60_SOURCES" / backstage_module.SOURCE_FOLDER
+    sot_path = Path(args.field_sot) if args.field_sot else folder / "field_sot.yaml"
+    # Before the catalog is read: a word the settings cannot use is the
+    # estate's to fix, and a report or a pull built on it would be wrong.
+    settings = backstage_module.load_settings(folder)
+    field_sot = backstage_module.load_field_sot(sot_path)
+    if args.url:
+        # The token from the environment alone: an argument would sit in
+        # the shell's history and in every process listing.
+        catalog = backstage_module.fetch_catalog(args.url, token=os.environ.get(backstage_module.TOKEN_ENV))
+    else:
+        catalog = backstage_module.read_catalog_file(Path(args.catalog))
+    return settings, field_sot, catalog
+
+
 def cmd_backstage(args: argparse.Namespace) -> int:
     root, model, _views = _load(args)
-    folder = root / "60_SOURCES" / backstage_module.SOURCE_FOLDER
+    default_out = root / "70_ARTIFACTS" / "backstage"
+    sample = backstage_module.sample_catalog(root)
+    if not args.out and sample is not None and (
+            args.url or Path(args.catalog).resolve() != sample.resolve()):
+        # Before the catalog is read: the default folder holds the sample's
+        # report, which `terrane refresh` regenerates. Another catalog's
+        # report written there changed committed output from a read-only
+        # command, and the next refresh wrote the sample's back over it.
+        print("%s holds the report of this estate's sample catalog; name another folder with --out"
+              % default_out, file=sys.stderr)
+        return 2
+    out_dir = Path(args.out) if args.out else default_out
     try:
-        if args.url:
-            # The token from the environment alone: an argument would sit in
-            # the shell's history and in every process listing.
-            catalog = backstage_module.fetch_catalog(args.url, token=os.environ.get(backstage_module.TOKEN_ENV))
-        else:
-            catalog = backstage_module.read_catalog_file(Path(args.catalog))
+        settings, field_sot, catalog = _backstage_inputs(args, root)
     except backstage_module.CatalogError as exc:
         # Before anything is written: a report from no catalog would say
         # every record is missing from Backstage.
         print(exc, file=sys.stderr)
         return 2
-    sot_path = Path(args.field_sot) if args.field_sot else folder / "field_sot.yaml"
-    result = backstage_module.reconcile(model, catalog, backstage_module.load_settings(folder),
-                                        backstage_module.load_field_sot(sot_path))
-    out_dir = Path(args.out) if args.out else root / "70_ARTIFACTS" / "backstage"
-    md = backstage_module.write_drift_markdown(result, out_dir / "drift_report.md", model)
-    csv_path = backstage_module.write_drift_csv(result, out_dir / "drift.csv")
+    result = backstage_module.reconcile(model, catalog, settings, field_sot)
+    try:
+        md = backstage_module.write_drift_markdown(result, out_dir / "drift_report.md", model)
+        csv_path = backstage_module.write_drift_csv(result, out_dir / "drift.csv")
+    except OSError as exc:
+        # The folder is the reader's to name, and one that cannot be made or
+        # written is theirs to hear about in a line, not a traceback.
+        print("The report could not be written to %s: %s" % (out_dir, exc.strerror or exc), file=sys.stderr)
+        return 2
 
     print("Read %d entit%s from %s" % (len(catalog.entities), "y" if len(catalog.entities) == 1 else "ies",
                                        catalog.source))
-    if catalog.skipped:
-        print("  %d entr%s left out: not an entity with a kind and a metadata name"
-              % (catalog.skipped, "y" if catalog.skipped == 1 else "ies"))
+    for line in backstage_module.left_out(catalog):
+        print("  %s" % line)
     for record_type, (linked, total) in result.coverage.items():
         print("  %-20s %d of %d linked" % (record_type, linked, total))
+    if "interfaces" in result.uncompared:
+        print("  %s" % backstage_module.INTERFACES_NOT_COMPARED)
     for why, count in sorted(result.set_aside.items()):
         print("  %s" % backstage_module.set_aside_sentence(why, count, markdown=False))
     for category in sorted(result.counts):
@@ -883,6 +913,80 @@ def cmd_backstage(args: argparse.Namespace) -> int:
     print("")
     print("Read-only. Nothing was written to Backstage or to the model.")
     return 0
+
+
+def cmd_backstage_pull(args: argparse.Namespace) -> int:
+    """Backstage's software components, and the org units that own them,
+    written into the model as `terrane.backstage.plan_pull` decides. Every
+    line is said before anything is written, the dry run writes nothing, and
+    a pull that would retire more than a fifth of the software components
+    stops unless told the catalog is whole."""
+    from .diff import DiffError
+    from .join import AdoptError
+
+    try:
+        root, model, _views = _load(args)
+    except (ModelError, ModelFileError, ArchetypeError, LibraryError) as exc:
+        # A plan against a model that does not load would be a plan against
+        # part of it: the records it missed would be added again.
+        print("error: %s" % exc, file=sys.stderr)
+        return 2
+    try:
+        settings, field_sot, catalog = _backstage_inputs(args, root)
+    except backstage_module.CatalogError as exc:
+        # A fetch that failed part way is a slice of the catalog, which
+        # would retire what it did not reach.
+        print(exc, file=sys.stderr)
+        return 2
+    plan = backstage_module.plan_pull(model, catalog, settings, field_sot)
+    written = backstage_module.apply_plan(model, root, plan)
+    print("Read %d entit%s from %s" % (len(catalog.entities), "y" if len(catalog.entities) == 1 else "ies",
+                                       catalog.source))
+    for line in backstage_module.left_out(catalog):
+        print("  %s" % line)
+    if args.picture:
+        if not written.files:
+            print("No picture: the pull changes no file.")
+        else:
+            try:
+                target = backstage_module.picture(root, written, Path(args.picture))
+            except (DiffError, AdoptError) as exc:
+                print("The picture could not be drawn, and nothing was written: %s" % exc, file=sys.stderr)
+                return 2
+            except OSError as exc:
+                # A folder that is a file, a path too long, a disk that
+                # is full: said in a line, where it was a traceback.
+                print("The picture could not be saved at %s, and nothing was written: %s"
+                      % (args.picture, exc.strerror or exc), file=sys.stderr)
+                return 2
+            print("%s: what the pull changes, drawn against what is there" % target)
+    if plan.needs_confirm and not args.confirm_retire and not args.dry_run:
+        lines = backstage_module.stopped(plan, written)
+        for line in lines[:-1]:
+            print(line)
+        print(lines[-1], file=sys.stderr)
+        return 2
+    if not args.dry_run:
+        try:
+            backstage_module.write(written)
+        except backstage_module.WriteFailed as exc:
+            print("The pull stopped part way: %s. Nothing was put back; run terrane validate and terrane diff "
+                  "to see where the estate stands." % exc.why, file=sys.stderr)
+            for path in exc.written:
+                print("  %s was written" % _shown_path(root, path), file=sys.stderr)
+            for path in exc.unwritten:
+                print("  %s was not written" % _shown_path(root, path), file=sys.stderr)
+            return 2
+    for line in backstage_module.describe(plan, written, args.dry_run):
+        print(line)
+    return 0
+
+
+def _shown_path(root: Path, path: Path) -> str:
+    try:
+        return path.relative_to(root).as_posix()
+    except ValueError:
+        return str(path)
 
 
 def cmd_new(args: argparse.Namespace) -> int:
@@ -973,7 +1077,7 @@ def cmd_diff(args: argparse.Namespace) -> int:
     root = _root(args)
     if args.picture:
         # The change drawn: added in full, removed dashed, changed with a
-        # heavy border, the rest faded; with --view, on that view.
+        # heavy border, retired in red, the rest faded; with --view, on that view.
         from .diff_picture import changes_since
 
         try:
@@ -982,18 +1086,22 @@ def cmd_diff(args: argparse.Namespace) -> int:
             print("error: %s" % exc, file=sys.stderr)
             return 2
         target = Path(args.picture)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        if target.suffix.lower() == ".png":
-            from .draw.raster import NoRasterizer, open_rasterizer
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if target.suffix.lower() == ".png":
+                from .draw.raster import NoRasterizer, open_rasterizer
 
-            try:
-                with open_rasterizer() as shoot:
-                    target.write_bytes(shoot(drawing.svg))
-            except NoRasterizer as exc:
-                print("error: a PNG needs a browser or resvg-py, and %s" % exc, file=sys.stderr)
-                return 2
-        else:
-            target.write_text(drawing.svg, encoding="utf-8")
+                try:
+                    with open_rasterizer() as shoot:
+                        target.write_bytes(shoot(drawing.svg))
+                except NoRasterizer as exc:
+                    print("error: a PNG needs a browser or resvg-py, and %s" % exc, file=sys.stderr)
+                    return 2
+            else:
+                target.write_text(drawing.svg, encoding="utf-8")
+        except OSError as exc:
+            print("error: the picture could not be saved at %s: %s" % (target, exc.strerror or exc), file=sys.stderr)
+            return 2
         print("%s: %s" % (target, drawing.title))
         if not args.out:
             return 0
@@ -1419,17 +1527,21 @@ def cmd_adopt(args: argparse.Namespace) -> int:
         print("note: %s" % note)
     if picture is not None:
         target = Path(args.picture)
-        if target.suffix.lower() == ".png":
-            from .draw.raster import NoRasterizer, open_rasterizer
+        try:
+            if target.suffix.lower() == ".png":
+                from .draw.raster import NoRasterizer, open_rasterizer
 
-            try:
-                with open_rasterizer() as shoot:
-                    target.write_bytes(shoot(picture.svg))
-            except NoRasterizer as exc:
-                print("terrane adopt: the picture needs a PNG, and %s" % exc)
-                return 1
-        else:
-            picture.save(target)
+                try:
+                    with open_rasterizer() as shoot:
+                        target.write_bytes(shoot(picture.svg))
+                except NoRasterizer as exc:
+                    print("terrane adopt: the picture needs a PNG, and %s" % exc)
+                    return 1
+            else:
+                picture.save(target)
+        except OSError as exc:
+            print("terrane adopt: the picture could not be saved at %s: %s" % (target, exc.strerror or exc))
+            return 1
         print("%s: what %s adds, drawn against what is there" % (target, path.name))
     for line in describe(result, args.dry_run):
         print(line)
@@ -1745,8 +1857,27 @@ def build_parser() -> argparse.ArgumentParser:
                                 "goes in the environment variable %s" % backstage_module.TOKEN_ENV)
     p_bdrift.add_argument("--field-sot", metavar="PATH",
                           help="path to field_sot.yaml (default 60_SOURCES/backstage/field_sot.yaml)")
-    p_bdrift.add_argument("--out", metavar="DIR", help="output directory (default 70_ARTIFACTS/backstage)")
+    p_bdrift.add_argument("--out", metavar="DIR", help="output directory (default 70_ARTIFACTS/backstage; required for any catalog but "
+                                                        "the estate's own sample, whose report lives there)")
     p_bdrift.set_defaults(func=cmd_backstage)
+    p_bpull = backstage_sub.add_parser(
+        "pull", help="bring Backstage's software components, and the teams that own them, into the model")
+    p_bpull_source = p_bpull.add_mutually_exclusive_group(required=True)
+    p_bpull_source.add_argument("--catalog", metavar="FILE",
+                                help="a saved catalog: one JSON or YAML document holding a list of entities, or an "
+                                     "object with items")
+    p_bpull_source.add_argument("--url", metavar="BASE",
+                                help="the Backstage backend's address to read the catalog from; a token, if needed, "
+                                     "goes in the environment variable %s" % backstage_module.TOKEN_ENV)
+    p_bpull.add_argument("--field-sot", metavar="PATH",
+                         help="path to field_sot.yaml (default 60_SOURCES/backstage/field_sot.yaml)")
+    p_bpull.add_argument("--dry-run", action="store_true", help="say what the pull would write, and write nothing")
+    p_bpull.add_argument("--picture", metavar="PATH",
+                         help="draw the change against the estate to PATH (an SVG) before anything is written")
+    p_bpull.add_argument("--confirm-retire", action="store_true",
+                         help="retire more than a fifth of the software components the model holds: the catalog "
+                              "read is whole, not a slice of it")
+    p_bpull.set_defaults(func=cmd_backstage_pull)
 
     p_connect = sub.add_parser(
         "connect", help="clone an estate's repository and fetch the governance it pins; in a clone, the governance alone")
@@ -1803,7 +1934,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_diff.add_argument("--out", help="write the Markdown here instead of printing it")
     p_diff.add_argument("--picture", metavar="PATH",
                         help="draw the change: what was added in full, what was removed dashed in red, what changed "
-                             "with a heavy border or a heavy line, and what is there unchanged one hop away, faded; "
+                             "with a heavy border or a heavy line, what was retired in red and marked so, and what is "
+                             "there unchanged one hop away, faded; "
                              "an SVG, or a "
                              "PNG by its suffix; the page is printed only with --out")
     p_diff.add_argument("--view", metavar="VIEW_ID",

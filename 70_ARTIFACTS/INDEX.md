@@ -374,6 +374,11 @@ A diagram or a map the engine lays out the way the app does is also drawn as the
 | [Treasury management — Processes and Capabilities](docs/system-processes--sys-treasury.md) | [SVG](svg/system-processes--sys-treasury.svg) | 19 | 11 | One system, every process that uses it grouped by its role, Primary or Supporting, and the capabilities those processes support: what changing the system would touch. |
 | [Vulnerability management — Processes and Capabilities](docs/system-processes--sys-vuln.md) | [SVG](svg/system-processes--sys-vuln.svg) | 9 | 4 | One system, every process that uses it grouped by its role, Primary or Supporting, and the capabilities those processes support: what changing the system would touch. |
 | [Work and change tracking — Processes and Capabilities](docs/system-processes--sys-worktrack.md) | [SVG](svg/system-processes--sys-worktrack.svg) | 48 | 28 | One system, every process that uses it grouped by its role, Primary or Supporting, and the capabilities those processes support: what changing the system would touch. |
+| [Authorization Switch — Software Components](docs/system-software-components--sys-auth-switch.md) | [SVG](svg/system-software-components--sys-auth-switch.svg) | 3 | 2 | One system and the software components it is made of, each in a box for the team that owns it. A software component is a unit of code with a repository and an owner, usually brought in from a Backstage catalog. The system's box offers this diagram beside its architecture diagram. |
+| [Card Servicing Service — Software Components](docs/system-software-components--sys-cardsvc-api.md) | [SVG](svg/system-software-components--sys-cardsvc-api.svg) | 3 | 2 | One system and the software components it is made of, each in a box for the team that owns it. A software component is a unit of code with a repository and an owner, usually brought in from a Backstage catalog. The system's box offers this diagram beside its architecture diagram. |
+| [Card Servicing Event Publisher — Software Components](docs/system-software-components--sys-cardsvc-events.md) | [SVG](svg/system-software-components--sys-cardsvc-events.svg) | 2 | 1 | One system and the software components it is made of, each in a box for the team that owns it. A software component is a unit of code with a repository and an owner, usually brought in from a Backstage catalog. The system's box offers this diagram beside its architecture diagram. |
+| [Card Servicing Web — Software Components](docs/system-software-components--sys-cardsvc-web.md) | [SVG](svg/system-software-components--sys-cardsvc-web.svg) | 2 | 1 | One system and the software components it is made of, each in a box for the team that owns it. A software component is a unit of code with a repository and an owner, usually brought in from a Backstage catalog. The system's box offers this diagram beside its architecture diagram. |
+| [Statement Generation — Software Components](docs/system-software-components--sys-statements.md) | [SVG](svg/system-software-components--sys-statements.svg) | 2 | 1 | One system and the software components it is made of, each in a box for the team that owns it. A software component is a unit of code with a repository and an owner, usually brought in from a Backstage catalog. The system's box offers this diagram beside its architecture diagram. |
 | [Tiered Architecture](docs/tiered-architecture.md) | [SVG](svg/tiered-architecture.svg) | 57 | 63 | Systems arranged by tier: edge, public, application, data, shared services and on-premise. The tier is a field on each system, not a layout choice. Traffic should cross one boundary at a time; anywhere it does not is worth a look. |
 
 ## Landscape maps
@@ -415,7 +420,7 @@ A diagram or a map the engine lays out the way the app does is also drawn as the
 | [Controls and Where They Are Enforced](docs/control-coverage.md) | [SVG](svg/control-coverage.svg) | 263 | 372 | Every control in the register and where it is enforced: the systems and data assets it governs directly, and the capabilities it governs through recorded processes. A row with a capability but no system means the model does not say which system enforces that control. |
 | [Data Lineage](docs/data-lineage.md) | [SVG](svg/data-lineage.svg) | 49 | 60 | Where each data asset is mastered and which systems read or write it. More than one writer for the same asset means there is no single system of record. |
 | [Frameworks by Domain](docs/frameworks.md) | [SVG](svg/frameworks.svg) | 277 | 282 | Every framework the model maps to, against every capability domain, in one grid. A ring is how firmly the domain follows the framework: governed by, aligned to or informed by; a number is how many of the domain's capabilities are placed in it, and the two rows under the grid say how many capabilities are placed in each framework and how much of it they cover. A domain with neither follows no framework, which is worth confirming rather than filling in. |
-| [Who Owns What](docs/ownership.md) | [SVG](svg/ownership.svg) | 103 | 42 | Every system and the organizational unit that owns it. This is the "who do I call" lookup for incidents. Check for systems assigned to a unit that does not recognize them. |
+| [Who Owns What](docs/ownership.md) | [SVG](svg/ownership.svg) | 104 | 42 | Every system and the organizational unit that owns it. This is the "who do I call" lookup for incidents. Check for systems assigned to a unit that does not recognize them. |
 | [Personal Data and the Systems That Hold It](docs/pii-data-flow.md) | [SVG](svg/pii-data-flow.svg) | 31 | 41 | Every data asset flagged as personal data, its system of record, and the systems that read or write it. This is the information a privacy assessment needs, kept current from the model instead of maintained by hand. |
 | [Platform Dependencies](docs/platform-dependencies.md) | [SVG](svg/platform-dependencies.svg) | 104 | 106 | Which technology services each system runs on. The systems attached to a service are the ones affected if that service changes. |
 | [Policies, Their Controls, and Their Subjects](docs/policy-landscape.md) | [SVG](svg/policy-landscape.svg) | 85 | 88 | Each policy, the controls that implement it, and the systems and data it applies to directly. A policy with subjects but no controls is only a statement of intent; a policy with controls but no subjects is enforced somewhere the model has not recorded. |
@@ -487,7 +492,7 @@ What the estate is built from, and the decisions about how. Generated from `26_B
 | `interface_transports_data_asset` | 84 |
 | `interfaces` | 137 |
 | `offered_interfaces` | 8 |
-| `org_units` | 53 |
+| `org_units` | 54 |
 | `policies` | 12 |
 | `process_governed_by_control` | 121 |
 | `process_subject_to_policy` | 118 |
@@ -499,6 +504,7 @@ What the estate is built from, and the decisions about how. Generated from `26_B
 | `product_realizes_capability` | 5 |
 | `products` | 13 |
 | `roadmaps` | 4 |
+| `software_components` | 7 |
 | `stage_crosses_capability` | 164 |
 | `system_governed_by_control` | 101 |
 | `system_reads_writes` | 160 |

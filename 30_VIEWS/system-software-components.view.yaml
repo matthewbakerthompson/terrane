@@ -1,0 +1,55 @@
+view_id: system-software-components
+title: "{system} — Software Components"
+category: Application
+section: Products and systems
+kind: diagram
+up: domain-landscape
+description: >
+  One system and the software components it is made of, each in a box for the
+  team that owns it. A software component is a unit of code with a repository
+  and an owner, usually brought in from a Backstage catalog. The system's box
+  offers this diagram beside its architecture diagram.
+layout: LR
+node_label: name
+renderers: [mermaid]
+
+parameters:
+  - name: system
+    type: systems
+    required: true
+    description: The system this diagram is about
+
+# The owning team is the box, so a system with software components in several
+# teams shows who holds which part. The system itself sits in its own owner's box.
+group_by: owner_org_id
+
+scope:
+  include:
+    - type: systems
+      where:
+        id_in: ["{system}"]
+  expand:
+    # `system_id` is a reference field on a software component, followed
+    # backwards: every software component that names this system.
+    - relation: system_id
+      depth: 1
+      types: [software_components]
+
+edges:
+  - via: system_id
+    text: part of
+
+# Drawn for the systems a software component names, and offered for those
+# alone: any other system would draw itself in its owner's box.
+render_for:
+  parameter: system
+  type: systems
+  where:
+    has_any: [software_components.system_id]
+  picker: true
+
+style:
+  color_by: type
+
+limits:
+  max_nodes: 80

@@ -747,11 +747,14 @@ def render_svg(payload: dict, layout: Optional[object] = None, *, sheet_width: f
         # a review corrects, is drawn at that width and never thinner than
         # the sheet's lines.
         width = max(line_width, float(d.get("strokeWidth") or 0))
-        out.append('<path d="%s" fill="none" stroke="%s" stroke-width="%s"%s/>' % (edge.path, EDGE, fmt(width),
+        # And in the payload's own ink where it gives one: a connection that
+        # was retired, on a map, whose lines carry no words to say it.
+        ink = str(d.get("stroke") or EDGE)
+        out.append('<path d="%s" fill="none" stroke="%s" stroke-width="%s"%s/>' % (edge.path, ink, fmt(width),
                                                                                  dash(style, True)))
         if edge.arrow:
             out.append('<path d="M%s %s L%s %s L%s %s Z" fill="%s"/>' % (
-                *(fmt(v) for pt in edge.arrow for v in pt), EDGE))
+                *(fmt(v) for pt in edge.arrow for v in pt), ink))
         out.append("</g>")
         p = placed_by_edge.get(d["id"])
         if p:

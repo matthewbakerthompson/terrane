@@ -1148,13 +1148,16 @@ class TestShapeAdoption(unittest.TestCase):
         realized = {(r["system_id"], r["capability_id"]) for r in self.live.relation_rows("system_realizes_capability")}
         self.assertIn(("SYS-CARDSVC-WEB", "CAP-SERV"), realized)
         card = self.drift["PRD-CARD-SERVICING"]
-        self.assertEqual(list(card.overrides), ["DA-CARDSVC-OPERATIONAL", "INT-CARDSVC-API-STORE", "SYS-CARDSVC-API",
-                                                "SYS-CARDSVC-EVENTS", "SYS-CARDSVC-STORE", "SYS-CARDSVC-WEB"])
+        # The offered interface's override is its Backstage link alone,
+        # which a pull cannot write onto a record the shape makes.
+        self.assertEqual(list(card.overrides), ["DA-CARDSVC-OPERATIONAL", "INT-CARDSVC-API-STORE", "OI-CARDSVC-API",
+                                                "SYS-CARDSVC-API", "SYS-CARDSVC-EVENTS", "SYS-CARDSVC-STORE",
+                                                "SYS-CARDSVC-WEB"])
         self.assertEqual(list(card.added), [])
         # A Tier 1 product holding Restricted data answers the shape's two
         # defaults against it; the region is the shape's own.
         self.assertEqual(list(card.answered_defaults), ["classification", "criticality"])
-        self.assertEqual(card.moves, 8)
+        self.assertEqual(card.moves, 9)
 
     def test_validate_names_the_candidates(self) -> None:
         # In the seed, where no product carries a shape; the repository has

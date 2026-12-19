@@ -118,6 +118,7 @@
       $("cvTools").classList.toggle("no-own", !(Canvas.engine && Canvas.engine.enabled()));
       $("cvDetails").hidden = false;
       setCanvasTool("select");
+      renderKindTools();
       renderUndo();
       renderPages();
       syncUrl();
@@ -135,7 +136,7 @@
     closeShapeMenu();
     // The canvas's own model goes with it; a view drawn next is Cytoscape's.
     if (Canvas.engine) Canvas.engine.detach();
-    document.querySelector(".shell").classList.remove("canvas-mode");
+    document.querySelector(".shell").classList.remove("canvas-mode", "uml-drawing");
     ["cvTools", "cvChips", "cvEmpty", "cvDetails", "cvFold", "cvTip", "cvLayout", "cvStatus", "cvKeys", "cvGuideX", "cvGuideY", "cvFileDrop", "cvHint", "cvBar"]
       .forEach(function (id) { $(id).hidden = true; });
     // The group's outline is made the first time one is picked; the sheet
@@ -1280,11 +1281,17 @@
   }
 
   //: The tools that draw the diagram's own shapes, rather than pick.
-  var DRAWING_TOOLS = { shape: true, text: true, note: true, frame: true, line: true };
+  var DRAWING_TOOLS = { shape: true, text: true, note: true, frame: true, line: true, relation: true };
   var TOOL_BUTTONS = [["cvSelect", "select"], ["cvPan", "pan"], ["cvShapes", "shape"], ["cvText", "text"],
-    ["cvNote", "note"], ["cvFrame", "frame"], ["cvLine", "line"]];
+    ["cvNote", "note"], ["cvFrame", "frame"], ["cvLine", "line"], ["cvRelation", "relation"]];
+  //: Which way a relationship in hand is dragged, as UML reads it.
+  var RELATION_HINTS = { association: "Drag from one class to the other.", aggregation: "Drag from the whole to its part.",
+    composition: "Drag from the whole to its part.", inheritance: "Drag from the child to its parent.",
+    realization: "Drag from the class to the interface it realizes.",
+    dependency: "Drag from the class that uses to the one it uses." };
 
   function toolHint(tool, shape) {
+    if (tool === "relation") return RELATION_HINTS[shape] || "";
     if (tool === "pan") return "Drag to move around the sheet; Space held does the same with any tool. V is Select again.";
     if (tool === "shape") return "Drag on the sheet to draw " + articled(shapeName(shape).toLowerCase())
       + ", or click for one at its own size. Esc stops.";
@@ -1301,10 +1308,21 @@
 
   function setCanvasTool(tool, shape) {
     if (!cv) return;
+    // On a UML diagram L, and Line in the palette, are its relationship.
+    if (tool === "line" && !shape && diagramKind() === "uml") tool = "relation";
     cv.tool = tool;
     if (shape && tool === "shape") cv.toolShape = shape;
     TOOL_BUTTONS.forEach(function (b) { if ($(b[0])) $(b[0]).setAttribute("aria-pressed", String(tool === b[1])); });
     if (shape && tool === "line") cv.lineRoute = shape;
+    if (shape && tool === "relation") cv.relation = shape;
+    if (tool === "relation") {
+      cv.relation = cv.relation || "association";
+      canvasHint(toolHint(tool, cv.relation));
+      // A relationship is a line drawn square, between two classes.
+      if (Canvas.engine) Canvas.engine.setTool("line", "square", cv.relation);
+      canvasMark();
+      return;
+    }
     var what = tool === "line" ? cv.lineRoute || "straight" : cv.toolShape;
     canvasHint(toolHint(tool, what));
     if (Canvas.engine) Canvas.engine.setTool(DRAWING_TOOLS[tool] || tool === "pan" ? tool : null, what);
@@ -2020,6 +2038,8 @@
       : shape === "swimlane" ? "M0 0H28V20H0Z M0 5H28 M0 12.5H28 M8 5V20"
       // A block of a sequence: a frame with its word in the corner.
       : shape === "block" ? "M0 0H28V20H0Z M0 6H9L12 3V0"
+      // A class: its name's band, and its two compartments.
+      : shape === "class" ? "M0 0H28V20H0Z M0 6H28 M0 13H28"
       // An entity: its name's band, and two of its rows.
       : shape === "entity" ? "M0 0H28V20H0Z M0 6H28 M4 11H18 M4 15H14"
       // A lifeline: its head, and the line down from it.
@@ -2058,11 +2078,12 @@
   document.addEventListener("pointerdown", function (e) {
     var menu = $("cvShapeMenu");
     if (!menu || menu.hidden || menu.contains(e.target)) return;
-    if (($("cvShapes") && $("cvShapes").contains(e.target)) || ($("cvLine") && $("cvLine").contains(e.target))) return;
+    if (["cvShapes", "cvLine", "cvClass", "cvRelation"].some(function (id) { return $(id) && $(id).contains(e.target); })) return;
     closeShapeMenu();
   }, true);
 
   function openShapeMenu() { openToolMenu("cvShapes"); }
+  function openClassMenu() { openToolMenu("cvClass"); }
   // The Line button draws a line: pressed, the tool is in hand, the way it
   // ran last, and the menu beside it is only for running it another way.
   // It opened the menu and nothing else, so a drag from one shape to
@@ -2070,6 +2091,34 @@
   function openLineMenu() {
     if (cv && !(cv.tool === "line" && !$("cvShapeMenu").hidden)) setCanvasTool("line", cv.lineRoute || "straight");
     openToolMenu("cvLine");
+  }
+  // Relationship, as Line: the one last chosen in hand, the menu for another.
+  function openRelationMenu() {
+    if (cv && !(cv.tool === "relation" && !$("cvShapeMenu").hidden)) setCanvasTool("relation", cv.relation || "association");
+    openToolMenu("cvRelation");
+  }
+
+  // A relationship, small, as its menu shows it: a line with its heads and
+  // its dash.
+  function relationPicture(relation) {
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "-1.5 -6.5 31 13");
+    svg.setAttribute("class", "cv-shape-pic is-line is-relation");
+    svg.setAttribute("aria-hidden", "true");
+    var drawn = window.TerraneUml.asLine({ relation: relation }), line = document.createElementNS(ns, "path");
+    line.setAttribute("d", "M0 0H28");
+    if (drawn.look.line === "dashed") line.setAttribute("stroke-dasharray", "3 2.5");
+    svg.appendChild(line);
+    var heads = Canvas.engine.headPaths(drawn.heads, 28);
+    [["line", ""], ["hollow", "is-hollow"], ["fill", "is-filled"]].forEach(function (k) {
+      if (!heads[k[0]]) return;
+      var p = document.createElementNS(ns, "path");
+      p.setAttribute("d", heads[k[0]]);
+      if (k[1]) p.setAttribute("class", k[1]);
+      svg.appendChild(p);
+    });
+    return svg;
   }
 
   function openToolMenu(from) {
@@ -2079,8 +2128,22 @@
     closeShapeMenu();
     if (again) return;
     menu.textContent = "";
-    menu.classList.toggle("is-lines", from === "cvLine");
-    if (from === "cvLine") {
+    menu.classList.toggle("is-lines", from === "cvLine" || from === "cvClass" || from === "cvRelation");
+    if (from === "cvRelation") {
+      window.TerraneUmlPanel.RELATION_WORDS.forEach(function (r) {
+        menu.appendChild(el("button", { type: "button", role: "menuitem", class: "cv-shape-item", title: RELATION_HINTS[r[0]],
+          "aria-pressed": String(cv.tool === "relation" && cv.relation === r[0]),
+          onclick: function () { closeShapeMenu(); setCanvasTool("relation", r[0]); } },
+          [relationPicture(r[0]), el("span", { text: r[1] })]));
+      });
+    } else if (from === "cvClass") {
+      // Each placed where there is room, as Add places it.
+      STARTERS.uml.filter(function (s) { return s[0] === "Classes"; }).forEach(function (s) {
+        menu.appendChild(el("button", { type: "button", role: "menuitem", class: "cv-shape-item",
+          onclick: function () { closeShapeMenu(); placeOwn({ spec: s[3] }); } },
+          [shapePicture("class"), el("span", { text: s[1] })]));
+      });
+    } else if (from === "cvLine") {
       Canvas.engine.ROUTES.forEach(function (r) {
         menu.appendChild(el("button", { type: "button", role: "menuitem", class: "cv-shape-item",
           "aria-pressed": String(cv.tool === "line" && (cv.lineRoute || "straight") === r[0]),
@@ -2106,9 +2169,6 @@
           onclick: function () { closeShapeMenu(); addBlock(b[0]); } },
           [shapePicture("block"), el("span", { text: b[1] })]));
       });
-      menu.appendChild(el("button", { type: "button", role: "menuitem", class: "cv-shape-item",
-        onclick: function () { closeShapeMenu(); openFromText(); } },
-        [svgIcon("i-pencil"), el("span", { text: "From text\u2026" })]));
     }
     menu.style.left = ($("cvTools").offsetLeft + $(from).offsetLeft) + "px";
     menu.hidden = false;
@@ -2286,9 +2346,28 @@
     var a = items[0], key = a.key, look = a.look || {};
     var redo = function () { if (cv && cv.sel && cv.sel.kind === "own") canvasSelect(cv.sel, true); };
     var change = function (patch) { eng.update(key, patch); redo(); };
+    // A relationship has its own panel: no heads, no dash, no end labels,
+    // which its relation says, and the file may not.
+    if (a.role === "line" && window.TerraneUml.isRelation(a)) {
+      box.appendChild(el("span", { class: "cv-badge is-own", text: "Relationship \u00b7 on this diagram only" }));
+      box.appendChild(el("h2", { class: "cv-h", text: (window.TerraneUmlPanel.RELATION_WORDS.filter(function (r) {
+        return r[0] === a.relation; })[0] || [0, "Relationship"])[1] }));
+      // All of it one panel, which Undo from any of its buttons keeps.
+      var own = el("div", { class: "cv-relation" });
+      own.appendChild(window.TerraneUmlPanel.relationPanel(a, key, change));
+      lineDetails(own, a, key, look, change, keysLine, redo, true);
+      box.appendChild(own);
+      return;
+    }
     box.appendChild(el("span", { class: "cv-badge is-own", text: a.role === "line" ? "Line \u00b7 on this diagram only" : "On this diagram only" }));
-    box.appendChild(el("h2", { class: "cv-h", text: a.role === "shape" ? shapeName(a.shape) : ROLE_WORDS[a.role] }));
-    box.appendChild(el("p", { class: "cv-lede", text: a.role === "line"
+    var uml = a.role === "shape" && a.shape === "class";
+    // An entity's columns as rows, on a diagram of any kind: its lines are
+    // still its label, and the rows write them back.
+    var table = a.role === "shape" && a.shape === "entity";
+    box.appendChild(el("h2", { class: "cv-h", text: uml ? umlKindWord(a) : a.role === "shape" ? shapeName(a.shape) : ROLE_WORDS[a.role] }));
+    if (uml) box.appendChild(window.TerraneUmlPanel.classPanel(a, key, change));
+    else if (table) box.appendChild(window.TerraneUmlPanel.tablePanel(a, key, change));
+    else box.appendChild(el("p", { class: "cv-lede", text: a.role === "line"
       ? "From " + endWords(a.from) + " to " + endWords(a.to) + ". Drawn on this diagram only: it is not a connection "
         + "in the estate, and no other diagram shows it."
       : "Kept where it is put, in this diagram's own file. It is not a record, and no other diagram shows it." }));
@@ -2320,8 +2399,16 @@
     box.appendChild(el("p", { class: "cv-small cv-keyline", text: tab === "arrange"
       ? "Ctrl+] brings it forward \u00b7 Ctrl+[ sends it back \u00b7 the arrows nudge it, Shift by ten \u00b7 drag a "
         + "corner to size it" + (a.role === "frame" ? "" : ", or the dot above it to turn it")
+      : uml || table ? "In a row, Enter adds the next, Backspace in an empty one takes it away, and Alt with an arrow "
+        + "moves it \u00b7 " + (uml ? "Double-click the class to rename it on the sheet \u00b7 " : "")
+        + "Delete removes it \u00b7 Ctrl+D copies it"
       : "Copy the look, then click shapes to paint it onto them; Esc stops. Ctrl+Alt+C and Ctrl+Alt+V do it by "
         + "keys \u00b7 Double-click it to type in it \u00b7 Delete removes it \u00b7 Ctrl+D copies it" }));
+  }
+
+  // What a class is, as its panel heads it.
+  function umlKindWord(a) {
+    return (window.TerraneUmlPanel.KIND_WORDS.filter(function (k) { return k[0] === (a.kind || "class"); })[0] || [0, "Class"])[1];
   }
 
   /* ---- drawing layers (V16) ----
@@ -2967,16 +3054,20 @@
     o.anchor.setAttribute("aria-expanded", "false");
   }
 
-  function lineDetails(box, a, key, look, change, keysLine, redo) {
+  // `related`: a relationship's, whose words at its ends, dash and heads
+  // are its relation's to say, so none of their pickers is shown.
+  function lineDetails(box, a, key, look, change, keysLine, redo, related) {
     var eng = Canvas.engine;
-    box.appendChild(labelsSection(a, key, look, change, redo));
+    if (!related) box.appendChild(labelsSection(a, key, look, change, redo));
     var looks = el("div", { class: "cv-look-row" });
-    looks.appendChild(segmented("Outline", [["solid", "Solid"], ["dashed", "Dashed"], ["dotted", "Dotted"]], look.line || "solid",
-      function (v) { change({ look: { line: v === "solid" ? null : v } }); }));
+    if (!related) {
+      looks.appendChild(segmented("Outline", [["solid", "Solid"], ["dashed", "Dashed"], ["dotted", "Dotted"]], look.line || "solid",
+        function (v) { change({ look: { line: v === "solid" ? null : v } }); }));
+    }
     looks.appendChild(segmented("How heavy it is", [["s", "S"], ["m", "M"], ["l", "L"]], look.weight || "m", function (v) {
       change({ look: { weight: v === "m" ? null : v } });
     }));
-    box.appendChild(section("Look", null, [looks]));
+    if (!related) box.appendChild(section("Look", null, [looks]));
     // Its color: none, its diagram's own ink, or one of the fills' inks.
     var inks = el("div", { class: "cv-swatches", role: "radiogroup", "aria-label": "Color" });
     ["none"].concat(Object.keys(eng.LINE_INKS).filter(function (f) { return !/-deep$/.test(f); })).forEach(function (f) {
@@ -2987,6 +3078,8 @@
         onclick: function () { change({ look: { fill: f === "none" ? null : f } }); } }));
     });
     box.appendChild(section("Color", null, [inks]));
+    // A relationship's color, then its weight: it has no dash to pick.
+    if (related) box.appendChild(section("Weight", null, [looks]));
     var route = [segmented("Route", eng.ROUTES, a.route || "straight", function (v) { change({ route: v }); })];
     if (a.route === "square") {
       route.push(segmented("Turns", [["sharp", "Sharp turns"], ["rounded", "Rounded turns"]],
@@ -3010,7 +3103,7 @@
         : "Drag a stretch to move it. Until you do, it finds its own way around the boxes." })]));
     }
     // Its heads, after its bends, as V16 lists them.
-    box.appendChild(endsSection(a, look, change));
+    if (!related) box.appendChild(endsSection(a, look, change));
     box.appendChild(el("div", { class: "cv-acts" }, [
       lockButton([key]),
       el("button", { type: "button", class: "btn small", onclick: function () { eng.remove([key]); } },
@@ -3033,17 +3126,19 @@
     var sizes = segmented("Size of the words", [["s", "S"], ["m", "M"], ["l", "L"]], look.text || "m", function (v) {
       change({ look: { text: v === "m" ? null : v } });
     });
-    box.appendChild(section(a.role === "frame" ? "Title" : "Words", el("span", { class: "cv-sec-r" }, [hint("Size"), sizes]),
+    var uml = a.role === "shape" && a.shape === "class";
+    // An entity's lines are its rows, over the tabs (tablePanel).
+    var table = a.role === "shape" && a.shape === "entity";
+    if (uml) box.appendChild(section("Size of the words", sizes));
+    else box.appendChild(section(a.role === "frame" ? "Title" : "Words", el("span", { class: "cv-sec-r" }, [hint("Size"), sizes]),
       [wordsTools(a, look, change, redo)].concat(a.link || Canvas.linkFor === key ? [linkRow(a, key, change)] : [],
-        [wordsBox(a, key)])));
-    if (a.role === "shape") {
+        table ? [] : [wordsBox(a, key)])));
+    if (a.role === "shape" && !uml) {
       var inModel = modelSection(a, key, redo);
       if (inModel) box.appendChild(inModel);
       // Illustrated sets a shape's first line as its name and the rest as
       // a caption under it; the panel says so where the words are typed.
-      box.appendChild(el("p", { class: "cv-small", text: a.shape === "entity"
-        ? "The first line is its name; each line after it, an attribute: its name, then its type, and pk or fk for a key."
-        : "The first line is its name; the lines after it, a caption." }));
+      if (!table) box.appendChild(el("p", { class: "cv-small", text: "The first line is its name; the lines after it, a caption." }));
       var shapes = el("div", { class: "cv-shape-row", role: "radiogroup", "aria-label": "Shape" });
       eng.SHAPES.forEach(function (s) {
         shapes.appendChild(el("button", { type: "button", role: "radio", class: "cv-shape-b", title: s[1], "aria-label": s[1],
@@ -3114,10 +3209,12 @@
     w.value = String(Math.round(size[0]));
     h.value = String(Math.round(size[1]));
     w.disabled = h.disabled = locked;
+    var uml = a.role === "shape" && a.shape === "class";
+    if (uml) h.disabled = true;
     var sized = function () { change({ size: [Number(w.value), Number(h.value)] }); };
     w.addEventListener("change", sized);
     h.addEventListener("change", sized);
-    box.appendChild(section("Size", hint("in the drawing's units"),
+    box.appendChild(section("Size", hint(uml ? "its height follows its rows" : "in the drawing's units"),
       [el("div", { class: "cv-pair" }, [cvField("Width", w), cvField("Height", h)])]));
     // Where it sits: its corner from the corner of the frame or lane it sits
     // in, or of the sheet, as the file keeps it. A lane's place is its
@@ -3135,7 +3232,7 @@
       box.appendChild(section("Place", hint(inFrame ? "from the corner of what it sits in" : "from the sheet's corner"),
         [el("div", { class: "cv-pair" }, [cvField("Across", px), cvField("Down", py)])]));
     }
-    if (a.role === "shape" || a.role === "note" || a.role === "text") {
+    if ((a.role === "shape" && !uml) || a.role === "note" || a.role === "text") {
       // Turned about its middle, as maxGraph's handle above it turns it.
       var turn = el("input", { type: "number", class: "cv-input cv-turn", min: "-180", max: "180", step: "15",
         "aria-label": "Turned, in degrees" });
@@ -3184,6 +3281,10 @@
     frame: ["fill", "line", "text", "opacity", "weight", "corners", "italic", "underline", "strike"],
     text: ["text", "bold", "italic", "underline", "strike", "align", "list"], line: ["line", "text"],
   };
+  //: A class's (CLASS_LOOKS in uml.py): its words are its rows, set as
+  //: the rows set them, and its corners are square.
+  var CLASS_PAINTS = ["fill", "line", "text", "opacity", "weight", "shadow"];
+  function paintsOf(a) { return a.role === "shape" && a.shape === "class" ? CLASS_PAINTS : PAINTS[a.role] || []; }
 
   /* Styles (V16): five to start from, and the diagram's own, saved by name
    * in its file (`saved_styles:`). A style is a look: chosen, it is copied
@@ -3201,7 +3302,7 @@
   // as it shows.
   function sameLook(style, a) {
     var mine = lookOf(a);
-    return (PAINTS[a.role] || []).every(function (k) {
+    return paintsOf(a).every(function (k) {
       var x = style[k], y = mine[k];
       if (k === "fill") { x = x || ROLE_FILL[a.role]; y = y || ROLE_FILL[a.role]; }
       return (x === undefined ? null : x) === (y === undefined ? null : y);
@@ -3354,7 +3455,7 @@
         var b = eng.item(k);
         if (!b || isLocked(k)) return;
         var patch = {};
-        (PAINTS[b.role] || []).forEach(function (name) {
+        paintsOf(b).forEach(function (name) {
           var v = l[name];
           if (name === "line" && b.role === "line" && v === "none") return;
           if (name === "fill" && v && v === ROLE_FILL[b.role]) v = null;
@@ -3384,8 +3485,17 @@
     if (!cv || $("cvTools").hidden) return;
     var t = e.target;
     if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+    // Enter on a button in the panel or a tool's menu presses it: on + Add
+    // attribute, or on Class in its menu with a class picked, it opened the
+    // picked class's name for typing on the sheet. In a class's or a
+    // table's rows, Backspace and the arrows are the rows' own; on any other
+    // button they delete and nudge as ever.
+    if (t && t.closest && !e.ctrlKey && !e.metaKey && ((e.key === "Enter" && t.closest("#cvDetails, #cvShapeMenu")) ||
+        (/^(Backspace|Delete|Arrow\w+)$/.test(e.key) && t.closest(".cv-uml")))) return;
     if ($("ctxMenu")) return;
-    var mod = e.ctrlKey || e.metaKey, k = e.key, done = true;
+    // In a class's, a table's or a relationship's own panel (.cv-uml is
+    // the first two's), Undo picks it again.
+    var mod = e.ctrlKey || e.metaKey, k = e.key, done = true, inPanel = !!(t && t.closest && t.closest(".cv-uml, .cv-relation"));
     var eng = Canvas.engine && Canvas.engine.live() ? Canvas.engine : null;
     var keys = eng ? eng.selected() : [];
     var step = e.shiftKey ? 10 : 1;
@@ -3393,8 +3503,8 @@
       stopPainting();
       if (cv.sel) canvasSelect(cv.sel, true);
     }
-    else if (mod && !e.altKey && (k === "z" || k === "Z")) canvasUndo(!e.shiftKey);
-    else if (mod && (k === "y" || k === "Y")) canvasUndo(false);
+    else if (mod && !e.altKey && (k === "z" || k === "Z")) (inPanel ? panelUndo : canvasUndo)(!e.shiftKey);
+    else if (mod && (k === "y" || k === "Y")) (inPanel ? panelUndo : canvasUndo)(false);
     // By the key's place, not its letter: with Alt held a layout may type
     // another character.
     else if (mod && e.altKey && (e.code === "BracketRight" || e.code === "BracketLeft") && keys.length) {
@@ -3575,12 +3685,15 @@
     var sheet = $("cvKeys"), btn = $("cvKeysBtn");
     if (!sheet) return;
     var show = open === undefined ? sheet.hidden : !!open;
-    if (show && !sheet.firstChild) {
+    // Written each time it opens: on a UML diagram L is Relationship.
+    if (show) {
+      sheet.textContent = "";
+      var uml = diagramKind() === "uml";
       KEY_SHEET.forEach(function (group) {
         var dl = el("dl");
         group[1].forEach(function (row) {
           dl.appendChild(el("dt", null, row[0].split(" ").map(function (k) { return el("kbd", { text: k }); })));
-          dl.appendChild(el("dd", { text: row[1] }));
+          dl.appendChild(el("dd", { text: uml && row[0] === "L" ? "Relationship, the last one chosen" : row[1] }));
         });
         sheet.appendChild(el("section", null, [el("h3", { text: group[0] }), dl]));
       });
@@ -3597,9 +3710,10 @@
       { kind: "action", name: "Hand", hint: "Tool \u00b7 H", go: function () { setCanvasTool("pan"); } }];
     if (ownTools()) {
       [["Shape", "shape", "R"], ["Text", "text", "T"], ["Note", "note", "N"], ["Frame", "frame", "F"],
-        ["Line", "line", "L"]].forEach(function (t) {
+        diagramKind() === "uml" ? ["Relationship", "relation", "L"] : ["Line", "line", "L"]].forEach(function (t) {
         out.push({ kind: "action", name: t[0], hint: "Tool \u00b7 " + t[2], go: function () { setCanvasTool(t[1]); } });
       });
+      out.push({ kind: "action", name: "Draw from text", hint: "Boxes, tables, a sequence", go: openFromText });
     }
     out.push({ kind: "action", name: "Add from the library or the estate", hint: "A", go: function () { $("cvAdd").click(); } });
     if (cv.undo.length) out.push({ kind: "action", name: "Undo", hint: "Ctrl+Z", go: function () { canvasUndo(true); } });
@@ -5613,6 +5727,7 @@
   var DIAGRAM_KINDS = [
     { id: "cloud", name: "Cloud architecture", say: "Services with their logos, in accounts, networks and subnets." },
     { id: "er", name: "Entity relationship", say: "Tables with their columns and keys, and how they relate." },
+    { id: "uml", name: "UML class diagram", say: "Classes with their attributes and operations, and how they relate." },
     { id: "sequence", name: "Sequence", say: "Who calls whom, in order, down the page." },
     { id: "process", name: "Process (BPMN)", say: "Events, tasks and gateways, in lanes." },
     { id: "flow", name: "Flow chart", say: "Steps and decisions, joined by arrows." },
@@ -5631,7 +5746,8 @@
     // Read off the sheet: what is on it says what it is.
     var shapes = (cv.data.annotations || []).filter(function (a) { return a.role === "shape" || a.role === "pool"; });
     var has = function (test) { return shapes.some(test); };
-    var read = has(function (a) { return a.shape === "lifeline"; }) ? "sequence"
+    var read = has(function (a) { return a.shape === "class"; }) ? "uml"
+      : has(function (a) { return a.shape === "lifeline"; }) ? "sequence"
       : has(function (a) { return a.shape === "entity"; }) ? "er"
       : has(function (a) { return a.role === "pool" || /event|gateway/.test(a.shape || ""); }) ? "process"
       : has(function (a) { return /\//.test((a.look || {}).icon || ""); }) ? "cloud"
@@ -5646,6 +5762,7 @@
     try { localStorage.setItem(KIND_KEY + (cv.id || "new"), cv.kindOf); } catch (e) { /* this page only */ }
     canvasSoon(0);
     renderKinds();
+    renderKindTools();
     if (quiet) return;
     var eng = Canvas.engine && Canvas.engine.live() ? Canvas.engine : null;
     // A cloud diagram is drawn as tiles, each service its logo.
@@ -5654,6 +5771,23 @@
       eng.setLook("tiles");
     }
     openCanvasPicker(kind === "estate" ? "estate" : "library");
+  }
+
+  // A UML class diagram is drawn with classes and their relationships:
+  // Class stands where Shapes does and Relationship where Line does, and
+  // every other diagram keeps its Shapes and its Line. A plain line on a
+  // UML diagram is in Add.
+  function renderKindTools() {
+    var uml = diagramKind() === "uml";
+    $("cvShapes").hidden = uml;
+    $("cvClass").hidden = !uml;
+    $("cvLine").hidden = uml;
+    $("cvRelation").hidden = !uml;
+    document.querySelector(".shell").classList.toggle("uml-drawing", uml);
+    if (uml && (menuFor === "cvShapes" || menuFor === "cvLine")) closeShapeMenu();
+    if (!uml && (menuFor === "cvClass" || menuFor === "cvRelation")) closeShapeMenu();
+    // The kind turned with a relationship in hand: no class to draw it from.
+    if (!uml && cv && cv.tool === "relation") setCanvasTool("select");
   }
 
   // The kinds, on the empty sheet: one press says it and opens Add on it.
@@ -5689,6 +5823,15 @@
     er: [
       ["Tables", "Entity", "A table: its name, then a line for each column, its type and pk or fk.", { role: "shape", shape: "entity", label: "entity\nid uuid pk\nname text\ncreated_at timestamp", w: 200, h: 124 }],
       ["Tables", "Join table", "A table that only joins two others.", { role: "shape", shape: "entity", label: "a_b\na_id uuid fk\nb_id uuid fk", w: 180, h: 96 }],
+    ],
+    uml: [
+      ["Classes", "Class", "A class: its name, its attributes and its operations.", { role: "shape", shape: "class", label: "Class", w: 120, h: 50 }],
+      ["Classes", "Interface", "What a class offers, without saying how.", { role: "shape", shape: "class", kind: "interface", label: "Class", w: 120, h: 66 }],
+      ["Classes", "Abstract class", "A class that is only ever made as one of its kinds.", { role: "shape", shape: "class", kind: "abstract", label: "Class", w: 120, h: 66 }],
+      ["Classes", "Enumeration", "A fixed list of values.", { role: "shape", shape: "class", kind: "enum", label: "Class", w: 120, h: 56 }],
+      // Relationship stands where Line does on the toolbar; a line that is
+      // none, a note's pointer say, is drawn from here.
+      ["Lines", "Plain line", "A line that is no relationship, between anything. Drawn with the pointer.", { tool: ["line", "straight"] }],
     ],
     sequence: [
       ["Who takes part", "Participant", "Someone or something that sends and receives: its line runs down the page.", { role: "shape", shape: "lifeline", label: "Participant", w: 140, h: 360 }],
@@ -5754,10 +5897,29 @@
     var spec = { role: s.role, label: s.label, box: { x: Math.round(spot.x), y: Math.round(spot.y), w: size.w, h: size.h } };
     if (s.shape) spec.shape = s.shape;
     if (s.look) spec.look = JSON.parse(JSON.stringify(s.look));
+    if (s.kind) spec.kind = s.kind;
+    if (s.shape === "class") { placeClass(eng, spec, home ? home.frame : undefined); return; }
     var key = eng.add(spec, home ? home.frame : undefined);
     if (key && s.role === "shape") cv.lastSketch = key;
     if (key && s.role === "frame") cv.lastFrame = key;
     if (key) $("cvEmpty").hidden = true;
+  }
+
+  /* A class put on the sheet, named Class with its name ready to type
+   * over in the panel. Its width is its rows' own, measured once the page's
+   * faces are in: measured before, it came out a few units off and then
+   * counted as a width a person had dragged. */
+  function placeClass(eng, spec, frame) {
+    var mine = cv;
+    spec.box.w = 0;
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+      if (cv !== mine || !eng.live()) return;
+      var key = eng.add(spec, frame);
+      if (!key) return;
+      cv.lastSketch = key;
+      $("cvEmpty").hidden = true;
+      window.TerraneUmlPanel.focusName(key);
+    });
   }
 
   /* ---- a cloud product sketched ----
@@ -5843,6 +6005,12 @@
     toast("ok", "Numbered " + list.length + " messages", "From the top of the sheet down. Press it again after one is moved.");
   }
 
+  // A map keyed by words a person typed. A plain object already has
+  // `constructor`, `toString` and the rest, so a box, a table or a
+  // participant of such a name was found before it was made: dropped, or
+  // a method read as its place and the drawing stopped on it.
+  function bag() { return Object.create(null); }
+
   /* ---- a diagram from text ----
    * A few lines say a diagram: a name is a box, `A > B: words` a line with
    * its words, `Name { A, B }` a frame around what is in it, `[icon: ...]`
@@ -5862,6 +6030,17 @@
     + "A process:  Lane { Approve [type: activity], Paid? [type: gateway], Done [type: event] }";
   var TEXT_SAMPLE = "Users > CloudFront > API Gateway > Lambda\nLambda > DynamoDB: reads and writes\nLambda --> SQS: events\n"
     + "Data { DynamoDB, SQS }";
+  //: On a UML diagram the box reads Mermaid's class diagram, and says how.
+  var UML_HOW = "Mermaid's class diagram: classDiagram, then each class with its members in { }.\n"
+    + "-UUID accountId  or  -accountId: UUID   an attribute; + public, - private, # protected, ~ package.\n"
+    + "+close(reason: Text) void   an operation; $ after it static, * abstract.\n"
+    + "<<interface>>, <<abstract>> or <<enumeration>> in the { }, or on a line of its own: <<interface>> Owner.\n"
+    + "Account <|-- Savings   inherits.   Owner <|.. Savings   realizes.   A *-- B   is made of.   A o-- B   has.\n"
+    + "A --> B   knows.   A -- B   an association.   A ..> B   uses.\n"
+    + "Account \"1\" *-- \"0..*\" Transaction : holds   how many at each end, and its name.";
+  var UML_SAMPLE = "classDiagram\nclass Account {\n  <<abstract>>\n  -UUID accountId\n  +openedOn: Date\n"
+    + "  +close(reason: Text) void\n}\nclass Owner\n<<interface>> Owner\nAccount <|-- Savings\nOwner <|.. Savings\n"
+    + "Account \"1\" *-- \"0..*\" Transaction : holds\n";
   var CONNECTORS = /\s(<-->|-->|<--|<>|--|>|<|-)\s/;
   //: Lines that say how a whole diagram looks, in Eraser's words: read past.
   //: A word and its one value, so a box named Order service is still a box.
@@ -5952,17 +6131,19 @@
     // stay one thing. Kept in this browser, with the diagram's id.
     var kept = textKept();
     var again = kept && kept.keys.some(function (k) { return Canvas.engine && Canvas.engine.item(k); });
-    input.value = kept ? kept.text : TEXT_SAMPLE;
+    var uml = diagramKind() === "uml";
+    input.value = kept ? kept.text : uml ? UML_SAMPLE : TEXT_SAMPLE;
     var said = el("p", { class: "cv-text-how", text: (again
       ? "Drawn from this text before: drawing it again replaces what it drew, and leaves what you drew by hand.\n" : "")
-      + TEXT_HOW });
+      + (uml ? UML_HOW : TEXT_HOW) });
     var draw = function () {
       var text = input.value;
       drawFromText(text, again ? kept.keys : []).then(function (made) {
         if (made.error) { said.textContent = made.error; return; }
         keepText(text, made.keys);
         closeContextMenu();
-        toast("ok", "Drew " + made.boxes + " boxes and " + made.lines + " lines", "They are this diagram's own: move, restyle or delete any of them.");
+        var nouns = made.nouns || ["boxes", "lines"];
+        toast("ok", "Drew " + made.boxes + " " + nouns[0] + " and " + made.lines + " " + nouns[1], "They are this diagram's own: move, restyle or delete any of them.");
       }).catch(fail);
     };
     menu.appendChild(input);
@@ -5997,7 +6178,7 @@
   // What was typed, read: its boxes in the order they are first named,
   // its lines, its frames and which way it runs; or what is wrong with it.
   function readDiagramText(text) {
-    var nodes = {}, order = [], lines = [], groups = [], tree = {}, stack = [], down = false, error = "";
+    var nodes = bag(), order = [], lines = [], groups = [], tree = bag(), stack = [], down = false, error = "";
     var direction = "", route = "", style = {};
     var legend = takeLegend(text);
     function node(raw) {
@@ -6130,18 +6311,19 @@
     if (!cv || !eng) return Promise.resolve({ error: "The sheet is not ready to be drawn on yet." });
     var kind = textKind(text);
     if (kind === "er") return drawAsOne(eng, replacing, function () { return drawEntities(text, eng); }, "er");
+    if (kind === "uml") return drawAsOne(eng, replacing, function () { return drawClasses(text, eng); }, "uml");
     if (kind === "sequence") return drawAsOne(eng, replacing, function () { return drawSequence(text, eng); }, "sequence");
     var read = readDiagramText(text);
     if (read.error) return Promise.resolve(read);
     var mine = cv;
     // What a frame holds, however deep; and each frame's own children.
-    var inside = {}, kids = {};
+    var inside = bag(), kids = bag();
     read.groups.forEach(function (g) { inside[g] = []; kids[g] = []; });
     read.groups.forEach(function (g) { var up = read.tree[g].parent; if (up && kids[up]) kids[up].push(g); });
     read.order.forEach(function (n) {
       for (var g = read.nodes[n].group; g && inside[g]; g = read.tree[g].parent) inside[g].push(n);
     });
-    var marks = {}, any = false;
+    var marks = bag(), any = false;
     // A process is drawn in its own shapes, an event, a task, a gateway,
     // and carries no marks: given the small pictures Eraser hangs on a
     // task (`icon: x`, `icon: box`), its gateways came out as a vendor's
@@ -6165,10 +6347,10 @@
     // A process says what each thing is (`type: event`): an event with
     // nothing leading to it starts the process and the others end it, a
     // gateway is one, and they are small, their words under them.
-    var leads = {}, led = {};
+    var leads = bag(), led = bag();
     read.lines.forEach(function (l) { leads[l.from] = true; led[l.to] = true; });
-    read.shapes = {};
-    read.sizes = {};
+    read.shapes = bag();
+    read.sizes = bag();
     read.order.forEach(function (n) {
       var given = read.nodes[n].props, type = String(given.type || "").toLowerCase();
       var shape = SHAPE_WORDS[String(given.shape || "").toLowerCase()]
@@ -6214,11 +6396,16 @@
    * is a cloud architecture or a flow chart alike. The diagram's own kind
    * settles what the text leaves open. */
   function textKind(text) {
+    // Mermaid's own first line settles it; its other marks come after
+    // what a sequence, a process and an entity text alone have, since a
+    // sequence's `A --> B: reply` is one of Mermaid's arrows too.
+    if (window.TerraneUml.saysClassDiagram(text)) return "uml";
     var lines = takeLegend(text).text.split(/\r?\n/).map(function (l) { return uncomment(l).trim(); }).filter(Boolean);
     var has = function (re) { return lines.some(function (l) { return re.test(l); }); };
     if (has(/^(activate|deactivate)\s+\S/i) || has(/^autoNumber\b/i) || has(/^(loop|alt|opt|par|break)\b.*\{\s*$/i)) return "sequence";
     if (has(/\[[^\]]*\btype\s*:\s*(event|gateway|activity)/i)) return "process";
     if (has(/^notation\b/i) || has(/^[\w"]+\.[\w"]+\s+(<>|<|>|-)\s+[\w"]+\.[\w"]+/)) return "er";
+    if (window.TerraneUml.isClassText(text, diagramKind() === "uml")) return "uml";
     var open = false, columns = 0, plain = 0;
     lines.forEach(function (l) {
       if (/\{\s*$/.test(l)) { open = true; return; }
@@ -6286,7 +6473,7 @@
   }
 
   function drawEntities(text, eng) {
-    var entities = {}, order = [], rels = [], open = null, error = "", pictures = {};
+    var entities = bag(), order = [], rels = [], open = null, error = "", pictures = bag();
     takeLegend(text).text.split(/\r?\n/).forEach(function (raw) {
       var line = uncomment(raw).trim();
       if (!line || error || SETTINGS.test(line) || /^title\s/i.test(line)) return;
@@ -6319,7 +6506,7 @@
     if (!error && open) error = "The entity " + open + " is opened with { and never closed.";
     if (!error && !order.length) error = "Nothing to draw yet: name an entity and its columns.";
     if (error) return { error: error };
-    var sizes = {};
+    var sizes = bag();
     order.forEach(function (n) { sizes[n] = { w: 220, h: Math.max(64, 30 + 6 + entities[n].length * 14.6 + 10) }; });
     var graph = { id: "root", layoutOptions: { "elk.algorithm": "layered", "elk.direction": "RIGHT",
         "elk.layered.spacing.nodeNodeBetweenLayers": "90", "elk.spacing.nodeNode": "46" },
@@ -6327,13 +6514,13 @@
       edges: rels.filter(function (r) { return r.from !== r.to; }).map(function (r, i) { return { id: "e" + i, sources: [r.from], targets: [r.to] }; }) };
     var HEADS = { ">": ["many", "one"], "<": ["one", "many"], "-": ["one", "one"], "<>": ["many", "many"] };
     var laid = window.ELK ? new window.ELK().layout(graph).then(function (out) {
-      var at = {};
+      var at = bag();
       out.children.forEach(function (c) { at[c.id] = { x: c.x, y: c.y }; });
       return at;
-    }) : Promise.resolve(order.reduce(function (at, n, i) { at[n] = { x: (i % 3) * 300, y: Math.floor(i / 3) * 220 }; return at; }, {}));
+    }) : Promise.resolve(order.reduce(function (at, n, i) { at[n] = { x: (i % 3) * 300, y: Math.floor(i / 3) * 220 }; return at; }, bag()));
     return laid.then(function (at) {
       return { draw: function () {
-        var origin = textOrigin(eng), keys = {}, made = [], lines = 0;
+        var origin = textOrigin(eng), keys = bag(), made = [], lines = 0;
         order.forEach(function (n) {
           keys[n] = eng.add({ role: "shape", shape: "entity", label: [n].concat(entities[n]).join("\n"),
             look: pictures[n] ? { icon: pictures[n] } : {},
@@ -6353,6 +6540,78 @@
     });
   }
 
+  /* A class diagram from text, as Mermaid writes one (readMermaid in
+   * uml.js). Each class as wide as its rows, measured once the page's faces
+   * are in, as placeClass does; laid out by ELK down the sheet with an
+   * inheritance or a realization turned round for the layout, so a parent
+   * or an interface sits above what comes from it. Each end is held where
+   * ELK put it on its class: left to the box's middle, a child's triangle
+   * and the composition under the same parent met at one point, and the
+   * diamond was drawn under the triangle. */
+  function drawClasses(text, eng) {
+    var U = window.TerraneUml, read = U.readMermaid(text);
+    if (read.error) return { error: read.error };
+    // Keyed by the classes' names, which may be any word: `A --> toString`
+    // found Object's own toString here and threw.
+    var sizes = [], index = Object.create(null);
+    read.classes.forEach(function (c, i) { index[c.label] = "c" + i; });
+    var up = function (r) { return r.relation === "inheritance" || r.relation === "realization"; };
+    return (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+      read.classes.forEach(function (c) { sizes.push({ w: eng.naturalWidth(c), h: U.classHeight(c) }); });
+      var edges = [];
+      read.relations.forEach(function (r, i) {
+        if (r.from === r.to) return;
+        edges.push({ id: "e" + i, sources: [index[up(r) ? r.to : r.from]], targets: [index[up(r) ? r.from : r.to]] });
+      });
+      var graph = { id: "root", layoutOptions: { "elk.algorithm": "layered", "elk.direction": "DOWN",
+          "elk.layered.spacing.nodeNodeBetweenLayers": "90", "elk.spacing.nodeNode": "46" },
+        children: read.classes.map(function (c, i) { return { id: "c" + i, width: sizes[i].w, height: sizes[i].h }; }),
+        edges: edges };
+      if (!window.ELK) {
+        return { ends: bag(), at: read.classes.reduce(function (at, c, i) {
+          at["c" + i] = { x: (i % 3) * 300, y: Math.floor(i / 3) * 220 };
+          return at;
+        }, bag()) };
+      }
+      return new window.ELK().layout(graph).then(function (out) {
+        var laid = { at: bag(), ends: bag() };
+        out.children.forEach(function (c) { laid.at[c.id] = { x: c.x, y: c.y }; });
+        (out.edges || []).forEach(function (e) {
+          var s = (e.sections || [])[0];
+          if (s) laid.ends[e.id] = [s.startPoint, s.endPoint];
+        });
+        return laid;
+      });
+    }).then(function (laid) {
+      // Where a point is on a class, a share of it across and down.
+      var share = function (p, name) {
+        var i = Number(index[name].slice(1)), b = laid.at[index[name]];
+        var part = function (v) { return Math.min(1, Math.max(0, Math.round(v * 100) / 100)); };
+        return [part((p.x - b.x) / sizes[i].w), part((p.y - b.y) / sizes[i].h)];
+      };
+      return { draw: function () {
+        var origin = textOrigin(eng), keys = Object.create(null), made = [], lines = 0;
+        read.classes.forEach(function (c, i) {
+          var spot = laid.at["c" + i];
+          keys[c.label] = eng.add(Object.assign({}, c, { box: { x: Math.round(origin.x + spot.x), y: Math.round(origin.y + spot.y),
+            w: sizes[i].w, h: sizes[i].h } }));
+          if (keys[c.label]) made.push(keys[c.label]);
+        });
+        read.relations.forEach(function (r, i) {
+          if (!keys[r.from] || !keys[r.to]) return;
+          var line = Object.assign({}, r, { from: keys[r.from], to: keys[r.to] }), ends = laid.ends["e" + i];
+          if (ends) {
+            line.from_at = share(ends[up(r) ? 1 : 0], r.from);
+            line.to_at = share(ends[up(r) ? 0 : 1], r.to);
+          }
+          var key = eng.add(line);
+          if (key) { made.push(key); lines += 1; }
+        });
+        return { boxes: read.classes.length, lines: lines, keys: made, nouns: ["classes", "relationships"] };
+      } };
+    });
+  }
+
   /* A sequence from text, as Eraser writes one:
    *   Client > Server: Data request      a message; --> dashed, <> both
    *   activate Server / deactivate Server
@@ -6361,8 +6620,8 @@
    * Who takes part stands in the order first named, each on a lifeline;
    * the messages run level down the page, one a step under the last. */
   function drawSequence(text, eng) {
-    var who = [], steps = [], blocks = [], stack = [], bars = {}, done = [], numbered = false, error = "", looks = {};
-    var named = {}, first = [];
+    var who = [], steps = [], blocks = [], stack = [], bars = bag(), done = [], numbered = false, error = "", looks = bag();
+    var named = bag(), first = [];
     var seen = function (name) { name = unquote(name); if (name && who.indexOf(name) === -1) who.push(name); return name; };
     // Who takes part, where it is first named or said ahead: its small
     // picture, its color and the words it goes by kept.
@@ -6422,7 +6681,7 @@
     if (error) return { error: error };
     var STEP = 52, GAP = 200, W = 140, HEAD = 40, tall = HEAD + 34 + Math.max(1, steps.length) * STEP + 16;
     return { draw: function () {
-      var origin = textOrigin(eng), keys = {}, made = [], lines = 0;
+      var origin = textOrigin(eng), keys = bag(), made = [], lines = 0;
       var x = function (name) { return origin.x + who.indexOf(name) * GAP; };
       var y = function (i) { return origin.y + HEAD + 34 + i * STEP; };
       // Blocks first, under what they hold: around who their messages
@@ -6574,7 +6833,7 @@
         return { id: "e" + i, sources: [id(l.from)], targets: [id(l.to)] };
       }) };
     return new window.ELK().layout(graph).then(function (out) {
-      var at = {}, boxes = {};
+      var at = bag(), boxes = bag();
       (function walk(node, ox, oy) {
         (node.children || []).forEach(function (c) {
           var x = ox + c.x, y = oy + c.y, name = c.id.slice(2);
@@ -6592,7 +6851,7 @@
    * else. */
   function laidInBands(read, inside, kids, size, tiles) {
     var ends = function (name) { return read.nodes[name] ? [name] : inside[name] || []; };
-    var rank = {}, inbound = {};
+    var rank = bag(), inbound = bag();
     read.order.forEach(function (n) { rank[n] = 0; inbound[n] = []; });
     read.lines.forEach(function (l) {
       ends(l.to).forEach(function (to) { ends(l.from).forEach(function (from) { if (from !== to) inbound[to].push(from); }); });
@@ -6610,20 +6869,20 @@
     var bands = [null];
     (function walk(list) { list.forEach(function (g) { bands.push(g); walk(kids[g]); }); })(
       read.groups.filter(function (g) { return !read.tree[g].parent; }));
-    var rows = {}, deep = {};
+    var rows = bag(), deep = bag();
     read.order.forEach(function (n) {
       var band = bands.indexOf(read.nodes[n].group), slot = band + ":" + rank[n];
       rows[n] = rows[slot] = (rows[slot] === undefined ? 0 : rows[slot] + 1);
       deep[band] = Math.max(deep[band] || 0, rows[n] + 1);
     });
-    var top = {}, run = 0;
+    var top = bag(), run = 0;
     bands.forEach(function (b, i) {
       if (b) run += 52;
       top[i] = run;
       if (deep[i]) run += deep[i] * step.y;
       if (!b && deep[i]) run += 24;
     });
-    var at = {}, boxes = {};
+    var at = bag(), boxes = bag();
     read.order.forEach(function (n) {
       var col = rank[n], band = bands.indexOf(read.nodes[n].group);
       var along = col * step.x, across = top[band] + rows[n] * step.y;
@@ -6650,7 +6909,7 @@
    * them as it does on a BPMN drawing. */
   function laidInLanes(read, inside, kids) {
     var ends = function (name) { return read.nodes[name] ? [name] : inside[name] || []; };
-    var rank = {}, inbound = {};
+    var rank = bag(), inbound = bag();
     read.order.forEach(function (n) { rank[n] = 0; inbound[n] = []; });
     read.lines.forEach(function (l) {
       ends(l.to).forEach(function (to) { ends(l.from).forEach(function (from) { if (from !== to) inbound[to].push(from); }); });
@@ -6664,7 +6923,7 @@
       });
       if (!moved) break;
     }
-    var gap = 44, row = 96, y = 0, at = {}, boxes = {};
+    var gap = 44, row = 96, y = 0, at = bag(), boxes = bag();
     var last = Math.max.apply(null, read.order.map(function (n) { return rank[n]; }).concat([0]));
     // A column as wide as the widest thing in it: an event's is narrow.
     var widths = [], left = [], wide = 0;
@@ -6673,7 +6932,7 @@
     var depth = function (g) { var d = 0; for (var up = read.tree[g].parent; up; up = read.tree[up].parent) d += 1; return d; };
     var margin = 24 + 14 * Math.max.apply(null, read.groups.map(depth).concat([0]));
     function band(names) {
-      var rows = {}, most = 0;
+      var rows = bag(), most = 0;
       names.forEach(function (n) {
         var r = rows[rank[n]] = (rows[rank[n]] === undefined ? 0 : rows[rank[n]] + 1);
         var s = read.sizes[n], w = Math.max(s.w, s.wide), h = s.h + s.words;
@@ -6708,7 +6967,7 @@
     var taken = ownShapes().map(function (a) { return eng.boxOf(a.key); }).filter(Boolean);
     var origin = { x: Math.round(seen.x1 + 60), y: Math.round(taken.length
       ? Math.max.apply(null, taken.map(function (b) { return b.y2; })) + 80 : seen.y1 + 90) };
-    var keys = {}, made = [];
+    var keys = bag(), made = [];
     read.order.forEach(function (n) {
       var p = read.nodes[n].props;
       var shape = (read.shapes || {})[n] || SHAPE_WORDS[String(p.shape || "").toLowerCase()] || "rounded";
@@ -6746,7 +7005,7 @@
       if (way === undefined) way = "square";
       if (way) spec.route = way;
       if (l.label) spec.label = l.label;
-      var drawn0 = {};
+      var drawn0 = bag();
       if (l.dashed) drawn0.line = "dashed";
       if (fillFor(l.color) && fillFor(l.color) !== "white") drawn0.fill = fillFor(l.color);
       if (Object.keys(drawn0).length) spec.look = drawn0;
@@ -7072,8 +7331,23 @@
     canvasSave().then(canvasDraw).then(function () { canvasSelect({ kind: "place", index: index, stay: true }); }).catch(fail);
   }
 
+  /* Undo or Redo from the details panel: the class or the line it was
+   * showing picked again, if it is still there. Undo lets go of every
+   * pick, and the panel went from under the person's hand. */
+  function panelUndo(back) {
+    var eng = Canvas.engine && Canvas.engine.live() ? Canvas.engine : null;
+    var keys = cv && cv.sel && cv.sel.kind === "own" ? (cv.sel.keys || []).slice() : [];
+    canvasUndo(back);
+    if (eng && keys.length === 1 && eng.item(keys[0])) eng.select(keys);
+  }
 
   // What the rest of the app calls, and the two it reads live.
+  window.TerraneUmlPanel.use({ el: el, svgIcon: svgIcon, section: section, undo: panelUndo,
+    item: function (key) { return Canvas.engine && Canvas.engine.live() ? Canvas.engine.item(key) : null; },
+    records: function () { return state.index || []; },
+    // In a tab of its own, so the diagram stays open where it was.
+    openRecord: function (id) { window.open("#focus=" + encodeURIComponent(id) + "&depth=1", "_blank", "noopener"); } });
+
   var Canvas = app.Canvas;
   Canvas.closePicker = closeCanvasPicker;
   Canvas.dragOver = canvasDragOver;
@@ -7099,7 +7373,11 @@
   Canvas.readText = readDiagramText;
   Canvas.drawText = drawFromText;
   Canvas.openShapes = openShapeMenu;
+  Canvas.openClasses = openClassMenu;
   Canvas.openLines = openLineMenu;
+  Canvas.openRelations = openRelationMenu;
+  // A relationship the engine would not draw, and why: no line, these words.
+  Canvas.relationRefused = function (why) { toast("warn", why); };
   Canvas.ownChanged = canvasOwnChanged;
   Canvas.ownDrawn = canvasOwnDrawn;
   Canvas.ownSelected = canvasOwnSelected;

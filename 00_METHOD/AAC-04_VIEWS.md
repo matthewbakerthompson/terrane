@@ -108,7 +108,8 @@ domains' capabilities all assigned elsewhere, and the
 importance-against-maturity grid draws all six of its cells before anything
 is rated, each saying its guidance. `render_for.picker` narrows the app's subject picker to the subjects
 the view is drawn for, where the others draw nothing (the framework
-landscape offers the five frameworks something is placed in), and
+landscape offers the five frameworks something is placed in), and leaves the
+view out of a box's own list of diagrams for the others; and
 `render_for.prefer` names the subject it opens on (BIAN). A heat map whose
 every tile reads one value says why on the picture, and its legend shows the
 whole scale, a step nothing reads at 0; a note a reader needs, that a view
@@ -183,7 +184,10 @@ The `has_` forms take relation names rather than fields, and ask whether the
 relation exists at all — which nothing on the record itself can answer. They
 accept anything `expand` accepts: a relation table, a reference field such as
 `policy_id`, the pseudo-relations `interfaces`, `owner` and `source_of_truth`,
-or `any` for a neighbor of any kind. Resolution runs through the same function
+or `any` for a neighbor of any kind. A reference field several kinds carry can
+be asked of one of them: `software_components.system_id` is whether a software
+component names the system, where `system_id` alone is also true of one that
+only offers an interface. Resolution runs through the same function
 `expand` uses, so a filter and the expansion it guards cannot drift apart, and
 a misspelled relation fails loudly in both places instead of matching nothing.
 
@@ -382,6 +386,7 @@ file as anything made by hand; the sketch only fills in what it knows.
 | `system-processes` | One system: every process that uses it, in a box for its role (Primary, Supporting), and the capabilities they support. Its reach. Drawn for every system a process uses. Takes a subject |
 | `hub-and-spoke` | One hub and its spokes, drawn as a wheel. Takes a subject |
 | `system-architecture` | One system, what it talks to, and what it runs on. Takes a subject |
+| `system-software-components` | One system and the software components it is made of, in a box for each owning team. Takes a subject |
 | `control-coverage` | Every control, and what the estate says enforces it |
 | `policy-landscape` | Every policy, the controls under it, and what it binds |
 | `system-governance` | One system and everything that obliges it, including controls reached through the capabilities it realizes. Takes a subject |
@@ -644,6 +649,13 @@ things the ways the metamodel allows, and a kind of line the diagram did not
 draw yet is added to it. The file is written as it is drawn, the first time
 something is on the sheet; **Edit** on a diagram drawn this way opens it on
 the canvas again.
+
+A diagram says what it is a drawing of with `drawing`: cloud, er, uml,
+sequence, process, flow or estate, or nothing. `drawing: uml` is a UML class
+diagram: the canvas offers Class and Relationship where it offers shapes and
+lines, and the diagram's `annotations` hold classes (`shape: class`, with
+their attributes and operations) and relationships (a line with `relation`).
+A class belongs to the diagram and is not a record. AAC-17 lists the keys.
 
 ## Pinning and hiding on one drawing
 

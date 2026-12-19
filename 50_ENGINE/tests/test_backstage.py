@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import io
 import json
 import os
@@ -44,6 +45,31 @@ class TestSettingsAndTheCatalogFile(unittest.TestCase):
         path = self.scratch / name
         path.write_text(text, encoding="utf-8")
         return path
+
+    def _folder(self, source_yaml: str) -> Path:
+        """A settings folder holding only this `source.yaml`."""
+        (self.scratch / "source.yaml").write_text(source_yaml, encoding="utf-8")
+        return self.scratch
+
+    def test_a_status_no_record_has_is_refused(self):
+        folder = self._folder("tool: backstage\nlifecycles:\n  production: Live\n")
+        with self.assertRaises(backstage.SettingsError) as caught:
+            backstage.load_settings(folder)
+        self.assertIn("Live", str(caught.exception))
+        self.assertIn("Proposed, Planned, Active, Deprecated, Retired", str(caught.exception))
+
+    def test_a_kind_the_export_does_not_write_is_refused(self):
+        folder = self._folder("tool: backstage\npublish: [System, Component]\n")
+        with self.assertRaises(backstage.SettingsError) as caught:
+            backstage.load_settings(folder)
+        self.assertIn("Component", str(caught.exception))
+
+    def test_an_owner_word_that_is_neither_side_is_refused(self):
+        path = self._file("systems:\n  owner_org_id: backstge\n", "field_sot.yaml")
+        with self.assertRaises(backstage.SettingsError) as caught:
+            backstage.load_field_sot(path)
+        self.assertIn("backstge", str(caught.exception))
+        self.assertIn("model or backstage", str(caught.exception))
 
     def test_missing_source_folder_gives_the_defaults(self):
         s = backstage.load_settings(self.scratch / "nowhere")
@@ -117,6 +143,23 @@ class TestSettingsAndTheCatalogFile(unittest.TestCase):
         ]))
         c = backstage.read_catalog_file(path)
         self.assertEqual((len(c.entities), c.skipped), (1, 2))
+
+    def test_an_entity_listed_twice_is_read_once_and_the_repeat_counted(self):
+        # Read twice, an entity contested its own record with itself, and
+        # the held-back sentence read "It and  both claim".
+        path = self._file(json.dumps([
+            {"kind": "Component", "metadata": {"name": "web", "title": "First"}},
+            {"kind": "Group", "metadata": {"name": "team"}},
+            {"kind": "Component", "metadata": {"name": "web", "title": "Second"}},
+            {"kind": "group", "metadata": {"name": "TEAM", "namespace": "default"}},
+            {"kind": "Component", "metadata": {"name": "web", "namespace": "other"}},
+        ]))
+        c = backstage.read_catalog_file(path)
+        self.assertEqual([(e["kind"], e["metadata"]["name"], e["metadata"].get("title")) for e in c.entities],
+                         [("Component", "web", "First"), ("Group", "team", None), ("Component", "web", None)])
+        self.assertEqual((c.skipped, c.repeats), (0, 2))
+        self.assertEqual(backstage.left_out(c), ["2 repeats left out: an entity listed more than once is read once, "
+                                                 "as first listed"])
 
     def test_kind_is_read_in_any_case(self):
         entries = [{"kind": k, "metadata": {"name": "x"}} for k in ("system", "GROUP", "api", "component")]
@@ -293,6 +336,42 @@ class TestReconcile(unittest.TestCase):
         self.assertEqual(backstage.link(self.model, catalog, self.settings),
                          {backstage.entity_ref(e): ("systems", s["system_id"])})
 
+    def _links(self, *entities):
+        return backstage.links(self.model, backstage.Catalog(entities=list(entities), skipped=0, source="test"),
+                               self.settings)
+
+    def test_a_link_says_which_pass_made_it(self):
+        s, by_ref, by_name = self.unique[:3]
+        self._set(by_ref, "backstage_ref", "system:default/zz-by-ref")
+        annotated = self._annotated(s)
+        referred = _entity("System", "zz-by-ref", title="A title no record has")
+        named = _entity("System", "zz-by-name", title=by_name["name"])
+        got = self._links(annotated, referred, named)
+        self.assertEqual({ref: (v.record_type, v.record_id, v.how) for ref, v in got.linked.items()},
+                         {backstage.entity_ref(annotated): ("systems", s["system_id"], "annotation"),
+                          backstage.entity_ref(referred): ("systems", by_ref["system_id"], "ref"),
+                          backstage.entity_ref(named): ("systems", by_name["system_id"], "name")})
+        self.assertEqual({r: (v.record_type, v.record_id) for r, v in got.linked.items()},
+                         backstage.link(self.model, backstage.Catalog([annotated, referred, named], 0, "test"),
+                                        self.settings))
+
+    def test_a_candidate_is_proposed_and_not_linked(self):
+        s, title = self._candidate()
+        near = _entity("System", "near", title=title)
+        got = self._links(near)
+        self.assertEqual(got.candidates, {backstage.entity_ref(near): ("systems", s["system_id"])})
+        self.assertEqual(got.linked, {})
+
+    def test_an_ambiguous_name_lists_every_record_it_could_be(self):
+        first, second = self.unique[:2]
+        self._set(first, "backstage_ref", "system:default/zz-shared")
+        self._set(second, "backstage_ref", "system:default/zz-shared")
+        shared = _entity("System", "zz-shared")
+        got = self._links(shared)
+        self.assertEqual(got.linked, {})
+        self.assertEqual(set(got.ambiguous[backstage.entity_ref(shared)]),
+                         {("systems", first["system_id"]), ("systems", second["system_id"])})
+
     def test_two_records_with_one_backstage_ref_leave_the_entity_ambiguous(self):
         first, second = self.unique[:2]
         self._set(first, "backstage_ref", "system:default/zz-shared")
@@ -334,7 +413,7 @@ class TestReconcile(unittest.TestCase):
         e = self._annotated(s, owner="user:default/jo")
         self.assertEqual(self._ref_rows(self._run(e), e, "owner_org_id"),
                          [("UNRESOLVED_REF", s["owner_org_id"], "user:default/jo",
-                           "The owner is a user, not a Group.")])
+                           "The owner is a User, not a Group.")])
 
     def test_an_owner_no_group_in_the_catalog_has_is_an_unresolved_ref(self):
         s = self._system(owned=True)
@@ -417,12 +496,85 @@ class TestReconcile(unittest.TestCase):
         self.assertIn("offered_interfaces", result.coverage)
         self.assertEqual(result.uncompared, ("interfaces",))
 
-    def test_components_and_other_namespaces_are_set_aside(self):
+    def test_other_namespaces_are_set_aside_and_components_are_reconciled(self):
         s = self._system()
         elsewhere = self._annotated(s)
         elsewhere["metadata"]["namespace"] = "other"
         result = self._run(_entity("Component", "c"), elsewhere)
-        self.assertEqual(result.set_aside, {"components": 1, "other namespaces": 1})
+        self.assertEqual(result.set_aside, {"other namespaces": 1})
+        # The Component is absent from the model, and none of the seed's
+        # software components is linked to it; it names no system, so a
+        # pull would hold it back, and the note says so rather than promise
+        # an add.
+        self.assertEqual(result.coverage["software_components"],
+                         (0, len(self.model.all_of("software_components"))))
+        rows = self._rows(result, "c")
+        self.assertEqual([r.category for r in rows], ["BACKSTAGE_ONLY"])
+        self.assertTrue(rows[0].note.startswith("In Backstage, absent from the model; a pull holds it back: "
+                                                "It names no system (spec.system)"), rows[0].note)
+
+    def test_a_software_component_no_component_links_says_whether_a_pull_retires_it(self):
+        model = copy.deepcopy(self.model)
+        system, owner = self._system(owned=True)["system_id"], self._system(owned=True)["owner_org_id"]
+        # The seed's own, the sample's pulled ones, are left out: this test's
+        # three are the ones it reads.
+        model.entities["software_components"] = {}
+        records = model.entities["software_components"]
+        base = {"status": "Active", "system_id": system, "owner_org_id": owner}
+        records["SWC-GONE"] = dict(base, software_component_id="SWC-GONE", name="Gone",
+                                   backstage_ref="component:default/gone")
+        records["SWC-BY-HAND"] = dict(base, software_component_id="SWC-BY-HAND", name="By hand")
+        records["SWC-DONE"] = dict(base, software_component_id="SWC-DONE", name="Done", status="Retired",
+                                   backstage_ref="component:default/done")
+        catalog = backstage.Catalog([_entity("Component", "c")], 0, "test")
+        result = backstage.reconcile(model, catalog, self.settings)
+        notes = {r.record_id: r.note for r in result.rows if r.category == "MODEL_ONLY"
+                 and r.record_type == "software_components"}
+        # Only one a pull would retire is said to be: one with no
+        # backstage_ref was never Backstage's, and one retired stays so.
+        self.assertEqual(notes, {"SWC-GONE": "No Backstage Component is linked to it; a pull retires it.",
+                                 "SWC-BY-HAND": "No Backstage Component is linked to it.",
+                                 "SWC-DONE": "No Backstage Component is linked to it."})
+
+    @staticmethod
+    def _placed(system, *components):
+        """Components a pull can place: under `system` and owned by its team,
+        both linked by the annotation, in production. One with no system is
+        one a pull holds back, and the report says that of it instead."""
+        for c in components:
+            c["spec"].update(system="placed-system", owner="placed-team", lifecycle="production")
+        return [_entity("System", "placed-system", annotation=system["system_id"]),
+                _entity("Group", "placed-team", annotation=system["owner_org_id"]), *components]
+
+    def test_a_name_claim_gives_way_to_a_linked_one_in_the_report(self):
+        # Two claims once stood equal whatever pass made them, so a
+        # Component already linked by backstage_ref read as AMBIGUOUS the
+        # day another took the same title. The explicit claim stands.
+        model = copy.deepcopy(self.model)
+        s = self._system(owned=True)
+        model.entities.setdefault("software_components", {})["SWC-WEB"] = {
+            "software_component_id": "SWC-WEB", "name": "Web", "status": "Active", "system_id": s["system_id"],
+            "owner_org_id": s["owner_org_id"], "backstage_ref": "component:default/web-a"}
+        catalog = backstage.Catalog(self._placed(s, _entity("Component", "web-a", title="Web"),
+                                                 _entity("Component", "web-b", title="Web")), 0, "test")
+        result = backstage.reconcile(model, catalog, self.settings)
+        self.assertNotIn("AMBIGUOUS", result.counts)
+        self.assertEqual([(r.category, r.record_id) for r in self._rows(result, "web-a")], [("LINKED_OK", "SWC-WEB")])
+        self.assertEqual([r.category for r in self._rows(result, "web-b")], ["BACKSTAGE_ONLY"])
+        found = backstage.links(model, catalog, self.settings)
+        self.assertEqual(found.linked["component:default/web-a"].record_id, "SWC-WEB")
+        self.assertEqual(found.contested, {})
+
+    def test_a_software_components_fields_are_backstages_in_the_report(self):
+        model = copy.deepcopy(self.model)
+        s = self._system(owned=True)
+        model.entities.setdefault("software_components", {})["SWC-C"] = {
+            "software_component_id": "SWC-C", "name": "Old name", "status": "Active", "system_id": s["system_id"],
+            "owner_org_id": s["owner_org_id"], "backstage_ref": "component:default/c"}
+        catalog = backstage.Catalog(self._placed(s, _entity("Component", "c", title="New name")), 0, "test")
+        rows = [r for r in backstage.reconcile(model, catalog, self.settings).rows if r.category == "ATTR_MISMATCH"]
+        self.assertEqual([(r.record_id, r.field, r.note) for r in rows],
+                         [("SWC-C", "name", "source of truth: backstage")])
 
     def test_a_description_ending_in_a_newline_agrees_with_the_same_words(self):
         # A YAML block scalar leaves its newline on the model's value. The
@@ -436,6 +588,22 @@ class TestReconcile(unittest.TestCase):
         e["metadata"]["description"] = "Words as written."
         rows = self._rows(self._run(e), e["metadata"]["name"])
         self.assertEqual([r.category for r in rows], ["LINKED_OK"])
+
+    def test_a_description_wrapped_in_backstage_agrees_with_the_same_words_on_one_line(self):
+        # The pull compares as a record's file holds text, one line, and so
+        # does the report now: it once listed the wrap as a mismatch the
+        # pull said there was nothing to do about.
+        s = self._system()
+        saved = s.get("description")
+        self.addCleanup(s.__setitem__, "description", saved)
+        s["description"] = "Words as written, on one line."
+        e = self._annotated(s)
+        e["metadata"]["description"] = "Words as written,\n  on one line.\n"
+        self.assertEqual([r.category for r in self._rows(self._run(e), e["metadata"]["name"])], ["LINKED_OK"])
+        e["metadata"]["description"] = "Other words,\n  on one line."
+        rows = self._rows(self._run(e), e["metadata"]["name"])
+        self.assertEqual([(r.category, r.field, r.backstage_value) for r in rows],
+                         [("ATTR_MISMATCH", "description", "Other words, on one line.")])
 
     def test_with_no_title_the_name_is_not_compared(self):
         # Backstage keeps metadata.name to a slug: no model name equals one.
@@ -571,7 +739,9 @@ class TestTheReportWriter(unittest.TestCase):
         path = backstage.write_drift_csv(result, self.scratch / "drift.csv")
         with path.open(encoding="utf-8", newline="") as handle:
             kept = [r["backstage_value"] for r in csv.DictReader(handle) if r["field"] == "description"]
-        self.assertEqual(kept, [description])
+        # Whole, and on one line: as a record's file would hold it, which is
+        # how the report and the pull both compare it.
+        self.assertEqual(kept, ["First line | with a pipe second line ## heading"])
 
     def test_a_long_value_is_cut_with_an_ellipsis(self):
         system = self.model.all_of("systems")[0]
@@ -600,7 +770,8 @@ class TestTheReportWriter(unittest.TestCase):
         actions = dict(backstage._ACTIONS)
         self.assertEqual(actions["UNLINKED_MATCH"],
                          "Annotate the entity with `architecture-as-code/id` to make the link durable.")
-        self.assertEqual(actions["UNRESOLVED_REF"], "Link the Group or Domain first; then the comparison can be made.")
+        self.assertEqual(actions["UNRESOLVED_REF"], "Link the System, Group or Domain first, unless the note says a "
+                                                    "pull brings the Group in; then the comparison can be made.")
 
 
 READ_ONLY = "Read-only. Nothing was written to Backstage or to the model."
@@ -660,9 +831,23 @@ class TestTheReportAndTheCommand(unittest.TestCase):
 
     def test_the_sample_shows_every_category(self):
         result = self._result()
-        self.assertGreaterEqual(set(result.counts), {"LINKED_OK", "ATTR_MISMATCH", "UNLINKED_MATCH", "CANDIDATE_MATCH",
+        # Not UNLINKED_MATCH: the estate is what a pull of this catalog left,
+        # and a pull writes backstage_ref on every record a name matched.
+        # The matching tests above hold that category.
+        self.assertGreaterEqual(set(result.counts), {"LINKED_OK", "ATTR_MISMATCH", "CANDIDATE_MATCH",
                                                      "BACKSTAGE_ONLY", "MODEL_ONLY", "UNMAPPED_VALUE"})
-        self.assertEqual(result.set_aside["components"], 3)
+        # Every software component the seed holds came from the sample's
+        # Components, so each is linked; the one Component a pull holds
+        # back is in Backstage alone, and the row says why. Nothing of the
+        # sample is set aside.
+        held = self.model.all_of("software_components")
+        self.assertEqual(result.coverage["software_components"], (len(held), len(held)))
+        self.assertEqual([r.note for r in result.rows if r.category == "BACKSTAGE_ONLY"
+                          and r.entity_ref.startswith("component:")],
+                         ["In Backstage, absent from the model; a pull holds it back: Its system, "
+                          "system:default/branch-teller, is linked to no system in the model, and a pull never "
+                          "creates one."])
+        self.assertEqual(result.set_aside, {})
 
     def test_the_command_writes_both_files_and_exits_0(self):
         out = self.scratch / "out"
@@ -671,6 +856,24 @@ class TestTheReportAndTheCommand(unittest.TestCase):
         self.assertTrue((out / "drift_report.md").is_file())
         self.assertTrue((out / "drift.csv").is_file())
         self.assertTrue(stdout.rstrip().endswith(READ_ONLY), stdout)
+
+    def test_settings_that_cannot_be_used_exit_2_before_any_report(self):
+        # In an estate of its own: the sandbox shared by this class keeps the
+        # shipped settings.
+        with Sandbox(seed=True) as root:
+            folder = root / "60_SOURCES" / "backstage"
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / "source.yaml").write_text("tool: backstage\nlifecycles:\n  production: Live\n",
+                                                encoding="utf-8")
+            out = self.scratch / "out"
+            err = io.StringIO()
+            with redirect_stdout(io.StringIO()), redirect_stderr(err):
+                code = cli.main(["--root", str(root), "backstage", "drift", "--catalog", str(self.sample),
+                                 "--out", str(out)])
+        self.assertEqual(code, 2)
+        self.assertEqual(len(err.getvalue().strip().splitlines()), 1, err.getvalue())
+        self.assertIn("Live", err.getvalue())
+        self.assertFalse(out.exists())
 
     def test_a_missing_or_broken_catalog_exits_2_without_a_traceback(self):
         broken = self.scratch / "broken.yaml"
@@ -684,6 +887,48 @@ class TestTheReportAndTheCommand(unittest.TestCase):
                 self.assertIn(catalog.name, err)
                 self.assertNotIn("Traceback", err)
                 self.assertFalse(out.exists())
+
+    def test_an_out_that_cannot_be_written_exits_2_without_a_traceback(self):
+        # A folder asked for under a file: the report was the last thing the
+        # command did, and its failure was a traceback after all the work.
+        taken = self.scratch / "taken"
+        taken.write_text("a file, not a folder\n", encoding="utf-8")
+        code, stdout, err = self._main("backstage", "drift", "--catalog", str(self.sample),
+                                       "--out", str(taken / "out"))
+        self.assertEqual(code, 2)
+        self.assertEqual(len(err.strip().splitlines()), 1, err)
+        self.assertIn("taken", err)
+        self.assertNotIn("Traceback", err)
+        self.assertNotIn(READ_ONLY, stdout)
+
+    def test_another_catalog_without_out_leaves_the_samples_report_alone(self):
+        # The default folder is the one `terrane refresh` regenerates from
+        # the sample: a real catalog's report written there was committed
+        # output changed by a read-only command, and gone at the next refresh.
+        other = self.scratch / "other.json"
+        shutil.copyfile(self.sample, other)
+        default = self.root / "70_ARTIFACTS" / "backstage" / "drift_report.md"
+        before = default.read_bytes() if default.is_file() else None
+        code, stdout, err = self._main("backstage", "drift", "--catalog", str(other))
+        self.assertEqual(code, 2)
+        self.assertEqual(len(err.strip().splitlines()), 1, err)
+        self.assertIn("--out", err)
+        self.assertEqual(default.read_bytes() if default.is_file() else None, before)
+
+    def test_the_sample_without_out_writes_where_refresh_does(self):
+        # The estate's own copy: the repository's is another catalog to it.
+        code, stdout, err = self._main("backstage", "drift", "--catalog", str(backstage.sample_catalog(self.root)))
+        self.assertEqual(code, 0, err)
+        self.assertTrue((self.root / "70_ARTIFACTS" / "backstage" / "drift_report.md").is_file())
+
+    def test_the_command_says_when_interfaces_were_not_compared(self):
+        # The report said it and the console did not: a reader of the
+        # summary alone took the missing interfaces line for none missing.
+        self.assertIn("interfaces", self._result().uncompared)
+        code, stdout, err = self._main("backstage", "drift", "--catalog", str(self.sample),
+                                       "--out", str(self.scratch / "out"))
+        self.assertEqual(code, 0, err)
+        self.assertIn(backstage.INTERFACES_NOT_COMPARED, stdout)
 
     def test_render_regenerates_the_sample_report(self):
         out = self.scratch / "render"
@@ -745,10 +990,12 @@ class TestTheSourcesPage(unittest.TestCase):
                                        backstage.load_field_sot(folder / "field_sot.yaml"))
         counted = self.sources.compare_counts(self.model, self.root, self.listed["backstage"])
         self.assertEqual(counted["counts"], dict(expected.counts))
-        # The entities reconciled, as the report counts them: the sample's
-        # three Components are set aside, not compared.
+        # The entities reconciled, as the report counts them. Every entity
+        # of the sample is of a reconciled kind in the namespace read, its
+        # three Components included now that software components are
+        # compared, so all of them count.
         self.assertEqual(counted["records"], len(catalog.entities) - sum(expected.set_aside.values()))
-        self.assertLess(counted["records"], len(catalog.entities))
+        self.assertEqual(counted["records"], len(catalog.entities))
         self.assertIn("BACKSTAGE_ONLY", counted["counts"])
 
     def test_a_backstage_folder_whose_settings_do_not_read_is_still_listed(self):
@@ -779,7 +1026,30 @@ class TestTheSourcesPage(unittest.TestCase):
         shutil.copy(REPO / "60_SOURCES" / "backstage" / "source.yaml", folder / "60_SOURCES" / "backstage")
         entry = {s["id"]: s for s in self.sources.list_sources(folder)}["backstage"]
         self.assertEqual(entry["files"], [])
-        self.assertEqual(self.sources.compare_counts(self.model, folder, entry), {"records": 0, "counts": {}})
+        self.assertEqual(self.sources.compare_counts(self.model, folder, entry),
+                         {"records": 0, "counts": {}, "pulled": self._pulled()})
+
+    def _pulled(self):
+        """Counted here the long way: every record of every kind."""
+        from terrane.schema import ENTITY_TYPES
+
+        return sum(1 for t in ENTITY_TYPES for r in self.model.all_of(t)
+                   if str(r.get("source") or "").strip().lower() == "backstage" and r.get("backstage_ref"))
+
+    def test_the_card_counts_what_a_pull_brought_in(self):
+        # The card said "Never written" of a source whose pull had written
+        # eight records: the sample's seven software components and the team
+        # brought in to own one. A record written by hand and linked later
+        # carries a backstage_ref and no source of Backstage, and is not one.
+        counted = self.sources.compare_counts(self.model, self.root, self.listed["backstage"])
+        self.assertEqual(counted["pulled"], self._pulled())
+        self.assertEqual(counted["pulled"], len(self.model.all_of("software_components")) + 1)
+        model = copy.deepcopy(self.model)
+        for record in model.all_of("software_components"):
+            record["source"] = "Hand"
+        for record in model.all_of("org_units"):
+            record.pop("backstage_ref", None)
+        self.assertEqual(self.sources.compare_counts(model, self.root, self.listed["backstage"])["pulled"], 0)
 
 
 ENDPOINT = "/api/catalog/entities/by-query"
@@ -911,7 +1181,7 @@ class TestFetch(unittest.TestCase):
         def no_connection(*args, **kwargs):
             raise Attempted()
 
-        with mock.patch.object(backstage, "_opener", side_effect=no_connection) as opener:
+        with mock.patch.object(backstage.catalog, "_opener", side_effect=no_connection) as opener:
             with self.assertRaises(backstage.CatalogError) as caught:
                 backstage.fetch_catalog("http://backstage.example.com", token="t")
             self.assertEqual(opener.call_count, 0)
@@ -929,7 +1199,7 @@ class TestFetch(unittest.TestCase):
         for address in ("file:///etc/passwd", "ftp://x", "backstage.example.com", "https://user:pass@x.example.com",
                         "https://"):
             with self.subTest(address=address):
-                with mock.patch.object(backstage, "_opener", side_effect=AssertionError("no request")):
+                with mock.patch.object(backstage.catalog, "_opener", side_effect=AssertionError("no request")):
                     with self.assertRaises(backstage.CatalogError) as caught:
                         backstage.fetch_catalog(address)
                 self.assertNotIn("pass", str(caught.exception))
@@ -972,6 +1242,19 @@ class TestFetch(unittest.TestCase):
                 self.assertIn("redirect", str(caught.exception).lower())
                 self.assertEqual(len(self.requests), 1)
 
+    def test_an_entity_on_two_pages_is_read_once_and_the_repeat_counted(self):
+        # A catalog that changes while it is paged can list one entity on
+        # two pages; the file reader's rule holds for the fetch.
+        def behave(handler, offset):
+            pages = {0: (_entities(5)[0:2], "c2"), 2: (_entities(5)[1:3], "")}
+            items, cursor = pages[offset]
+            handler._send(200, {"items": items, "pageInfo": {"nextCursor": cursor} if cursor else {}})
+            return True
+        self.behave = behave
+        catalog = backstage.fetch_catalog(self.base, page_size=2)
+        self.assertEqual([e["metadata"]["name"] for e in catalog.entities], ["system-0", "system-1", "system-2"])
+        self.assertEqual((catalog.skipped, catalog.repeats), (0, 1))
+
     def test_a_server_that_never_answers_did_not_answer_in_time(self):
         import time
 
@@ -994,7 +1277,7 @@ class TestFetch(unittest.TestCase):
                 return True
             return False
         self.behave = behave
-        with mock.patch.object(backstage, "ENTITIES_PATH", "/old"):
+        with mock.patch.object(backstage.catalog, "ENTITIES_PATH", "/old"):
             catalog = backstage.fetch_catalog(self.base, token=SECRET)
         self.assertEqual(len(catalog.entities), 5)
         self.assertEqual({a for _p, a in self.requests}, {"Bearer " + SECRET})

@@ -39,6 +39,7 @@ Ids have one shape: upper case, hyphen separated, prefixed by type.
 |---|---|---|
 | System | `SYS-` | `SYS-CORE-LEDGER` |
 | Interface | `INT-` | `INT-CARDSVC-API-LEDGER` |
+| Software component | `SWC-` | `SWC-PAYMENTS-API` |
 | Data asset | `DA-` | `DA-CARD-ACCOUNT` |
 | Business object | `BO-` | `BO-CARD-ACCOUNT` |
 | Technology service | `TS-` | `TS-AZURE-APIM` |

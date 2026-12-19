@@ -4,7 +4,7 @@ Written by `terrane export csdm` from `60_SOURCES/servicenow/csdm.yaml`. Files o
 
 | File | CSDM table | Rows | Coalesce on |
 |---|---|---:|---|
-| `sys_user_group.csv` | Group, `sys_user_group` | 53 | `name` |
+| `sys_user_group.csv` | Group, `sys_user_group` | 54 | `name` |
 | `cmdb_ci_business_capability.csv` | Business Capability, `cmdb_ci_business_capability` | 266 | `correlation_id` |
 | `cmdb_ci_business_app.csv` | Business Application, `cmdb_ci_business_app` | 111 | `correlation_id` |
 | `application_services.csv` | Application Service, `cmdb_ci_service_discovered` | 111 | `correlation_id` |

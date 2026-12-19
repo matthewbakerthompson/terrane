@@ -158,8 +158,26 @@ def _annotations_schema() -> dict:
     it; that reader is the authority, and says which frame a key misses."""
     from .annotations import (ALIGNS, ENDS, FILLS, HEADS, MOST_CORNERS, NAMES, OUTLINES, ROLES, ROUTES, RUNS,
                               SHAPES, TEXT_SIZES, WEIGHTS)
+    from .uml import KINDS, RELATIONS, VISIBILITY
 
     pair = {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}
+    # A class's rows: each member's words, and what is seen of it.
+    words = {"type": "string"}
+    member = {"name": words, "type": words, "visibility": {"enum": list(VISIBILITY)},
+              "static": {"const": True, "description": "Shown underlined: it belongs to the class."}}
+
+    def rows(extra: dict, noun: str) -> dict:
+        return {"type": "array", "description": "A class's %ss, a row each, in the order drawn." % noun,
+                "items": {"type": "object", "additionalProperties": False,
+                          "properties": dict(member, **extra)}}
+
+    def end_words(noun: str) -> dict:
+        return {"type": "object", "additionalProperties": False, "minProperties": 1,
+                "properties": {"start": {"type": "string", "minLength": 1, "maxLength": 120},
+                               "end": {"type": "string", "minLength": 1, "maxLength": 120}},
+                "description": "The %s at a relationship's start and at its end; an association, an "
+                               "aggregation or a composition has them." % noun}
+
     end = {"oneOf": [{"type": "string", "description": "A record on the drawing by id, or a key of this list."},
                      dict(pair, description="A point on the sheet.")]}
     return {
@@ -193,6 +211,18 @@ def _annotations_schema() -> dict:
                 "rotate": {"type": "number", "exclusiveMinimum": -360, "exclusiveMaximum": 360,
                            "description": "Degrees clockwise about its middle: a shape, a note or text, not a "
                                           "frame."},
+                "kind": {"enum": list(KINDS), "description": "What a class is; a class when left out."},
+                "attributes": rows({"default": words}, "attribute"),
+                "operations": rows({"params": words, "abstract": {"const": True, "description": "Shown in italics: no body here."}},
+                             "operation"),
+                "values": {"type": "array", "items": words,
+                           "description": "An enumeration's values, and no attributes or operations."},
+                "relation": {"enum": list(RELATIONS),
+                             "description": "What a line between two classes is; it draws its heads and its dash."},
+                "roles": end_words("roles"),
+                "multiplicity": end_words("multiplicities"),
+                "navigable": {"type": "boolean",
+                              "description": "An association that can be followed from its start to its end."},
                 "from": end,
                 "to": end,
                 "from_at": {"type": "array", "items": {"type": "number", "minimum": 0, "maximum": 1},
@@ -389,8 +419,8 @@ def _view_schema_of_a_page() -> dict:
             "status": {"enum": list(VIEW_STATUSES), "description": "How far along the diagram is."},
             "drawing": {"enum": list(VIEW_DRAWINGS),
                         "description": "What a diagram drawn on the canvas is a drawing of: a cloud architecture, "
-                                       "an entity-relationship diagram, a sequence, a process, a flow chart, or the "
-                                       "estate's own records."},
+                                       "an entity-relationship diagram, a UML class diagram, a sequence, a "
+                                       "process, a flow chart, or the estate's own records."},
             "parameters": {
                 "type": "array",
                 "description": "What the view must be told before it can be drawn: a subject it is about.",

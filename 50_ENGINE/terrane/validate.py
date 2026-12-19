@@ -51,6 +51,7 @@ ID_PREFIXES = {
     "systems": "SYS-",
     "interfaces": "INT-",
     "offered_interfaces": "OI-",
+    "software_components": "SWC-",
     "data_assets": "DA-",
     "business_objects": "BO-",
     "tech_services": "TS-",

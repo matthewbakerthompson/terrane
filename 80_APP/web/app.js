@@ -567,6 +567,10 @@
      * pill: small, beside its owner in the owner's hue, the lines of every
      * caller meeting at it. No corner, so no mark; the shape says it. */
     offered_interfaces: "pill",
+    /* What a system is built from, as its teams count it: square where the
+     * system is rounded, in the blue beside the system's indigo, with the
+     * code mark in its corner, so a system's parts never read as systems. */
+    software_components: "rectangle",
     actors: "ellipse",
     flows: "round-tag",
     value_streams: "round-tag",
@@ -617,6 +621,7 @@
    * sidebar uses. */
   var TYPE_ICON_BODIES = {
     systems: '<rect width="18" height="18" x="3" y="3" rx="2"/>',
+    software_components: '<path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/>',
     products: '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/>',
     interfaces: '<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>',
     data_assets: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>',
@@ -2480,10 +2485,12 @@
   }
 
   // The views about one record of a type, from the overview, so a box's
-  // menu and a double-click need not wait for the server.
-  function viewsAboutType(type) {
+  // menu and a double-click need not wait for the server. A view drawn for
+  // some records only names them (`only`), and is offered for those alone.
+  function viewsAbout(type, id) {
     return ((state.overview && state.overview.views) || []).filter(function (v) {
-      return v.ok !== false && v.subject && v.subject.type === type;
+      return v.ok !== false && v.subject && v.subject.type === type
+        && (!v.subject.only || v.subject.only.indexOf(id) >= 0);
     });
   }
 
@@ -2491,7 +2498,7 @@
   // the first view about the value it is. Nothing to open, nothing happens:
   // the click before it has already said so in the panel.
   function drillInto(id, type) {
-    var first = viewsAboutType(type)[0];
+    var first = viewsAbout(type, id)[0];
     if (first) openLevel(first.viewId, first.subject.name, id);
   }
 
@@ -5045,7 +5052,7 @@
     system_realizes_capability: "realizes", product_includes_system: "includes",
     system_reads_writes: "reads / writes", actor_uses_system: "uses",
     policy_id: "gives effect to", control_id: "governed by",
-    offers: "offers",
+    offers: "offers", system_id: "part of",
   };
 
   function edgeWord(kind) {
@@ -5410,7 +5417,7 @@
     var items = [["Open details", function () { showEntity(id); }]];
     // The diagrams about this box, one click each, the way the panel lists
     // them; what it sits in is in the panel, where there is room to say.
-    var about = node ? viewsAboutType(node.data.entityType) : [];
+    var about = node ? viewsAbout(node.data.entityType, id) : [];
     if (about.length && !state.focus) {
       items.push(null);
       items.push("Diagrams about it");
@@ -6269,7 +6276,11 @@
 
       // Destruction lives at the end, on its own, rather than beside Impact
       // in a row of five identical buttons.
-      if (!data.generated && !imported) {
+      if (home.kept) {
+        body.appendChild(el("div", { class: "insp-sec insp-danger" }, [
+          el("p", { class: "brief-hint", text: home.kept }),
+        ]));
+      } else if (!data.generated && !imported) {
         body.appendChild(el("div", { class: "insp-sec insp-danger" }, [
           el("button", { class: "btn small danger", type: "button", text: "Delete this " + data.label,
             onclick: function () { deleteEntity(id, home); } }),
@@ -9587,7 +9598,8 @@
    * overview carries the tone's own, estate overrides and all; this table
    * is classic's, for the moment before it arrives. */
   var TYPE_SWATCH = {
-    systems: ["#c7d6ff", "#4338ca"], offered_interfaces: ["#e6ecff", "#6366f1"], products: ["#fbcfe8", "#be185d"],
+    systems: ["#c7d6ff", "#4338ca"], offered_interfaces: ["#e6ecff", "#6366f1"], software_components: ["#dbeafe", "#1d4ed8"],
+    products: ["#fbcfe8", "#be185d"],
     interfaces: ["#a5f3fc", "#0e7490"], data_assets: ["#a7f3d0", "#047857"], business_objects: ["#d1fae5", "#059669"], tech_services: ["#fed7aa", "#c2410c"], capabilities: ["#ddd6fe", "#6d28d9"],
     value_streams: ["#e9d5ff", "#9333ea"], value_stream_stages: ["#f3e8ff", "#a855f7"], org_units: ["#cbd5e1", "#334155"],
     actors: ["#fde68a", "#b45309"], flows: ["#fbcfe8", "#db2777"], controls: ["#fca5a5", "#b91c1c"],
@@ -15590,9 +15602,13 @@
     sideNote(side, "Brings in", "i-arrow-down-to-line", "Its rows become records in the model, through a mapping: "
       + "which column is which field, and which of its words are the model's. You see every record it would add "
       + "before anything is written.", true);
-    sideNote(side, "Compares", "i-compare", "Its rows are held against the model, and what differs is listed in "
-      + "Checks. Nothing is written either way. A CMDB is this kind: the model says what should be, the CMDB what "
-      + "was found.");
+    // Checks' Drift tab reads a CMDB's exports alone; Backstage's report is
+    // the one its command writes, and its card counts it.
+    sideNote(side, "Compares", "i-compare", "Its rows are held against the model. A CMDB is this kind, and nothing "
+      + "is written from it: the model says what should be, the CMDB what was found. A CMDB's differences are "
+      + "listed in Checks. A Backstage catalog is compared too: its differences are counted on its card and listed "
+      + "in the report terrane backstage drift writes, and terrane backstage pull brings its software components "
+      + "into the model.");
     side.appendChild(el("div", { class: "st-rule" }));
     sideNote(side, "A live connection", null, "Pulling from ServiceNow on a schedule rather than from an export "
       + "belongs under Connections, which is not built yet.");
@@ -15661,10 +15677,23 @@
       // A Backstage catalog's own entities are BACKSTAGE_ONLY; read as a
       // CMDB's, the card left them out and said less differed than did.
       var onlyThere = s.tool === "backstage" ? [c.BACKSTAGE_ONLY, "only in Backstage"] : [c.CMDB_ONLY, "only in the CMDB"];
-      what = [[c.ATTR_MISMATCH, "differ"], onlyThere, [c.MODEL_ONLY, "only in the model"]]
+      // Everything else the report holds but a clean link: a name matched
+      // and not yet linked, an owner that resolves to nothing, a value with
+      // no mapping. Uncounted, a report of only those read "Nothing differs".
+      var shown = { LINKED_OK: 1, ATTR_MISMATCH: 1, MODEL_ONLY: 1, BACKSTAGE_ONLY: 1, CMDB_ONLY: 1 };
+      var toCheck = Object.keys(c).reduce(function (n, k) { return shown[k] ? n : n + (c[k] || 0); }, 0);
+      what = [[c.ATTR_MISMATCH, "differ"], onlyThere, [c.MODEL_ONLY, "only in the model"], [toCheck, "to check in the report"]]
         .filter(function (p) { return p[0]; }).map(function (p) { return p[0] + " " + p[1]; }).join(" · ")
         || "Nothing differs";
-      stateText = "Never written";
+      // A pull writes Backstage's software components into the model, so
+      // "Never written" was false of it; the count is the engine's.
+      if (s.tool === "backstage") {
+        var pulled = s.compared.pulled || 0;
+        stateText = pulled ? pulled + (pulled === 1 ? " record" : " records") + " brought in by a pull"
+          : "A pull has brought nothing in yet";
+      } else {
+        stateText = "Never written";
+      }
       when = "Compared just now";
     } else {
       what = s.problem || "";
@@ -17100,7 +17129,9 @@
     $("cvPan").addEventListener("click", function () { Canvas.setTool(Canvas.cv && Canvas.cv.tool === "pan" ? "select" : "pan"); });
     // The tools that draw the diagram's own shapes (canvas/engine.js).
     $("cvShapes").addEventListener("click", function () { Canvas.openShapes(); });
+    $("cvClass").addEventListener("click", function () { Canvas.openClasses(); });
     $("cvLine").addEventListener("click", function () { Canvas.openLines(); });
+    $("cvRelation").addEventListener("click", function () { Canvas.openRelations(); });
     ["Text", "Note", "Frame"].forEach(function (name) {
       var tool = name.toLowerCase();
       $("cv" + name).addEventListener("click", function () {
@@ -17113,6 +17144,7 @@
     $("cvKeysBtn").addEventListener("click", function () { Canvas.toggleKeys(); });
     $("cvRedo").addEventListener("click", function () { Canvas.undo(false); });
     $("cvLayersBtn").addEventListener("click", function () { Canvas.toggleLayers(); });
+    $("cvTypeIt").addEventListener("click", function () { Canvas.fromText(); });
     $("cvFromLibrary").addEventListener("click", function () { Canvas.openPicker("library"); });
     $("cvFromEstate").addEventListener("click", function () { Canvas.openPicker("estate"); });
     $("cvFromDrawing").addEventListener("click", function () { chooseDrawing("canvas"); });

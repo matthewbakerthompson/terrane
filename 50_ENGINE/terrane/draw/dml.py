@@ -40,9 +40,12 @@ import re
 from typing import Callable, List, Sequence, Tuple
 from xml.sax.saxutils import escape
 
+from .. import uml
 from . import annotations as own_module
 from .annotations import Own
 from .iconpath import strokes
+from .metrics import default_metrics
+from .uml import PAD as CLASS_PAD
 from .shapes import HEADLESS, PILL_RADIUS
 from .svg import (EDGE, INK_SOFT, Box, Point, Scene, SceneEdge, SceneNode, polygon_points, round_polygon_radius,
                   round_rect_radius)
@@ -392,6 +395,11 @@ def own_path(shape: str, w: float, h: float) -> str:
     return '<a:path w="%d" h="%d">%s</a:path>' % (int(round(w * K)), int(round(h * K)), "".join(parts))
 
 
+def _outline(o: Own, sheet: _Sheet) -> str:
+    return ("<a:ln><a:noFill/></a:ln>" if o.edge == "none" else '<a:ln w="%d">%s%s</a:ln>' % (
+        sheet.line(o.weight), _color(o.edge, "A39C8D"), _dash("dotted" if o.dotted else "dashed" if o.dashed else "")))
+
+
 def _own_xml(shape_id: int, o: Own, sheet: _Sheet) -> str:
     """A frame, note, text or shape of the diagram's own: its outline, its
     fill and edge, and its words where the canvas sets them, a frame's name
@@ -410,8 +418,7 @@ def _own_xml(shape_id: int, o: Own, sheet: _Sheet) -> str:
                     '<a:pathLst>%s</a:pathLst></a:custGeom>' % own_path(o.shape, w, h))
     else:
         geometry = '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>'
-    edge = ("<a:ln><a:noFill/></a:ln>" if o.edge == "none" else '<a:ln w="%d">%s%s</a:ln>' % (
-        sheet.line(o.weight), _color(o.edge, "A39C8D"), _dash("dotted" if o.dotted else "dashed" if o.dashed else "")))
+    edge = _outline(o, sheet)
     px, py = own_module.PADDING.get(o.role, (8, 8))
     middle = o.role == "shape"
     # Its plain icon is a shape of its own over its name (_icon_xml): the
@@ -480,6 +487,24 @@ def own_parts(o: Own) -> List[Own]:
                                     size=o.size - own_module.CAPTION_STEP, fill="none", edge="none", shadow=False,
                                     align="left", link="", bold=False))
         return parts
+    if o.shape == "class" and o.tiers:
+        # A class: its box in its fill with its shadow, the band its name is
+        # in, and a box for each compartment, whose rows are its words. The
+        # room each takes is terrane.uml's, so the slide is as tall as the
+        # picture and the canvas; what does not fit is left off as theirs is.
+        band = min(o.tiers[0], y2 - y1)
+        gone = dict(link="", shadow=False, stereotype="", tiers=())
+        parts = [o._replace(label="", link="", stereotype="", compartments=(), row_marks=()),
+                 o._replace(key=o.key + "~band", shape="rectangle", box=(x1, y1, x2, y1 + band), fill=own_module.BAND,
+                            shadow=False, link="", compartments=(), row_marks=(), tiers=())]
+        down = y1 + band
+        for i, (rows, marks, deep) in enumerate(zip(o.compartments, o.row_marks, o.tiers[1:])):
+            if down + 0.5 >= y2:
+                break
+            parts.append(o._replace(key="%s~c%d" % (o.key, i), shape="rectangle", box=(x1, down, x2, min(down + deep, y2)),
+                                    fill="none", label="", compartments=(rows,), row_marks=(marks,), **gone))
+            down += deep
+        return parts
     if o.shape in own_module.WORDS_UNDER and o.label.strip():
         over = own_module.TILE_WORDS_OVER + 20
         kept = [line for line in o.label.split("\n") if line.strip()]
@@ -489,6 +514,59 @@ def own_parts(o: Own) -> List[Own]:
                                 y2 + own_module.TILE_GAP + 2 + len(kept) * 2 * o.size * own_module.LEADING),
                            fill="none", edge="none", shadow=False, align="center", link="", bold=True)]
     return [o]
+
+
+def _class_part_xml(shape_id: int, o: Own, sheet: _Sheet) -> str:
+    """One part of a class (`own_parts`): its band, a compartment of its
+    rows, or its box. The words are fitted to the box as the picture fits
+    them, with an ellipsis; the rows' leading is the rows' height, so a
+    compartment is as tall as `terrane.uml` says whatever face the viewer
+    sets them in."""
+    if not o.key.endswith("~band") and not o.compartments:
+        return _own_xml(shape_id, o, sheet)
+    x1, y1, x2, y2 = o.box
+    m = default_metrics()
+    room = max(1.0, x2 - x1 - 2 * CLASS_PAD)
+    small = o.size - own_module.CAPTION_STEP
+    if o.compartments:
+        row = sheet.font(small * uml.ROW_LEADING)
+        paragraphs = "".join(
+            '<a:p><a:pPr algn="l"><a:lnSpc><a:spcPts val="%d"/></a:lnSpc></a:pPr>%s</a:p>' % (
+                row, _run(m.fit(text, room, "Geist", 400, small), sheet.font(small), o.words, False,
+                          italic="abstract" in mark, underline="static" in mark))
+            for text, mark in zip(o.compartments[0], o.row_marks[0])) or _paragraph("", "l")
+        fill, insets, anchor = _fill(o.fill, o.opacity), (CLASS_PAD, uml.COMPARTMENT_PAD, CLASS_PAD), "t"
+    else:
+        name = (o.label.split("\n")[0] if o.label else "").strip()
+        # In ink whatever the fill: the band keeps its own pale color.
+        paragraphs = (_paragraph(_run(o.stereotype, sheet.font(small), own_module.CAPTION_INK, False), "ctr")
+                      if o.stereotype else "")
+        paragraphs += _paragraph(_run(m.fit(name, room, own_module.NAME_FACE[0], own_module.NAME_FACE[1], o.size),
+                                      sheet.font(o.size), own_module.INK, True, "Libre Franklin",
+                                      italic=o.stereotype == uml.STEREOTYPES["abstract"]), "ctr")
+        fill, insets, anchor = _color(own_module.BAND, "F3EEE5"), (0.0, 0.0, 0.0), "ctr"
+    return ('<p:sp><p:nvSpPr><p:cNvPr id="%d" name="%s"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>'
+            '<p:spPr><a:xfrm><a:off x="%d" y="%d"/><a:ext cx="%d" cy="%d"/></a:xfrm>'
+            '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>%s%s</p:spPr>'
+            '<p:txBody><a:bodyPr wrap="none" lIns="%d" tIns="%d" rIns="%d" bIns="0" anchor="%s"/><a:lstStyle/>%s'
+            '</p:txBody></p:sp>'
+            % (shape_id, escape("Shape %s" % o.key), sheet.x(x1), sheet.y(y1), sheet.size(x2 - x1), sheet.size(y2 - y1),
+               fill, _outline(o, sheet), sheet.size(insets[0]), sheet.size(insets[1]) if insets[1] else 0,
+               sheet.size(insets[2]) if insets[2] else 0, anchor, paragraphs))
+
+
+def _class_group_xml(take: Callable[[], int], o: Own, parts: Sequence[Own], sheet: _Sheet) -> str:
+    """A class's parts as one group, so it moves and is picked as a class;
+    its children are in the slide's own coordinates, the group's frame being
+    the same box."""
+    x1, y1, x2, y2 = o.box
+    off, ext = (sheet.x(x1), sheet.y(y1)), (sheet.size(x2 - x1), sheet.size(y2 - y1))
+    group = take()
+    return ('<p:grpSp><p:nvGrpSpPr><p:cNvPr id="%d" name="%s"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>'
+            '<p:grpSpPr><a:xfrm><a:off x="%d" y="%d"/><a:ext cx="%d" cy="%d"/><a:chOff x="%d" y="%d"/>'
+            '<a:chExt cx="%d" cy="%d"/></a:xfrm></p:grpSpPr>%s</p:grpSp>'
+            % (group, escape("Class %s" % o.key), off[0], off[1], ext[0], ext[1], off[0], off[1], ext[0], ext[1],
+               "".join(_class_part_xml(take(), part, sheet) for part in parts)))
 
 
 def _icon_xml(shape_id: int, o: Own, sheet: _Sheet) -> str:
@@ -627,7 +705,7 @@ def _own_line_xml(take: Callable[[], int], o: Own, sheet: _Sheet) -> List[str]:
     out.extend(_head_xml(take, o.key, parts, o, sheet) for parts in drawn)
     # Its words on cards: its middle's halfway along it, its start's and its
     # end's a share in from each end, as the picture sets them.
-    placed = dict(o.labels)
+    placed = {} if o.end_words else dict(o.labels)
     cards = [(o.label, own_module._halfway(pts))] + [
         (placed.get(place, ""), own_module.along(pts, share))
         for place, share in (("start", own_module.END_LABELS_AT), ("end", 1 - own_module.END_LABELS_AT))]
@@ -645,6 +723,20 @@ def _own_line_xml(take: Callable[[], int], o: Own, sheet: _Sheet) -> List[str]:
                    % (take(), escape("Label %s" % o.key), sheet.x(cx - lw / 2), sheet.y(cy - lh / 2),
                       sheet.size(lw), sheet.size(lh), _color("FFFDF8", "FFFDF8"), HAIRLINE, _color("2E2A25", "2E2A25"),
                       _paragraph(_run(label, sheet.font(o.size), own_module.INK, False), "ctr")))
+    # A relationship's role and multiplicity are plain words where the
+    # picture sets them, not a card: on the class's side of the line, so a
+    # face wider than the picture's grows away from the class.
+    for place, said, (bx1, by1, bx2, by2) in o.end_words:
+        tip = pts[0] if place == "start" else pts[-1]
+        out.append('<p:sp><p:nvSpPr><p:cNvPr id="%d" name="%s"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>'
+                   '<p:spPr><a:xfrm><a:off x="%d" y="%d"/><a:ext cx="%d" cy="%d"/></a:xfrm>'
+                   '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr>'
+                   '<p:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr"/><a:lstStyle/>%s'
+                   '</p:txBody></p:sp>'
+                   % (take(), escape("Words %s~%s" % (o.key, place)), sheet.x(bx1), sheet.y(by1), sheet.size(bx2 - bx1),
+                      sheet.size(by2 - by1),
+                      _paragraph(_run(said, sheet.font(o.size), own_module.CAPTION_INK, False),
+                                 "r" if (bx1 + bx2) / 2 < tip[0] else "l")))
     return out
 
 
@@ -704,6 +796,9 @@ def slide_shapes(scene: Scene, box: Box, first_id: int, marks: bool = False) -> 
     def own_layer(layer: object) -> None:
         for o in scene.own:
             if o.role != "line" and o.layer == layer and not (o.look == "tiles" and o.role == "shape"):
+                if o.role == "shape" and o.shape == "class" and o.tiers:
+                    out.append(_hyperlinked(_class_group_xml(take, o, own_parts(o), sheet), o, links))
+                    continue
                 for part in own_parts(o):
                     if part.role == "line":
                         out.extend(_own_line_xml(take, part, sheet))

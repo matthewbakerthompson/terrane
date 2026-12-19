@@ -1,5 +1,134 @@
 # Changelog
 
+## 1.5.0 (2026-12-19)
+
+- **A UML class diagram on the canvas.** A new diagram can be a UML class
+  diagram. The Class button puts down a class, an interface, an abstract
+  class or an enumeration, and its attributes and operations are edited as
+  rows in the panel: visibility, name and type, an operation's parameters on
+  a second line, a default, static or abstract when the row is opened, rows
+  moved up and down, Enter to add one and Backspace on an empty one to
+  remove it. A class may be linked to a business object. The Relationship
+  button draws association, aggregation, composition, inheritance,
+  realization or dependency between classes by dragging, with roles and
+  multiplicity beside the line, navigability and a swap of direction; a
+  relationship UML does not have is refused with the reason, and a class
+  joined to itself loops. The file holds `shape: class` and a line's
+  `relation`, under `drawing: uml`, and the class's height follows its rows.
+  The picture (SVG and PNG), the PowerPoint shapes and the draw.io page
+  draw the same class and the same relationship. Entity-relationship
+  diagrams and every other diagram are drawn as they were.
+- **A table's columns are edited as rows** on an entity-relationship
+  diagram, the way a class's are, and the file is unchanged until a column
+  is edited.
+- **From text reads Mermaid's class diagram** on a UML diagram: classes,
+  members, and the relationships the right way round, replacing what an
+  earlier read drew and leaving a class drawn by hand.
+- **A value is written so it reads back as itself.** A name with ` #` in
+  it ("Ledger #2") was saved cut short at the `#`, a value ending in a
+  colon ("API:") left its file unreadable, values such as `1_000`, `+1`,
+  `0x1F` and `12:30` came back as numbers, and the items of a list were
+  not quoted at all. Every writer of the engine and the app now decides
+  plain or quoted by one rule, held by a test that reads a table of
+  awkward strings back through both YAML readers, and the bundled reader
+  decodes a quoted string's escapes as PyYAML does. Values that were
+  written correctly before are written exactly as before.
+- **The bundled YAML reader refuses an escape YAML does not define** inside
+  double quotes, such as `"\d+"` or `"C:\Users"`, where it used to read the
+  backslash literally; the file now fails to load with the escape named, as
+  it does under PyYAML. Write such a value in single quotes (`'C:\Users'`),
+  or double the backslash inside double quotes (`"C:\\Users"`).
+- **The Backstage drift report and the pull agree.** The report compares
+  text as a record's file holds it, so a description Backstage wraps over
+  lines no longer shows as a mismatch after a pull, and it compares a
+  software component on every field the pull keeps: a Component moved to
+  another system is a mismatch on `system_id`, and one the pull would hold
+  back says why in the pull's words, in a new category, `HELD_BACK`, unless
+  it names a System or Group the model links nothing to (`UNRESOLVED_REF`)
+  or a lifecycle word with no entry (`UNMAPPED_VALUE`). A Group a pull
+  would bring in as an org unit says so on its own row. After a pull, the report lists nothing
+  the next pull would change by itself. An entity a catalog lists twice is
+  read once, and both commands say how many repeats they left out. A pull
+  stopped for want of `--confirm-retire` prints its whole plan, not only
+  the retirements; a `cannot link` line says the record is matched for that
+  pull all the same; a record whose file no longer reads is refused rather
+  than written from the model's copy; and `field_sot.yaml` giving a
+  system's product to Backstage gets a note that a pull leaves it. The
+  Sources page says how many records a pull brought in, where it said
+  "Never written".
+- **A change picture shows what a software component is part of.** A
+  software component or an offered interface that was added, removed or
+  changed is drawn with its system and the line between them, and an org
+  unit, which has no box, is counted apart from the things that are drawn.
+- **The read-only site names no folder of the machine that built it.** The
+  overview and the project carried the estate's whole path, and a second
+  estate's validation the checkout's; a baked file now names the estate by
+  its folder and a file by its path from there. The package's README says
+  what 1.5 adds: UML class diagrams and the Backstage pull.
+- **The read-only site holds each thing once.** `export_site.py` baked the
+  sample estate into 920 MB, near the gigabyte GitHub Pages serves; it is 162
+  now, with the two other estates in it. A second tone is the first one
+  recolored in the browser from a short list of colors, where every drawing
+  was baked again for it; a record's neighborhood names its boxes in one
+  table; a record's source is the file it is in, kept once; and what a record
+  could be linked to, which only the form that links reads, is left out. Each
+  answer is checked as it is written against what the app would say, and one
+  the short form does not give back is written whole.
+- **Small things before 1.5.** From text takes `classDiagram-v2` as its first
+  line, and refuses a stereotype with a name, or a direction, inside a class
+  block, where it read each as an attribute. A box, a table, a participant or
+  a class may be named `constructor`, `toString` or any other word: such a
+  name was dropped, or stopped the drawing. A table's column that is marked
+  wrong keeps what was typed when another shape is picked or the table is
+  renamed. `--picture` on a path that cannot be written says so in a line, in
+  `terrane diff`, `terrane adopt` and `terrane backstage pull`. A pull holds
+  back a Component whose owning Group has the name of an org unit another
+  Group is linked to, where it brought the Group in as a second org unit of
+  that name.
+- **From text is on the canvas's toolbar.** It was the last item of the Shapes
+  menu, which ran off the foot of a short window and did not scroll. It has a
+  button with its name now, and is in the command palette; the menu scrolls.
+  The Style tab's fills wrap onto a second row, where they pushed the opacity
+  off the panel's edge.
+- **A change picture tells a retirement from an edit.** A thing whose status
+  moved to Retired is drawn with a heavy red border and "(retired)" after its
+  name, a retired connection with a heavy red line, and the count says how many
+  of the changed were retired. With `--view`, a system retired since the
+  revision is drawn on a view that keeps to live ones, where it was left out.
+- **A software component a pull brought in is not deleted in the app**,
+  since the next pull would add it back: the panel says so and how to
+  remove it, and a retired one can be deleted.
+- **A view is offered where it draws something.** A view that says
+  `render_for.picker: true` is left out of a box's panel, its menu and the
+  tabs for the subjects it is not drawn for, not only out of the picker;
+  and `has_any`, `has_all` and `has_none` take one kind's reference field,
+  such as `software_components.system_id`.
+- **Software components, and `terrane backstage pull`.** A new kind of
+  record, the software component: a unit of code with a repository and an
+  owner, as Backstage's Component is, part of one system and owned by one
+  team. A system's box offers a diagram of its software components, each in
+  a box for the team that owns it. `terrane backstage pull --catalog FILE`
+  (or `--url BASE`) brings a catalog's Components in as software
+  components, brings in an owning Group as an org unit only when it owns
+  one, writes `backstage_ref` on every record it links, updates the fields
+  `field_sot.yaml` gives to Backstage, and retires a software component
+  whose Component is gone. `--dry-run` lists it all and `--picture` draws
+  it before anything is written; a Component it cannot place is held back
+  with the reason; it never creates a system or deletes a file; a pull that
+  would retire more than a fifth of the software components stops unless
+  given `--confirm-retire`; and a second pull of the same catalog writes
+  nothing. When several entities claim one record, one claiming it by the
+  annotation or the record's `backstage_ref` wins over claims by name. The
+  drift report reconciles Components too, and says whether a pull would add
+  one or hold it back. The sample estate's seven software components came
+  from a pull of its sample catalog.
+- **The Backstage drift report, tidied.** The Sources card counts
+  everything the report holds, so a report of only unlinked or unresolved
+  rows no longer reads "Nothing differs". `terrane backstage drift` says
+  when interfaces were not compared, stops with one line when `--out`
+  cannot be written, and asks for `--out` for any catalog but the estate's
+  own sample, whose report the default folder holds.
+
 ## 1.4.0 (2026-12-07)
 
 - **A new diagram asks what it is.** New diagram offers six kinds: cloud

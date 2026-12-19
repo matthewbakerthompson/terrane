@@ -93586,6 +93586,165 @@
       </root>
     </mxGraphModel>
   </diagram>
+  <diagram id="system-software-components--SYS-AUTH-SWITCH" name="Authorization Switch — Software Components">
+    <mxGraphModel dx="0" dy="0" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="710" pageHeight="247" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="grp::Authorization Operations" value="Authorization Operations" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;verticalAlign=top;align=left;spacingLeft=8;spacingTop=2;fontSize=11;fontStyle=1;fillColor=#f3f5fb;strokeColor=#8f9bb5;fontColor=#3b4a6b;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="21.5" y="21.5" width="345" height="87.4" as="geometry"/>
+        </mxCell>
+        <mxCell id="grp::Payments Operations" value="Payments Operations" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;verticalAlign=top;align=left;spacingLeft=8;spacingTop=2;fontSize=11;fontStyle=1;fillColor=#f3f5fb;strokeColor=#8f9bb5;fontColor=#3b4a6b;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="404.5" y="22.5" width="284" height="103.4" as="geometry"/>
+        </mxCell>
+        <mxCell id="grp::Scheme Connectivity" value="Scheme Connectivity" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;verticalAlign=top;align=left;spacingLeft=8;spacingTop=2;fontSize=11;fontStyle=1;fillColor=#f3f5fb;strokeColor=#8f9bb5;fontColor=#3b4a6b;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="113" y="137.5" width="284" height="87.4" as="geometry"/>
+        </mxCell>
+        <UserObject id="SWC-SCHEME-GATEWAY" label="Scheme Gateway" aac_type="software_components" aac_id="SWC-SCHEME-GATEWAY">
+          <mxCell style="rounded=0;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;fillColor=#dbeafe;strokeColor=#1d4ed8;fontColor=#0f172a;strokeWidth=1.4;" vertex="1" parent="grp::Scheme Connectivity">
+            <mxGeometry x="58.5" y="25.7" width="167" height="36" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject id="SWC-STAND-IN-AUTHORIZER" label="Stand-in Authorizer" aac_type="software_components" aac_id="SWC-STAND-IN-AUTHORIZER">
+          <mxCell style="rounded=0;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;fillColor=#dbeafe;strokeColor=#1d4ed8;fontColor=#0f172a;strokeWidth=1.4;" vertex="1" parent="grp::Authorization Operations">
+            <mxGeometry x="89" y="25.7" width="167" height="36" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject id="SYS-AUTH-SWITCH" label="Authorization Switch" aac_type="systems" aac_id="SYS-AUTH-SWITCH" aac_company_domain="Servicing" aac_hosting="On-prem">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;fillColor=#c7d6ff;strokeColor=#4338ca;fontColor=#0f172a;strokeWidth=1.4;" vertex="1" parent="grp::Payments Operations">
+            <mxGeometry x="57" y="25.7" width="170" height="52" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <mxCell id="e0::SWC-SCHEME-GATEWAY::SYS-AUTH-SWITCH" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#7b8798;strokeWidth=1.6;endArrow=blockThin;endFill=1;fontColor=#3f4a5c;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="SWC-SCHEME-GATEWAY" target="SYS-AUTH-SWITCH">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="388.5" y="181.2"/>
+              <mxPoint x="404.5" y="181.2"/>
+              <mxPoint x="404.5" y="83.2"/>
+              <mxPoint x="432.5" y="82.9"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e1::SWC-STAND-IN-AUTHORIZER::SYS-AUTH-SWITCH" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#7b8798;strokeWidth=1.6;endArrow=blockThin;endFill=1;fontColor=#3f4a5c;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="SWC-STAND-IN-AUTHORIZER" target="SYS-AUTH-SWITCH">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="388.5" y="65.2"/>
+              <mxPoint x="432.5" y="65.5"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="system-software-components--SYS-CARDSVC-API" name="Card Servicing Service — Software Components">
+    <mxGraphModel dx="0" dy="0" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="467" pageHeight="219" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="grp::Digital Servicing" value="Digital Servicing" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;verticalAlign=top;align=left;spacingLeft=8;spacingTop=2;fontSize=11;fontStyle=1;fillColor=#f3f5fb;strokeColor=#8f9bb5;fontColor=#3b4a6b;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="21.5" y="21.5" width="423.4" height="175.4" as="geometry"/>
+        </mxCell>
+        <UserObject id="SWC-CARD-SERVICING-CLIENT" label="Card Servicing API Client" aac_type="software_components" aac_id="SWC-CARD-SERVICING-CLIENT">
+          <mxCell style="rounded=0;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;fillColor=#dbeafe;strokeColor=#1d4ed8;fontColor=#0f172a;strokeWidth=1.4;" vertex="1" parent="grp::Digital Servicing">
+            <mxGeometry x="25.7" y="97.7" width="170" height="52" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject id="SWC-CARD-SERVICING-SERVICE" label="Card Servicing Backend" aac_type="software_components" aac_id="SWC-CARD-SERVICING-SERVICE">
+          <mxCell style="rounded=0;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;fillColor=#dbeafe;strokeColor=#1d4ed8;fontColor=#0f172a;strokeWidth=1.4;" vertex="1" parent="grp::Digital Servicing">
+            <mxGeometry x="25.7" y="25.7" width="170" height="52" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject id="SYS-CARDSVC-API" label="Card Servicing Service" tooltip="AKS · Card Servicing Cache" aac_type="systems" aac_id="SYS-CARDSVC-API" aac_company_domain="Servicing" aac_hosting="Azure">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;fillColor=#c7d6ff;strokeColor=#4338ca;fontColor=#0f172a;strokeWidth=1.4;" vertex="1" parent="grp::Digital Servicing">
+            <mxGeometry x="215.7" y="30.7" width="182" height="63" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <mxCell id="e0::SWC-CARD-SERVICING-CLIENT::SYS-CARDSVC-API" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#7b8798;strokeWidth=1.6;endArrow=blockThin;endFill=1;fontColor=#3f4a5c;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="SWC-CARD-SERVICING-CLIENT" target="SYS-CARDSVC-API">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="227.2" y="145.2"/>
+              <mxPoint x="227.2" y="94.2"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e1::SWC-CARD-SERVICING-SERVICE::SYS-CARDSVC-API" value="" style="html=1;strokeColor=#7b8798;strokeWidth=1.6;endArrow=blockThin;endFill=1;fontColor=#3f4a5c;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="SWC-CARD-SERVICING-SERVICE" target="SYS-CARDSVC-API">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="system-software-components--SYS-CARDSVC-EVENTS" name="Card Servicing Event Publisher — Software Components">
+    <mxGraphModel dx="0" dy="0" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="302" pageHeight="230" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="grp::Digital Servicing" value="Digital Servicing" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;verticalAlign=top;align=left;spacingLeft=8;spacingTop=2;fontSize=11;fontStyle=1;fillColor=#f3f5fb;strokeColor=#8f9bb5;fontColor=#3b4a6b;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="21.5" y="21.5" width="259" height="186.4" as="geometry"/>
+        </mxCell>
+        <UserObject id="SWC-CARD-SERVICING-EVENTS" label="Card Servicing Event Publisher" aac_type="software_components" aac_id="SWC-CARD-SERVICING-EVENTS">
+          <mxCell style="rounded=0;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;fillColor=#dbeafe;strokeColor=#1d4ed8;fontColor=#0f172a;strokeWidth=1.4;" vertex="1" parent="grp::Digital Servicing">
+            <mxGeometry x="44.5" y="25.7" width="170" height="52" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject id="SYS-CARDSVC-EVENTS" label="Card Servicing Event Publisher" tooltip="Service Bus" aac_type="systems" aac_id="SYS-CARDSVC-EVENTS" aac_company_domain="Servicing" aac_hosting="Azure">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;fillColor=#c7d6ff;strokeColor=#4338ca;fontColor=#0f172a;strokeWidth=1.4;" vertex="1" parent="grp::Digital Servicing">
+            <mxGeometry x="38.5" y="97.7" width="182" height="63" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <mxCell id="e0::SWC-CARD-SERVICING-EVENTS::SYS-CARDSVC-EVENTS" value="" style="html=1;strokeColor=#7b8798;strokeWidth=1.6;endArrow=blockThin;endFill=1;fontColor=#3f4a5c;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="SWC-CARD-SERVICING-EVENTS" target="SYS-CARDSVC-EVENTS">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="system-software-components--SYS-CARDSVC-WEB" name="Card Servicing Web — Software Components">
+    <mxGraphModel dx="0" dy="0" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="457" pageHeight="147" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="grp::Digital Servicing" value="Digital Servicing" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;verticalAlign=top;align=left;spacingLeft=8;spacingTop=2;fontSize=11;fontStyle=1;fillColor=#f3f5fb;strokeColor=#8f9bb5;fontColor=#3b4a6b;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="21.5" y="21.5" width="413.4" height="103.4" as="geometry"/>
+        </mxCell>
+        <UserObject id="SWC-CARD-SERVICING-WEB" label="Card Servicing Web App" aac_type="software_components" aac_id="SWC-CARD-SERVICING-WEB">
+          <mxCell style="rounded=0;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;fillColor=#dbeafe;strokeColor=#1d4ed8;fontColor=#0f172a;strokeWidth=1.4;" vertex="1" parent="grp::Digital Servicing">
+            <mxGeometry x="25.7" y="25.7" width="170" height="52" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject id="SYS-CARDSVC-WEB" label="Card Servicing Web" tooltip="AKS" aac_type="systems" aac_id="SYS-CARDSVC-WEB" aac_company_domain="Servicing" aac_hosting="Azure">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;fillColor=#c7d6ff;strokeColor=#4338ca;fontColor=#0f172a;strokeWidth=1.4;" vertex="1" parent="grp::Digital Servicing">
+            <mxGeometry x="215.7" y="28.2" width="172" height="47" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <mxCell id="e0::SWC-CARD-SERVICING-WEB::SYS-CARDSVC-WEB" value="" style="html=1;strokeColor=#7b8798;strokeWidth=1.6;endArrow=blockThin;endFill=1;fontColor=#3f4a5c;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="SWC-CARD-SERVICING-WEB" target="SYS-CARDSVC-WEB">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="system-software-components--SYS-STATEMENTS" name="Statement Generation — Software Components">
+    <mxGraphModel dx="0" dy="0" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="445" pageHeight="147" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="grp::Customer Servicing" value="Customer Servicing" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;verticalAlign=top;align=left;spacingLeft=8;spacingTop=2;fontSize=11;fontStyle=1;fillColor=#f3f5fb;strokeColor=#8f9bb5;fontColor=#3b4a6b;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="21.5" y="21.5" width="401.4" height="103.4" as="geometry"/>
+        </mxCell>
+        <UserObject id="SWC-STATEMENT-RENDERER" label="Statement Renderer" aac_type="software_components" aac_id="SWC-STATEMENT-RENDERER">
+          <mxCell style="rounded=0;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;fillColor=#dbeafe;strokeColor=#1d4ed8;fontColor=#0f172a;strokeWidth=1.4;" vertex="1" parent="grp::Customer Servicing">
+            <mxGeometry x="25.7" y="33.7" width="160" height="36" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject id="SYS-STATEMENTS" label="Statement Generation" aac_type="systems" aac_id="SYS-STATEMENTS" aac_company_domain="Servicing" aac_hosting="On-prem">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;fillColor=#c7d6ff;strokeColor=#4338ca;fontColor=#0f172a;strokeWidth=1.4;" vertex="1" parent="grp::Customer Servicing">
+            <mxGeometry x="205.7" y="25.7" width="170" height="52" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <mxCell id="e0::SWC-STATEMENT-RENDERER::SYS-STATEMENTS" value="" style="html=1;strokeColor=#7b8798;strokeWidth=1.6;endArrow=blockThin;endFill=1;fontColor=#3f4a5c;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="SWC-STATEMENT-RENDERER" target="SYS-STATEMENTS">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
   <diagram id="data-landscape" name="Data Landscape">
     <mxGraphModel dx="0" dy="0" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1232" pageHeight="1327" math="0" shadow="0">
       <root>

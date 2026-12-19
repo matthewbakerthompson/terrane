@@ -44,6 +44,7 @@ from __future__ import annotations
 import re
 from typing import Any, Dict, List, Sequence
 
+from . import uml
 from .icons import is_mark, mark_file
 
 #: What an item of the diagram's own is.
@@ -58,7 +59,7 @@ NAMES = ("left", "top")
 #: The shapes the canvas's Shapes menu draws, in its order.
 SHAPES = ("rectangle", "rounded", "ellipse", "diamond", "hexagon", "cylinder", "cloud", "document", "person",
           "callout", "entity", "lifeline", "start-event", "end-event", "gateway", "parallel-gateway",
-          "parallelogram", "trapezoid", "triangle", "star", "activation")
+          "parallelogram", "trapezoid", "triangle", "star", "activation", "class")
 
 #: The fills a person picks from, in Illustrated, the look of the diagram's
 #: own: the app's own picture language (the Diagrams page's pictures), every
@@ -110,7 +111,7 @@ KIND_ICONS = {"rectangle": "box", "rounded": "box", "ellipse": "circle", "diamon
               "hexagon": "hexagon", "cylinder": "database", "cloud": "cloud", "document": "file-text",
               "person": "user", "callout": "message-square", "entity": "database", "lifeline": "user", "start-event": "circle", "end-event": "circle",
               "gateway": "diamond", "parallel-gateway": "diamond", "parallelogram": "box", "trapezoid": "box",
-              "triangle": "box", "star": "box", "activation": "box"}
+              "triangle": "box", "star": "box", "activation": "box", "class": "box"}
 
 #: An outline drawn solid, dashed or not at all; the words small, middling
 #: or large, in pixels.
@@ -141,7 +142,7 @@ ROUTES = ("straight", "square", "curved")
 
 _KEYS = {
     "line": {"key", "role", "label", "from", "to", "ends", "route", "look", "via", "from_at", "to_at", "layer",
-             "labels", "turns", "heads"},
+             "labels", "turns", "heads"} | uml.RELATION_KEYS,
     "box": {"key", "role", "label", "in", "at", "size", "shape", "look", "rotate", "link", "group", "layer"},
 }
 #: What a swimlane's pool and lanes have beside a box's own.
@@ -180,6 +181,7 @@ def read(raw: Any, where: str) -> List[Dict[str, Any]]:
     if not isinstance(raw, list):
         raise AnnotationError("%s is a list of what the diagram draws of its own" % where)
     seen: Dict[str, str] = {}
+    classes = set()
     out: List[Dict[str, Any]] = []
     for i, item in enumerate(raw):
         at = "%s item %d" % (where, i + 1)
@@ -195,10 +197,18 @@ def read(raw: Any, where: str) -> List[Dict[str, Any]]:
         if role not in ROLES:
             raise AnnotationError("%s has role %r; it is one of %s" % (at, role, ", ".join(ROLES)))
         allowed = _KEYS["line" if role == "line" else "box"] | _ROLE_KEYS.get(role, set())
+        # Only a shape is a class: a note that says shape: class is no more
+        # one than it is a cylinder.
+        if role == "shape" and item.get("shape") == "class":
+            allowed = allowed | uml.CLASS_KEYS
         extra = sorted(set(item) - allowed)
         if extra:
-            raise AnnotationError("%s has %s, which %s does not" % (at, ", ".join(extra), "a line" if role == "line"
-                                                                     else "a " + role))
+            # A class's rows on a shape that is not one are said so, since
+            # the shape key is what a person changes to put them right.
+            held = role == "shape" and uml.CLASS_KEYS & set(extra)
+            raise AnnotationError("%s has %s, which %s does not" % (
+                at, ", ".join(extra), "a line" if role == "line" else
+                "a shape that is not a class" if held else "a " + role))
         if "label" in item and not isinstance(item["label"], (str, int, float)):
             raise AnnotationError("%s: label is words" % at)
         # The drawing layer it is on, by its key in the diagram's `layers:`
@@ -241,6 +251,8 @@ def read(raw: Any, where: str) -> List[Dict[str, Any]]:
                                           "0 to 1" % (at, held))
                 if not isinstance(item.get(end), str):
                     raise AnnotationError("%s: %s holds an end on a box, and %s is a point" % (at, held, end))
+            if "relation" in item or uml.RELATION_KEYS & set(item):
+                uml.check_relation(item, at)
             if "via" in item:
                 via = item["via"]
                 if not isinstance(via, list) or not via or not all(_pair(p) for p in via):
@@ -253,6 +265,8 @@ def read(raw: Any, where: str) -> List[Dict[str, Any]]:
                 raise AnnotationError("%s: size is [width, height], both more than nought" % at)
             if role == "shape" and item.get("shape", "rectangle") not in SHAPES:
                 raise AnnotationError("%s: shape is one of %s" % (at, ", ".join(SHAPES)))
+            if role == "shape" and item.get("shape") == "class":
+                uml.check_class(item, at)
             inside = item.get("in", [])
             if not isinstance(inside, list) or not all(isinstance(k, str) for k in inside):
                 raise AnnotationError("%s: in is the keys of the frames it sits in, outermost first" % at)
@@ -281,8 +295,22 @@ def read(raw: Any, where: str) -> List[Dict[str, Any]]:
                                       "http:// or mailto:" % at)
         check_look(item.get("look", {}), at, role)
         seen[key] = role
-        out.append(dict(item, key=key))
+        if role == "shape" and item.get("shape") == "class":
+            classes.add(key)
+        # A class is as tall as its rows make it: a height a hand wrote would
+        # cut a row off or leave the box empty, and the canvas makes the same.
+        out.append(dict(item, key=key, size=[item["size"][0], uml.class_height(item)])
+                   if role == "shape" and item.get("shape") == "class" else dict(item, key=key))
     for item in out:
+        # A relationship joins classes: a line's end that is a record or a
+        # point, or a key of another shape, is not one. Said here, after the
+        # whole list is read, since a line may come before its classes.
+        if item["role"] == "line" and "relation" in item:
+            for end in ("from", "to"):
+                if not (isinstance(item[end], str) and item[end] in classes):
+                    named = item[end] if isinstance(item[end], str) else "a point"
+                    raise AnnotationError("%s: %s %s joins two classes, and %s is not one" % (
+                        where + ": " + item["key"], uml.article(item["relation"]), item["relation"], named))
         inside = item.get("in", [])
         for frame in inside:
             if seen.get(frame) not in CONTAINERS:

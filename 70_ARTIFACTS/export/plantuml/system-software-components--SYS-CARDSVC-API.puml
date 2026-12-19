@@ -1,0 +1,24 @@
+@startuml
+' Card Servicing Service — Software Components
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Card Servicing Service — Software Components
+
+AddElementTag("software_components", $bgColor="#dbeafe", $borderColor="#1d4ed8", $fontColor="#0f172a", $legendText="software component")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Digital_Servicing, "Digital Servicing") {
+  System(SWC_CARD_SERVICING_CLIENT, "Card Servicing API Client", "The typed client the channels and partners call the Card Servicing API through.", $tags="software_components")
+  ' aac SWC_CARD_SERVICING_CLIENT: company_domain=""
+  System(SWC_CARD_SERVICING_SERVICE, "Card Servicing Backend", "The service behind the Card Servicing API: balances, statements, limits and payments.", $tags="software_components")
+  ' aac SWC_CARD_SERVICING_SERVICE: company_domain=""
+  System(SYS_CARDSVC_API, "Card Servicing Service", "The service behind the Card Servicing API, backing the channel. Built with AKS · Card Servicing Cache.", $tags="systems")
+  ' aac SYS_CARDSVC_API: company_domain="Servicing"; hosting="Azure"; technology="AKS · Card Servicing Cache"
+}
+
+Rel(SWC_CARD_SERVICING_CLIENT, SYS_CARDSVC_API, "part of")
+Rel(SWC_CARD_SERVICING_SERVICE, SYS_CARDSVC_API, "part of")
+
+SHOW_LEGEND()
+@enduml

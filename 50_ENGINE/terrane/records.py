@@ -21,6 +21,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Dict, List, NamedTuple, Optional, Sequence, Tuple
 
+from . import yamlish
 from .compose import _blocks
 from .importer import LIST_FIELDS, _yaml_scalar, scaled_scalar
 from .loader import ModelFileError, parse_data_text, read_data_file
@@ -111,6 +112,26 @@ def home_of(type_name: str, record: dict) -> Home:
     )
 
 
+def from_backstage(record: dict) -> bool:
+    """Whether `terrane backstage pull` brought the record in: a source of
+    Backstage and a `backstage_ref`. One written by hand and linked later has
+    the ref and not the source."""
+    return (str(record.get("source") or "").strip().lower() == "backstage"
+            and bool(str(record.get("backstage_ref") or "").strip()))
+
+
+def kept_by_backstage(type_name: str, record: dict) -> str:
+    """Why deleting a software component here would not last, or "". The app
+    offered the delete, and the next pull added the record back from its
+    Component. A retired one is free to go: its Component has left the
+    catalog, so nothing brings it back."""
+    if type_name != "software_components" or not from_backstage(record) or record.get("status") == "Retired":
+        return ""
+    return ("%s came in from Backstage, and the next pull would add it back if it were deleted here. Take %s out of "
+            "the Backstage catalog instead: the next pull marks this record retired, and a retired one can be "
+            "deleted here." % (record.get("name") or record.get("software_component_id"), record["backstage_ref"]))
+
+
 # ---------------------------------------------------------------------------
 # Writing a record's lines.
 # ---------------------------------------------------------------------------
@@ -144,7 +165,9 @@ def field_lines(key: str, value: Any) -> List[str]:
     if value in (None, "", [], {}):
         return []
     if key in LIST_FIELDS or isinstance(value, (list, tuple)):
-        items = _as_list(value)
+        # Each item by the same rule, in a list's terms: written as it came,
+        # a tag `3` read back as a number and one holding a comma as two.
+        items = [yamlish.scalar_text(item, flow=True) for item in _as_list(value)]
         return ["%s: [%s]" % (key, ", ".join(items))] if items else []
     text = " ".join(str(value).split()) if isinstance(value, str) else value
     return ["%s: %s" % (key, scaled_scalar(key, text))]

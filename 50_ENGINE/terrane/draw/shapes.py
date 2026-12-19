@@ -42,6 +42,9 @@ SHAPES: Dict[str, str] = {
     "systems": "round-rectangle",
     # What a system offers is the one pill, as `SHAPES` in app.js has it.
     "offered_interfaces": "pill",
+    # A part of a system, square where the system is rounded, with the
+    # code mark in its corner, as `SHAPES` in app.js has it.
+    "software_components": "rectangle",
     "products": "round-tag",
     "capabilities": "hexagon",
     "data_assets": "barrel",
@@ -117,6 +120,7 @@ GLYPH_PATHS: Dict[str, str] = {
 #: no component glyph: Lucide's, 24x24, drawn in the node's stroke.
 TYPE_ICON_BODIES: Dict[str, str] = {
     "systems": '<rect width="18" height="18" x="3" y="3" rx="2"/>',
+    "software_components": '<path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/>',
     "products": '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/>',
     "interfaces": '<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>',
     "data_assets": '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>',
@@ -156,7 +160,7 @@ EDGE_WORDS: Dict[str, str] = {
     "system_realizes_capability": "realizes", "product_includes_system": "includes",
     "system_reads_writes": "reads / writes", "actor_uses_system": "uses",
     "policy_id": "gives effect to", "control_id": "governed by",
-    "offers": "offers",
+    "offers": "offers", "system_id": "part of",
 }
 
 RELATION_PHRASES: Dict[str, str] = {

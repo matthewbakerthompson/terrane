@@ -1,0 +1,21 @@
+@startuml
+' Statement Generation — Software Components
+' Generated from the model by `terrane export plantuml`. Edit the model, not the diagram.
+!include <C4/C4_Deployment>
+
+title Statement Generation — Software Components
+
+AddElementTag("software_components", $bgColor="#dbeafe", $borderColor="#1d4ed8", $fontColor="#0f172a", $legendText="software component")
+AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
+
+Boundary(b_Customer_Servicing, "Customer Servicing") {
+  System(SYS_STATEMENTS, "Statement Generation", "Composes, renders and dispatches customer statements.", $tags="systems")
+  ' aac SYS_STATEMENTS: company_domain="Servicing"; hosting="On-prem"
+  System(SWC_STATEMENT_RENDERER, "Statement Renderer", "Lays out each customer statement as a PDF from the month's ledger extract.", $tags="software_components")
+  ' aac SWC_STATEMENT_RENDERER: company_domain=""
+}
+
+Rel(SWC_STATEMENT_RENDERER, SYS_STATEMENTS, "part of")
+
+SHOW_LEGEND()
+@enduml

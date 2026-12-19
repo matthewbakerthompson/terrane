@@ -145,6 +145,11 @@ TYPE_SWATCHES: Dict[str, Swatch] = {
     # service behind it and drawn beside it, and its shape says it is not
     # the service.
     "offered_interfaces": Swatch("#e6ecff", "#6366f1"),
+    # What a system is built from: the blue beside the system's indigo,
+    # a step toward the sky, so a system's parts read as its family and
+    # not as the system itself; the square box and the code mark say
+    # which is the part.
+    "software_components": Swatch("#dbeafe", "#1d4ed8"),
     "products": Swatch("#fbcfe8", "#be185d"),
     "interfaces": Swatch("#a5f3fc", "#0e7490"),
     "data_assets": Swatch("#a7f3d0", "#047857"),
@@ -647,6 +652,7 @@ def _tone(ink: str, deep_ink: str, ramp, types, semantic, depth_fills, boundary_
 _STONE_TYPES = {
     "systems": ("#cfe6e1", "#0f766e"),
     "offered_interfaces": ("#e8f3f0", "#2b8f84"),
+    "software_components": ("#d6e8ee", "#1e6a80"),
     "products": ("#efd3df", "#9c3d66"),
     "interfaces": ("#d8dbef", "#4b53a0"),
     "data_assets": ("#dfe8c9", "#56781e"),
@@ -671,6 +677,7 @@ _STONE_TYPES = {
 _GRAPHITE_TYPES = {
     "systems": ("#f6dcbc", "#b45a0e"),
     "offered_interfaces": ("#fbeedf", "#c47a36"),
+    "software_components": ("#f2e2c4", "#97661a"),
     "products": ("#f4d3da", "#b2324a"),
     # Interfaces take the yellow: they are lines far more often than boxes,
     # and the actors, which stand beside systems on every context diagram,
