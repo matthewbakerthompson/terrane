@@ -1668,10 +1668,20 @@ def _check_estate_styles(model: Model) -> List[Finding]:
     return []
 
 
+def _check_palette(model: Model) -> List[Finding]:
+    """The estate's own colors, each a color: they are written into every
+    picture and page, and one that was not carried markup into them."""
+    from .palette import palette_problems
+
+    return [Finding("error", "palette.color", problem, "10_MODEL/model.yaml")
+            for problem in palette_problems(model.config.get("palette"))]
+
+
 def run(model: Model, views: Optional[Sequence[View]] = None) -> Report:
     findings: List[Finding] = []
     findings.extend(_check_estate(model))
     findings.extend(_check_estate_styles(model))
+    findings.extend(_check_palette(model))
     findings.extend(_check_ids(model))
     findings.extend(_check_fields(model))
     findings.extend(_check_references(model))

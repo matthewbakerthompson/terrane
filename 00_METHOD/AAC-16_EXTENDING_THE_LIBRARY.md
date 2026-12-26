@@ -3,25 +3,26 @@
 The library is the vocabulary a product is assembled from. This document is
 the map of it as it stands, the places it is thin, and the order to extend it
 in, so that each addition lets more of the estate be assembled from the
-library rather than drawn by hand. Every count below was read off the
-library and the model on the day it was written; `terrane stats` and the catalogs under
-`70_ARTIFACTS/library/` say what they are now.
+library rather than drawn by hand. The layers' counts are today's. The
+measurements under "Where it is thin" and "Connection kinds" were taken when
+those sections were written, and the library has grown since; `terrane stats`
+and the catalogs under `70_ARTIFACTS/library/` have the current numbers.
 
 ## The layers, and what each one refers to
 
 ```
-25_COMPONENTS   a kind of thing: a load balancer, a vault       109 kinds
+25_COMPONENTS   a kind of thing: a load balancer, a vault       162 kinds
       | provides
 26_BLOCKS       the kinds that always arrive together           24 blocks
       | built on
 27_PATTERNS     a block plus the decision and its cost          24 patterns
       | applied by
-28_MODULES      a part of a product, with parameters            45 parts, 9 of them kits
+28_MODULES      a part of a product, with parameters            58 parts, 13 of them kits
       | composed into
-29_TYPES        the kinds of thing the organization builds      13 types
+29_TYPES        the kinds of thing the organization builds      17 types
       | shaped on each provider by
-20_ARCHETYPES   a product shape, parts on blocks, bound to      9 shapes
-                a landing zone
+20_ARCHETYPES   a product shape, parts on blocks, bound to      12 shapes, 3 of them
+                a landing zone                            networks
       | instantiated as
 10_MODEL/products   the products themselves
 
@@ -36,14 +37,13 @@ Each layer refers only to the ones above it, by id, and `terrane validate` holds
 every reference: a block naming a kind that is not a component type, a
 pattern naming a block the library lacks, a part needing a parameter its
 shape does not bind, a shape binding a service the model does not hold. The
-connections between systems were the one part of the estate the layers did
-not reach until this round: an interface was written field by field, its
-protocol and style and authentication typed in each time.
+connections between systems have a layer of their own beside these, so that an
+interface need not be written field by field.
 
 No layer refers to the model below it. What a shape or a part needs of an
 estate it names by kind, for the landing zone to answer, or asks for, for
-the estate to answer in its `model.yaml`; "the sample out of the library",
-below, says how.
+the estate to answer in its `model.yaml`; ["What the library
+asks of your model"](#what-the-library-asks-of-your-model), below, says how.
 
 ## Where it is thin
 
@@ -76,10 +76,10 @@ landing zone on that cloud cannot yet be asked for by name.
 
 **The library was one folder per layer, in one repository.** Ids were global
 and a duplicate stopped the load, so an organization adding its own patterns
-edited the shipped files or forked them. That is what the second section
-below closed: there is a place for "ours" beside "the method's" now.
+edited the shipped files or forked them. That is closed: [a library of your
+own](#a-library-of-your-own) sits beside the shipped one.
 
-## What was added this round: connection kinds
+## Connection kinds
 
 An interface is the most repeated thing in the estate -- 115 of them -- and
 each was written field by field, its protocol, style, authentication and
@@ -107,18 +107,18 @@ as a cylinder): `target` a way in, `source` a way out, `both` from one store
 to another. A line drawn into or out of a database offers those kinds first,
 after whatever the estate already does with that kind of store.
 
-## What was added next: a library of your own
+## A library of your own
 
 An organization keeps the method's library as it came and writes its own
 beside it. `library_paths` in `10_MODEL/model.yaml` names one or more folders
 in the repository, each holding any of the same layer folders:
 
 ```yaml
-library_paths: [our-library]
+library_paths: [library]
 ```
 
 ```
-our-library/
+library/
   25_COMPONENTS/integration.yaml   a kind of its own: the mainframe gateway
   26_BLOCKS/integration.yaml       a block made of it and the shipped API gateway
   27_PATTERNS/ours.yaml            a pattern of its own, and its own API front door
@@ -161,7 +161,7 @@ saving over a shipped part or shape asks for the `replaces:` line rather than
 editing it in place. Without
 `library_paths` the repository reads, renders and saves as it did.
 
-## What was added after that: the sample out of the library
+## What the library asks of your model
 
 The library was written beside one estate, and named it. The vendor parts
 gave the private egress and the identity federation to the card issuer's
@@ -209,7 +209,7 @@ patterns went, and so did twenty-three landing-zone gaps -- twenty-two
 because a provider with no landing zone at all now has a wait and no gaps,
 and one because its identity platform is tagged as the landing zone's.
 
-## What was added next: the words a kind is also called
+## The words a kind is also called
 
 None of the card issuer's 88 systems carried a `component_type`, and no
 reader or panel offered one. A kind now lists what else people call it under
@@ -249,7 +249,7 @@ those under What the diagrams need, a card a kind, each record ticked where
 its kind matched three of its words or more at a score of a quarter or
 more, and sets the kind on what is ticked, each record in its own file.
 
-## What was added next: a network made once per account
+## A network made once per account
 
 A product never made a network, and the estate's were written by hand: the
 lending product's VPC and subnets on AWS, a shared VPC on Google Cloud, and

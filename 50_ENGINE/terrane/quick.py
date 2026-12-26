@@ -45,6 +45,7 @@ from .draw import Undrawable, drawing_mode, render_sequence_svg, render_svg, ren
 from .draw.table import render_table_svg
 from .icons import IconMap, web_dir
 from .loader import load_folder, read_data_file
+from .markup import escape
 from .model import ModelError, load
 from .modules import load_modules, members_of
 from .palette import Palette
@@ -637,9 +638,9 @@ class Drawings(Dict[str, Drawing]):
         shows the whole result rather than one drawing of it."""
         parts = []
         for name, drawing in self.items():
-            parts.append("<h3>%s</h3>\n%s" % (drawing.title or name, drawing.svg))
+            parts.append("<h3>%s</h3>\n%s" % (escape(drawing.title or name), drawing.svg))
         if self.notes:
-            parts.append("<ul>%s</ul>" % "".join("<li>%s</li>" % note.replace("<", "&lt;") for note in self.notes))
+            parts.append("<ul>%s</ul>" % "".join("<li>%s</li>" % escape(note) for note in self.notes))
         return "\n".join(parts)
 
     def pack(self, path, *, title: str = "Architecture sketch", date: str = "", editable: bool = False) -> Path:

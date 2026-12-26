@@ -249,7 +249,13 @@
       "type": "service",
       "owner": "org-digital",
       "lifecycle": "production",
-      "system": "sys-cardsvc-api"
+      "system": "sys-cardsvc-api",
+      "providesApis": [
+        "oi-cardsvc-api"
+      ],
+      "dependsOn": [
+        "component:default/card-servicing-events"
+      ]
     }
   },
   {
@@ -268,7 +274,10 @@
       "type": "library",
       "owner": "org-digital",
       "lifecycle": "production",
-      "system": "sys-cardsvc-api"
+      "system": "sys-cardsvc-api",
+      "consumesApis": [
+        "oi-cardsvc-api"
+      ]
     }
   },
   {
@@ -287,7 +296,13 @@
       "type": "website",
       "owner": "org-digital",
       "lifecycle": "production",
-      "system": "sys-cardsvc-web"
+      "system": "sys-cardsvc-web",
+      "dependsOn": [
+        "component:default/card-servicing-service"
+      ],
+      "consumesApis": [
+        "oi-cardsvc-api"
+      ]
     }
   },
   {
@@ -325,7 +340,10 @@
       "type": "service",
       "owner": "org-auth-ops",
       "lifecycle": "production",
-      "system": "sys-auth-switch"
+      "system": "sys-auth-switch",
+      "dependsOn": [
+        "component:default/scheme-gateway"
+      ]
     }
   },
   {
@@ -363,7 +381,13 @@
       "type": "service",
       "owner": "org-servicing",
       "lifecycle": "production",
-      "system": "statement-generation"
+      "system": "statement-generation",
+      "dependsOn": [
+        "component:default/card-servicing-service"
+      ],
+      "consumesApis": [
+        "oi-cardsvc-api"
+      ]
     }
   },
   {

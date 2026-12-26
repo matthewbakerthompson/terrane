@@ -15,11 +15,16 @@ the systems, which is the only way it stays current.
 from __future__ import annotations
 
 import argparse
+import contextlib
+import hashlib
 import json
+import logging
 import mimetypes
+import os
 import re
 import sys
 import threading
+import time
 import traceback
 from collections import Counter
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -47,11 +52,13 @@ from terrane.connections import kind_of, load_connections, sorted_by_kind  # noq
 from terrane.archetype import ArchetypeError, expand, parse_archetype  # noqa: E402
 from terrane.blocks import LibraryError, load_blocks, load_components, offered  # noqa: E402
 from terrane.blocks import expand as block_expand  # noqa: E402
-from terrane.loader import ModelFileError, parse_data_text, read_data_file  # noqa: E402
+from terrane.loader import ModelFileError, parse_data_text, read_data_file, write_whole  # noqa: E402
+from terrane import draw_text  # noqa: E402
 from terrane.model import ModelError, load  # noqa: E402
 from terrane import rollup as rollup_module  # noqa: E402
 from terrane import placements as placements_module  # noqa: E402
 from terrane import dictionary as dictionary_module  # noqa: E402
+from terrane import team as team_module  # noqa: E402
 from terrane.outlines import FRAMEWORKS_COLUMN, OutlineError, framework_cells, load_outlines, outline_of  # noqa: E402
 from terrane import assessment as assessment_module  # noqa: E402
 from terrane.schema import SCALE_BASIS, SCALE_EVIDENCE  # noqa: E402
@@ -109,14 +116,22 @@ from terrane.payload import edge_style as _edge_style  # noqa: E402,F401
 
 _LOCK = threading.Lock()
 
-SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+_LOG = logging.getLogger("terrane.app")
+
+#: What an id is when it becomes a file's name. It ends on a letter, a digit,
+#: `_` or `-`, holds no `..`, and `\Z` rather than `$`: `x.` passed the old
+#: pattern and wrote `x..yaml`, a name the eye reads as a way up, and `$`
+#: let a trailing newline in.
+SAFE_ID = re.compile(r"^(?!.*\.\.)[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?\Z")
 
 
 class ApiError(Exception):
-    def __init__(self, message: str, status: int = 400) -> None:
+    def __init__(self, message: str, status: int = 400, more: Optional[dict] = None) -> None:
         super().__init__(message)
         self.status = status
         self.message = message
+        #: What the answer holds beside `error`.
+        self.more = more or {}
 
 
 # --------------------------------------------------------------------------
@@ -187,7 +202,9 @@ def _fingerprint(folders=None):
 
 #: What one request has already asked of the disk, per thread: set while a
 #: GET is answered, and nothing otherwise, so a POST that writes a file and
-#: reads the model again sees what it wrote.
+#: reads the model again sees what it wrote. And `user`, who the request is
+#: from (`current_user`): a global would give one person's name to another's
+#: request answered at the same time.
 _REQUEST = threading.local()
 
 
@@ -253,9 +270,159 @@ def _write_text(path: Path, text: str) -> None:
     path.write_text(text, encoding="utf-8", newline="\n")
 
 
+def _held(path: Path, root: Optional[Path] = None, reading: bool = False) -> Path:
+    """`path`, when it is the open estate (or `root`) or inside it; refused
+    otherwise.
+
+    Written for one person on their own machine, the server joined request
+    text into paths and trusted the result. On a shared server the estate's
+    folder sits beside other people's files, and a write that leaves it is a
+    write into theirs. Resolved, so a folder linked out of the estate is
+    caught as well as a `..`; an id pattern says what a name is, this says
+    where a write may go, and a write passes both.
+
+    Read as written first, touching nothing: resolving `\\\\host\\share\\x`
+    on Windows opens it, which is a connection to that host made because a
+    request said so. Only a path inside as written is resolved, for links.
+
+    `reading` is for the few reads held the same way (a CMDB export named
+    by the request, a view's file opened in the editor), whose refusal
+    said "nothing was written" of a request that wrote nothing anyway."""
+    refused = ApiError("that is outside this estate" if reading
+                       else "that is outside this estate; nothing was written", 403)
+    root = Path(REPO_ROOT if root is None else root)
+
+    def inside(child: str, parent: str) -> bool:
+        child, parent = os.path.normcase(child), os.path.normcase(parent)
+        return child == parent or child.startswith(parent.rstrip(os.sep) + os.sep)
+
+    if "\x00" in str(path):
+        raise refused
+    if not inside(os.path.abspath(str(path)), os.path.abspath(str(root))):
+        raise refused
+    try:
+        resolved = Path(path).resolve()
+    except (OSError, ValueError):
+        raise refused
+    if not inside(str(resolved), str(root.resolve())):
+        raise refused
+    return path
+
+
+#: One estate, held to it: set by `--pinned`, for a copy of the app an
+#: organization runs for its people behind a sign-in proxy. Opening, starting
+#: or joining another estate, reading a folder the request names, saving into
+#: the shared library and an error's own text are all turned off by it.
+PINNED = False
+
+
+def _scrub(text: str) -> str:
+    """When pinned, `text` with the estate's whole path taken out, so a
+    message names a file from the estate's root and not where the server
+    keeps the folder. Both slash forms, and any case, since Windows
+    paths come back in either; the message otherwise stays whole, because
+    the person needs to know which file it is about.
+
+    The temporary folder goes too, after the estate (which may lie inside
+    it): a staged upload that did not read named the server's temporary
+    folder and the user it runs as. Each path is cut only where a name
+    ends: with the separator that follows it, before a character no name
+    goes on with (a colon, a quote, a space, a bracket), or at the end of
+    the text. `C:\\estates\\a` inside `C:\\estates\\ab\\file` left
+    `b\\file`; a sibling named `C:\\estates\\a b` would still lose its
+    first part, which was judged the smaller cost than leaving
+    `<estate>: message` whole."""
+    if not PINNED:
+        return text
+    return _scrubber()(text)
+
+
+def _scrubber() -> Callable[[str], str]:
+    """`_scrub`'s patterns, made once for a whole answer: the estate's
+    path, then the folder of drafts' and the temporary folder's, each as
+    written and resolved. The drafts before the temporary folder, which they
+    may lie in; a draft that does not read is named by its file."""
+    import tempfile
+
+    patterns = []
+    drafts = [] if DRAFTS is None else [Path(DRAFTS)]
+    for place in [Path(REPO_ROOT)] + drafts + [Path(tempfile.gettempdir())]:
+        # Longest first, so a resolved form that extends the other is cut whole.
+        for form in sorted({str(place).rstrip("/\\"), str(place.resolve()).rstrip("/\\")}, key=len, reverse=True):
+            pattern = "[/\\\\]".join(re.escape(part) for part in re.split(r"[/\\]", form))
+            patterns.append(re.compile(pattern + r"(?:[/\\]|(?=[^\w.\-])|$)", re.IGNORECASE))
+
+    def scrub(text: str) -> str:
+        if "/" not in text and "\\" not in text:
+            return text  # no path in it, which is nearly every string
+        for compiled in patterns:
+            text = compiled.sub("", text)
+        return text
+
+    return scrub
+
+
+def _scrub_answer(data: Any) -> Any:
+    """When pinned, every string of a JSON answer through `_scrub`, keys
+    included, walking mappings and lists (a tuple becomes the list JSON
+    makes of it anyway); unpinned, `data` itself. One door for every
+    answer: about eighteen routes answered a save's validation errors with
+    each record's whole path, and a bring-in of an export twice named
+    every record it found already there by its file, while `_scrub` was
+    applied to error answers only."""
+    if not PINNED:
+        return data
+    scrub = _scrubber()
+
+    def walk(value: Any) -> Any:
+        if isinstance(value, str):
+            return scrub(value)
+        if isinstance(value, dict):
+            return {(scrub(k) if isinstance(k, str) else k): walk(v) for k, v in value.items()}
+        if isinstance(value, (list, tuple)):
+            return [walk(v) for v in value]
+        return value
+
+    return walk(data)
+
+
+def _held_without_a_library(path: Path) -> Path:
+    """`path` when it is in the estate; when pinned, an estate with no
+    library of its own has nowhere to save a shape or part, and the shipped
+    library is not the place."""
+    if not PINNED:
+        return path
+    try:
+        return _held(path)
+    except ApiError:
+        raise ApiError("this estate has no library of its own; nothing was written", 403) from None
+
+
+def _held_in_a_library(path: Path) -> Path:
+    """`path`, held inside the library root it lies in, of those the app
+    resolved from the model (`_roots`), or else inside the estate.
+
+    An estate with no library of its own saves a new shape or part into the
+    shipped library, which is outside it, and refusing that took the save
+    away from a person on their own machine; the root is the app's choice
+    and never the request's, and a name in the request still cannot leave it.
+
+    Pinned, only the estate: the shipped library is shared by every app
+    run from the same install, so a save into it changes what the others
+    read."""
+    if PINNED:
+        return _held_without_a_library(path)
+    for base in _roots():
+        try:
+            return _held(path, base.path)
+        except ApiError:
+            continue
+    return _held(path)
+
+
 def _entity_path(type_name: str, entity_id: str) -> Path:
     entity_type = ENTITY_TYPES[type_name]
-    return REPO_ROOT / "10_MODEL" / entity_type.folder / ("%s.yaml" % entity_id)
+    return _held(REPO_ROOT / "10_MODEL" / entity_type.folder / ("%s.yaml" % entity_id))
 
 
 def _write_entity(type_name: str, entity_id: str, values: Dict[str, Any]) -> Path:
@@ -315,6 +482,10 @@ def _write_planned(planned: Dict[Path, Tuple[Optional[str], str]]) -> List[Tuple
     each held before, for `_restore`."""
     touched: List[Tuple[Path, Optional[str]]] = []
     order = sorted(planned, key=lambda p: planned[p][0] is not None)
+    # Every path the engine planned is held before any is written, so a
+    # refusal leaves nothing half done.
+    for path in order:
+        _held(path)
     try:
         for path in order:
             before, after = planned[path]
@@ -392,6 +563,20 @@ def _on_canvas(view) -> bool:
 
 
 def api_overview(query, _body) -> dict:
+    result = _overview(query)
+    if PINNED:
+        # Only when true, so nothing baked or committed changes for the app
+        # as it runs on a person's own machine.
+        result["pinned"] = True
+    if USER_HEADER:
+        result["user"] = current_user()
+    result["team"] = bool(TEAM)
+    if READ_ONLY:
+        result["readOnly"] = True
+    return result
+
+
+def _overview(query) -> dict:
     model, views = _load_all()
     report = _report(model, views)
     try:
@@ -464,7 +649,7 @@ def api_overview(query, _body) -> dict:
         "estateSlug": estate_slug(model.config.get("name") or "Architecture Model"),
         # Which estate this is, so the sample can say it is one and point at
         # starting your own, and the estate menu can mark the open one.
-        "estate": {"path": str(REPO_ROOT), "folder": REPO_ROOT.name, "sample": bool(model.config.get("sample_estate"))},
+        "estate": {"path": REPO_ROOT.name if PINNED else str(REPO_ROOT), "folder": REPO_ROOT.name, "sample": bool(model.config.get("sample_estate"))},
         "tone": _tone(model),
         "tones": list(TONES),
         # The tone's hue per entity type, for the places the page colors by
@@ -758,6 +943,8 @@ def api_view_membership(_query, body) -> dict:
         path = _existing_view_file(view_id)
         if path is None:
             raise ApiError("unknown view %r" % view_id, 404)
+        # Held to no mark on a team server: what is sent is the one change, made
+        # here to the file as it is now, so nobody else's is written over.
         old = path.read_text(encoding="utf-8-sig")
         data = parse_data_text(old, path.name)
         if not isinstance(data, dict) or str(data.get("view_id") or "") != view_id:
@@ -808,7 +995,7 @@ def api_view_membership(_query, body) -> dict:
             found = model.find(entity_id)
             named[entity_id] = (found[1].get("name") if found else None) or entity_id
         if not changes:
-            return {"view": view_id, "changes": [], "path": path.relative_to(REPO_ROOT).as_posix()}
+            return {"view": view_id, "changes": [], "path": path.relative_to(REPO_ROOT).as_posix(), **_marked(path)}
 
         new = with_lists()
         _write_text(path, records_module.rewrite(old, new))
@@ -822,8 +1009,10 @@ def api_view_membership(_query, body) -> dict:
         problem = None
         if not _drawn(model, new, subject):
             problem = "%s draws nothing now; undo the last change or add something to it." % view_id
+        marked = _marked(path)
 
     return {
+        **marked,
         "view": view_id,
         "path": path.relative_to(REPO_ROOT).as_posix(),
         "changes": [{"what": what, "id": entity_id, "name": named[entity_id]} for what, entity_id in changes],
@@ -1131,7 +1320,7 @@ def _write_app_relations(data: dict, filename: str = APP_RELATIONS) -> Path:
                     % ("  - " if first else "    ", column, _yaml_value(row[column]))
                 )
                 first = False
-    path = REPO_ROOT / "10_MODEL" / "relations" / filename
+    path = _held(REPO_ROOT / "10_MODEL" / "relations" / filename)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path
@@ -1375,29 +1564,44 @@ limits:
 #: can open one for a person to go on with. Set by whoever starts the
 #: server (`--drafts`, or `terrane mcp`). A draft is not a view of the
 #: estate's: nothing lists it, and it is the estate's only once kept.
+#: Pinned, it stays on: the folder is the one named at the start and never a
+#: request's, and what a request names in it is one file, by a draft's id.
 DRAFTS: Optional[Path] = None
-DRAFT_ID = re.compile(r"^draft-[a-z0-9]+(?:-[a-z0-9]+)*$")
+#: Set by `--catalog-read-only`: a draft is saved, and nothing of the
+#: estate's is changed from here. For an app many people reach, where the
+#: catalog changes by an approved proposal and the canvas would otherwise be
+#: the way round the approval.
+READ_ONLY = False
+#: What is still answered then. A list of what may be and not of what may
+#: not: a route added later is refused until somebody says it writes nothing.
+READ_ONLY_POSTS = {"/api/canvas/save", "/api/canvas/kit", "/api/view/preview", "/api/regroup/options",
+                   "/api/archetype/preview", "/api/block/preview", "/api/assemble/preview"}
+_READ_ONLY_SAYS = ("The catalog is not changed from here: a change is proposed, and is in it once a person approves "
+                   "it. A diagram opened from its link is saved as a draft.")
+DRAFT_ID = re.compile(r"^draft-[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 
 
 def _draft_file(view_id: str) -> Optional[Path]:
     """The file of a draft diagram of this server's, or None. The id is
-    held to a draft's own shape before it is made into a path."""
+    held to a draft's own shape before it is made into a path, and the path
+    to the folder of drafts: every read, save and removal of one is of the
+    file found here, and a link in the folder would carry them out of it."""
     if DRAFTS is None or not DRAFT_ID.match(view_id or ""):
         return None
-    path = Path(DRAFTS) / (view_id + VIEW_SUFFIX)
+    path = _held(Path(DRAFTS) / (view_id + VIEW_SUFFIX), Path(DRAFTS), reading=True)
     return path if path.is_file() else None
 
 
-def _view_path(view_id: str) -> Path:
+def _view_path(view_id: str, reading: bool = False) -> Path:
     if not SAFE_ID.match(view_id):
         raise ApiError("a view id must be an identifier: letters, digits, . _ -")
-    return REPO_ROOT / "30_VIEWS" / (view_id + VIEW_SUFFIX)
+    return _held(REPO_ROOT / "30_VIEWS" / (view_id + VIEW_SUFFIX), reading=reading)
 
 
-def _existing_view_file(view_id: str) -> Optional[Path]:
+def _existing_view_file(view_id: str, reading: bool = False) -> Optional[Path]:
     """Where a view actually lives, which need not be the canonical name."""
     folder = REPO_ROOT / "30_VIEWS"
-    canonical = _view_path(view_id)
+    canonical = _view_path(view_id, reading)
     if canonical.exists():
         return canonical
     for path in sorted(folder.glob("*")):
@@ -1408,7 +1612,11 @@ def _existing_view_file(view_id: str) -> Optional[Path]:
         except ModelFileError:
             continue
         if isinstance(data, dict) and str(data.get("view_id") or "") == view_id:
-            return path
+            # Whatever its name, the save, the pin, the compose and the delete
+            # write or remove the file found here, so it is held as the
+            # canonical name is: a view file linked out of the estate is not
+            # one of its own.
+            return _held(path, reading=reading)
     return None
 
 
@@ -1491,6 +1699,37 @@ def _yaml_complaint(message: str) -> str:
     return detail + (" at " + where if where else "")
 
 
+def view_mark(path: Path) -> str:
+    """What says whether a view's file is the one a page read: the hash of its
+    bytes, and "" when there is no file."""
+    try:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    except FileNotFoundError:
+        return ""
+
+
+def _marked(path: Path) -> Dict[str, str]:
+    """The mark as an answer carries it: on a team server only."""
+    return {} if TEAM is None else {"mark": view_mark(path)}
+
+
+def _not_moved(body: dict, path: Path) -> None:
+    """On a team server, refuse a save of the view at `path` made from an
+    older file than is there. Everyone edits one copy and a page sends the
+    whole view, so the last to save took the others' work out unasked.
+    Called inside the `_LOCK` block that writes, or the file could change
+    between the look and the write."""
+    if TEAM is None:
+        return
+    mark = body.get("mark")
+    if not isinstance(mark, str):
+        # A page loaded before the server was updated does not know to send it.
+        raise ApiError("reload the page to go on saving", 409, {"saved": False})
+    now = view_mark(path)
+    if mark != now:
+        raise ApiError("someone else changed this diagram", 409, {"saved": False, "moved": True, "mark": now})
+
+
 def _view_from_text(text: str, expect_id: Optional[str] = None):
     """Parse editor text into a View, with the failure the editor should show."""
     try:
@@ -1523,8 +1762,13 @@ def api_view(query, _body) -> dict:
     view_id = (query.get("id") or [""])[0]
     model, _views = _load_all()
 
+    marked = {} if TEAM is None else {"mark": ""}
     if view_id:
-        path = _existing_view_file(view_id)
+        path = _existing_view_file(view_id, reading=True)
+        if path is not None:
+            # Before the text is read: written in between, the file is then
+            # newer than its mark, and the save is refused, not let through.
+            marked = _marked(path)
         shipped = _shipped_view_file(view_id) if path is None else None
         draft = _draft_file(view_id) if path is None and shipped is None else None
         if path is None and shipped is None and draft is None:
@@ -1558,6 +1802,7 @@ def api_view(query, _body) -> dict:
         "draft": bool(view_id) and _draft_file(view_id) is not None and _existing_view_file(view_id) is None,
         "help": _view_help(model),
         "vocab": _view_vocabulary(model),
+        **marked,
     }
 
 
@@ -1684,6 +1929,7 @@ def api_view_save(_query, body) -> dict:
     with _LOCK:
         copying = editing is not None and _shipped_view_file(editing) is not None
         if editing is not None and _existing_view_file(editing) is None and not copying:
+            _not_moved(body, _view_path(editing))
             raise ApiError("unknown view %r" % editing, 404)
 
         view = _view_from_text(text, expect_id=editing)
@@ -1702,8 +1948,9 @@ def api_view_save(_query, body) -> dict:
         if copying:
             # The estate's own copy of a shipped view, standing in for it.
             text = _with_replaces(text, view_id)
-        path = existing if existing is not None else _view_path(view_id)
+        path = _held(existing if existing is not None else _view_path(view_id))
 
+        _not_moved(body, path)
         previous = path.read_text(encoding="utf-8-sig") if path.exists() else None
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text if text.endswith("\n") else text + "\n", encoding="utf-8")
@@ -1731,8 +1978,10 @@ def api_view_save(_query, body) -> dict:
             counts = {"nodes": 0, "edges": 0}
             notes = []
             problem = str(exc)
+        marked = _marked(path)
 
     return {
+        **marked,
         "id": view_id,
         "title": view.title,
         "path": str(path.relative_to(REPO_ROOT)),
@@ -1756,9 +2005,10 @@ def api_view_compose(_query, body) -> dict:
     if not isinstance(data, dict):
         raise ApiError("a view is a mapping of fields", 422)
     with _LOCK:
-        _shipped_only(view_id)
         path = _existing_view_file(view_id)
         if path is None:
+            _not_moved(body, _view_path(view_id))
+            _shipped_only(view_id)
             raise ApiError("unknown view %r" % view_id, 404)
         if str(data.get("view_id") or "") != view_id:
             raise ApiError(
@@ -1767,6 +2017,7 @@ def api_view_compose(_query, body) -> dict:
             view = _with_places(parse_view(data))
         except ViewError as exc:
             raise ApiError(str(exc), 422)
+        _not_moved(body, path)
         old = path.read_text(encoding="utf-8-sig")
         _write_text(path, records_module.rewrite(old, data))
         try:
@@ -1781,7 +2032,9 @@ def api_view_compose(_query, body) -> dict:
         except ViewError as exc:
             counts = {"nodes": 0, "edges": 0}
             problem = str(exc)
+        marked = _marked(path)
     return {
+        **marked,
         "id": view_id,
         "path": path.relative_to(REPO_ROOT).as_posix(),
         "counts": counts,
@@ -2003,19 +2256,23 @@ def api_regroup_options(_query, body) -> dict:
 def api_view_delete(_query, body) -> dict:
     view_id = str(body.get("id") or "").strip()
     with _LOCK:
-        _shipped_only(view_id)
         path = _existing_view_file(view_id)
         if path is None:
+            _not_moved(body, _view_path(view_id))
+            _shipped_only(view_id)
             raise ApiError("unknown view %r" % view_id, 404)
         # A view file holds exactly one view, so removing it removes one thing.
         # The entity delete guard exists because that is not true of every file.
         data = read_data_file(path)
         if not isinstance(data, dict) or str(data.get("view_id") or "") != view_id:
             raise ApiError("%s does not hold only %s" % (path.name, view_id), 409)
+        _not_moved(body, path)
         path.unlink()
         model, views = _load_all()
         report = _report(model, views)
+        marked = _marked(path)
     return {
+        **marked,
         "deleted": view_id,
         "path": str(path.relative_to(REPO_ROOT)),
         "errors": [f.format() for f in report.errors],
@@ -2093,6 +2350,10 @@ def _existing_archetype_file(archetype_id: str) -> Optional[Path]:
     """The file holding the shape the model reads. The libraries are searched
     last first, so a shape the organization replaced opens as its own
     version, which is the one every product is built from."""
+    if not SAFE_ID.match(str(archetype_id)):
+        # Joined into a path below: `../10_MODEL/model` found model.yaml as
+        # its canonical file, and the delete would have removed it.
+        return None
     for base in reversed(_roots()):
         folder = base.path / ARCHETYPES_DIR
         canonical = folder / (archetype_id + ARCHETYPE_SUFFIX)
@@ -2332,6 +2593,10 @@ def api_archetype_save(_query, body) -> dict:
             )
         else:
             path = existing if existing is not None else _archetype_path(archetype_id)
+        # Held inside the library it goes to, which for an estate with none
+        # of its own is the shipped one, outside the estate.
+        # (Pinned, the shipped library is refused here.)
+        _held_in_a_library(path)
         previous = path.read_text(encoding="utf-8-sig") if path.exists() else None
 
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -2385,7 +2650,7 @@ def api_archetype_delete(_query, body) -> dict:
                 "another archetype." % (archetype_id, ", ".join(used_by)),
                 409,
             )
-        path.unlink()
+        _held_in_a_library(path).unlink()
         model, views = _load_all()
         report = _report(model, views)
     # Deleting the organization's version of a shape brings back the one it
@@ -2471,7 +2736,7 @@ def api_entity_source_save(_query, body) -> dict:
                 409,
             )
 
-        path = REPO_ROOT / current["path"]
+        path = _held(REPO_ROOT / current["path"])
         previous = path.read_text(encoding="utf-8-sig")
         path.write_text(text if text.endswith("\n") else text + "\n", encoding="utf-8")
         try:
@@ -2856,9 +3121,7 @@ def api_cmdb_drift(query, _body) -> dict:
     asked = (query.get("export") or [""])[0].strip()
     base = REPO_ROOT / "60_SOURCES" / "servicenow"
     if asked:
-        path = (REPO_ROOT / asked).resolve()
-        if REPO_ROOT.resolve() not in path.parents:
-            raise ApiError("the CI export has to be a file inside the repository", 400)
+        path = _held(REPO_ROOT / asked, reading=True).resolve()
         if not path.exists():
             raise ApiError("CI export not found: %s" % asked, 404)
         if path.is_dir():
@@ -2907,6 +3170,10 @@ def api_diff(query, _body) -> dict:
     a later one or, left out, the working tree with its uncommitted edits."""
     from terrane import diff as diff_module
 
+    if PINNED:
+        # `git -C` finds the nearest repository above the estate, which on
+        # a shared server can be one that is not the estate's at all.
+        raise ApiError("comparing revisions reads git, which this app does not run when it serves one estate", 403)
     since = (query.get("since") or ["HEAD~1"])[0].strip() or "HEAD~1"
     until = (query.get("until") or [""])[0].strip() or None
     try:
@@ -2926,6 +3193,11 @@ def api_log(query, _body) -> dict:
     history says so rather than inventing one."""
     import subprocess
 
+    if PINNED:
+        # `git -C` walks up to the nearest repository: an estate in a folder
+        # inside another checkout answered with that history, commit
+        # subjects that are not the estate's among it.
+        return {"commits": []}
     try:
         count = max(1, min(50, int((query.get("n") or ["8"])[0])))
     except ValueError:
@@ -3812,6 +4084,33 @@ def api_block_preview(_query, body) -> dict:
     }
 
 
+def _block_written(made: List[Tuple[str, dict]], relations: Dict[str, List[dict]]):
+    """A block's records and lines written, as the Library's Add and the
+    canvas's Place write them. Returns what was touched, with what each
+    file held before, for `_restore`, and the record files written."""
+    touched: List[Tuple[Path, Optional[str]]] = []
+    written: List[Path] = []
+    try:
+        for type_name, record in made:
+            pk = ENTITY_TYPES[type_name].pk
+            values = {k: v for k, v in record.items() if k != pk}
+            path = _write_entity(type_name, str(record[pk]), values)
+            touched.append((path, None))
+            written.append(path)
+        if relations:
+            path = _held(REPO_ROOT / "10_MODEL" / "relations" / BLOCK_ADDITIONS)
+            before = path.read_text(encoding="utf-8-sig") if path.exists() else None
+            data = _load_app_relations(BLOCK_ADDITIONS)
+            for relation, rows in relations.items():
+                data.setdefault(relation, []).extend(rows)
+            _write_app_relations(data, BLOCK_ADDITIONS)
+            touched.append((path, before))
+    except ApiError:
+        _restore(touched)
+        raise
+    return touched, written
+
+
 def api_block_add(_query, body) -> dict:
     """Write a block's entities and relations into the model."""
     preview = api_block_preview(None, body)
@@ -3829,23 +4128,17 @@ def api_block_add(_query, body) -> dict:
     out = block_expand(block, name, components, provider=provider)
 
     with _LOCK:
-        written = []
-        for type_name, records in sorted(out["entities"].items()):
-            pk = ENTITY_TYPES[type_name].pk
-            for record in records:
-                values = {k: v for k, v in record.items() if k != pk}
-                written.append(str(_write_entity(type_name, str(record[pk]), values)))
-
-        if out["relations"]:
-            data = _load_app_relations(BLOCK_ADDITIONS)
-            for relation, rows in out["relations"].items():
-                data.setdefault(relation, []).extend(rows)
-            _write_app_relations(data, BLOCK_ADDITIONS)
+        made = [(t, r) for t, records in sorted(out["entities"].items()) for r in records]
+        touched, written = _block_written(made, out["relations"])
 
         try:
             model, views = _load_all()
         except (ModelError, ArchetypeError, ViewError, ModelFileError) as exc:
-            raise ApiError("adding that broke the model: %s" % exc, 409)
+            # Taken out again, as a save is: a name with a NUL in it was
+            # written as a record the loader refuses, and left there, so
+            # every request after it failed until the file was found by hand.
+            _restore(touched)
+            raise ApiError("adding that broke the model, so nothing was kept: %s" % exc, 409)
         report = _report(model, views)
 
     return {
@@ -3993,7 +4286,7 @@ def api_save(_query, body) -> dict:
             source = found[1].get("_source_file")
             if not source:
                 raise ApiError("%s has no file to add to" % instance_id, 409)
-            path = Path(source)
+            path = _held(Path(source))
             entity_type = ENTITY_TYPES[type_name]
             known = {f.name for f in entity_type.fields} | {entity_type.pk}
             unknown = sorted(k for k in values if k not in known and not k.startswith("_"))
@@ -4070,6 +4363,9 @@ def api_delete(_query, body) -> dict:
             path.relative_to(REPO_ROOT / "10_MODEL")
         except ValueError:
             raise ApiError("refusing to delete outside 10_MODEL", 403)
+        # The check above reads the path as written; a folder of 10_MODEL
+        # linked out of the estate passes it, and is caught here.
+        _held(path)
         # A file holding a list is shared by several records, and deleting the
         # file would take the others with it; the record's own lines are taken
         # out instead. Whether it is a list is parsed rather than sniffed from
@@ -4326,7 +4622,7 @@ def api_render(_query, _body) -> dict:
             cli.cmd_schema(argparse.Namespace(root=str(REPO_ROOT), out=None))
         out_dir = REPO_ROOT / "70_ARTIFACTS"
         exports.export_csv(model, out_dir / "export" / "csv")
-        exports.export_backstage(model, out_dir / "export" / "backstage")
+        exports.export_backstage(model, out_dir / "export" / "backstage", {v.view_id for v in views})
         exports.export_json(model, out_dir / "export" / "model.json")
         written = 0
         for line in log.getvalue().splitlines():
@@ -4338,7 +4634,34 @@ def api_render(_query, _body) -> dict:
     return {"filesWritten": written, "rendered": rendered, "skipped": skipped}
 
 
+def _hold_model_folders() -> None:
+    """Every folder the importer writes into, held before it is called.
+
+    The importer joins its own paths under 10_MODEL and checks an id as
+    written; a type's folder linked out of the estate passed that, and the
+    import wrote through the link. Held first, so a refusal writes nothing."""
+    model_dir = REPO_ROOT / "10_MODEL"
+    _held(model_dir)
+    for folder in {entity_type.folder for entity_type in ENTITY_TYPES.values()} | {"relations"}:
+        _held(model_dir / folder)
+
+
+def _hold_sources_folder() -> None:
+    """60_SOURCES and every folder in it, held before a source is kept or
+    noted: `sources.keep` writes into a folder of it named by a slug, which
+    a link out of the estate would carry elsewhere."""
+    base = sources_module.folder_of(REPO_ROOT)
+    _held(base)
+    if base.is_dir():
+        for child in base.iterdir():
+            _held(child)
+
+
 def api_import(_query, body) -> dict:
+    if PINNED:
+        # Reads a folder the request names from the server's disk; an upload
+        # through the Sources page carries its file instead.
+        raise ApiError("this app serves one estate", 403)
     source = str(body.get("source") or "").strip()
     if not source:
         raise ApiError("no source directory given")
@@ -4346,6 +4669,7 @@ def api_import(_query, body) -> dict:
     if not path.is_absolute():
         path = REPO_ROOT / path
     with _LOCK:
+        _hold_model_folders()
         model, _views = _load_all()
         outcome = importer.import_csv(
             REPO_ROOT, path, model, overwrite=bool(body.get("overwrite"))
@@ -4368,6 +4692,16 @@ def api_import(_query, body) -> dict:
 # repository only when the person keeps it as a source.
 
 _STAGED: Dict[str, Dict[str, Any]] = {}
+
+#: How long a staged upload is kept, and how many at most. Each one holds
+#: its bytes and its table in memory and a folder on disk until the page
+#: discards it or brings it in, and nothing let go of one a page forgot: a
+#: loop of uploads filled the memory and the temporary disk.
+_STAGED_FOR = 60 * 60
+_STAGED_MOST = 20
+
+#: The clock a staged upload's age is read from; a test patches it.
+_clock = time.monotonic
 
 #: An upload larger than this is refused rather than read: an inventory is
 #: thousands of rows, not hundreds of megabytes.
@@ -4400,13 +4734,26 @@ def _staged(token: str) -> Dict[str, Any]:
     return staged
 
 
+def _upload_name(name: Any) -> str:
+    """An uploaded file's name as the last part of what the browser sent,
+    and nothing else: the staging folder is chosen here, never by the
+    request. Both separators are cut, since `..\\x` is one name on a POSIX
+    host, and a colon, which on Windows names a drive (`C:x` is a path on
+    C:) or a stream; a name left empty, a dot, or one with a NUL is
+    refused, the NUL a ValueError from the write that answered as a 500."""
+    name = re.split(r"[\\/:]", str(name or ""))[-1]
+    if name in ("", ".", "..") or "\x00" in name:
+        raise ApiError("the file has no name a file can have; choose it again", 422)
+    return name
+
+
 def _stage(name: str, data: bytes, sheet: Optional[str] = None, token: Optional[str] = None) -> Dict[str, Any]:
     """The upload read, and written as the mapping engine reads it into a
     folder of its own outside the repository."""
     import secrets
     import tempfile
 
-    name = Path(str(name or "")).name
+    name = _upload_name(name)
     try:
         table = sources_module.read_table(name, data, sheet)
     except sources_module.SourceError as exc:
@@ -4415,8 +4762,9 @@ def _stage(name: str, data: bytes, sheet: Optional[str] = None, token: Optional[
         raise ApiError("%s has a header and no rows" % name, 422)
     staged = _STAGED.get(token or "") if token else None
     if staged is None:
+        _let_go_of_old_uploads()
         token = secrets.token_hex(8)
-        staged = {"dir": Path(tempfile.mkdtemp(prefix="terrane-source-"))}
+        staged = {"dir": Path(tempfile.mkdtemp(prefix="terrane-source-")), "made": _clock()}
         _STAGED[token] = staged
     data_on_disk = sources_module.utf8_csv(data) if name.lower().endswith(".csv") else data
     (staged["dir"] / name).write_bytes(data_on_disk)
@@ -4436,6 +4784,26 @@ def _unstage(token: str) -> None:
         if (folder.parent.resolve() == Path(tempfile.gettempdir()).resolve()
                 and folder.name.startswith(("terrane-source-", "terrane-drawing-"))):
             shutil.rmtree(folder)
+
+
+def _let_go_of_old_uploads() -> None:
+    """Before another upload is staged: those older than `_STAGED_FOR`
+    unstaged, then the oldest until there is room for one more within
+    `_STAGED_MOST`. Each goes through `_unstage`, which removes only the
+    folder mkdtemp made for it.
+
+    Age counts from when the upload was staged, not from its last use: a
+    person still mapping one after an hour loses it when anything else is
+    staged, and chooses the file again. Under `_LOCK`, which a bring-in and
+    an adoption hold while they use a staged folder, so one is not taken
+    from under them; no caller of this holds the lock already."""
+    with _LOCK:
+        now = _clock()
+        for token, staged in list(_STAGED.items()):
+            if now - staged.get("made", now) > _STAGED_FOR:
+                _unstage(token)
+        while len(_STAGED) >= _STAGED_MOST:
+            _unstage(min(list(_STAGED), key=lambda t: _STAGED[t].get("made", now)))
 
 
 def _table_answer(staged: Dict[str, Any], model, kind: Optional[str] = None) -> dict:
@@ -4462,7 +4830,11 @@ def api_sources_read(_query, body) -> dict:
         if choice is None:
             raise ApiError("this source's mapping is more than the steps show; edit %s/%s/%s"
                            % (sources_module.SOURCES, folder.name, sources_module.MAPPING), 422)
-        path = folder / str(choice["file"])
+        # A mapping is often someone else's: its file is one of the source's
+        # own folder, and `../x.csv` was joined on and opened. The engine
+        # refuses the name when it reads the mapping; held here as well, for
+        # a link the name does not show.
+        path = _held(folder / str(choice["file"]).strip(), root=folder, reading=True)
         if not path.is_file():
             raise ApiError("%s is not in %s" % (choice["file"], folder.name), 404)
         staged = _stage(path.name, path.read_bytes(), choice.get("sheet"))
@@ -4511,6 +4883,12 @@ def _mapping_from(staged: Dict[str, Any], choice: dict) -> dict:
     kind = str(choice.get("kind") or "")
     if kind not in sources_module.KINDS:
         raise ApiError("%s is not a kind of record a source brings in" % kind, 422)
+    prefix = choice.get("prefix")
+    if prefix and not SAFE_ID.match(str(prefix) + "X"):
+        # The prefix is the front of every id the import makes, and an id is
+        # a file's name: `/etc/x` made `10_MODEL/systems` / `/etc/xFOO.yaml`,
+        # which is `/etc/xFOO.yaml`. The X stands in for the slug after it.
+        raise ApiError("an id prefix is letters, digits, . _ -, such as SYS-", 422)
     return sources_module.build_mapping(
         staged["table"], kind, _choice_columns(choice), code=choice.get("code") or None,
         values=choice.get("values") or {}, defaults=choice.get("defaults") or {},
@@ -4519,8 +4897,13 @@ def _mapping_from(staged: Dict[str, Any], choice: dict) -> dict:
 
 
 def _kept(source_id: str):
+    name = Path(str(source_id)).name
+    if name in ("", ".", ".."):
+        # `60_SOURCES/..` as written has 60_SOURCES as its parent, so `..`
+        # passed the engine's check and named the folder above it.
+        raise ApiError("no source %r with a mapping" % str(source_id), 422)
     try:
-        return sources_module.mapping_of(REPO_ROOT, Path(str(source_id)).name)
+        return sources_module.mapping_of(REPO_ROOT, name)
     except (sources_module.SourceError, sources_module.MappingError) as exc:
         raise ApiError(str(exc), 422)
 
@@ -4552,6 +4935,12 @@ def api_sources_bring_in(_query, body) -> dict:
     asked: its file and mapping in a folder of 60_SOURCES, with a note of
     this run."""
     with _LOCK:
+        # Held before the engine is called, so a refusal writes nothing: the
+        # records go under 10_MODEL, and a kept source, new or brought in
+        # again, is written or noted under 60_SOURCES.
+        _hold_model_folders()
+        if body.get("keep") or (body.get("source") and not body.get("token")):
+            _hold_sources_folder()
         model, _views = _load_all()
         staged = None
         if body.get("source") and not body.get("token"):
@@ -4576,7 +4965,9 @@ def api_sources_bring_in(_query, body) -> dict:
                 _write_text(folder / sources_module.MAPPING, sources_module.render_mapping(data))
         try:
             outcome = importer.import_csv(REPO_ROOT, folder, model, mapping=folder / sources_module.MAPPING)
-        except sources_module.MappingError as exc:
+        except (sources_module.MappingError, importer.ImportError_) as exc:
+            # An id the export gives that cannot name a file: refused by the
+            # importer before it writes anything.
             raise ApiError(str(exc), 422)
         if kept is not None:
             sources_module.note_run(kept, outcome.imported, len(outcome.held))
@@ -4595,6 +4986,9 @@ def api_sources_bring_in(_query, body) -> dict:
 def _git(*args: str) -> str:
     import subprocess
 
+    if PINNED:
+        # Whatever asks: the repository found may not be the estate's.
+        return ""
     try:
         done = subprocess.run(["git", "-C", str(REPO_ROOT)] + list(args), capture_output=True, text=True,
                               timeout=10)
@@ -4618,15 +5012,18 @@ def api_project(_query, _body) -> dict:
         "name": config.get("name") or "Architecture Model",
         "description": str(config.get("description") or "").strip(),
         "folder": REPO_ROOT.name,
-        "path": str(REPO_ROOT),
+        "path": REPO_ROOT.name if PINNED else str(REPO_ROOT),
         "sample": bool(config.get("sample_estate")),
         "library": "package" if config.get("shipped_library") == "package" else "repository",
         "views": "package" if str(config.get("shipped_views") or "").startswith("package") else "repository",
-        "libraryPaths": [str(p) for p in (config.get("library_paths") or [])],
+        "libraryPaths": [_scrub(str(p)) for p in (config.get("library_paths") or [])],
         "governance": {"repository": str(governance.get("repository") or ""), "ref": str(governance.get("ref") or "")}
         if governance else None,
         "requires": str(config.get("requires_terrane") or ""),
-        "git": {"branch": _git("rev-parse", "--abbrev-ref", "HEAD"), "remote": _git("remote", "get-url", "origin")},
+        # Pinned, none: the nearest repository may not be the estate's, and
+        # its remote can carry a token to everyone who opens the page.
+        "git": None if PINNED else {"branch": _git("rev-parse", "--abbrev-ref", "HEAD"),
+                                    "remote": _git("remote", "get-url", "origin")},
         "secretsKeptOut": all(p in lines for p in SECRET_PATTERNS),
         "secretsMissing": [p for p in SECRET_PATTERNS if p not in lines],
     }
@@ -4637,7 +5034,7 @@ def api_project_guard(_query, _body) -> dict:
     from terrane.estate import guard_secrets
 
     with _LOCK:
-        changed = guard_secrets(REPO_ROOT / ".gitignore")
+        changed = guard_secrets(_held(REPO_ROOT / ".gitignore"))
     return {"changed": changed}
 
 
@@ -4709,7 +5106,7 @@ def _stage_drawing(name: str, data: bytes) -> Dict[str, Any]:
 
     from terrane.quick import READERS
 
-    name = Path(str(name or "")).name
+    name = _upload_name(name)
     suffix = Path(name).suffix.lower()
     if suffix not in READERS and suffix not in _SKETCH_SUFFIXES:
         raise ApiError("%s is not a drawing terrane reads; it reads %s" % (
@@ -4725,7 +5122,9 @@ def _stage_drawing(name: str, data: bytes) -> Dict[str, Any]:
         # Exactly the folder mkdtemp made for this upload, and nothing above it.
         shutil.rmtree(folder)
         raise
+    _let_go_of_old_uploads()
     staged["token"] = secrets.token_hex(8)
+    staged["made"] = _clock()
     _STAGED[staged["token"]] = staged
     return staged
 
@@ -5072,7 +5471,9 @@ def api_module_save(_query, body) -> dict:
             raise ApiError("the module library does not load: %s" % exc, 409)
         home = own_root(REPO_ROOT)
         folder = home.path / MODULES_DIR
-        path = folder / ("%s.yaml" % module_id)
+        # The shipped library is outside an estate with none of its own.
+        _held_without_a_library(folder)
+        path = _held(folder / ("%s.yaml" % module_id), home.path)
         for item in parsed:
             known = existing.get(item.module_id)
             if known is not None and known.source_file is not None:
@@ -5909,7 +6310,8 @@ def api_assemble_create(_query, body) -> dict:
             shape_id = str(save_shape.get("id") or "").strip()
             if not SAFE_ID.match(shape_id):
                 raise ApiError("a shape id must be an identifier: letters, digits, . _ -", 422)
-            shape_path = _archetype_path(shape_id)
+            _held_without_a_library(_archetype_path(shape_id))
+            shape_path = _held(_archetype_path(shape_id), own_root(REPO_ROOT).path)
             if shape_path.exists() or shape_id in model.archetypes:
                 raise ApiError("shape %s already exists" % shape_id, 409)
             compose = record["compose"]
@@ -5930,6 +6332,9 @@ def api_assemble_create(_query, body) -> dict:
                 )
             except (ComposeError, ModuleError, LibraryError) as exc:
                 raise ApiError(str(exc), 422)
+            # An estate's own library starts empty, with no 20_ARCHETYPES,
+            # and the first shape kept answered 500. The path is held above.
+            shape_path.parent.mkdir(parents=True, exist_ok=True)
             shape_path.write_text(shape_text, encoding="utf-8")
             written.append(shape_path)
             # The product sits on the shape it just made: the same answers,
@@ -6404,6 +6809,9 @@ def api_canvas_parts(_query, _body) -> dict:
         "systems": systems,
         "kits": kits,
         "products": _canvas_products(parts),
+        # The words each mark is found by, for the names in a text: "postgres"
+        # and "blob" are nobody's title.
+        "marks": {"providers": _icon_map().providers, "vendors": _icon_map().vendors},
         "counts": {"systems": len(systems), "views": sum(1 for v in placeable if v["offered"]), "parts": len(parts), "kits": len(kits),
                    "blocks": len(blocks), "data": len(estate["data"]), "actors": len(estate["actors"]),
                    "teams": len(estate["teams"])},
@@ -6428,7 +6836,7 @@ def api_canvas_styles(_query, body) -> dict:
     except AnnotationError as error:
         raise ApiError(str(error), 422)
     with _LOCK:
-        path = REPO_ROOT / "10_MODEL" / "model.yaml"
+        path = _held(REPO_ROOT / "10_MODEL" / "model.yaml")
         _write_text(path, _with_styles(path.read_text(encoding="utf-8"), kept))
     return {"styles": kept}
 
@@ -6457,8 +6865,8 @@ def _with_styles(text: str, styles: List[dict]) -> str:
 
 
 #: A new diagram's file, in the order a person would write it.
-_CANVAS_ORDER = ("view_id", "title", "page", "description", "category", "section", "status", "drawing", "kind", "look", "saved_styles", "layers",
-                 "groups",
+_CANVAS_ORDER = ("view_id", "title", "page", "description", "category", "section", "status", "drawing", "from_text", "rev", "kind", "look",
+                 "saved_styles", "layers", "groups",
                  "places",
                  "layout",
                  "node_label", "group_by", "scope", "edges", "style", "limits")
@@ -6508,6 +6916,110 @@ def _canvas_id(title: str, views) -> str:
     return candidate
 
 
+def _diagram_file(path: Path) -> dict:
+    """What a diagram's file holds. One that will not read is refused, not
+    skipped: saving over it without its text and revision loses both. An empty
+    one is such a file, and may be one being written this moment, so it is read
+    once more first."""
+    for last in (False, True):
+        try:
+            data = read_data_file(path)
+        except Exception:
+            data = None
+        if isinstance(data, dict):
+            return data
+        if not last:
+            time.sleep(0.1)
+    raise ApiError("the diagram's file could not be read, so nothing was saved", 409)
+
+
+#: The drafts whose text the headless page has drawn and saved, which the
+#: assistant's tool has still to read and raise the revision of: the revision
+#: then, and when. Here and not in the file: it is over in a moment, and the
+#: page was this server's.
+_LANDED: Dict[str, Tuple[int, float]] = {}
+
+
+def _text_on(data: dict) -> dict:
+    """The text a diagram is drawn from, and nothing where a file edited by
+    hand holds something else there."""
+    kept = data.get("from_text")
+    return kept if isinstance(kept, dict) else {}
+
+
+def _being_drawn(view_id: str, path: Path, on_file: dict) -> bool:
+    """Whether the assistant is drawing this draft now: from the mark its tool
+    writes before a draw to the revision it raises after. A person's save in
+    between was lost under the drawing, or put the old shapes back over it.
+    A mark older than any draw is one a killed server left, and holds nobody."""
+    if _text_on(on_file).get("waiting"):
+        return abs(time.time() - path.stat().st_mtime) < draw_text.LONGEST
+    rev, when = _LANDED.get(view_id, (-1, 0.0))
+    return rev == (on_file.get("rev") or 0) and time.monotonic() - when < draw_text.LONGEST
+
+
+def _the_text_asked_for(data: dict, on_file: dict) -> bool:
+    """Whether a save carries the very text the file waits to have drawn: the
+    headless page's. A person's carries none, or one of their own."""
+    waits, brought = _text_on(on_file), _text_on(data)
+    if not waits.get("waiting"):
+        return False
+    return str(brought.get("text") or "").split() == str(waits.get("text") or "").split()
+
+
+def _keep_what_the_file_has(on_file: dict, data: dict, drops_text: bool) -> None:
+    """A person's save carries what the canvas holds, which is neither the
+    text a diagram was drawn from nor the revision an assistant's write
+    raised: left out of the body they would be dropped from the file, and
+    the next read of the diagram would lose the text. So the file's revision
+    always stands, and its text stands unless the body says `from_text: null`.
+    Where the body brings a text of its own without the hashes of what was
+    drawn, the file's stand only while the boxes are the same ones, and not
+    for a text the file was still waiting to have drawn: a redraw may give the
+    new boxes the old keys, and every one would read as changed by hand."""
+    if on_file.get("rev"):
+        data["rev"] = on_file["rev"]
+    kept = on_file.get("from_text")
+    if drops_text or not isinstance(kept, dict):
+        return
+    if "from_text" not in data:
+        data["from_text"] = kept
+    elif (isinstance(data["from_text"], dict) and "drawn" not in data["from_text"] and kept.get("drawn")
+          and not kept.get("pending")):
+        if data["from_text"].get("keys") == kept.get("keys"):
+            data["from_text"] = dict(data["from_text"], drawn=kept["drawn"])
+
+
+def api_canvas_rev(query, _body) -> dict:
+    """The revision of a draft of this server's, for an open canvas to
+    ask whether an assistant has changed the file since it was read, and
+    whether one is drawing it now, which is when its own saves are held."""
+    view_id = str((query.get("id") or [""])[0])
+    path = _draft_file(view_id)
+    if path is None:
+        raise ApiError("unknown draft %r" % view_id, 404)
+    # Asked every two seconds: a file broken by hand is no draft to follow, not
+    # an error at each look. Read once more first, since a page told there is no
+    # draft stops asking, and the assistant may be writing it this moment.
+    try:
+        data = read_data_file(path)
+    except (OSError, ValueError):
+        time.sleep(0.1)
+        try:
+            data = read_data_file(path)
+        except (OSError, ValueError) as exc:
+            raise ApiError("the draft %r does not read: %s" % (view_id, exc), 404)
+    if not isinstance(data, dict):
+        data = {}
+    rev = data.get("rev")
+    try:
+        drawing = _being_drawn(view_id, path, data)
+    except OSError:             # gone since it was read
+        drawing = False
+    return {"id": view_id, "rev": rev if isinstance(rev, int) and not isinstance(rev, bool) else 0,
+            "drawing": drawing}
+
+
 def api_canvas_save(_query, body) -> dict:
     """Write the diagram on the canvas: a new file the first time something
     is placed on it, and after that the same file rewritten by value, so a
@@ -6517,12 +7029,44 @@ def api_canvas_save(_query, body) -> dict:
     view_id = str(body.get("id") or "").strip()
     if not isinstance(data, dict):
         raise ApiError("a diagram is a mapping of fields", 422)
+    # `from_text: null` is a person saying the diagram is no longer drawn
+    # from text; read before None is dropped below, and only where the
+    # body names it at all.
+    drops_text = "from_text" in data and data["from_text"] is None
     data = {k: v for k, v in data.items() if v not in (None,)}
     if not data.get("scope"):
         data.pop("scope", None)
+    data.pop("rev", None)       # the file's own stands: only an assistant's write raises it
     with _LOCK:
         model, views = _load_all()
         created = not view_id
+        # A draft is saved where it is, outside the estate: drawing on one is
+        # not yet a decision to keep it.
+        draft = None if created or _existing_view_file(view_id) is not None else _draft_file(view_id)
+        if READ_ONLY and draft is None:
+            raise ApiError(_READ_ONLY_SAYS, 403)
+        file = None if created else draft or _existing_view_file(view_id)
+        landed, old_mark = False, None      # `landed`: this is the assistant's page, saving what it drew
+        if file is not None:
+            on_file = _diagram_file(file)
+            if draft is not None:
+                rev, loaded = on_file.get("rev") or 0, body.get("rev")
+                drawing = _being_drawn(view_id, draft, on_file)
+                asked_for = _the_text_asked_for(data, on_file)
+                # Only while a draw is going: the text of one that was killed
+                # is drawn by the person, who was then held for a minute.
+                landed = drawing and asked_for
+                drawing = drawing and not asked_for
+                # Being drawn, or written since the page loaded it: nothing is
+                # written and the person is asked. Answered at once: the page's
+                # own save comes in beside this one. A body that says no
+                # revision is held only while the draft is being drawn.
+                if drawing or isinstance(loaded, int) and rev > loaded:
+                    return {"held": True, "rev": rev, "drawing": drawing}
+                if _text_on(on_file).get("waiting") and not asked_for:
+                    stat = draft.stat()
+                    old_mark = (stat.st_atime_ns, stat.st_mtime_ns)
+            _keep_what_the_file_has(on_file, data, drops_text)
         if created:
             view_id = _canvas_id(str(data.get("title") or ""), views)
         data["view_id"] = view_id
@@ -6535,22 +7079,34 @@ def api_canvas_save(_query, body) -> dict:
         wrong = [w for v in (view,) + tuple(view.pages) for w in places_module.problems(v, by_id)]
         if wrong:
             raise ApiError("this diagram %s" % "; ".join(wrong), 422)
-        draft = None if created else _draft_file(view_id)
-        if draft is not None and _existing_view_file(view_id) is None:
-            # A draft is saved where it is, outside the estate: drawing on
-            # one is not yet a decision to keep it.
-            _write_text(draft, yaml_text(_canvas_ordered(data)))
+        if draft is not None:
+            # Before the mark goes, so nobody finds the draft with neither.
+            if landed:
+                _LANDED[view_id] = (data.get("rev") or 0, time.monotonic())
+            write_whole(draft, yaml_text(_canvas_ordered(data)).encode("utf-8"))
+            if old_mark is not None and _text_on(data).get("waiting"):
+                # The mark of a draw that was killed stays, for the assistant
+                # to be told of, and must not look new for this save.
+                os.utime(draft, ns=old_mark)
             return {"id": view_id, "path": "a draft, not in the estate yet", "created": False, "draft": True,
                     "data": data, "errors": []}
-        if created:
-            path = _view_path(view_id)
+        path = (None if created else _existing_view_file(view_id)) or _view_path(view_id)
+        _not_moved(body, path)
+        if not path.exists():
+            if not created:
+                _shipped_only(view_id)
+                if TEAM is None:
+                    raise ApiError("unknown view %r" % view_id, 404)
+                # Removed by someone else, and Keep mine pressed on that word:
+                # the empty mark says the person knows there is no file.
+                created = True
             old = None
+            # An estate just started has no 30_VIEWS yet, and its first
+            # diagram answered 500. Made after the path is held, so a folder
+            # is never made outside the estate.
+            path.parent.mkdir(parents=True, exist_ok=True)
             _write_text(path, yaml_text(_canvas_ordered(data)))
         else:
-            _shipped_only(view_id)
-            path = _existing_view_file(view_id)
-            if path is None:
-                raise ApiError("unknown view %r" % view_id, 404)
             old = path.read_text(encoding="utf-8-sig")
             _write_text(path, records_module.rewrite(old, _canvas_ordered(data)))
         try:
@@ -6562,7 +7118,9 @@ def api_canvas_save(_query, body) -> dict:
                 _write_text(path, old)
             raise ApiError("saving that would break the model: %s" % exc, 409)
         report = _report(model, views)
+        marked = _marked(path)
     return {
+        **marked,
         "id": view_id,
         "path": path.relative_to(REPO_ROOT).as_posix(),
         "created": created,
@@ -6575,19 +7133,42 @@ def api_canvas_keep(_query, body) -> dict:
     """Keep a draft diagram in the estate: written as a diagram of the
     estate's own, under an id from its title, and the draft taken away, so
     there is one of it. This is the one way a draft becomes the estate's,
-    and it is a person's, pressed on the canvas."""
+    and it is a person's, pressed on the canvas. Not while its text is still
+    to be drawn: the view would have the new text and the old shapes, or no
+    shapes, which does not validate."""
     view_id = str(body.get("id") or "").strip()
     draft = _draft_file(view_id)
     if draft is None:
         raise ApiError("there is no draft %r to keep" % view_id, 404)
-    data = parse_data_text(draft.read_text(encoding="utf-8-sig"), draft.name)
-    if not isinstance(data, dict):
-        raise ApiError("the draft's file does not parse", 422)
+    before = _bytes_of(draft)
+    data = _diagram_file(draft)
+    if _being_drawn(view_id, draft, data):
+        raise ApiError("The assistant is drawing this diagram. Try again in a moment.", 409)
+    text = _text_on(data)
+    if text.get("pending"):
+        raise ApiError("The text of this diagram has not been drawn yet. Draw it with From text, then keep it.", 409)
+    if text.get("waiting"):
+        if not any(data.get(part) for part in ("scope", "places", "annotations", "pages")):
+            raise ApiError("The assistant did not finish drawing this diagram, so there is nothing to keep. Draw it "
+                           "with From text, or ask the assistant to draw it again.", 409)
+        # What is on it is the person's to keep; the mark was the draft's.
+        data["from_text"] = {key: value for key, value in text.items() if key != "waiting"}
     data.pop("view_id", None)
     kept = api_canvas_save({}, {"id": None, "data": data})
-    # The exact file `_draft_file` found by the id's own shape, and no other.
-    draft.unlink()
+    # The save takes most of a second, and a draw the assistant began in it
+    # would lose its file: a draft that has changed since it was read is left.
+    kept["draftLeft"] = before is None or _bytes_of(draft) != before
+    if not kept["draftLeft"]:
+        # The exact file `_draft_file` found by the id's own shape, and no other.
+        draft.unlink()
     return kept
+
+
+def _bytes_of(path: Path) -> Optional[bytes]:
+    try:
+        return path.read_bytes()
+    except OSError:
+        return None
 
 
 def api_canvas_record(_query, body) -> dict:
@@ -6861,20 +7442,13 @@ def api_canvas_block(_query, body) -> dict:
             (["it waits for " + " and ".join(missing)] if missing else [])
             + (["the estate has %s already" % ", ".join(clashes)] if clashes else []))), 409)
     with _LOCK:
-        paths = []
-        for type_name, record in made:
-            pk = ENTITY_TYPES[type_name].pk
-            values = {k: v for k, v in record.items() if k != pk}
-            paths.append(_write_entity(type_name, str(record[pk]), values).relative_to(REPO_ROOT).as_posix())
-        if out["relations"]:
-            data = _load_app_relations(BLOCK_ADDITIONS)
-            for relation, rows in out["relations"].items():
-                data.setdefault(relation, []).extend(rows)
-            _write_app_relations(data, BLOCK_ADDITIONS)
+        touched, written = _block_written(made, out["relations"])
+        paths = [path.relative_to(REPO_ROOT).as_posix() for path in written]
         try:
             _load_all()
         except (ModelError, ArchetypeError, ViewError, ModelFileError) as exc:
-            raise ApiError("placing that broke the model: %s" % exc, 409)
+            _restore(touched)
+            raise ApiError("placing that broke the model, so nothing was kept: %s" % exc, 409)
     result["placed"] = [m["id"] for m in result["makes"]]
     result["paths"] = paths
     return result
@@ -7355,6 +7929,10 @@ def api_records_undo(_query, body) -> dict:
                 changed_since.append(path.name)
         if changed_since:
             raise ApiError("%s changed since; nothing was put back" % ", ".join(sorted(changed_since)), 409)
+        # All held before any is put back: a batch set in an estate since
+        # closed is that estate's, not the open one's.
+        for name in batch["files"]:
+            _held(Path(name))
         for name, (old, _new) in batch["files"].items():
             path = Path(name)
             if old is None:
@@ -7381,7 +7959,9 @@ def _estate_card(root: Path) -> dict:
     config = read_data_file(root / "10_MODEL" / "model.yaml") or {}
     config = config if isinstance(config, dict) else {}
     return {
-        "path": str(root), "folder": root.name,
+        # Pinned, the folder's name: a whole path says where the server
+        # keeps the folder, which is not for everyone who opens the app.
+        "path": root.name if PINNED else str(root), "folder": root.name,
         "name": str(config.get("name") or root.name),
         "sample": bool(config.get("sample_estate")),
         "current": root.resolve() == REPO_ROOT.resolve(),
@@ -7395,6 +7975,8 @@ def _is_estate(root: Path) -> bool:
 def api_estates(_query, _body) -> dict:
     """This estate and the ones that ship with the checkout; the app adds
     those this browser has opened before."""
+    if PINNED:
+        return {"estates": [_estate_card(REPO_ROOT)]}
     known = [REPO_ROOT, CHECKOUT_ROOT, CHECKOUT_ROOT / "90_EXAMPLE" / "thurman-health"]
     out, seen = [], set()
     for root in known:
@@ -7426,7 +8008,13 @@ def _open(root: Path) -> dict:
     return dict(_estate_card(REPO_ROOT), records=entities, views=len(views))
 
 
+def _one_estate() -> None:
+    if PINNED:
+        raise ApiError("this app serves one estate", 403)
+
+
 def api_estate_open(_query, body) -> dict:
+    _one_estate()
     with _LOCK:
         return _open(Path(str(body.get("path") or "").strip()))
 
@@ -7434,6 +8022,7 @@ def api_estate_open(_query, body) -> dict:
 def api_estate_start(_query, body) -> dict:
     """An empty estate in a folder of its own, as `terrane init` makes it,
     opened."""
+    _one_estate()
     from terrane import __version__
     from terrane.estate import InitError, init_estate
 
@@ -7460,6 +8049,7 @@ def api_estate_join(_query, body) -> dict:
     """A clone of an estate's repository and the governance it pins, as
     `terrane connect` makes them, opened. Git signs in, through its own
     credential manager; nothing here holds a password."""
+    _one_estate()
     from terrane.workspace import WorkspaceError, _name_of, connect
 
     url = str(body.get("url") or "").strip()
@@ -7479,9 +8069,134 @@ def api_estate_join(_query, body) -> dict:
     return opened
 
 
+def _team() -> team_module.Working:
+    if TEAM is None:
+        raise ApiError("no such endpoint", 404)
+    return TEAM
+
+
+def api_team(_query, _body) -> dict:
+    """Who is asking, how far the working branch and the base branch are
+    apart, and what was pushed to the working one by hand. Every open page
+    asks this again and again, so the remote is asked once in
+    `TEAM_FETCH_SECONDS`, whether or not it answered; between, the last
+    counts stand.
+
+    The one GET that takes no side of `_GATE`. It reads no file of the
+    estate, only git's commits, and everything that moves those holds
+    `_TEAM_LOCK`, as this does; on the shared side while it waited for that
+    lock, it would wait for a save that waits for it."""
+    with _TEAM_LOCK:
+        working = _team()
+        if _TEAM_COUNTS["of"] is not working or time.monotonic() - _TEAM_COUNTS["at"] >= TEAM_FETCH_SECONDS:
+            try:
+                counts = working.status()
+            except team_module.TeamError as exc:
+                _LOG.warning("the counts are of the last fetch: %s", exc)
+                counts = working.counts()
+            _TEAM_COUNTS.update({"of": working, "at": time.monotonic(), "counts": counts})
+        return dict(_TEAM_COUNTS["counts"], user=current_user())
+
+
+def api_team_latest(_query, _body) -> dict:
+    """What others pushed and what review merged, taken into the clone."""
+    global _TEAM_LIBRARY
+    with _TEAM_LOCK:
+        working = _team()
+        try:
+            with _changing_the_files():
+                _settled("not taken in")
+            # Not around the fetch: it changes no file, and a remote that
+            # hangs would stop every page for the minute it is given.
+            taken = working.latest(_changing_the_files)
+        except team_module.Conflict as exc:
+            raise ApiError(str(exc), 409, {"files": exc.files})
+        # `latest` has just fetched, and the counts kept are of before it.
+        try:
+            _TEAM_COUNTS.update({"of": working, "at": time.monotonic(), "counts": working.counts()})
+        except team_module.TeamError:
+            _TEAM_COUNTS["of"] = None
+        # Looked at when the server started, and what came in can change it.
+        _TEAM_LIBRARY = _library_not_committed()
+        if _TEAM_LIBRARY:
+            raise ApiError(_TEAM_LIBRARY, 409)
+        return {"taken": taken}
+
+
+#: How many of the estate's errors a refused Propose names.
+_PROPOSE_ERRORS = 50
+
+
+def api_team_propose(_query, _body) -> dict:
+    """What the working branch would bring to review, and the page to ask for
+    it on. Nothing is pushed: every save already was. Nothing is opened: the
+    person does that, under their own account."""
+    import tempfile
+
+    with tempfile.TemporaryDirectory(prefix="aac-proposal-") as scratch:
+        # The lock alone is enough to read the copy by: whatever writes to it
+        # holds that. Only a put-back still owed changes a file here.
+        with _TEAM_LOCK:
+            working = _team()
+            with _changing_the_files():
+                _settled("not proposed")
+            try:
+                # First, since it fetches. The request is for the remote's
+                # branch and all that follows looks at this copy: with commits
+                # there that are not here, errors in them passed unseen.
+                changes, counts = working.changes(), working.counts()
+            except team_module.TeamError as exc:
+                raise team_module.TeamError("not proposed: %s" % exc) from None
+            _TEAM_COUNTS.update({"of": working, "at": time.monotonic(), "counts": counts})
+            if counts["unseen"]:
+                raise ApiError("not proposed: the working branch has changes that are not here yet; "
+                               "press Get latest", 409)
+            try:
+                errors = ["%s (%s)" % (f.message, _rel(f.where)) if f.where else f.message
+                          for f in _report(*_load_all()).errors]
+            except ValueError as exc:  # it does not load, which each reader says with its own kind of this
+                errors = [str(exc)]
+            if errors:
+                raise ApiError("the estate has %d error%s" % (len(errors), "" if len(errors) == 1 else "s"), 409,
+                               {"errors": errors[:_PROPOSE_ERRORS]})
+            answer = {"working": working.settings.working, "base": working.settings.base,
+                      "changes": changes, "link": working.link()}
+            copies = None
+            try:
+                copies = working.copies(Path(scratch))
+            except Exception as exc:  # noqa: BLE001 -- a full disk costs the picture, not the proposal
+                _LOG.warning("no picture of the changes proposed: %s", _scrub(str(exc)))
+        # Drawn from copies, after the lock: on a large estate it takes
+        # seconds, and every save would have waited for it.
+        picture = _change_picture(*copies, answer["base"], answer["working"]) if copies else ""
+    if picture:
+        answer["picture"] = picture
+    return answer
+
+
+def _change_picture(before: Path, after: Path, since: str, until: str) -> str:
+    """What changed, drawn as SVG, or "" when there is nothing to draw or it
+    cannot be drawn. The engine draws it: with no browser on the server it
+    lays the picture out itself. The list of changes stands without it, so
+    nothing that goes wrong here refuses the proposal."""
+    from terrane import diff_picture
+
+    try:
+        return diff_picture.changes_between(before, after, since=since, until=until).svg
+    except (diff_picture.DiffError, ViewError):  # only views changed, or more boxes than a picture holds
+        return ""
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+        return ""
+
+
 ROUTES: Dict[Tuple[str, str], Callable] = {
+    ("GET", "/api/team"): api_team,
+    ("POST", "/api/team/latest"): api_team_latest,
+    ("POST", "/api/team/propose"): api_team_propose,
     ("POST", "/api/archetype/compose"): api_archetype_compose,
     ("GET", "/api/canvas/parts"): api_canvas_parts,
+    ("GET", "/api/canvas/rev"): api_canvas_rev,
     ("POST", "/api/canvas/save"): api_canvas_save,
     ("POST", "/api/canvas/keep"): api_canvas_keep,
     ("POST", "/api/canvas/styles"): api_canvas_styles,
@@ -7565,14 +8280,324 @@ ROUTES: Dict[Tuple[str, str], Callable] = {
 }
 
 
+# ---- a team server -----------------------------------------------------------
+# One copy of the app a few people share, on a clone of their repository.
+# "Saved" there means the change is on the remote, so a write is answered
+# only once it is committed and pushed, and one that cannot be is undone.
+
+#: The clone a team server writes to; None for the app as one person runs it.
+TEAM: Optional[team_module.Working] = None
+
+#: Held around the whole of a POST on a team server: `_LOCK` is let go before
+#: a route returns, and a second person's write between that and the commit
+#: would go out under the first one's name.
+_TEAM_LOCK = threading.RLock()
+
+
+class _Gate:
+    """Many read at once, or one changes the files alone. The standard
+    library has no such lock. One who waits to write goes before those who
+    come to read after, or a few open pages could keep a save waiting for
+    good. Neither side can be taken again by a thread that has one."""
+
+    def __init__(self) -> None:
+        self._changed = threading.Condition()
+        self._readers = 0
+        self._writing = False
+        self._waiting = 0  # to write
+
+    @contextlib.contextmanager
+    def shared(self):
+        with self._changed:
+            self._changed.wait_for(lambda: not self._writing and not self._waiting)
+            self._readers += 1
+        try:
+            yield
+        finally:
+            with self._changed:
+                self._readers -= 1
+                self._changed.notify_all()
+
+    @contextlib.contextmanager
+    def alone(self):
+        with self._changed:
+            self._waiting += 1
+            try:
+                self._changed.wait_for(lambda: not self._writing and not self._readers)
+                self._writing = True
+            finally:
+                # Also when the wait was cut short: readers wait on this count.
+                self._waiting -= 1
+                self._changed.notify_all()
+        try:
+            yield
+        finally:
+            with self._changed:
+                self._writing = False
+                self._changed.notify_all()
+
+
+#: Between a team server's reads and what changes its files. A change is on
+#: the disk for the second or more its push takes, and is put back when that
+#: fails: a page opened then showed what its author was told is not saved,
+#: and saving the whole record from it committed that under another name.
+#:
+#: The one order these are taken in is `_TEAM_LOCK`, then this, then `_LOCK`.
+#: So nothing waits for `_TEAM_LOCK` while on either side of this, and a read
+#: on the shared side waits for nothing a writer holds.
+_GATE = _Gate()
+
+
+def _reading(path: str):
+    """Around the answer to a GET of `path`: on a team server, never while the
+    files hold a change not yet pushed. Let go of before the answer is sent,
+    which lasts as long as the slowest browser takes."""
+    return contextlib.nullcontext() if TEAM is None or path == "/api/team" else _GATE.shared()
+
+
+@contextlib.contextmanager
+def _changing_the_files():
+    """Around git changing the files other than for a person's save. What was
+    read from them is dropped before anyone reads again."""
+    with _GATE.alone():
+        try:
+            yield
+        finally:
+            _forget_the_model()
+
+#: POST routes a team server refuses, because what they write is in none of
+#: the folders it commits: generated output, the ignore file at the estate's
+#: top, drafts outside the estate, another estate. And the import from a
+#: folder named by its path, which a pinned app refuses anyway.
+TEAM_OFF = frozenset({
+    "/api/render", "/api/project/guard", "/api/canvas/keep",
+    "/api/estate/open", "/api/estate/start", "/api/estate/join", "/api/import",
+})
+
+#: What a commit says was done, for each route that writes.
+TEAM_SENTENCES: Dict[str, str] = {
+    "/api/canvas/save": "Saved a diagram",
+    "/api/canvas/styles": "Changed the saved styles",
+    "/api/canvas/record": "Added a record from the canvas",
+    "/api/canvas/block": "Placed a building block",
+    "/api/assemble/create": "Assembled a product",
+    "/api/module/save": "Saved a part",
+    "/api/records/set": "Set a field on several records",
+    "/api/records/undo": "Undid a change to several records",
+    "/api/sources/bring-in": "Brought in a source",
+    "/api/adopt/write": "Adopted a drawing",
+    "/api/view/save": "Saved a view",
+    "/api/view/delete": "Deleted a view",
+    "/api/view/membership": "Changed what a view shows",
+    "/api/view/compose": "Saved a view",
+    "/api/archetype/save": "Saved a shape",
+    "/api/archetype/delete": "Deleted a shape",
+    "/api/block/add": "Added a building block",
+    "/api/entity/source/save": "Edited a record's file",
+    "/api/relate": "Added a connection",
+    "/api/unrelate": "Removed a connection",
+    "/api/save": "Saved a record",
+    "/api/delete": "Deleted a record",
+    "/api/instantiate": "Created a product from a shape",
+}
+
+#: The team's own POST routes. They take `_TEAM_LOCK` themselves and are not
+#: a person's save, so they do not go through `_saved_for_the_team`.
+TEAM_OWN = frozenset({"/api/team/latest", "/api/team/propose"})
+
+#: The least time between two fetches made only to count commits.
+TEAM_FETCH_SECONDS = 60
+
+#: The last counts, when they were taken, and the clone they are of.
+_TEAM_COUNTS: Dict[str, Any] = {"of": None, "at": 0.0, "counts": None}
+
+#: Why no save is taken, or "": what `_library_not_committed` said after the
+#: last Get latest. The merge is on the remote by then and is not undone.
+_TEAM_LIBRARY = ""
+
+#: How many of the changed files a commit's message names.
+_TEAM_FILES = 20
+
+
+def _team_message(path: str, changed: List[str]) -> str:
+    """The commit's message for what the route at `path` changed."""
+    lines = [TEAM_SENTENCES.get(path, "Changed the estate"), ""] + changed[:_TEAM_FILES]
+    if len(changed) > _TEAM_FILES:
+        lines.append("and %d more" % (len(changed) - _TEAM_FILES))
+    return "\n".join(lines)
+
+
+def _forget_the_model() -> None:
+    """Drop what was read from files that have since been put back."""
+    _CACHE.update({"fingerprint": None, "model": None, "views": None, "root": None, "views_mark": None})
+    _CANVAS_CACHE.update({"model": None, "views": None, "placeable": None})
+
+
+def _settled(refused: str) -> None:
+    """`TEAM.settle()`, its refusal beginning with what did not happen."""
+    try:
+        if TEAM.settle():
+            _forget_the_model()
+    except team_module.TeamError as exc:
+        _forget_the_model()
+        raise team_module.TeamError("%s: %s" % (refused, exc)) from None
+
+
+def _saved_for_the_team(path: str, write: Callable[[], Any]) -> Any:
+    """What `write` answers, once what it changed is on the remote. Under
+    `_TEAM_LOCK` and, from before the first write until the files are pushed
+    or put back, alone at `_GATE`: a preview too, since any request may find
+    files to put back first. Raises `TeamError` when it could not be sent, and whatever
+    `write` raised, with the files back as they were either way.
+
+    Every git call after `write` is inside something that puts the files
+    back: one that was not left a person's change on the disk, and it went
+    out in the next person's commit."""
+    if _TEAM_LIBRARY and path in TEAM_SENTENCES:
+        raise ApiError(_TEAM_LIBRARY, 409, {"saved": False})
+    with _GATE.alone():
+        _settled("not saved")
+        try:
+            since = TEAM.begin()
+        except team_module.TeamError as exc:
+            _forget_the_model()
+            raise team_module.TeamError("not saved: %s" % exc) from None
+        try:
+            answer = write()
+        except Exception:
+            # Most routes put back their own files; asked first, since reading
+            # the whole model again after every refusal is slow.
+            try:
+                left = bool(TEAM.changed() or TEAM.begin() - since)
+            except team_module.TeamError:
+                left = True
+            if left:
+                TEAM.put_back(since)
+                _forget_the_model()
+            raise
+        try:
+            TEAM.save(current_user(), lambda changed: _team_message(path, changed), since)
+        except team_module.TeamError:
+            _forget_the_model()
+            raise
+        return answer
+
+
+def _library_not_committed() -> str:
+    """Why a team server cannot serve this estate's library, or "". A shape or
+    a part is saved into the library the model names; in any folder but
+    those the team server commits it would be called saved and never sent."""
+    root = REPO_ROOT.resolve()
+    try:
+        # Not `_roots`, which takes a setting it cannot read for none at all.
+        bases = library_roots(REPO_ROOT)
+    except (LibraryError, ModelFileError) as exc:
+        return str(exc)
+    except (ValueError, OSError) as exc:
+        # A file that is not UTF-8 fails before the reader puts its name to
+        # it. Raised here, it was a 500 with the merge already pushed, and
+        # the saves after it were not held.
+        return "10_MODEL/model.yaml could not be read: %s" % exc
+    for base in bases:
+        try:
+            inside = base.path.resolve().relative_to(root).parts
+        except ValueError:
+            continue  # the installed library, which a pinned app never writes
+        if inside and inside[0] in team_module.STORED:
+            continue
+        what = ("library_paths names %r" % base.name if base.name
+                else "with no `shipped_library: package`, the library is the estate's own top folder")
+        return ("10_MODEL/model.yaml: %s, and a team server commits only %s. Keep the estate's library in "
+                "`library/`." % (what, ", ".join(team_module.STORED)))
+    return ""
+
+
+class Server(ThreadingHTTPServer):
+    """The app's server. The standard library keeps only five connections
+    waiting, and every file of the page is a connection of its own: on a busy
+    machine the ones past five were refused, and the page came up with scripts
+    missing and no canvas."""
+
+    request_queue_size = 128
+
+    def handle_error(self, request, client_address) -> None:
+        """A browser that closed while it was being answered is no fault of
+        the server's, and each one wrote a page of traceback to the log."""
+        if not isinstance(sys.exc_info()[1], ConnectionError):
+            super().handle_error(request, client_address)
+
+
+#: The most a POST body may be. Every route reads its whole body into memory.
+MAX_BODY = 64 * 1024 * 1024
+
+#: The most of a refused request's body read, and thrown away, before the
+#: answer. A body left unread when the connection closes turns the close
+#: into a reset, and the client, a browser too, can lose the answer: the
+#: suite's refused POST failed with WinError 10053 some of the time. A body
+#: declared larger is not read at all; the answer says the connection closes.
+DRAIN_LIMIT = 1024 * 1024
+
+#: How long each receive of a refused body may wait. It bounds a client
+#: that declares a body and sends none; it is per receive, not a total, so
+#: one that trickles a byte every few seconds holds the thread until its
+#: megabyte is in. Behind a proxy that buffers the request, neither happens.
+DRAIN_SECONDS = 10
+
+#: A length of more digits than this is larger than MAX_BODY whatever it
+#: says, and is not turned into a number: Python 3.12 refuses more than
+#: 4300 digits with a ValueError, which went uncaught and dropped the
+#: connection unanswered.
+_LENGTH_DIGITS = 18
+
+#: The names the app answers on, lower-case and without a port. A browser on
+#: another site can reach a local app through a name that resolves to
+#: loopback (DNS rebinding); refusing every other Host closes that. Set here
+#: and not only in `main`, so it is right when the module is imported and
+#: `main` never runs, as the tests do.
+ALLOWED_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
+
+#: The header a sign-in proxy puts the person's name in; empty when the app
+#: runs without one. Only to be trusted when the app is reached through that
+#: proxy alone, which is why `main` takes it only with `--pinned`.
+USER_HEADER = ""
+
+def current_user() -> str:
+    """The signed-in person's name from the proxy's header, for the request
+    this thread is answering; "" when no header is configured."""
+    return getattr(_REQUEST, "user", "") if USER_HEADER else ""
+
+
+def _host_of(header: str) -> str:
+    """The name in a Host or Origin value: lower-case, no scheme, port or brackets."""
+    value = header.strip().lower()
+    if "://" in value:
+        value = value.split("://", 1)[1]
+    value = value.split("/", 1)[0]
+    if value.startswith("["):
+        return value[1:].split("]", 1)[0]
+    return value.rsplit(":", 1)[0] if value.count(":") == 1 else value
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "terrane-app"
+
+    #: Seconds a receive on the connection may wait. With none, a client
+    #: that opened a connection and sent nothing, or claimed a body and sent
+    #: a byte a minute, held a thread for good, and threads are not bounded.
+    timeout = 60
+
+    #: Set when a refused request's body was left unread, so the answer
+    #: says the connection closes.
+    _closing = False
 
     def log_message(self, fmt, *args):  # noqa: A003
         sys.stderr.write("[terrane-app] %s\n" % (fmt % args))
 
     def _send(self, status: int, payload: bytes, content_type: str, attachment: str = "") -> None:
         self.send_response(status)
+        if self._closing:
+            self.send_header("Connection", "close")
         self.send_header("Content-Type", content_type)
         if attachment:
             self.send_header("Content-Disposition", 'attachment; filename="%s"' % attachment)
@@ -7584,68 +8609,217 @@ class Handler(BaseHTTPRequestHandler):
         # far more expensive than re-reading a few hundred kilobytes.
         self.send_header("Cache-Control", "no-store, must-revalidate")
         # Everything the page needs is served from here. No outbound anything.
+        # Pinned, only the app's own origin may frame it: behind a sign-in
+        # proxy's cookie, a page elsewhere could frame it and steer someone
+        # signed in into a delete. Unpinned it may yet be shown in an
+        # agent's panel.
+        #
+        # A picture in a tab of its own is a page of this origin, where what it
+        # ran could save as whoever opened it. So it runs nothing and fetches
+        # nothing; its marks and faces are data inside it. An `<img>` of it is
+        # shown the same either way.
         self.send_header(
             "Content-Security-Policy",
+            "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:"
+            if content_type.startswith("image/svg+xml") else
             "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
-            "img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'",
+            "img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'"
+            + ("; frame-ancestors 'self'" if PINNED else ""),
         )
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(payload)
 
     def _json(self, status: int, data: Any) -> None:
-        self._send(status, json.dumps(data).encode("utf-8"), "application/json; charset=utf-8")
+        self._send(status, json.dumps(_scrub_answer(data)).encode("utf-8"), "application/json; charset=utf-8")
+
+    def _user(self) -> str:
+        """The person the proxy's header names, trimmed; "" when it is
+        missing, blank or sent more than once. The proxy sets it once, so a
+        second copy is one someone else added, and the first of two won."""
+        get_all = getattr(self.headers, "get_all", None)
+        values = (get_all(USER_HEADER) or []) if get_all is not None else [self.headers.get(USER_HEADER)]
+        values = [v for v in values if v is not None]
+        if len(values) != 1:
+            return ""
+        return values[0].strip()
+
+    def _declared_length(self) -> Optional[int]:
+        """The body's length as the request declares it, when that is one
+        plain number of at most `_LENGTH_DIGITS` digits and no chunked body
+        says otherwise; None for anything else."""
+        if self.headers.get("Transfer-Encoding") is not None:
+            return None
+        raw = (self.headers.get("Content-Length") or "").strip()
+        if not (raw.isascii() and raw.isdigit()) or len(raw) > _LENGTH_DIGITS:
+            return None
+        return int(raw)
+
+    def _let_go_of_the_body(self) -> None:
+        """Before a refusal is answered: a declared body of at most
+        `DRAIN_LIMIT` bytes read and thrown away, so the close that follows
+        is not a reset that loses the answer; any other is not read, and the
+        answer says the connection closes. Never more than `DRAIN_LIMIT`."""
+        length = self._declared_length()
+        if length is None or length > DRAIN_LIMIT:
+            self._closing = True
+            self.close_connection = True
+            return
+        if not length:
+            return
+        connection = getattr(self, "connection", None)
+        try:
+            if connection is not None:
+                connection.settimeout(DRAIN_SECONDS)
+            self.rfile.read(length)
+        except OSError:
+            self._closing = True
+            self.close_connection = True
+
+    def _refuse(self, status: int, message: str) -> None:
+        """A refusal, the body it came with let go of first."""
+        self._let_go_of_the_body()
+        self._json(status, {"error": message})
+
+    def _refuse_request(self, method: str) -> bool:
+        """Answer a request the checks refuse, and say so; False when it passes.
+
+        In this order: the address first (nothing else is read from a request
+        that is not for this app), then where a change came from, then how
+        its body is framed."""
+        host = _host_of(self.headers.get("Host") or "")
+        if host not in ALLOWED_HOSTS:
+            self._refuse(403, "this address is not one the app answers on")
+            return True
+        if method == "POST":
+            origin = self.headers.get("Origin")
+            if origin is not None and _host_of(origin) != host:
+                self._refuse(403, "a change comes from the app's own page")
+                return True
+        if USER_HEADER and urlparse(self.path).path.startswith("/api/") and not _REQUEST.user:
+            # Before the body's checks, and read only to be thrown away: a
+            # person who is not signed in is not read from. Static files stay
+            # open so the proxy's own page and the app's shell load.
+            self._refuse(401, "sign in")
+            return True
+        if method != "POST":
+            return False
+        if READ_ONLY and urlparse(self.path).path not in READ_ONLY_POSTS:
+            self._refuse(403, _READ_ONLY_SAYS)
+            return True
+        if not (self.headers.get("Content-Type") or "").lower().startswith("application/json"):
+            self._refuse(415, "a change is sent as JSON")
+            return True
+        if self.headers.get("Transfer-Encoding") is not None or self.headers.get("Content-Length") is None:
+            # A chunked body has no length to hold to the limit.
+            self._refuse(411, "a change is sent with its length")
+            return True
+        raw = self.headers.get("Content-Length").strip()
+        if not (raw.isascii() and raw.isdigit()):
+            self._refuse(400, "the length of the change is not a number")
+            return True
+        if len(raw) > _LENGTH_DIGITS or int(raw) > MAX_BODY:
+            self._refuse(413, "larger than the app reads (64 MB)")
+            return True
+        return False
 
     def _handle(self, method: str) -> None:
+        # Cleared in a finally: a request that raised must not leave its
+        # person's name for the next one this thread answers.
+        try:
+            _REQUEST.user = self._user() if USER_HEADER else ""
+            self._answer(method)
+        finally:
+            _REQUEST.user = ""
+
+    def _answer(self, method: str) -> None:
+        if TEAM is not None and method == "GET" and urlparse(self.path).path == "/healthz":
+            # Before the checks: a platform's probe comes with the replica's
+            # own address and no one's name. It says nothing of the estate.
+            self._send(200, b"ok", "text/plain; charset=utf-8")
+            return
+        if self._refuse_request(method):
+            return
         parsed = urlparse(self.path)
         # The answers that are not JSON: a picture.
         if method == "GET" and parsed.path in ("/api/svg", "/api/adopt/picture"):
             try:
-                svg = (api_svg if parsed.path == "/api/svg" else api_adopt_picture)(parse_qs(parsed.query))
+                with _reading(parsed.path):
+                    svg = (api_svg if parsed.path == "/api/svg" else api_adopt_picture)(parse_qs(parsed.query))
             except ApiError as exc:
-                self._json(exc.status, {"error": exc.message})
+                self._json(exc.status, {"error": _scrub(exc.message)})
                 return
             except (ModelError, ViewError) as exc:
-                self._json(409, {"error": str(exc)})
+                self._json(409, {"error": _scrub(str(exc))})
                 return
             self._send(200, svg.encode("utf-8"), "image/svg+xml; charset=utf-8")
             return
         # The other: the estate as a file to save.
         if method == "GET" and parsed.path == "/api/export/estate":
             try:
-                body, content_type, file_name = api_export_estate(parse_qs(parsed.query))
+                with _reading(parsed.path):
+                    body, content_type, file_name = api_export_estate(parse_qs(parsed.query))
             except ApiError as exc:
-                self._json(exc.status, {"error": exc.message})
+                self._json(exc.status, {"error": _scrub(exc.message)})
                 return
             except ModelError as exc:
-                self._json(409, {"error": str(exc)})
+                self._json(409, {"error": _scrub(str(exc))})
                 return
             self._send(200, body, content_type, attachment=file_name)
             return
         route = ROUTES.get((method, parsed.path))
+        if TEAM is not None and method == "POST" and parsed.path in TEAM_OFF:
+            self._refuse(409, "not available on a team server")
+            return
         if route is not None:
             try:
                 body = {}
                 if method == "POST":
-                    length = int(self.headers.get("Content-Length") or 0)
+                    length = int(self.headers.get("Content-Length"))
                     if length:
-                        body = json.loads(self.rfile.read(length).decode("utf-8"))
+                        try:
+                            body = json.loads(self.rfile.read(length).decode("utf-8"))
+                        except ValueError:  # not UTF-8, or not JSON
+                            raise ApiError("the change is not JSON") from None
+                        if not isinstance(body, dict):
+                            raise ApiError("the change is a JSON object")
                 if method == "GET":
-                    with _held_still():
+                    with _reading(parsed.path), _held_still():
                         answer = route(parse_qs(parsed.query), body)
+                elif TEAM is not None and parsed.path not in TEAM_OWN:
+                    # The body is read by now, so a slow sender holds up no one.
+                    with _TEAM_LOCK:
+                        self._json(200, _saved_for_the_team(
+                            parsed.path, lambda: route(parse_qs(parsed.query), body)))
+                    return
                 else:
                     answer = route(parse_qs(parsed.query), body)
                 self._json(200, answer)
             except ApiError as exc:
-                self._json(exc.status, {"error": exc.message})
+                self._json(exc.status, dict(exc.more, error=_scrub(exc.message)))
+            except team_module.TeamError as exc:
+                # An ignored name is the person's to change; the rest is not.
+                said = {"error": _scrub(str(exc))}
+                if method == "POST" and parsed.path not in TEAM_OWN:
+                    said["saved"] = False
+                if isinstance(exc, team_module.Ignored):
+                    self._json(409, said)
+                    return
+                # The person's page was the only place that said why, and it is
+                # whoever runs the server who can do something about it.
+                _LOG.warning("%s", said["error"])
+                self._json(503, said)
             except (ModelError, ArchetypeError, ViewError, importer.ImportError_) as exc:
-                self._json(409, {"error": str(exc)})
+                self._json(409, {"error": _scrub(str(exc))})
             except Exception as exc:  # noqa: BLE001
                 traceback.print_exc()
-                self._json(500, {"error": "%s: %s" % (type(exc).__name__, exc)})
+                # Pinned, the exception's text stays in the log: it names
+                # paths and modules of the server, not of the person asking.
+                self._json(500, {"error": "the app could not do that; the reason is in its log"
+                                 if PINNED else "%s: %s" % (type(exc).__name__, exc)})
             return
         if method == "POST":
-            self._json(404, {"error": "no such endpoint"})
+            self._refuse(404, "no such endpoint")
             return
         self._serve_static(parsed.path)
 
@@ -7679,13 +8853,42 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    global REPO_ROOT
+    global REPO_ROOT, PINNED, USER_HEADER, DRAFTS, READ_ONLY, TEAM
     parser = argparse.ArgumentParser(description="Architecture model app (local).")
     parser.add_argument("--port", type=int, default=8020)
     parser.add_argument(
         "--host",
         default="127.0.0.1",
-        help="loopback by default; there is no authentication here",
+        help="loopback by default; there is no authentication here. A name other than "
+        "loopback is answered on, and any other name the app is reached by needs --allow-host",
+    )
+    parser.add_argument(
+        "--allow-host",
+        action="append",
+        default=[],
+        metavar="NAME",
+        help="another host name the app answers on (repeatable); requests with any other "
+        "Host header are refused",
+    )
+    parser.add_argument(
+        "--pinned",
+        action="store_true",
+        help="serve only the estate opened at start: no opening, starting or joining another, "
+        "no folder read by name, no save into the shared library, no git (so no history, log or "
+        "changes between revisions), and errors' text kept in the log",
+    )
+    parser.add_argument(
+        "--catalog-read-only",
+        action="store_true",
+        help="save drafts of diagrams and refuse every other change (403), where the catalog changes by an "
+        "approved proposal and not from the app",
+    )
+    parser.add_argument(
+        "--user-header",
+        default=None,
+        metavar="NAME",
+        help="the request header a sign-in proxy puts the person's name in; /api requests "
+        "without it are refused (401). Needs --pinned: trust it only behind that proxy",
     )
     parser.add_argument(
         "--root",
@@ -7694,9 +8897,58 @@ def main(argv: Optional[List[str]] = None) -> int:
     )
     parser.add_argument("--drafts", help="a folder of draft diagrams outside the estate, which the canvas opens "
                                          "by id and keeps in the estate only when asked")
+    parser.add_argument(
+        "--team-base",
+        default=None,
+        metavar="BRANCH",
+        help="serve a team: --root is a clone, and each save is a commit in the person's name, pushed "
+        "before it is answered. This is the branch their work is reviewed into (default main). "
+        "Needs --pinned and --user-header",
+    )
+    parser.add_argument(
+        "--team-working",
+        default=None,
+        metavar="BRANCH",
+        help="serve a team, as --team-base does: the branch the saves are pushed to (default terrane/working)",
+    )
     args = parser.parse_args(argv)
+    if args.user_header is not None and not args.user_header.strip():
+        # Given and blank, as `--user-header "$HEADER"` is with the variable
+        # unset: taken as no header, the app started with no sign-in gate
+        # at all, and said nothing.
+        print("--user-header names no header: give the header the sign-in proxy sets, or leave "
+              "the option out.", file=sys.stderr)
+        return 2
+    if args.user_header is not None and not args.pinned:
+        # An app that can open any folder is not one reached through the
+        # proxy alone, so its header would be anyone's to forge.
+        print("--user-header needs --pinned: the header is trusted only when the app serves "
+              "one estate behind the proxy.", file=sys.stderr)
+        return 2
+    for_a_team = args.team_base is not None or args.team_working is not None
+    if for_a_team and not (args.pinned and args.user_header):
+        print("--team-base and --team-working need --pinned and --user-header: a team server serves one "
+              "estate, and each save is a commit in the name the sign-in proxy gives.", file=sys.stderr)
+        return 2
+    if for_a_team and args.drafts:
+        print("--drafts is not for a team server: a draft is kept outside the repository, and a team "
+              "server keeps nothing there.", file=sys.stderr)
+        return 2
+    if for_a_team and args.catalog_read_only:
+        # Get latest and Propose are changes too, so the page offered both
+        # and the server refused them, with every save.
+        print("--catalog-read-only is not for a team server: people save into the estate there, and it "
+              "would refuse every save, Get latest and Propose.", file=sys.stderr)
+        return 2
+    if any(name is not None and not name.strip() for name in (args.team_base, args.team_working)):
+        print("--team-base and --team-working each name a branch: give the name, or leave the option "
+              "out.", file=sys.stderr)
+        return 2
+    ALLOWED_HOSTS.update(_host_of(name) for name in [args.host] + args.allow_host)
+    PINNED = args.pinned
+    READ_ONLY = args.catalog_read_only
+    USER_HEADER = (args.user_header or "").strip()
     if args.drafts:
-        global DRAFTS
         DRAFTS = Path(args.drafts).resolve()
     if args.root:
         # An estate kept inside the repository is a root of its own -- its
@@ -7717,6 +8969,21 @@ def main(argv: Optional[List[str]] = None) -> int:
               file=sys.stderr)
         return 1
 
+    if for_a_team:
+        why = _library_not_committed()
+        if why:
+            print(why, file=sys.stderr)
+            return 1
+        usual = team_module.Settings()
+        try:
+            working = team_module.Working(REPO_ROOT, team_module.Settings(
+                base=(args.team_base or usual.base).strip(), working=(args.team_working or usual.working).strip()))
+            working.check()
+            TEAM = working
+        except team_module.TeamError as exc:
+            print("The team server did not start: %s" % exc, file=sys.stderr)
+            return 1
+
     entities = sum(len(v) for v in model.entities.values())
     print("Architecture model app")
     print("  estate  %s" % REPO_ROOT)
@@ -7729,8 +8996,20 @@ def main(argv: Optional[List[str]] = None) -> int:
         print("          %s" % sample_inventory())
     print("")
     print("  http://%s:%d" % (args.host, args.port))
+    if TEAM is not None:
+        # The address it listens on is no name people type, when it is all of them.
+        names = ["127.0.0.1", "localhost", "::1"]
+        for name in map(_host_of, [args.host] + args.allow_host):
+            if name not in names + ["0.0.0.0", "::", ""]:
+                names.append(name)
+        print("  answers on %s; a request for any other name is refused (403)" % ", ".join(names))
+        if len(names) == 3:
+            print("  note    nobody can reach it by another name: give the one people type to --allow-host "
+                  "(TERRANE_ALLOW_HOST).")
+    elif _host_of(args.host) not in ("127.0.0.1", "localhost", "::1"):
+        print("  note    other names the app is reached by need --allow-host NAME.")
     print("")
-    server = ThreadingHTTPServer((args.host, args.port), Handler)
+    server = Server((args.host, args.port), Handler)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

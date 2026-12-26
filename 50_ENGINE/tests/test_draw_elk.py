@@ -161,6 +161,43 @@ class TestEqualToTheApp(unittest.TestCase):
         self.assertIn("needs a browser", str(caught.exception))
 
 
+class TestOneGraphAtATime(unittest.TestCase):
+    def test_graphs_asked_for_at_once_take_turns(self) -> None:
+        """A server for several people lays out on a thread each, and the
+        browser's one page has one connection: a second graph found the page
+        open and ELK not in it yet, and one that failed closed the browser
+        under the rest."""
+        import threading
+        import time
+
+        from terrane.draw.elk import SharedRunner
+
+        class Runner:
+            inside, most = 0, 0
+
+            def __call__(self, graph):
+                Runner.inside += 1
+                Runner.most = max(Runner.most, Runner.inside)
+                time.sleep(0.02)
+                Runner.inside -= 1
+                return graph
+
+            cose = __call__
+
+            def close(self):
+                pass
+
+        shared, got = SharedRunner(Runner()), []
+        work = [threading.Thread(target=lambda n=n: got.append((shared if n % 2 else shared.cose)({"n": n})["n"]))
+                for n in range(6)]
+        for one in work:
+            one.start()
+        for one in work:
+            one.join()
+        self.assertEqual(sorted(got), list(range(6)))
+        self.assertEqual(Runner.most, 1)
+
+
 class TestSharedRunner(unittest.TestCase):
     def test_the_frame_mask_is_the_byte_by_byte_one(self) -> None:
         from terrane.draw.browser import mask_payload

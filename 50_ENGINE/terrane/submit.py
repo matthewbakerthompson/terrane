@@ -26,7 +26,7 @@ from .schema import ENTITY_TYPES
 
 #: The providers a pull request is opened through. `none` pushes the
 #: branch and leaves the request to a person.
-PROVIDERS = ("none", "github")
+PROVIDERS = ("none", "github", "azure")
 
 _PROPOSAL = re.compile(r"^P-[0-9a-f]{10}$")
 
@@ -64,7 +64,19 @@ def _github(clone: Path, branch: str, base: str, title: str, body: str) -> str:
     return lines[-1] if lines else done.stdout.strip()
 
 
-def _words(saved: dict) -> tuple:
+def _azure(clone: Path, branch: str, base: str, title: str, body: str) -> str:
+    from .azure_devops import open_request
+
+    return open_request(clone, branch, base, title, body)
+
+
+def _line(value: object) -> str:
+    """A value on one line. A record's name with a line break in it wrote a
+    line of its own into the request, "Asked for by" the CIO if it liked."""
+    return " ".join(str(value or "").split())
+
+
+def _words(saved: dict, sender: str = "") -> tuple:
     """The request's title and body, from what the proposal adds."""
     adds = saved.get("adds") or {}
     # Each record's name by its own id. Read off any field ending in `_id`,
@@ -74,7 +86,7 @@ def _words(saved: dict) -> tuple:
         if type_name in ENTITY_TYPES and isinstance(rows, list):
             for record in rows:
                 entity_id = str(record.get(ENTITY_TYPES[type_name].pk) or "")
-                named[entity_id] = str(record.get("name") or entity_id)
+                named[entity_id] = _line(record.get("name") or entity_id)
     things = [named.get(i, i) for t, ids in adds.items() if t != "interfaces" for i in ids]
     lines = len(adds.get("interfaces", []))
     title = "Proposal %s: %s" % (saved["proposal"], ", ".join(things[:3]) or "%d connection(s)" % lines)
@@ -85,9 +97,11 @@ def _words(saved: dict) -> tuple:
     body: List[str] = ["Proposed through the catalog's agent and checked against the catalog before it was sent. "
                        "Nothing is in the catalog until this is approved and merged.", ""]
     if saved.get("requester"):
-        body.append("- Asked for by: %s" % saved["requester"])
+        body.append("- Asked for by: %s" % _line(saved["requester"]))
+    if sender and _line(sender) != _line(saved.get("requester")):
+        body.append("- Sent by: %s" % _line(sender))
     if saved.get("owner"):
-        body.append("- Owner named for what had none: %s" % saved["owner"])
+        body.append("- Owner named for what had none: %s" % _line(saved["owner"]))
     body.append("")
     body.append("Adds:")
     body.append("")
@@ -97,16 +111,20 @@ def _words(saved: dict) -> tuple:
                                        " (%s)" % named[entity_id] if named.get(entity_id, entity_id) != entity_id
                                        else ""))
     for new, old in (saved.get("same") or {}).items():
-        body.append("- %s was said to be the recorded %s, and is not added" % (new, old))
+        body.append("- %s was said to be the recorded %s, and is not added" % (_line(new), _line(old)))
     for entity_id in saved.get("new") or []:
+        if entity_id not in named:
+            continue        # not a record of the proposal's
         body.append("- %s resembles a recorded record and was said to be new: worth a second look" % entity_id)
     return title, "\n".join(body)
 
 
 def submit_proposal(root: Path, out_dir: Path, proposal: str, provider: str = "none",
-                    open_pr: Optional[OpenPr] = None) -> dict:
+                    open_pr: Optional[OpenPr] = None, sender: str = "") -> dict:
     """Send the proposal `propose_change` saved under `out_dir` as a branch
     on the estate's remote, and open a pull request through `provider`.
+    `sender` is who sends it, said on the request when that is not who
+    proposed it.
 
     The states: `submitted` (a pull request is open, at `pull_request`),
     `pushed` (the branch is on the remote and a person opens the request),
@@ -157,7 +175,7 @@ def submit_proposal(root: Path, out_dir: Path, proposal: str, provider: str = "n
                              "as it was; propose it again and show the person what comes back")
         join_estate(saved["records"], estate, owner=saved.get("owner") or None,
                     source_name="proposal %s" % proposal, same=saved.get("same") or None)
-        title, body = _words(saved)
+        title, body = _words(saved, sender)
         _git(clone, "checkout", "--quiet", "-b", branch)
         _git(clone, "add", "--all")
         _git(clone, "commit", "--quiet", "-m", title, "-m", body)
@@ -166,7 +184,7 @@ def submit_proposal(root: Path, out_dir: Path, proposal: str, provider: str = "n
                   "said": "the proposal is on the branch %s of the catalog's repository; a pull request from it "
                           "to %s is the catalog owner's to approve, and nothing is in the catalog until then"
                           % (branch, base)}
-        opener = open_pr or (_github if provider == "github" else None)
+        opener = open_pr or {"github": _github, "azure": _azure}.get(provider)
         if provider != "none" and opener is not None:
             try:
                 result["pull_request"] = opener(clone, branch, base, title, body)

@@ -145,6 +145,10 @@ class TestRenderWritesTheSvg(unittest.TestCase):
         self.assertEqual(root.get("data-layout"), "dagre")
         self.assertIn("data:image/svg+xml;base64,", text)
         self.assertIn("edit the model, not the picture", text)
+        # A report has no boxes and a flow no records of its own, and both are the model's.
+        for name in ("ownership", "FLOW-DISPUTE"):
+            kept = Path(__file__).resolve().parents[2] / "70_ARTIFACTS" / "svg" / (name + ".svg")
+            self.assertIn("Generated from the model", kept.read_text(encoding="utf-8"))
         # The faces are named, not embedded, so the file is the drawing alone.
         self.assertNotIn("@font-face", text)
         self.assertIn('font-family="Geist', text)

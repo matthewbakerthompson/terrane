@@ -25,7 +25,8 @@ a straight line may bend at points of the sheet on its way, `via: [[x, y],
 ...]`, while a square or a curved one turns by itself, or keeps the turns in
 its `via` where its stretches were moved by hand. An end on a box may
 be held at a point of its outline, `from_at` or `to_at: [across, down]`,
-shares of the box from its top left corner.
+shares of the box from its top left corner. Its label sits halfway along it,
+or `label_at` a share of its length, where a layout found the words room.
 A shape, a note or text may be turned about its middle, `rotate` degrees
 clockwise; a frame is not, since what sits in it would turn too.
 
@@ -142,7 +143,7 @@ ROUTES = ("straight", "square", "curved")
 
 _KEYS = {
     "line": {"key", "role", "label", "from", "to", "ends", "route", "look", "via", "from_at", "to_at", "layer",
-             "labels", "turns", "heads"} | uml.RELATION_KEYS,
+             "labels", "label_at", "turns", "heads"} | uml.RELATION_KEYS,
     "box": {"key", "role", "label", "in", "at", "size", "shape", "look", "rotate", "link", "group", "layer"},
 }
 #: What a swimlane's pool and lanes have beside a box's own.
@@ -242,6 +243,11 @@ def read(raw: Any, where: str) -> List[Dict[str, Any]]:
                         or not all(isinstance(v, str) and v.strip() and len(v) <= 120 for v in labels.values())):
                     raise AnnotationError("%s: labels is its words at its start and its end, {start: ..., end: ...}, "
                                           "each up to 120 characters; its middle's are its label" % at)
+            if "label_at" in item:
+                share = item["label_at"]
+                if isinstance(share, bool) or not isinstance(share, (int, float)) or not 0 < share < 1:
+                    raise AnnotationError("%s: label_at is how far along the line its label sits, a share of its "
+                                          "length between 0 and 1" % at)
             for end, held in (("from", "from_at"), ("to", "to_at")):
                 if held not in item:
                     continue

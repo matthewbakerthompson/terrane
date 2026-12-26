@@ -40,7 +40,7 @@ Into an empty model, after giving it the one owner the mapping assigns
 everything until the organization column is mapped (`ORG-IT`):
 
 ```bash
-cd 50_ENGINE && python -m terrane import csv --from ../60_SOURCES/leanix --map ../60_SOURCES/leanix/mapping.yaml
+terrane import csv --from 60_SOURCES/leanix --map 60_SOURCES/leanix/mapping.yaml
 ```
 
 It makes nineteen systems, twenty-nine capabilities, nine business objects, eight

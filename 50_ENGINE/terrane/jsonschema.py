@@ -235,6 +235,9 @@ def _annotations_schema() -> dict:
                 "via": {"type": "array", "minItems": 1, "items": pair,
                         "description": "The points of the sheet a straight line bends at, in order; or a square "
                                        "or curved line's turns where its stretches were moved by hand."},
+                "label_at": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1,
+                             "description": "How far along the line its label sits, a share of its length; halfway "
+                                            "when left out."},
                 "ends": {"enum": list(ENDS)},
                 "route": {"enum": list(ROUTES)},
                 "turns": {"enum": ["sharp", "rounded"],
@@ -421,6 +424,24 @@ def _view_schema_of_a_page() -> dict:
                         "description": "What a diagram drawn on the canvas is a drawing of: a cloud architecture, "
                                        "an entity-relationship diagram, a UML class diagram, a sequence, a "
                                        "process, a flow chart, or the estate's own records."},
+            "from_text": {
+                "type": "object",
+                "additionalProperties": False,
+                "description": "The text a diagram was drawn from, for one drawn from words: the canvas reads "
+                               "it, and a change starts from it.",
+                "properties": {
+                    "text": {"type": "string"},
+                    "kind": {"enum": [d for d in VIEW_DRAWINGS if d != "estate"] + [""]},
+                    "keys": {"type": "array", "items": {"type": "string"}},
+                    "drawn": {"type": "object", "additionalProperties": {"type": "string"},
+                              "description": "A short hash of each drawn box, to tell which a person has "
+                                             "changed since."},
+                    "pending": {"type": "boolean"},
+                    "waiting": {"type": "boolean"},
+                },
+            },
+            "rev": {"type": "integer", "minimum": 0,
+                    "description": "Raised by an assistant's write to a draft, never by a person's save."},
             "parameters": {
                 "type": "array",
                 "description": "What the view must be told before it can be drawn: a subject it is about.",

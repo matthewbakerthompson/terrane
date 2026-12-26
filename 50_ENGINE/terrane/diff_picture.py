@@ -48,6 +48,8 @@ REACH = (
     ("system_reads_writes", ["systems", "data_assets"]),
     ("system_uses_tech_service", ["systems", "tech_services"]),
     ("product_includes_system", ["products", "systems"]),
+    ("software_component_depends_on", ["software_components"]),
+    ("software_component_uses_interface", ["software_components", "offered_interfaces"]),
 )
 #: The reference field that says what a thing is part of: a software
 #: component and an offered interface each name their system. Drawn as a

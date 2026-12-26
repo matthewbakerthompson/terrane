@@ -28,6 +28,7 @@ No API in the catalog is a connection of the model's, so interfaces are not comp
 | `MODEL_ONLY` | 104 | 50 | 12 | 7 | 0 | Either the entity is missing from Backstage, or the record is stale. |
 | `BACKSTAGE_ONLY` | 1 | 0 | 0 | 0 | 1 | Either the model is incomplete, or the entity is not architecture. Never created in the model, except a Component, which a pull adds as a software component, and a Group that owns one a pull adds or re-owns, which it brings in as an org unit. |
 | `UNMAPPED_VALUE` | 1 | 0 | 0 | 0 | 0 | Give the lifecycle word an entry in `lifecycles` in `source.yaml`, then re-run. |
+| `CONNECTION_MISSING` | 0 | 0 | 0 | 0 | 1 | Ask the teams what the connection is, and record it as an interface. A dependency says that two systems talk, not how, so a pull never makes one. |
 
 The `MODEL_ONLY` and `BACKSTAGE_ONLY` rows, one per record or entity, are listed in `drift.csv` beside this report.
 
@@ -37,6 +38,12 @@ The `MODEL_ONLY` and `BACKSTAGE_ONLY` rows, one per record or entity, are listed
 |---|---|---|---|---|
 | `SYS-AUTH-SWITCH` | `owner_org_id` | ORG-PAYMENTS | ORG-AUTH-OPS | model |
 | `SYS-CARDSVC-EVENTS` | `status` | Active | Deprecated | model |
+
+## Connections Backstage shows and the model lacks
+
+| Systems | What the teams say |
+|---|---|
+| Statement Generation to Card Servicing Service | statement-renderer depends on card-servicing-service; statement-renderer consumes oi-cardsvc-api |
 
 ## Candidate matches awaiting confirmation
 

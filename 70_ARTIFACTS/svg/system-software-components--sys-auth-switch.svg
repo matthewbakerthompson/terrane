@@ -1,61 +1,69 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="444.4" viewBox="0 0 1100 444.4" font-family="Geist, system-ui, sans-serif" data-layout="elk">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="416.4" viewBox="0 0 1100 416.4" font-family="Geist, system-ui, sans-serif" data-layout="elk">
 <title>Authorization Switch — Software Components</title>
 <rect width="100%" height="100%" fill="#ffffff"/>
 <g class="head"><text x="28" y="52" font-size="24" font-weight="600" fill="#101828">Authorization Switch — Software Components</text>
-<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   3 nodes · 2 edges</text>
+<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   3 nodes · 3 edges</text>
 <text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One system and the software components it is made of, each in a box for the team that owns it. A software component is a unit of code with a repository and an</text>
-<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">owner, usually brought in from a Backstage catalog. The system's box offers this diagram beside its architecture diagram.</text>
-<line x1="28" y1="112" x2="1072" y2="112" stroke="#d2dae5" stroke-width="1"/></g>
-<g class="drawing" transform="translate(269.5 99.2)">
+<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">owner, usually brought in from a Backstage catalog. Lines between them say what each depends on, here or in another system, and the interfaces it provides and</text>
+<text x="28" y="118" font-size="14" font-weight="400" fill="#343d50">consumes.</text>
+<line x1="28" y1="132" x2="1072" y2="132" stroke="#d2dae5" stroke-width="1"/></g>
+<g class="drawing" transform="translate(124.5 119.2)">
 <g class="boundary" data-id="grp::Authorization Operations">
-<rect x="-53" y="24.3" width="345" height="87.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="31.7" y="41.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Authorization Operations</text>
+<rect x="-53" y="29.3" width="345" height="87.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="31.7" y="46.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Authorization Operations</text>
 </g>
 <g class="boundary" data-id="grp::Payments Operations">
-<rect x="330" y="25.3" width="284" height="103.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="399.45" y="42.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Payments Operations</text>
+<rect x="620" y="24.3" width="284" height="103.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="689.45" y="41.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Payments Operations</text>
 </g>
 <g class="boundary" data-id="grp::Scheme Connectivity">
-<rect x="38.5" y="140.3" width="284" height="87.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="107.95" y="157.71" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Scheme Connectivity</text>
+<rect x="328.5" y="92.3" width="284" height="87.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="397.95" y="109.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Scheme Connectivity</text>
 </g>
 <g class="edge" data-id="e0::SWC-SCHEME-GATEWAY::SYS-AUTH-SWITCH">
 <title>part of</title>
-<path d="M264 184 L314 184 L322 184 A8 8 0 0 0 330 176 L330 95.88 A10 10 0 0 1 339.88 85.88 L357.94 85.67 A10 10 0 0 1 358.06 85.67 L383.48 85.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M387 85.67 L377.43 90.45 L377.43 80.88 Z" fill="#7b8798"/>
+<path d="M554 136 L604 136 L612 136 A8 8 0 0 0 620 128 L620 94.88 A10 10 0 0 1 629.88 84.88 L647.94 84.67 A10 10 0 0 1 648.06 84.67 L673.48 84.67" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M677 84.67 L667.43 89.45 L667.43 79.88 Z" fill="#7b8798"/>
 </g>
 <g class="edge" data-id="e1::SWC-STAND-IN-AUTHORIZER::SYS-AUTH-SWITCH">
 <title>part of</title>
-<path d="M203 68 L313.96 68 A10 10 0 0 1 314.04 68 L357.96 68.33 A10 10 0 0 0 358.04 68.33 L383.48 68.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M387 68.33 L377.43 73.12 L377.43 63.55 Z" fill="#7b8798"/>
+<path d="M203 67 L314 67 L480.99 67 A10 10 0 0 1 481.01 67 L647.99 67.33 A10 10 0 0 0 648.01 67.33 L673.48 67.33" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M677 67.33 L667.43 72.12 L667.43 62.55 Z" fill="#7b8798"/>
+</g>
+<g class="edge" data-id="e2::SWC-STAND-IN-AUTHORIZER::SWC-SCHEME-GATEWAY">
+<title>depends on</title>
+<path d="M203 79 L314 79 L322 79 A8 8 0 0 1 330 87 L330 126 A10 10 0 0 0 340 136 L358 136 L383.48 136" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M387 136 L377.43 140.78 L377.43 131.22 Z" fill="#7b8798"/>
 </g>
 <g class="node" data-id="SWC-SCHEME-GATEWAY" data-type="software_components">
 <title>Scheme Gateway</title>
-<rect x="97" y="166" width="167" height="36" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"/>
-<text x="176.5" y="188.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Scheme Gateway</text>
-<svg x="246" y="171" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>
+<rect x="387" y="118" width="167" height="36" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"/>
+<text x="466.5" y="140.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Scheme Gateway</text>
+<svg x="536" y="123" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>
 </g>
 <g class="node" data-id="SWC-STAND-IN-AUTHORIZER" data-type="software_components">
 <title>Stand-in Authorizer</title>
-<rect x="36" y="50" width="167" height="36" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"/>
-<text x="115.5" y="72.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Stand-in Authorizer</text>
-<svg x="185" y="55" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>
+<rect x="36" y="55" width="167" height="36" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"/>
+<text x="115.5" y="77.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Stand-in Authorizer</text>
+<svg x="185" y="60" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>
 </g>
 <g class="node" data-id="SYS-AUTH-SWITCH" data-type="systems">
 <title>Authorization Switch</title>
-<rect x="387" y="51" width="170" height="52" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
-<text x="468" y="81.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Authorization Switch</text>
-<svg x="539" y="56" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
+<rect x="677" y="50" width="170" height="52" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
+<text x="758" y="80.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Authorization Switch</text>
+<svg x="829" y="55" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
 </g>
 </g>
-<g class="foot"><line x1="28" y1="342.4" x2="1072" y2="342.4" stroke="#d2dae5" stroke-width="1"/>
-<text x="28" y="366.4" font-size="11" font-weight="600" fill="#6b7489">Type</text>
-<g transform="translate(67.26 355.4)" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"><rect x="1" y="1" width="18" height="12"/></g>
-<text x="93.26" y="366.4" font-size="12" font-weight="400" fill="#343d50">software component · 2</text>
-<g transform="translate(240.39 355.4)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
-<text x="266.39" y="366.4" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
-<text x="28" y="388.4" font-size="11" font-weight="600" fill="#6b7489">Lines</text>
-<g transform="translate(70 377.4)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
-<text x="96" y="388.4" font-size="12" font-weight="400" fill="#343d50">part of</text>
-<text x="28" y="422.4" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-software-components--sys-auth-switch · edit the model, not the picture</text></g>
+<g class="foot"><line x1="28" y1="314.4" x2="1072" y2="314.4" stroke="#d2dae5" stroke-width="1"/>
+<text x="28" y="338.4" font-size="11" font-weight="600" fill="#6b7489">Type</text>
+<g transform="translate(67.26 327.4)" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"><rect x="1" y="1" width="18" height="12"/></g>
+<text x="93.26" y="338.4" font-size="12" font-weight="400" fill="#343d50">software component · 2</text>
+<g transform="translate(240.39 327.4)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
+<text x="266.39" y="338.4" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
+<text x="28" y="360.4" font-size="11" font-weight="600" fill="#6b7489">Lines</text>
+<g transform="translate(70 349.4)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="96" y="360.4" font-size="12" font-weight="400" fill="#343d50">depends on</text>
+<g transform="translate(178.07 349.4)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="204.07" y="360.4" font-size="12" font-weight="400" fill="#343d50">part of</text>
+<text x="28" y="394.4" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-software-components--sys-auth-switch · edit the model, not the picture</text></g>
 </svg>

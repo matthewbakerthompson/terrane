@@ -1099,8 +1099,11 @@ async function textSteps() {
     JSON.stringify(rels[2].multiplicity) === JSON.stringify({ start: "1", end: "0..*" }) && rels[2].label === "holds", JSON.stringify(ends));
   // Savings's triangle and Transaction's diamond both meet Account: held
   // at one point, the diamond was drawn under the triangle.
-  check("each end is held where the layout put it, two ends on one class apart", rels.every((r) => r.from_at && r.to_at) &&
-    JSON.stringify(rels[0].to_at) !== JSON.stringify(rels[2].from_at), JSON.stringify(rels.map((r) => [r.from_at, r.to_at])));
+  const runs = await tx.evaluate((keys) => keys.map((k) => window.TerraneApp.Canvas.engine.route(k)), rels.map((r) => r.key));
+  const triangle = runs[0][runs[0].length - 1], diamond = runs[2][0];
+  check("each end is held where the layout put it, two ends on one class apart",
+    rels.every((r) => (r.from_at && r.to_at) || (r.via || []).length) && Math.abs(triangle[0] - diamond[0]) > 20,
+    JSON.stringify([triangle, diamond]));
   const box = (label) => at[cls[label].key];
   check("a parent and an interface stand above the class that comes from them, a whole above its part",
     box("Account").y + box("Account").h < box("Savings").y && box("Owner").y + box("Owner").h < box("Savings").y &&

@@ -16,9 +16,10 @@ interpreter, with nothing else required.
 pip install terrane
 ```
 
-Python 3.10 to 3.12. Two extras are optional: `terrane[yaml]` reads the model
-with PyYAML instead of the bundled reader, and `terrane[png]` writes PNGs
-through `resvg-py` where no Chrome or Edge is on the machine.
+Python 3.10 or later. Three extras are optional: `terrane[mcp]` lets an
+assistant use it, `terrane[png]` writes PNGs where no Chrome or Edge is on the
+machine, and `terrane[yaml]` reads the model with PyYAML instead of the bundled
+reader.
 
 ## A first drawing
 
@@ -105,12 +106,12 @@ these filled in:
   tables, the record's id as each row's correlation id; the drift report
   compares a CMDB export with the model for systems, capabilities, business
   objects and services; a LeanIX inventory comes in through a mapping.
-- **Backstage.** Where Backstage owns the software components and the teams
-  that own them, `terrane backstage pull` brings them into the model from a
-  saved catalog or the backend's address: `--dry-run` says what it would
-  write, `--picture` draws the change first, and a component Backstage has
-  dropped is retired, not deleted. `terrane backstage drift` compares the
-  two and writes nothing, and `terrane export backstage` goes the other way.
+- **Backstage, both ways.** `terrane backstage pull` brings its components,
+  their teams and what they depend on into the model, showing the change
+  first. `terrane export backstage --docs` puts each system's diagram on its
+  page in Backstage, with no plugin. `terrane backstage check` keeps a
+  service's own file and the model in agreement, in that service's pipeline.
+  [The guide](https://github.com/matthewbakerthompson/terrane/blob/main/docs/BACKSTAGE.md).
 - **The portfolio.** Lifecycles, fit, the TIME decision, and a clean-core
   check for an ERP estate moving to S/4HANA.
 
@@ -120,7 +121,7 @@ Not every diagram starts from the model. In the app, New diagram asks what
 you are drawing:
 
 - **Cloud architecture.** Services with their logos, in accounts, networks
-  and subnets. 5,055 AWS, Azure, Google Cloud and vendor marks ship, each a
+  and subnets. 5,362 AWS, Azure, Google Cloud and vendor marks ship, each a
   click to place.
 - **Entity relationship, sequence, process (BPMN) and flow chart.** Tables
   with columns and keys; lifelines and numbered messages; events, tasks and
@@ -140,10 +141,27 @@ you are drawing:
 A diagram has a status (Draft, Proposed, Approved, Retired) and goes out as
 a picture, an editable slide or a draw.io page with the same shapes.
 
-`pip install "terrane[mcp]"` adds `terrane mcp`, which serves an estate to an
-assistant in Claude Code, Cursor or VS Code: it draws from what is recorded,
-returns a diagram you can go on editing, and proposes new records for the
-catalog's owner to approve, writing nothing itself.
+[Drawing a diagram](https://github.com/matthewbakerthompson/terrane/blob/main/docs/DIAGRAMS.md)
+has each kind, with the text to write.
+
+## Ask an assistant
+
+`pip install "terrane[mcp]"` adds `terrane mcp`, which lets an assistant read
+the model, answer what depends on what, and draw. It returns a diagram you can
+go on editing, and it cannot change the model: a new record is a proposal for
+its owner to approve.
+
+- **Claude Code, Cursor and VS Code** start it on your machine:
+  [how to connect one](https://github.com/matthewbakerthompson/terrane/blob/main/plugins/terrane/README.md).
+- **Microsoft 365 Copilot** calls one in your own Azure, behind your Entra ID
+  sign-in: [how to deploy it](https://github.com/matthewbakerthompson/terrane/blob/main/deploy/azure/README.md).
+
+## Share it with a team
+
+`terrane serve` runs one copy of the app for a few people, behind your own
+sign-in. They install nothing. Each save is a commit in the person's name, and
+a pull request takes the work to your main branch:
+[how to run it](https://github.com/matthewbakerthompson/terrane/blob/main/docs/TEAM-SERVER.md).
 
 ## The commands
 
@@ -151,6 +169,8 @@ catalog's owner to approve, writing nothing itself.
 |---|---|
 | `terrane app` | open the estate in the browser |
 | `terrane init` | start an estate |
+| `terrane connect` | join an estate your team keeps |
+| `terrane import` | bring in a CSV or Excel inventory |
 | `terrane draw` | draw one file: a sketch, or a diagram a reader reads |
 | `terrane adopt` | write a sketch, or what a reader read, into the estate as its own records |
 | `terrane validate` | run the model's quality gates |
@@ -158,7 +178,12 @@ catalog's owner to approve, writing nothing itself.
 | `terrane pack` | the review pack: a PowerPoint slide per view |
 | `terrane export` | the estate as ArchiMate, draw.io, C4-PlantUML, Excel, CSV, JSON, Backstage or ServiceNow's CSDM |
 | `terrane backstage` | bring Backstage's components and owning teams into the model, or compare the two |
+| `terrane mcp` | let an assistant read, draw and propose |
+| `terrane copilot` | make the agent package Microsoft 365 Copilot installs |
+| `terrane serve` | run the app for a team, behind a sign-in |
+| `terrane cmdb` | compare the model with a ServiceNow export |
 | `terrane diff` | what changed between two revisions, drawn |
+| `terrane impact` | what breaks if a record changes, and what it needs |
 | `terrane needs` | what each diagram needs from the records, and how many lack it |
 | `terrane search` | the records a query finds, best first, and by which words |
 
@@ -238,6 +263,7 @@ THIRD_PARTY_NOTICES.md.
 
 - [The repository](https://github.com/matthewbakerthompson/terrane)
 - [The demo](https://matthewbakerthompson.github.io/terrane/), the sample estate in the app, read-only
+- [The guides](https://github.com/matthewbakerthompson/terrane/blob/main/docs/README.md): what to read for what you want to do
 - [The method](https://github.com/matthewbakerthompson/terrane/tree/main/00_METHOD), chapter by chapter
 - [The changelog](https://github.com/matthewbakerthompson/terrane/blob/main/CHANGELOG.md)
 - [Issues](https://github.com/matthewbakerthompson/terrane/issues)

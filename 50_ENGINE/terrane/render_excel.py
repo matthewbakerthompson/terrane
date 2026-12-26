@@ -22,12 +22,12 @@ import re
 import zipfile
 from pathlib import Path
 from typing import Dict, FrozenSet, List, NamedTuple, Optional, Sequence, Tuple
-from xml.sax.saxutils import escape
 
 from .compose import COMPOSE_KEY
 from .connections import kind_of, load_connections
 from .exports import _clean, _flatten
 from .library import LibraryError
+from .markup import escape
 from .model import Model
 from .assessment import COLUMNS as DERIVED_COLUMNS, cells as assessment_cells
 from .outlines import FRAMEWORKS_COLUMN, framework_cells

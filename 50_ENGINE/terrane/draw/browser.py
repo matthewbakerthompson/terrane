@@ -32,6 +32,7 @@ import shutil
 import socket
 import struct
 import subprocess
+import sys
 import tempfile
 import time
 import urllib.request
@@ -203,6 +204,27 @@ class Page:
             raise RuntimeError("page script failed: %s" % text)
         return result.get("result", {}).get("value")
 
+    def await_js(self, expression: str, timeout: float = 30.0) -> Any:
+        """The resolved value of a JavaScript expression that yields a
+        promise. A rejection raises RuntimeError with the page's words, and a
+        promise still pending after `timeout` seconds raises TimeoutError:
+        the clock is the page's own, so the websocket is never left to time
+        out on a draw that never answers."""
+        marker = "terrane-await-timeout"
+        wrapped = ("Promise.race([Promise.resolve(%s), new Promise(function (_, no) { setTimeout("
+                   "function () { no(new Error('%s')); }, %d); })])" % (expression, marker, int(timeout * 1000)))
+        sock = self.ws.sock
+        previous = sock.gettimeout()
+        sock.settimeout(max(previous or 0, timeout + 15))
+        try:
+            return self.evaluate(wrapped, await_promise=True)
+        except RuntimeError as exc:
+            if marker in str(exc):
+                raise TimeoutError("the page did not answer in %.0fs: %s" % (timeout, expression[:80])) from None
+            raise
+        finally:
+            sock.settimeout(previous)
+
     def screenshot(self, width: float, height: float, scale: float = 1.0) -> bytes:
         """A PNG of the page's top-left `width` by `height` CSS pixels, at
         `scale` device pixels each, whatever the window's size."""
@@ -258,6 +280,9 @@ class Chrome:
             "--hide-scrollbars", "--no-first-run", "--no-default-browser-check",
             "--disable-gpu", "--no-sandbox", "--disable-extensions", "about:blank",
         ]
+        if sys.platform.startswith("linux"):
+            # A container's shared memory is 64 MB, and a page past it dies.
+            args.insert(-1, "--disable-dev-shm-usage")
         self.process = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         marker = self.profile / "DevToolsActivePort"
         deadline = time.time() + 30

@@ -45,7 +45,9 @@ import re
 from typing import Dict, List, NamedTuple, Optional, Tuple
 from xml.etree import ElementTree
 
+from . import limits
 from .mermaid_import import TYPE_PREFIX, ReadError, _document, _entity_id, _ident, _Read  # noqa: F401
+from .render_archimate import RELATIONSHIPS
 from .schema import ENTITY_TYPES as ENTITY_TYPES_BY_NAME
 
 #: ArchiMate element type (lower case, no prefix) to the sketch's type and,
@@ -160,8 +162,8 @@ def _child(node: ElementTree.Element, name: str) -> Optional[ElementTree.Element
 def parse(text: str) -> Model:
     """The model in the file, whichever of the two formats it is in."""
     try:
-        root = ElementTree.fromstring(text)
-    except ElementTree.ParseError as exc:
+        root = limits.parse_xml(text)
+    except (ElementTree.ParseError, ValueError) as exc:
         raise ArchimateError("not XML: %s" % exc) from exc
     if _local(root.tag) != "model":
         raise ArchimateError("not an ArchiMate model: the root is <%s>, not <model>" % _local(root.tag))
@@ -424,7 +426,11 @@ def sketch_from_archimate(text: str, name: str = "Imported from ArchiMate") -> T
         if props.get("field") or props.get("relation"):
             # The export's own line: the field it draws, or the row it is
             # with its qualifier, over what the reader would make of the
-            # relationship's kind, name and ends.
+            # relationship's kind, name and ends. A row drawn from its right
+            # end to its left is turned back here: between two records of one
+            # type nothing later can tell, and a dependency came back reversed.
+            if RELATIONSHIPS.get(props.get("relation", ""), ("", False))[1]:
+                ma, mb = mb, ma
             read.links.append((ma, mb, rel.name, ""))
             mark = {"field": props["field"]} if props.get("field") else {
                 key: value for key, value in props.items() if key not in ("field",)}

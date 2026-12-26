@@ -631,6 +631,54 @@
         ]
       }
     },
+    "software_component_depends_on": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "from_software_component_id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$"
+          },
+          "to_software_component_id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$"
+          }
+        },
+        "required": [
+          "from_software_component_id",
+          "to_software_component_id"
+        ]
+      }
+    },
+    "software_component_uses_interface": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "software_component_id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$"
+          },
+          "offered_interface_id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$"
+          },
+          "part": {
+            "enum": [
+              "Provides",
+              "Consumes"
+            ]
+          }
+        },
+        "required": [
+          "software_component_id",
+          "offered_interface_id"
+        ]
+      }
+    },
     "change_request_affects_system": {
       "type": "array",
       "items": {

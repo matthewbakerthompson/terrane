@@ -16,7 +16,7 @@ Card Servicing and Rewards are on (`azure-digital-product`).
 ## Where we start
 
 ```bash
-cd 50_ENGINE && python -m terrane validate --errors-only
+terrane validate --errors-only
 ```
 
 ```
@@ -25,7 +25,7 @@ cd 50_ENGINE && python -m terrane validate --errors-only
 ```
 
 ```bash
-cd 50_ENGINE && python -m terrane render
+terrane render
 ```
 
 `render` prints a line per drawing, 243 of them, since a view that takes a subject
@@ -34,7 +34,7 @@ is drawn once per subject. They are compared below.
 ## Step 1 — scaffold the product
 
 ```bash
-cd 50_ENGINE && python -m terrane new products PRD-INSIGHTS --archetype azure-digital-product
+terrane new products PRD-INSIGHTS --archetype azure-digital-product
 ```
 
 That writes `10_MODEL/products/PRD-INSIGHTS.yaml` with the required fields present and
@@ -66,7 +66,7 @@ The edit is these seventeen lines of YAML.
 ## Step 2 — see what it produced
 
 ```bash
-cd 50_ENGINE && python -m terrane validate --errors-only
+terrane validate --errors-only
 ```
 
 ```
@@ -99,7 +99,7 @@ organization builds digital products.
 ## Step 3 — render
 
 ```bash
-cd 50_ENGINE && python -m terrane render
+terrane render
 ```
 
 The lines that changed, with what they were:
@@ -154,7 +154,7 @@ in the architecture and not in the CMDB is a gap, and the warning count records 
 view needs from the records and how many lack it:
 
 ```bash
-cd 50_ENGINE && python -m terrane needs capability-realization
+terrane needs capability-realization
 ```
 
 Its line for the capability link reads `43 of 59 lack it`, where it read 39 of 55
@@ -212,11 +212,11 @@ the way `PRD-REWARDS` connects its worker to the ledger, or in `10_MODEL/interfa
 ## Step 6 — commit
 
 ```bash
-cd 50_ENGINE && python -m terrane validate
+terrane validate
 ```
 
 ```bash
-cd 50_ENGINE && python -m terrane refresh
+terrane refresh
 ```
 
 `refresh` regenerates everything that is committed: the drawings, the schemas and the

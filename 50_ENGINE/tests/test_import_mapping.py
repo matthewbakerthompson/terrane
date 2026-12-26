@@ -376,6 +376,93 @@ class TestAMappingThatCannotBeApplied(unittest.TestCase):
             self.assertEqual(_model_files(root), before)
 
 
+class TestAFileOutsideTheSourcesFolder(unittest.TestCase):
+    """A mapping's `file` is a file of the source's own folder.
+
+    The engine joined what the mapping said onto the folder and opened the
+    result, so `file: ../apps.csv`, a whole path or a drive in a mapping
+    someone else wrote read a file that was never part of the source. Here
+    the portfolio sits beside the source's folder, not in it: reading it at
+    all is the fault."""
+
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp(prefix="aac-map-"))
+        self.addCleanup(remove_scratch, self.tmp, "aac-map-")
+        self.source = self.tmp / "source"
+        self.source.mkdir()
+        (self.tmp / "apps.csv").write_text(APPS, encoding="utf-8")
+        (self.source / "depts.csv").write_text(DEPTS, encoding="utf-8")
+        (self.source / "links.csv").write_text(LINKS, encoding="utf-8")
+
+    def _mapping(self, said: str) -> Path:
+        """The mapping with the systems' file as `said`, single-quoted so a
+        leading space and a backslash reach the engine as written."""
+        path = self.source / "mapping.yaml"
+        path.write_text(MAPPING.replace("  file: apps.csv\n", "  file: '%s'\n" % said), encoding="utf-8")
+        self.assertIn(said, path.read_text(encoding="utf-8"))
+        return path
+
+    def _refused(self, said: str) -> str:
+        path = self._mapping(said)
+        heard = {}
+        for name, reader in _readers():
+            with self.subTest(reader=name, file=said), reader:
+                with self.assertRaises(inventory.MappingError) as caught:
+                    inventory.apply(inventory.load_mapping(path), self.source, model_module.Model(self.source))
+                heard[name] = str(caught.exception)
+        self.assertEqual(len(set(heard.values())), 1, heard)
+        said_back = next(iter(heard.values()))
+        self.assertIn("mapping.yaml", said_back)
+        self.assertIn(repr(said.strip()), said_back)
+        self.assertIn("a source's file sits in the source's own folder", said_back)
+        return said_back
+
+    def test_the_folder_above(self) -> None:
+        self._refused("../apps.csv")
+
+    def test_the_folder_above_behind_a_space(self) -> None:
+        # Judged as it is used: the engine strips the value before joining it.
+        self._refused(" ../apps.csv")
+
+    def test_out_and_back_through_a_folder_of_its_own(self) -> None:
+        (self.source / "sub").mkdir()
+        self._refused("sub/../../apps.csv")
+
+    def test_a_whole_path(self) -> None:
+        # With a drive on Windows, from the root anywhere else.
+        self._refused((self.tmp / "apps.csv").as_posix())
+
+    def test_a_path_from_the_root(self) -> None:
+        self._refused("/etc/passwd")
+
+    def test_a_drive(self) -> None:
+        self._refused("C:apps.csv")
+
+    def test_a_backslash(self) -> None:
+        self._refused("..\\apps.csv")
+
+    def test_a_mapping_made_in_code_is_held_when_applied(self) -> None:
+        """`apply` is given a mapping by more than `load_mapping`: the check
+        is where the file is opened as well as where the mapping is read."""
+        (self.source / "apps.csv").write_text(APPS, encoding="utf-8")
+        mapping = inventory.load_mapping(self._mapping("apps.csv"))
+        mapping["systems"] = mapping["systems"]._replace(file="../apps.csv")
+        with self.assertRaises(inventory.MappingError) as caught:
+            inventory.apply(mapping, self.source, model_module.Model(self.source))
+        self.assertIn("a source's file sits in the source's own folder", str(caught.exception))
+
+    def test_a_folder_inside_the_source_is_still_read(self) -> None:
+        (self.source / "sub").mkdir()
+        (self.source / "sub" / "apps.csv").write_text(APPS, encoding="utf-8")
+        path = self._mapping("sub/apps.csv")
+        for name, reader in _readers():
+            with self.subTest(reader=name), reader:
+                mapping = inventory.load_mapping(path)
+                self.assertEqual(mapping["systems"].file, "sub/apps.csv")
+                # The made-up inventory is held for other reasons; it is read.
+                inventory.apply(mapping, self.source, model_module.Model(self.source))
+
+
 class TestTheSlug(unittest.TestCase):
     def test_slugs(self) -> None:
         self.assertEqual(inventory.slug("Legacy Claims (Mainframe)"), "LEGACY-CLAIMS-MAINFRAME")

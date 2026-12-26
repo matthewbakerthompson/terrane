@@ -388,6 +388,84 @@ class TestAMappingThatCannotBeApplied(unittest.TestCase):
         self.assertIn("relationships: expected a list", said)
 
 
+class TestATableNamedOutOfTheFolder(unittest.TestCase):
+    """A table's file is a file of the export's own folder.
+
+    The export wrote `<table>.csv`, or `<key>.csv`, into the folder it was
+    given, whatever the mapping called the table: `table: ../../escaped`
+    in an estate's `csdm.yaml` wrote a CSV two folders up."""
+
+    def _estate(self, old: str, new: str) -> Path:
+        estate = Path(tempfile.mkdtemp(prefix="aac-csdm-estate-"))
+        self.addCleanup(remove_scratch, estate, "aac-csdm-estate-")
+        own = (REPO / csdm.MAPPING).read_text(encoding="utf-8")
+        self.assertEqual(own.count(old), 1, old)
+        (estate / csdm.MAPPING).parent.mkdir(parents=True)
+        (estate / csdm.MAPPING).write_text(own.replace(old, new), encoding="utf-8")
+        return estate
+
+    def _refused(self, old: str, new: str, value: str) -> None:
+        from contextlib import nullcontext
+        from unittest import mock
+
+        from terrane import loader
+
+        estate = self._estate(old, new)
+        # Two folders down, so `../..` lands in a folder this test made.
+        out = estate / "out" / "csdm"
+        before = sorted(p.relative_to(estate).as_posix() for p in estate.rglob("*"))
+        readers = [("bundled", mock.patch.object(loader, "_pyyaml", None))]
+        if loader._pyyaml is not None:
+            readers.insert(0, ("PyYAML", nullcontext()))
+        for name, reader in readers:
+            with self.subTest(reader=name, value=value), reader:
+                with self.assertRaises(csdm.CsdmError) as caught:
+                    csdm.export_csdm(seeded_model(), estate, out)
+                said = str(caught.exception)
+                self.assertIn("csdm.yaml", said)
+                self.assertIn(repr(value), said)
+                self.assertIn("a table's file sits in the export's own folder", said)
+        self.assertEqual(sorted(p.relative_to(estate).as_posix() for p in estate.rglob("*")), before,
+                         "nothing was written, in the folder or out of it")
+
+    def test_a_table_two_folders_up(self) -> None:
+        self._refused("    table: sys_user_group\n", "    table: ../../escaped\n", "../../escaped")
+
+    def test_a_table_behind_a_space(self) -> None:
+        self._refused("    table: sys_user_group\n", "    table: ' ../../escaped'\n", " ../../escaped")
+
+    def test_a_table_with_a_backslash(self) -> None:
+        self._refused("    table: sys_user_group\n", "    table: '..\\..\\escaped'\n", "..\\..\\escaped")
+
+    def test_a_table_on_a_drive(self) -> None:
+        self._refused("    table: sys_user_group\n", "    table: 'C:escaped'\n", "C:escaped")
+
+    def test_a_table_from_the_root(self) -> None:
+        self._refused("    table: sys_user_group\n", "    table: /tmp/escaped\n", "/tmp/escaped")
+
+    def test_a_key_that_names_its_own_file(self) -> None:
+        # A table with `per` or `group` is written under its key.
+        self._refused("  application_services:\n", "  '../../escaped':\n", "../../escaped")
+
+    def test_a_mapping_made_in_code_is_held_when_written(self) -> None:
+        """`build` takes a mapping from more than `load_mapping`, and the
+        folder may hold a link: the check is where the file is written too."""
+        estate = self._estate("    table: sys_user_group\n", "    table: sys_user_group\n")
+        mapping = csdm.load_mapping(estate / csdm.MAPPING)
+        tables = tuple(t._replace(table="../../escaped") if t.key == "org_units" else t for t in mapping.tables)
+        out = estate / "out" / "csdm"
+        with mock_load(mapping._replace(tables=tables)):
+            with self.assertRaises(csdm.CsdmError):
+                csdm.export_csdm(seeded_model(), estate, out)
+        self.assertFalse((estate / "escaped.csv").exists())
+
+
+def mock_load(mapping):
+    from unittest import mock
+
+    return mock.patch.object(csdm, "load_mapping", lambda _path: mapping)
+
+
 class TestTheCommand(unittest.TestCase):
     def test_it_writes_the_files_and_an_estates_own_mapping_wins(self) -> None:
         out = Path(tempfile.mkdtemp(prefix="aac-csdm-"))

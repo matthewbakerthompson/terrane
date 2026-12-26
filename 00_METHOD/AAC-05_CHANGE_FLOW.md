@@ -28,16 +28,26 @@ change, at the time they make it.** Everything below follows from that.
   merge -> publish
 ```
 
-## Two doors
+## The ways a change comes in
 
 A delivery engineer editing YAML in a pull request and a product owner clicking through
-the app are doing the same thing to the same files. The app (`python 80_APP/app/server.py`)
+the app are doing the same thing to the same files. The app (`terrane app`)
 exists because the second group is larger than the first, and so that keeping the model
 current does not fall to one person.
 
 Whichever door a change comes through, it lands as a file change in the working tree,
 goes through `terrane validate`, and arrives as a reviewable diff. The app does not
 bypass the gate.
+
+| Who | How | How it reaches review |
+|---|---|---|
+| Someone with a clone | A text editor, the command line or `terrane app` | They commit and open a pull request |
+| A team sharing one copy in the browser | [`terrane serve`](../docs/TEAM-SERVER.md) | Each save is a commit on a working branch; **Propose** opens the pull request |
+| Someone asking an assistant | [`terrane mcp`](../plugins/terrane/README.md) | The assistant writes a proposal; once the person says to send it, it becomes a branch and a pull request |
+| Backstage | [`terrane backstage pull`](../docs/BACKSTAGE.md) | It changes files in a clone, which someone commits |
+
+All four end in the same place: a pull request against the main branch that a
+person approves.
 
 ## Who edits what
 
@@ -61,7 +71,7 @@ change and the flow above is not running.
 ([CI](#ci) below):
 
 ```bash
-cd 50_ENGINE && python -m terrane validate
+terrane validate
 ```
 
 Exit 1 on any error. Warnings are printed and do not block. `--strict` promotes
@@ -74,7 +84,9 @@ go down over quarters as the estate matures.
 
 ## Rendering and generated output
 
-`70_ARTIFACTS/` is committed. That is a trade-off:
+In this repository `70_ARTIFACTS/` is committed. An estate made with `terrane
+init` keeps it out of git, and its diagrams are drawn when someone asks for
+them. Committing it is a trade-off:
 
 - **For:** diagrams are reviewable in the pull request. A reviewer sees that adding a
   system changed the landscape view, in the same diff. Reading the current state needs
@@ -97,7 +109,7 @@ Generated output feeds the existing paths rather than a new one:
 |---|---|---|
 | Docs / TechDocs / SharePoint | `terrane render` | `70_ARTIFACTS/docs/*.md` embed Mermaid, which renders natively in all three |
 | A picture to paste, with no browser | `terrane render` | `70_ARTIFACTS/svg/*.svg`, the view as the app draws it; `--png` rasterizes through resvg-py where it is installed |
-| Backstage catalog | `terrane export backstage` | A projection of the model. The catalog Backstage then holds is exported again and compared with the model by `terrane backstage drift` (AAC-06), read-only; `terrane backstage pull` brings its Components in as software components, and writes `backstage_ref` on the records it links, after a dry run and a picture |
+| Backstage catalog | `terrane export backstage` | A projection of the model; `--docs` adds a TechDocs page for each product and system, with its diagram. The catalog Backstage then holds is exported again and compared with the model by `terrane backstage drift` (AAC-06), read-only; `terrane backstage pull` brings its Components in as software components, and writes `backstage_ref` on the records it links, after a dry run and a picture |
 | Collibra / CSV pipeline | `terrane export csv` | metamodel v2 layout, as the existing validation expects |
 | Structurizr | `terrane render` | `70_ARTIFACTS/structurizr/workspace.dsl` |
 | Downstream tooling | `terrane export json` | The whole resolved model in one document |
@@ -116,9 +128,9 @@ since 2026-10-18. The same checks are run by hand before `main` is pushed:
 
 ```bash
 cd 50_ENGINE
-python -m terrane validate
-python -m terrane --root ../90_EXAMPLE/thurman-health validate
-python -m terrane refresh            # then git status: nothing left to commit
+terrane validate
+terrane --root ../90_EXAMPLE/thurman-health validate
+terrane refresh            # then git status: nothing left to commit
 python tools/run_tests.py            # or python -m unittest discover -s tests, one file after another
 ```
 

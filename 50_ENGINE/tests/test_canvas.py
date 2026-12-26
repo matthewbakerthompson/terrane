@@ -334,6 +334,35 @@ class TestCanvas(unittest.TestCase):
         self.assertIn('api("/api/canvas/record"', made)
         self.assertIn("eng.update(key, { stands_for: res.id });", made)
 
+    def test_a_view_keeps_the_text_it_was_drawn_from(self) -> None:
+        from terrane.query import parse_view
+        base = {"view_id": "draft-x-abc123", "title": "X", "kind": "diagram", "drawing": "er"}
+        view = parse_view(dict(base, from_text={"text": "users { id string pk }", "kind": "er", "keys": ["t-1"],
+                                                "drawn": {"t-1": "ab12"}, "pending": True,
+                                                "waiting": True}, rev=3),
+                          Path("draft-x-abc123.view.yaml"))
+        self.assertEqual(view.from_text["keys"], ["t-1"])
+        self.assertEqual(view.from_text["drawn"], {"t-1": "ab12"})
+        self.assertIs(view.from_text["pending"], True)
+        self.assertIs(view.from_text["waiting"], True)
+        self.assertEqual(view.rev, 3)
+        plain = parse_view(dict(base))
+        self.assertEqual((plain.from_text, plain.rev), ({}, 0))
+        self.assertEqual(parse_view(dict(base, from_text={"text": "a", "kind": ""})).from_text["kind"], "")
+
+    def test_from_text_that_is_not_a_mapping_of_the_right_things_is_refused(self) -> None:
+        from terrane.query import ViewError, parse_view
+        base = {"view_id": "draft-x-abc123", "title": "X", "kind": "diagram"}
+        for bad in ("text", {"text": 5}, {"text": "a", "keys": "t-1"}, {"text": "a", "kind": "estate"},
+                    {"text": "a", "kind": "poster"}, {"text": "a", "pending": "yes"}, {"text": "a", "waiting": "yes"},
+                    {"text": "a", "drawn": ["t-1"]}, {"text": "a", "drawn": {"t-1": 4}},
+                    {"text": "a", "drawn": {"t-1": None}}, {"text": "a", "other": 1}):
+            with self.assertRaises(ViewError, msg=repr(bad)):
+                parse_view(dict(base, from_text=bad), Path("x"))
+        for bad in (-1, "3", True, 1.5):
+            with self.assertRaises(ViewError, msg=repr(bad)):
+                parse_view(dict(base, rev=bad), Path("x"))
+
     def test_a_diagram_says_how_far_along_it_is(self) -> None:
         from terrane.query import VIEW_STATUSES, ViewError, parse_view
         base = {"view_id": "a-sketch", "title": "A sketch", "category": "Application", "kind": "diagram"}
@@ -383,7 +412,7 @@ class TestCanvas(unittest.TestCase):
             self.skipTest("node is not installed")
         text = (Path(__file__).resolve().parents[2] / "80_APP" / "web" / "canvas" / "canvas.js").read_text(encoding="utf-8")
         reader = text[text.index("  var CONNECTORS = "):text.index("  function openFromText(")] \
-            + text[text.index("  function readDiagramText("):text.index("  // The mark a name carries")]
+            + text[text.index("  function readDiagramText("):text.index("  /* Read, laid out and drawn;")]
         script = "const cv = {data: {}};\nfunction bag() { return Object.create(null); }\n" + reader + """
 const said = require('fs').readFileSync(0, 'utf8');
 const out = said.split(/\\r?\\n===\\r?\\n/).map(readDiagramText).map(r => ({
@@ -406,9 +435,21 @@ console.log(JSON.stringify(out));
             "Compute Nodes > Analytics",
             # Words every JavaScript object already has: each was found in
             # the reader's map before it was made, and so was no box.
-            "constructor > toString\nvalueOf {\n  hasOwnProperty\n  __proto__\n}"])
+            "constructor > toString\nvalueOf {\n  hasOwnProperty\n  __proto__\n}",
+            # Frames in frames on one line, each closed where it is, and two
+            # closed together at the end of a line of its own; and what
+            # follows a frame that is no box nor line.
+            "AWS [color: gray] { Web, VPC { EC2, Data { RDS\n } }, S3 }, SQS\nEC2 > RDS: SQL",
+            "AWS { EC2 } > RDS"])
         got = json.loads(subprocess.run([node, "-e", script], input=said, capture_output=True, text=True,
                                         check=True, encoding="utf-8").stdout)
+        self.assertEqual(got.pop()["error"], "A line needs a name at each end: \u201c> RDS\u201d")
+        inline = got.pop()
+        self.assertEqual((inline["error"], inline["order"], inline["groups"]),
+                         ("", ["Web", "EC2", "RDS", "S3", "SQS"], ["AWS", "VPC", "Data"]))
+        self.assertEqual({g: inline["tree"][g]["parent"] for g in inline["groups"]},
+                         {"AWS": None, "VPC": "AWS", "Data": "VPC"})
+        self.assertEqual(dict(inline["inside"]), {"Web": "AWS", "EC2": "VPC", "RDS": "Data", "S3": "AWS"})
         named = got.pop()
         self.assertEqual((named["error"], named["order"], named["groups"]),
                          ("", ["constructor", "toString", "hasOwnProperty", "__proto__"], ["valueOf"]))
@@ -453,11 +494,9 @@ console.log(JSON.stringify(out));
         # tool in hand, where it only opened a menu and the drag that
         # followed moved a shape onto another.
         drawing = text[text.index("function drawFromText("):text.index("var COLOR_WORDS")]
-        self.assertLess(drawing.index("cv.holdUndo = true;"), drawing.index("return drawLaid(read, eng, marks, laid, size);"))
+        self.assertLess(drawing.index("cv.holdUndo = true;"), drawing.index("return drawLaid(read, eng, marks, laid, size, corner);"))
         self.assertIn("finally { cv.holdUndo = false; }", drawing)
         self.assertRegex(text, r'setCanvasTool\("line", cv\.lineRoute \|\| "straight"\);\s+openToolMenu\("cvLine"\);')
-        # A general icon is a name a box may carry too.
-        self.assertIn("return (window.TerraneOwnIcons || {})[general] ? general : \"\";", text)
 
     def test_a_text_says_its_kind_and_a_process_is_laid_in_lanes(self) -> None:
         # Eraser's own samples, one for each kind its text draws, told apart
@@ -470,8 +509,9 @@ console.log(JSON.stringify(out));
             self.skipTest("node is not installed")
         text = (Path(__file__).resolve().parents[2] / "80_APP" / "web" / "canvas" / "canvas.js").read_text(encoding="utf-8")
         source = text[text.index("  var CONNECTORS = "):text.index("  function openFromText(")] \
-            + text[text.index("  function readDiagramText("):text.index("  // The mark a name carries")] \
+            + text[text.index("  function readDiagramText("):text.index("  /* Read, laid out and drawn;")] \
             + text[text.index("  function textKind("):text.index("  // Drawn as one step of Undo")] \
+            + text[text.index("  // The room a line's words take"):text.index("  /* A line drawn the way it was laid")] \
             + text[text.index("  function laidInLanes("):text.index("  // Drawn where it was laid")]
         # textKind asks uml.js whether a text is Mermaid's class diagram; read
         # by node itself, since the whole of it is too long for a command line.
@@ -539,6 +579,94 @@ console.log(JSON.stringify({kinds, asked, error: read.error, laid: laidInLanes(r
         self.assertIn('if (kind === "er") return drawAsOne(eng, replacing, function () { return drawEntities(text, eng); }, "er");',
                       drawing)
 
+    def _in_node(self, script: str):
+        import json
+        import shutil
+        import subprocess
+        node = shutil.which("node")
+        if node is None:
+            self.skipTest("node is not installed")
+        return json.loads(subprocess.run([node, "-e", script], capture_output=True, text=True, check=True,
+                                         encoding="utf-8", timeout=200).stdout)
+
+    def test_a_second_start_does_not_turn_the_loop_it_joins(self) -> None:
+        # Written first, the timer that comes in at B had the line from A to
+        # B taken for the one back, and A stood after C.
+        text = (Path(__file__).resolve().parents[2] / "80_APP" / "web" / "canvas" / "canvas.js").read_text(encoding="utf-8")
+        got = self._in_node("function bag() { return Object.create(null); }\n"
+            + text[text.index("  // The room a line's words take"):text.index("  /* A line drawn the way it was laid")]
+            + text[text.index("  function laidInLanes("):text.index("  // Drawn where it was laid")] + """
+const out = ['Timer>B Start>A A>B B>C C>A', 'Timer>B Start>Z Z>A C>A A>B B>C'].map(said => {
+  const lines = said.split(' ').map(s => s.split('>')), order = [...new Set(lines.flat())];
+  const read = {order, nodes: {}, sizes: {}, groups: ['L'], tree: {L: {parent: null}}};
+  order.forEach(n => { read.nodes[n] = {name: n, props: {}, group: 'L'}; read.sizes[n] = {w: 150, h: 64, words: 0, wide: 0}; });
+  read.lines = lines.map(l => ({from: l[0], to: l[1], label: ''}));
+  const at = laidInLanes(read, {L: order}, {L: []}).at;
+  return Object.fromEntries(order.map(n => [n, at[n].x]));
+});
+console.log(JSON.stringify(out));
+""")
+        # Two starts that lead to as much; and one that leads to more, which
+        # is the main one however its lines are written.
+        for x in got:
+            self.assertTrue(x["Start"] < x["A"] < x["B"] < x["C"], x)
+            self.assertLess(x["Timer"], x["B"])
+
+    def test_the_png_says_the_model_only_of_what_is_from_it(self) -> None:
+        # The foot of the app's own picture, as the SVG's (test_agent_diagram).
+        text = (Path(__file__).resolve().parents[2] / "80_APP" / "web" / "app.js").read_text(encoding="utf-8")
+        got = self._in_node(text[text.index("  function fromTheModel("):text.index("  function exportPng(")] + """
+const own = {key: 'a', role: 'shape'}, box = {data: {id: 'SYS-GL'}}, line = {data: {source: 'a', target: 'b'}};
+console.log(JSON.stringify([
+  {elements: [], annotations: [own]}, {elements: [line], annotations: [own]}, {elements: [box], annotations: [own]},
+  {elements: [], annotations: [own, {key: 'l', role: 'lane', stands_for: 'ACT-1'}]}, {elements: []}, null].map(fromTheModel)));
+""")
+        self.assertEqual(got, [False, False, True, True, True, True])
+
+    def test_a_long_process_is_laid_in_time(self) -> None:
+        # A chain across three lanes, a gateway every fourth step and its
+        # "no" back to where the work began. Every pair of columns was tried
+        # for each line: sixteen seconds at sixty steps, forty-eight at eighty.
+        import json
+        import shutil
+        import subprocess
+        node = shutil.which("node")
+        if node is None:
+            self.skipTest("node is not installed")
+        text = (Path(__file__).resolve().parents[2] / "80_APP" / "web" / "canvas" / "canvas.js").read_text(encoding="utf-8")
+        script = "function bag() { return Object.create(null); }\n" \
+            + text[text.index("  // The room a line's words take"):text.index("  /* A line drawn the way it was laid")] \
+            + text[text.index("  function laidInLanes("):text.index("  // Drawn where it was laid")] + """
+const out = [60, 80].map(n => {
+  const read = {order: [], nodes: {}, lines: [], sizes: {}, groups: ['A', 'B', 'C'], tree: {}};
+  const inside = {A: [], B: [], C: []}, kids = {A: [], B: [], C: []};
+  read.groups.forEach(g => { read.tree[g] = {parent: null, props: {}}; });
+  for (let i = 0; i < n; i += 1) {
+    const name = 'Step ' + i, lane = read.groups[i % 3], gate = i % 4 === 3;
+    read.order.push(name); read.nodes[name] = {name, props: {}, group: lane}; inside[lane].push(name);
+    read.sizes[name] = gate ? {w: 52, h: 52, words: 34, wide: 110} : {w: 150, h: 64, words: 0, wide: 0};
+    if (i) read.lines.push({from: 'Step ' + (i - 1), to: name, label: i % 4 === 0 ? 'yes' : ''});
+    if (gate) read.lines.push({from: name, to: 'Step ' + (i - 2), label: 'no'});
+  }
+  const from = Date.now(), laid = laidInLanes(read, inside, kids);
+  const took = Date.now() - from, all = Object.values(laid.routes).flatMap(r => r.run);
+  const foot = laid.boxes.C.y2;
+  return {took, routed: Object.keys(laid.routes).length, lines: read.lines.length,
+    inside: all.every(p => p.y < foot - 2 && p.x > laid.boxes.C.x1 && p.x < laid.boxes.C.x2),
+    along: read.order.every((k, i) => !i || laid.at[k].x > laid.at['Step ' + (i - 1)].x)};
+});
+console.log(JSON.stringify(out));
+"""
+        got = json.loads(subprocess.run([node, "-e", script], capture_output=True, text=True, check=True,
+                                        encoding="utf-8", timeout=200).stdout)
+        for one in got:
+            self.assertEqual(one["routed"], one["lines"])
+            # Each step a column on from the last: a "no" back is no step on.
+            self.assertTrue(one["along"])
+            self.assertTrue(one["inside"])
+            # Well under two seconds alone; the rest is for a busy machine.
+            self.assertLess(one["took"], 8000)
+
     def test_the_text_is_read_as_erasers_documentation_writes_it(self) -> None:
         # Every construct its pages give, run through the reader in Node: a
         # name in quotes, a link, what a line is given after its colon, the
@@ -551,8 +679,8 @@ console.log(JSON.stringify({kinds, asked, error: read.error, laid: laidInLanes(r
             self.skipTest("node is not installed")
         text = (Path(__file__).resolve().parents[2] / "80_APP" / "web" / "canvas" / "canvas.js").read_text(encoding="utf-8")
         source = text[text.index("  var CONNECTORS = "):text.index("  function openFromText(")] \
-            + text[text.index("  function readDiagramText("):text.index("  // The mark a name carries")] \
-            + text[text.index("  //: A color by its number"):text.index("  //: Products asked for by their names in full")] \
+            + text[text.index("  function readDiagramText("):text.index("  /* Read, laid out and drawn;")] \
+            + text[text.index("  //: A color by its number"):text.index("  //: A step aside this small")] \
             + text[text.index("  // An entity's columns on one line"):text.index("  function drawEntities(")]
         script = "const cv = {data: {}};\nfunction bag() { return Object.create(null); }\nvar COLOR_WORDS = {red: 'rose', blue: 'accent', green: 'mint'};\n" + source + """
 const said = require('fs').readFileSync(0, 'utf8').split(/\\r?\\n===\\r?\\n/);
@@ -604,9 +732,8 @@ console.log(JSON.stringify({out, fills: ['#ff0000', '#0f766e', '#b7dad3', '#fbef
         self.assertEqual(got["fills"], ["rose", "accent", "mint", "yellow", "lavender", "white", "stone", "accent", ""])
         self.assertEqual(got["columns"], ["id int pk", " price decimal(10,2)", ' format "enum(DVD, Blu-ray)"'])
         self.assertEqual(got["comment"], ["A > B", "", 'A [link: "https://x.test/a"]'])
-        # A letter is no product, a sequence's columns are said in a message
-        # and put in the order asked, and the layout runs the way said.
-        self.assertIn('if (!asked && plain(said).length < 3) return "";', text)
+        # A sequence's columns are said in a message and put in the order
+        # asked, and the layout runs the way said.
         self.assertIn("var a = declare(line.slice(0, hit.index)), b = declare(", text)
         self.assertIn("if (first.length) who = first.filter(", text)
         self.assertIn('"elk.direction": { down: "DOWN", up: "UP", left: "LEFT" }[read.direction]', text)
@@ -832,6 +959,397 @@ console.log(JSON.stringify({out, fills: ['#ff0000', '#0f766e', '#b7dad3', '#fbef
             self.server.api_canvas_save({}, {"id": None, "data": data})
         self.assertIn("places no-such-view, which is not a view here", str(caught.exception))
         self.assertFalse((self.root / "30_VIEWS" / "nowhere.view.yaml").exists())
+
+
+def _browser_available() -> bool:
+    from terrane.draw.browser import browser_path
+
+    return bool(browser_path())
+
+
+@unittest.skipUnless(_browser_available(), "no browser on this machine")
+class TestTheCanvasKeepsItsText(unittest.TestCase):
+    """The canvas in a headless browser, on the shipped app started on a free
+    port over a scratch copy of the estate with drafts: the text a diagram
+    was drawn from is read from its file and written back, and a page driven
+    from outside can draw a text and save it. Its own port, its own scratch
+    folders and its own browser, so it runs beside the other test files."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        import tempfile
+        import threading
+
+        from terrane.draw.browser import Chrome
+        from _fixture import remove_scratch
+
+        cls.sandbox = Sandbox(seed=True)
+        cls.root = cls.sandbox.__enter__()
+        cls.addClassCleanup(cls.sandbox.__exit__, None, None, None)
+        cls.out = Path(tempfile.mkdtemp(prefix="aac-canvas-text-"))
+        cls.addClassCleanup(remove_scratch, cls.out, "aac-canvas-text-")
+        cls.server = _server(cls.root)
+        cls.server.DRAFTS = cls.out / "diagrams"
+        class Quiet(cls.server.Handler):
+            def log_message(self, *args) -> None:
+                pass
+
+        served = cls.server.Server(("127.0.0.1", 0), Quiet)
+        threading.Thread(target=served.serve_forever, name="canvas-text-app", daemon=True).start()
+        cls.addClassCleanup(served.server_close)
+        cls.addClassCleanup(served.shutdown)
+        cls.base = "http://127.0.0.1:%d/" % served.server_address[1]
+        cls.chrome = Chrome().__enter__()
+        cls.addClassCleanup(cls.chrome.__exit__, None, None, None)
+
+    def _draft(self, title: str, **from_text) -> str:
+        """A draft with nothing of the estate on it, as a diagram from text
+        is: a sheet to draw on, its kind decided by the first text drawn.
+        With `from_text`, it holds that text and a revision of 3."""
+        import re
+
+        from terrane.sketch import yaml_text
+
+        diagram = "draft-%s-%06d" % (re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-"), len(list(self.out.glob("**/*.yaml"))))
+        data = {"view_id": diagram, "title": title, "category": "Application", "kind": "diagram",
+                "edges": [{"via": "interfaces"}]}
+        if from_text:
+            data["from_text"] = from_text
+            data["rev"] = 3
+        (self.out / "diagrams").mkdir(exist_ok=True)
+        self._path(diagram).write_text(yaml_text(data), encoding="utf-8")
+        return diagram
+
+    def _path(self, diagram: str) -> Path:
+        return self.out / "diagrams" / ("%s.view.yaml" % diagram)
+
+    #: Run in the page before its own scripts, so that what went wrong while
+    #: it loaded is there to say when it does not come up: an asset that was
+    #: not fetched says nothing anywhere else.
+    WATCH = """window.__seen = [];
+      window.addEventListener('error', function (e) { var t = e.target;
+        window.__seen.push(t && (t.src || t.href) ? 'not loaded: ' + (t.src || t.href) : 'error: ' + e.message); }, true);
+      window.addEventListener('unhandledrejection', function (e) { window.__seen.push('rejected: ' + e.reason); });
+      ['warn', 'error'].forEach(function (k) { var was = console[k];
+        console[k] = function () { window.__seen.push(k + ': ' + [].join.call(arguments, ' '));
+          return was.apply(console, arguments); }; });"""
+
+    #: What the page is like now, for a wait that gave up.
+    STATE = """JSON.stringify({at: location.href, ready: document.readyState, seen: window.__seen,
+      app: typeof window.TerraneApp, maxgraph: typeof window.maxgraph, scripts: document.scripts.length,
+      fetched: performance.getEntriesByType('resource').map(function (r) { return r.name.replace(location.origin, ''); }),
+      canvas: !!(window.TerraneApp && window.TerraneApp.Canvas.cv),
+      live: !!(window.TerraneApp && window.TerraneApp.Canvas.engine && window.TerraneApp.Canvas.engine.live())})"""
+
+    def _open(self, diagram: str):
+        page = self.chrome.page(self.base + "#draw=" + diagram, init_script=self.WATCH)
+        self.addCleanup(self.chrome.close_page, page)
+        # Sixteen test files share the machine's cores: the canvas can take
+        # a minute to open under that load.
+        try:
+            page.wait_for("!!window.TerraneCanvasReady", timeout=120)
+            ready = page.await_js("window.TerraneCanvasReady", 120)
+        except TimeoutError as exc:
+            raise TimeoutError("canvas not up (%s): %s" % (exc, page.evaluate(self.STATE))) from None
+        self.assertTrue(ready, page.evaluate(self.STATE))
+        return page
+
+    CANVAS = "window.TerraneApp.Canvas"
+
+    def test_the_text_a_diagram_was_drawn_from_is_read_from_its_file(self) -> None:
+        diagram = self._draft("Text from file", text="Client > Server: request", kind="sequence",
+                              keys=["a-1", "a-2"])
+        page = self._open(diagram)
+        self.assertEqual(page.evaluate(self.CANVAS + ".cv.textDrawn.text"), "Client > Server: request")
+        self.assertEqual(page.evaluate(self.CANVAS + ".cv.textDrawn.keys"), ["a-1", "a-2"])
+
+    def test_moving_a_box_leaves_the_files_text_as_it_was(self) -> None:
+        # The body's text wins over the file's, so a page that merely loaded
+        # one must not post it: the file's keys and drawn hashes stand, and
+        # the body names neither the text nor the revision.
+        diagram = self._draft("Moved only", text="Client > Server: request", kind="sequence",
+                              keys=["a-1"], drawn={"a-1": "ab12"})
+        from terrane.sketch import yaml_text
+
+        data = read_data_file(self._path(diagram))
+        data["annotations"] = [{"key": "note-1", "role": "note", "label": "Ask", "at": [40, 50], "size": [160, 60]}]
+        self._path(diagram).write_text(yaml_text(data), encoding="utf-8")
+        before = read_data_file(self._path(diagram))
+        page = self._open(diagram)
+        sent = page.await_js(
+            "(function () { var C = %s, seen = [], was = window.fetch;"
+            " window.fetch = function (url, init) { if (/canvas.save/.test(url)) seen.push(JSON.parse(init.body));"
+            " return was.apply(this, arguments); };"
+            # A box moved, and the autosave the canvas makes of it.
+            " C.cv.data.annotations[0].at = [90, 100];"
+            " C.setKind('flow', true);"
+            " return new Promise(function (r) { setTimeout(r, 400); })"
+            ".then(function () { return C.cv.saving; }).then(function () { return seen; }); })()" % self.CANVAS, 30)
+        self.assertTrue(sent)
+        for body in sent:
+            self.assertNotIn("from_text", body["data"])
+            self.assertNotIn("rev", body["data"])
+        after = read_data_file(self._path(diagram))
+        self.assertEqual([n["at"] for n in after["annotations"]], [[90, 100]])
+        self.assertEqual(after["from_text"], before["from_text"])
+        self.assertEqual(after["rev"], 3)
+
+    #: Run in the page: every save's body kept in `__sent`, and `__fail` or
+    #: `__hold` set to make the next save fail, or wait to be let go.
+    SAVES = """window.__sent = []; (function () { var was = window.fetch;
+      window.fetch = function (url, init) { var self = this, args = arguments;
+        if (!/canvas.save/.test(url)) return was.apply(self, args);
+        window.__sent.push(JSON.parse(init.body).data);
+        if (window.__fail) { window.__fail = false; return Promise.reject(new Error('no network')); }
+        if (window.__hold) { window.__hold = false; return new Promise(function (go) { window.__release = go; })
+          .then(function () { return was.apply(self, args); }); }
+        return was.apply(self, args); }; })()"""
+
+    def _watching_saves(self, title: str):
+        diagram = self._draft(title)
+        page = self._open(diagram)
+        page.evaluate(self.SAVES)
+        return diagram, page
+
+    def test_a_text_rides_one_save_and_no_more(self) -> None:
+        # Sent with every save after, a box moved on a page left open wrote
+        # its old text over one an assistant had drawn since.
+        diagram, page = self._watching_saves("Once")
+        got = page.await_js(self.CANVAS + ".drawTextAndSave('A > B')", 60)
+        self.assertIn("from_text", page.evaluate("window.__sent[window.__sent.length - 1]"))
+        before = read_data_file(self._path(diagram))
+        sent = page.await_js(
+            "(function () { var C = %s; window.__sent = []; C.engine.nudge([%s], 40, 0);"
+            " return C.save().then(function () { return window.__sent; }); })()"
+            % (self.CANVAS, json.dumps(got["keys"][0])), 30)
+        self.assertTrue(sent)
+        for body in sent:
+            self.assertNotIn("from_text", body)
+        after = read_data_file(self._path(diagram))
+        self.assertNotEqual(after["annotations"], before["annotations"])
+        self.assertEqual(after["from_text"], before["from_text"])
+
+    def test_a_save_that_fails_leaves_the_text_to_the_next_one(self) -> None:
+        diagram, page = self._watching_saves("Failed save")
+        page.evaluate("window.__fail = true")
+        got = page.await_js(self.CANVAS + ".drawTextAndSave('A > B')", 60)
+        self.assertIn("no network", got["error"])
+        self.assertNotIn("from_text", read_data_file(self._path(diagram)))
+        page.await_js(self.CANVAS + ".save().then(function () { return true; })", 30)
+        self.assertEqual(read_data_file(self._path(diagram))["from_text"]["text"], "A > B")
+
+    def test_a_text_drawn_while_a_save_is_out_goes_with_the_next(self) -> None:
+        diagram, page = self._watching_saves("Drawn twice")
+        sent = page.await_js(
+            "(function () { var C = %s; window.__hold = true;"
+            " var first = C.drawTextAndSave('A > B'), second;"
+            " return new Promise(function (done) { (function held() {"
+            "   if (!window.__release) return setTimeout(held, 20);"
+            "   second = C.drawTextAndSave('A > B > C');"
+            "   (function drawn() {"
+            "     if (C.cv.textDrawn.text !== 'A > B > C') return setTimeout(drawn, 20);"
+            "     window.__release(); done(Promise.all([first, second]));"
+            "   })(); })(); }).then(function () { return window.__sent; }); })()" % self.CANVAS, 60)
+        self.assertEqual([body.get("from_text", {}).get("text") for body in sent][:2], ["A > B", "A > B > C"])
+        self.assertEqual(read_data_file(self._path(diagram))["from_text"]["text"], "A > B > C")
+
+    def test_driven_from_outside_the_text_is_drawn_and_saved(self) -> None:
+        diagram = self._draft("Driven")
+        page = self._open(diagram)
+        got = page.await_js(self.CANVAS + ".drawTextAndSave('users { id string pk, name string }\\n"
+                            "orders { id string pk }\\norders.id > users.id')", 60)
+        self.assertEqual(got["kind"], "er")
+        self.assertEqual(len(got["keys"]), 3)
+        saved = read_data_file(self._path(diagram))
+        self.assertEqual(saved["from_text"]["keys"], got["keys"])
+        self.assertEqual(saved["from_text"]["kind"], "er")
+        self.assertIn("users", saved["from_text"]["text"])
+        self.assertEqual({a["shape"] for a in saved["annotations"] if a.get("shape")}, {"entity"})
+
+    def test_a_text_that_is_refused_saves_nothing(self) -> None:
+        diagram = self._draft("Refused")
+        page = self._open(diagram)
+        before = self._path(diagram).read_text(encoding="utf-8")
+        got = page.await_js(self.CANVAS + ".drawTextAndSave('classDiagram\\nclass {')", 60)
+        self.assertIn("error", got)
+        self.assertEqual(self._path(diagram).read_text(encoding="utf-8"), before)
+
+    def test_an_open_diagram_follows_what_the_assistant_writes(self) -> None:
+        import os
+
+        from terrane.sketch import yaml_text
+
+        diagram = self._draft("Followed")
+        note = {"key": "note-1", "role": "note", "label": "Ask", "at": [40, 50], "size": [160, 60]}
+        data = read_data_file(self._path(diagram))
+        data["annotations"] = [note]
+        self._path(diagram).write_text(yaml_text(data), encoding="utf-8")
+        page = self._open(diagram)
+        # As a tool writes it: the shapes and the raised revision together.
+        data = dict(data, annotations=[note, dict(note, key="note-2", at=[300, 50])], rev=1)
+        half = self._path(diagram).with_suffix(".new")
+        half.write_text(yaml_text(data), encoding="utf-8")
+        os.replace(half, self._path(diagram))
+        page.wait_for("!!(window.TerraneApp.Canvas.cv && window.TerraneApp.Canvas.engine.item('note-2'))", timeout=60)
+        self.assertEqual(page.evaluate(self.CANVAS + ".cv.rev"), 1)
+        self.assertEqual(page.evaluate(self.CANVAS + ".cv.undo.length"), 0)
+
+    #: The whole drawing on the sheet as it stands.
+    IN_SIGHT = """(function () { var C = window.TerraneApp.Canvas, cy = document.getElementById('cy')._cyreg.cy;
+      var seen = cy.extent(), all = C.engine.around(cy.elements().boundingBox());
+      return all.x1 >= seen.x1 && all.y1 >= seen.y1 && all.x2 <= seen.x2 && all.y2 <= seen.y2; })()"""
+
+    def test_who_was_looking_at_the_whole_of_it_goes_on_doing_so(self) -> None:
+        from terrane.sketch import yaml_text
+
+        diagram = self._draft("Grown")
+        note = {"key": "note-1", "role": "note", "label": "Ask", "at": [40, 50], "size": [160, 60]}
+        data = dict(read_data_file(self._path(diagram)), annotations=[note])
+        self._path(diagram).write_text(yaml_text(data), encoding="utf-8")
+        page = self._open(diagram)
+        page.wait_for(self.IN_SIGHT, timeout=60)
+        data = dict(data, annotations=[note, dict(note, key="note-2", at=[2600, 1500])], rev=1)
+        self._path(diagram).write_text(yaml_text(data), encoding="utf-8")
+        page.wait_for("!!(window.TerraneApp.Canvas.cv && window.TerraneApp.Canvas.engine.item('note-2'))", timeout=60)
+        page.wait_for(self.IN_SIGHT, timeout=30)
+
+    def test_a_line_hops_only_what_it_crosses_at_any_zoom(self) -> None:
+        # Held against the others on the screen and not on the drawing, a
+        # line at any zoom but full size hopped where nothing crossed it.
+        from terrane.sketch import yaml_text
+
+        diagram = self._draft("Hops")
+        lines = [([0, 100], [600, 100]), ([300, 0], [300, 300]), ([0, 400], [600, 400]), ([450, 340], [450, 380])]
+        data = dict(read_data_file(self._path(diagram)), annotations=[
+            {"key": "line-%d" % (i + 1), "role": "line", "from": a, "to": b} for i, (a, b) in enumerate(lines)])
+        self._path(diagram).write_text(yaml_text(data), encoding="utf-8")
+        page = self._open(diagram)
+        for zoom in (1, 0.55, 0.8):
+            page.evaluate("(function () { var cy = document.getElementById('cy')._cyreg.cy;"
+                          " cy.viewport({zoom: %s, pan: {x: 60, y: 60}}); var e = window.TerraneApp.Canvas.engine;"
+                          " e.jumps(false); e.jumps(true); return 0; })()" % zoom)
+            with self.subTest(zoom=zoom):
+                self.assertEqual(page.evaluate("window.TerraneApp.Canvas.engine.hops()"),
+                                 {"a:line-1": 0, "a:line-2": 1, "a:line-3": 0, "a:line-4": 0})
+
+    def test_a_line_kept_to_its_turns_runs_as_the_picture_draws_it(self) -> None:
+        # Its box moved past the turn: no run on to where the box had been.
+        from terrane.draw import annotations
+        from terrane.sketch import yaml_text
+
+        diagram = self._draft("Moved past")
+        items = [{"key": "a", "role": "shape", "shape": "rounded", "at": [0, 0], "size": [50, 40]},
+                 {"key": "b", "role": "shape", "shape": "rounded", "at": [400, 80], "size": [100, 40]},
+                 {"key": "l", "role": "line", "from": "a", "to": "b", "route": "square", "via": [[200, 20], [200, 300]]}]
+        data = dict(read_data_file(self._path(diagram)), annotations=items)
+        self._path(diagram).write_text(yaml_text(data), encoding="utf-8")
+        page = self._open(diagram)
+        page.wait_for("!!window.TerraneApp.Canvas.engine.route('l')", timeout=60)
+        ran = page.evaluate("window.TerraneApp.Canvas.engine.route('l')")
+        theirs = [o for o in annotations.scene(items, (0.0, 0.0), {}) if o.key == "l"][0].points
+        dx, dy = ran[0][0] - theirs[0][0], ran[0][1] - theirs[0][1]
+        self.assertEqual([[round(x - dx), round(y - dy)] for x, y in ran], [[round(x), round(y)] for x, y in theirs])
+        self.assertEqual(len(ran), 4)
+
+    def test_where_a_line_s_words_sit_is_kept(self) -> None:
+        from terrane.sketch import yaml_text
+
+        diagram = self._draft("Words placed")
+        boxes = [{"key": k, "role": "shape", "shape": "rounded", "label": k, "at": [x, 0], "size": [120, 60]}
+                 for k, x in (("a", 0), ("b", 500))]
+        line = {"key": "l", "role": "line", "from": "a", "to": "b", "label": "asks", "route": "square",
+                "label_at": 0.2, "via": [[310, 30]]}
+        data = dict(read_data_file(self._path(diagram)), annotations=boxes + [line])
+        self._path(diagram).write_text(yaml_text(data), encoding="utf-8")
+        page = self._open(diagram)
+        read = "window.TerraneApp.Canvas.engine.item('l').label_at"
+        self.assertEqual(page.evaluate(read), 0.2)
+        # Its turns let go, it is where it was before anything placed it.
+        page.evaluate("window.TerraneApp.Canvas.engine.update('l', {via: null}); 0")
+        self.assertIsNone(page.evaluate(read + " || null"))
+
+    def test_the_last_bend_taken_out_by_its_handle_lets_the_words_go_too(self) -> None:
+        # The panel's Remove the bend did; the handle left them where they
+        # were placed for the way the line had run.
+        from terrane.sketch import yaml_text
+
+        diagram = self._draft("Unbent")
+        line = {"key": "l", "role": "line", "from": [0, 0], "to": [600, 0], "label": "asks", "label_at": 0.2,
+                "via": [[300, 200]]}
+        data = dict(read_data_file(self._path(diagram)), annotations=[line])
+        self._path(diagram).write_text(yaml_text(data), encoding="utf-8")
+        page = self._open(diagram)
+
+        def press(share: str, shift: int) -> None:
+            # A point on its second piece, or the bend itself, on the screen.
+            x, y = page.evaluate("(function () { var r = window.TerraneApp.Canvas.engine.route('l'), s = %s,"
+                                 " cy = document.getElementById('cy')._cyreg.cy, z = cy.zoom(), p = cy.pan(),"
+                                 " b = document.getElementById('cy').getBoundingClientRect();"
+                                 " return [b.left + p.x + z * (r[1][0] + (r[2][0] - r[1][0]) * s),"
+                                 " b.top + p.y + z * (r[1][1] + (r[2][1] - r[1][1]) * s)]; })()" % share)
+            for kind in ("mouseMoved", "mousePressed", "mouseReleased"):
+                page.send("Input.dispatchMouseEvent", type=kind, x=x, y=y, modifiers=shift,
+                          button="none" if kind == "mouseMoved" else "left", clickCount=0 if kind == "mouseMoved" else 1)
+
+        press("0.3", 0)
+        page.wait_for("window.TerraneApp.Canvas.engine.selected().length === 1", timeout=30)
+        press("0", 8)
+        page.wait_for("!window.TerraneApp.Canvas.engine.item('l').via", timeout=30)
+        self.assertIsNone(page.evaluate("window.TerraneApp.Canvas.engine.item('l').label_at || null"))
+
+    def test_a_text_waiting_for_a_person_is_drawn_when_opened(self) -> None:
+        diagram = self._draft("Pending", text="A > B", kind="flow", keys=[], pending=True)
+        page = self._open(diagram)
+        page.wait_for("(function () { var c = window.TerraneApp.Canvas.cv; return !!(c && c.status === 'saved'"
+                      " && (c.data.annotations || []).length === 3 && !c.textChanged); })()", timeout=60)
+        saved = read_data_file(self._path(diagram))
+        self.assertEqual(len(saved["annotations"]), 3)
+        self.assertNotIn("pending", saved["from_text"])
+        self.assertEqual(saved["from_text"]["keys"], [a["key"] for a in saved["annotations"]])
+
+    def _ready_is_false(self, page) -> None:
+        page.wait_for("!!window.TerraneCanvasReady", timeout=120)
+        self.assertIs(page.await_js("window.TerraneCanvasReady", 120), False)
+        got = page.await_js(self.CANVAS + ".drawTextAndSave('A > B')", 30)
+        self.assertIn("not ready", got["error"])
+
+    def test_a_diagram_that_is_not_there_answers_not_ready(self) -> None:
+        page = self.chrome.page(self.base + "#draw=draft-nowhere-000000")
+        self.addCleanup(self.chrome.close_page, page)
+        self._ready_is_false(page)
+
+    def test_a_map_drawn_as_tiles_answers_not_ready(self) -> None:
+        # No lines on a map: tiles, and no sheet for the engine to draw on.
+        from terrane.sketch import yaml_text
+
+        diagram = self._draft("Tiles")
+        data = read_data_file(self._path(diagram))
+        data["kind"] = "map"
+        data["scope"] = {"pin": ["SYS-GL"]}
+        self._path(diagram).write_text(yaml_text(data), encoding="utf-8")
+        page = self.chrome.page(self.base + "#draw=" + diagram)
+        self.addCleanup(self.chrome.close_page, page)
+        self._ready_is_false(page)
+        self.assertFalse(page.evaluate("document.getElementById('tiles').hidden"))
+
+    def test_an_engine_that_does_not_load_answers_not_ready(self) -> None:
+        diagram = self._draft("No engine")
+        page = self.chrome.page("about:blank")
+        self.addCleanup(self.chrome.close_page, page)
+        page.send("Network.enable")
+        page.send("Network.setBlockedURLs", urls=["*maxgraph.min.js"])
+        page.navigate(self.base + "#draw=" + diagram)
+        self._ready_is_false(page)
+
+    def test_await_js_raises_on_a_rejection_and_on_a_timeout(self) -> None:
+        page = self.chrome.page("about:blank")
+        self.addCleanup(self.chrome.close_page, page)
+        self.assertEqual(page.await_js("Promise.resolve({a: [1, 2]})", 5), {"a": [1, 2]})
+        with self.assertRaises(RuntimeError) as caught:
+            page.await_js("Promise.reject(new Error('no thanks'))", 5)
+        self.assertIn("no thanks", str(caught.exception))
+        with self.assertRaises(TimeoutError):
+            page.await_js("new Promise(function () {})", 0.5)
 
 
 if __name__ == "__main__":

@@ -31,7 +31,7 @@ application classes is still worth doing: an unfiltered `cmdb_ci` export mostly
 produces `CMDB_ONLY` rows for hardware nobody intended to model.
 
 ```bash
-cd 50_ENGINE && python -m terrane cmdb drift --export ../60_SOURCES/servicenow/your_apps.csv --export ../60_SOURCES/servicenow/your_capabilities.csv
+terrane cmdb drift --export 60_SOURCES/servicenow/your_apps.csv --export 60_SOURCES/servicenow/your_capabilities.csv
 ```
 
 Do not commit a real export. It is an inventory of the estate and it does not belong in

@@ -352,6 +352,8 @@ traverses, in what order.
 | `actor_uses_system` | `actor_id`, `system_id`, `interaction` | Entry points only. Recording everything an actor transitively touches turns a context diagram back into a landscape |
 | `flow_step` | `flow_id`, `interface_id`, `sequence` | A step is an **interface traversal**, not a system visit, so a hop that is not in the model cannot be written down |
 | `tech_service_connects_to` | `from_tech_service_id`, `to_tech_service_id`, `connection` | Infrastructure to infrastructure. The canonical metamodel can say what a system runs on, but not how a VPC reaches a data center, which is what a network topology diagram draws |
+| `software_component_depends_on` | `from_software_component_id`, `to_software_component_id` | What a team says its software needs, Backstage's `dependsOn`. Not an interface: it says two things talk and never how, so it is evidence of a connection between their systems and not one |
+| `software_component_uses_interface` | `software_component_id`, `offered_interface_id`, `part` | Provides or Consumes, a closed list: Backstage's `providesApis` and `consumesApis`, which say whose code is behind an interface and whose calls it |
 | `capability_governed_by_control` | `capability_id`, `control_id`, `basis` | Derived at import from the canonical `process_governed_by_control` × `process_supports_capability`, so a capability's controls are read without a join through processes. `basis` says whether the pair came from a process directly or was rolled up from a descendant capability. See [AAC-13](AAC-13_GOVERNANCE_LAYER.md) |
 | `capability_subject_to_policy` | `capability_id`, `policy_id`, `basis` | The same join, for policies |
 | `work_package_affects_system` | `work_package_id`, `system_id`, `effect` | The canonical metamodel carries this as `affected_system_ids`, a semicolon list on the record, which cannot be joined, filtered or drawn. `effect` separates Builds from Changes, because a package that only builds new systems can slip and one that changes a live system is a release |
@@ -385,7 +387,7 @@ When the canonical metamodel changes:
 1. Diff `architecture_method_metamodel.v2.canonical.json` against
    `50_ENGINE/terrane/schema.py`.
 2. Update `schema.py` for anything added or renamed.
-3. Re-run `python -m terrane schema` to regenerate the JSON Schemas.
+3. Re-run `terrane schema` to regenerate the JSON Schemas.
 4. Run the tests and `terrane validate`.
 5. Update this document if the extension set changed.
 

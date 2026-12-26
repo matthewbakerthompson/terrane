@@ -82,6 +82,19 @@ class CsdmError(ValueError):
     """The mapping cannot be applied; every problem is named at once."""
 
 
+#: What a table's name says after this, in every refusal of one.
+_OWN_FOLDER = "a table's file sits in the export's own folder"
+
+
+def _leaves_the_folder(file_name: str) -> bool:
+    """Whether a table's file would be written anywhere but in the folder
+    the export was given. The file is `<table>.csv`, or `<key>.csv`, as the
+    mapping names them, and `table: ../../x` in an estate's own mapping
+    wrote a CSV two folders up; a name with any separator or a drive in it
+    is no name of a ServiceNow table either."""
+    return any(mark in file_name for mark in ("/", "\\", ":", "\x00"))
+
+
 class Column(NamedTuple):
     name: str
     field: str = ""
@@ -271,6 +284,9 @@ def parse_mapping(data: object, label: str = "the CSDM mapping") -> Mapping:
                             % (" and ".join(keys), name))
         if name in (REL_FILE, "README.md"):
             problems.append("tables %s: %s is the export's own file" % (keys[0], name))
+        if _leaves_the_folder(name):
+            problems.append("tables %s: %r is outside the export's folder; %s"
+                            % (keys[0], name[:-len(".csv")], _OWN_FOLDER))
     by_key = {t.key: t for t in tables}
     for table in tables:
         for column in table.columns:
@@ -574,6 +590,11 @@ def export_csdm(model: Model, root: Path, out_dir: Path) -> List[Path]:
     could not see, and `--out` may name a folder of a person's own files."""
     result = build(model, load_mapping(mapping_path(root)))
     out_dir = Path(out_dir)
+    # Before the folder is made or anything in it goes: a mapping made in
+    # code was never read, so its names are checked where they are used.
+    outside = [name for name, _text in result.files if _leaves_the_folder(name)]
+    if outside:
+        raise CsdmError("%s is outside %s; %s" % (", ".join("%r" % n for n in outside), out_dir, _OWN_FOLDER))
     out_dir.mkdir(parents=True, exist_ok=True)
     keep = {name for name, _text in result.files}
     for name in _listed(out_dir / "README.md"):
@@ -583,6 +604,9 @@ def export_csdm(model: Model, root: Path, out_dir: Path) -> List[Path]:
     written: List[Path] = []
     for name, text in result.files:
         path = out_dir / name
+        if path.resolve().parent != out_dir.resolve():
+            # A link in the folder, under a table's name, to a file elsewhere.
+            raise CsdmError("%s is outside %s; %s" % (name, out_dir, _OWN_FOLDER))
         path.write_bytes(text.encode("utf-8"))
         written.append(path)
     return written

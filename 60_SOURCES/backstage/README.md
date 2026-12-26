@@ -23,7 +23,7 @@ history:
 
 ```bash
 read -rs BACKSTAGE_TOKEN && export BACKSTAGE_TOKEN
-cd 50_ENGINE && python -m terrane backstage drift --url https://backstage.example.com --out ~/backstage-drift
+terrane backstage drift --url https://backstage.example.com --out ~/backstage-drift
 ```
 
 In PowerShell 7.1 or later, `$env:BACKSTAGE_TOKEN = Read-Host -MaskInput 'Backstage token'`.
@@ -50,7 +50,7 @@ repository:
 
 ```bash
 curl -H "Authorization: Bearer $BACKSTAGE_TOKEN" https://backstage.example.com/api/catalog/entities > ~/backstage-catalog.json
-cd 50_ENGINE && python -m terrane backstage drift --catalog ~/backstage-catalog.json --out ~/backstage-drift
+terrane backstage drift --catalog ~/backstage-catalog.json --out ~/backstage-drift
 ```
 
 The file may be a JSON (or YAML) list of entities, or an object holding them as
@@ -73,8 +73,8 @@ in version control.
 ## Pulling the Components in
 
 ```bash
-cd 50_ENGINE && python -m terrane backstage pull --catalog ~/backstage-catalog.json --dry-run --picture ~/pull.svg
-cd 50_ENGINE && python -m terrane backstage pull --catalog ~/backstage-catalog.json
+terrane backstage pull --catalog ~/backstage-catalog.json --dry-run --picture ~/pull.svg
+terrane backstage pull --catalog ~/backstage-catalog.json
 ```
 
 `--url` reads the catalog as the drift report does, with the same token rule. The
@@ -122,8 +122,27 @@ first, and what the pull will say on its first runs.
 * `publish`: the kinds `terrane export backstage` writes, of Group, Domain, System
   and API. An estate that takes its teams and APIs from Backstage publishes
   `[Domain, System]`.
-* `app_url`: the base address of the estate's Terrane app or static site, for links
-  in the export. Empty means no links.
+* `app_url`: the base address of the estate's Terrane app or static site, whole
+  (`https://terrane.example.com/`), for links in the export from each entity to its
+  record and diagram. Empty means no links.
+* `docs_owner`: the org unit's id, or the Group, that owns the pages
+  `terrane export backstage --docs` writes. Empty, they are `unowned`.
+
+## Putting the export into a Backstage
+
+`terrane export backstage --docs --out FOLDER` writes `catalog-info.yaml`, `mkdocs.yml`
+and `docs/` under `FOLDER/backstage/`. Keep them in a repository Backstage can read,
+register the `catalog-info.yaml`, and allow the kinds it holds in Backstage's
+`app-config.yaml`:
+
+```yaml
+catalog:
+  rules:
+    - allow: [Component, System, API, Resource, Location, Domain, Group]
+```
+
+The export was tried on a stock Backstage of December 2026: every entity taken, every
+reference resolved, and each System's TechDocs tab opening on its own diagram.
 
 ## Reading `field_sot.yaml`
 

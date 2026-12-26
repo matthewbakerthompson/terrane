@@ -22,12 +22,12 @@ pages is one record. Text loses its formatting runs.
 
 from __future__ import annotations
 
-import io
 import re
 import zipfile
 from typing import Dict, List, Tuple
 from xml.etree import ElementTree
 
+from . import limits
 from .mermaid_import import ReadError, _document, _merge, _protocol_like, _Read
 from .schema import ENTITY_TYPES
 
@@ -96,24 +96,37 @@ def _shapes(parent: ElementTree.Element, masters: Dict[str, str], out: List[Shap
 def pages(data: bytes) -> List[Tuple[str, List[Shape], List[Tuple[str, str, str]]]]:
     """Every page of the file: its name, its shapes, and its connections
     as (connector shape, from shape, to shape) read off the `Connect`
+    elements, begin end to end end. A file past the limits, or with a
+    document type declaration, is refused as a `VisioError`."""
+    try:
+        return _pages(data)
+    except VisioError:
+        raise
+    except (limits.TooLarge, ValueError) as exc:
+        raise VisioError("not read: %s" % exc) from exc
+
+
+def _pages(data: bytes) -> List[Tuple[str, List[Shape], List[Tuple[str, str, str]]]]:
+    """Every page of the file: its name, its shapes, and its connections
+    as (connector shape, from shape, to shape) read off the `Connect`
     elements, begin end to end end."""
     try:
-        archive = zipfile.ZipFile(io.BytesIO(data))
-    except zipfile.BadZipFile as exc:
+        archive = limits.open_archive(data)
+    except (zipfile.BadZipFile, limits.TooLarge) as exc:
         raise VisioError("not a .vsdx: %s" % exc) from exc
     names = set(archive.namelist())
     if "visio/pages/pages.xml" not in names:
         raise VisioError("not a Visio drawing: no visio/pages/pages.xml in the file")
     masters: Dict[str, str] = {}
     if "visio/masters/masters.xml" in names:
-        for master in ElementTree.fromstring(archive.read("visio/masters/masters.xml")).iter(NS + "Master"):
+        for master in limits.parse_xml(limits.read_member(archive, "visio/masters/masters.xml")).iter(NS + "Master"):
             masters[master.get("ID") or ""] = master.get("NameU") or master.get("Name") or ""
     rels: Dict[str, str] = {}
     if "visio/pages/_rels/pages.xml.rels" in names:
-        for rel in ElementTree.fromstring(archive.read("visio/pages/_rels/pages.xml.rels")).iter(REL + "Relationship"):
+        for rel in limits.parse_xml(limits.read_member(archive, "visio/pages/_rels/pages.xml.rels")).iter(REL + "Relationship"):
             rels[rel.get("Id") or ""] = rel.get("Target") or ""
     out = []
-    index = ElementTree.fromstring(archive.read("visio/pages/pages.xml"))
+    index = limits.parse_xml(limits.read_member(archive, "visio/pages/pages.xml"))
     for i, page in enumerate(index.iter(NS + "Page"), 1):
         name = page.get("Name") or page.get("NameU") or "Page-%d" % i
         rel = page.find(NS + "Rel")
@@ -122,7 +135,7 @@ def pages(data: bytes) -> List[Tuple[str, List[Shape], List[Tuple[str, str, str]
         member = "visio/pages/" + target.split("/")[-1]
         if member not in names:
             continue
-        root = ElementTree.fromstring(archive.read(member))
+        root = limits.parse_xml(limits.read_member(archive, member))
         shapes: List[Shape] = []
         _shapes(root, masters, shapes)
         ends: Dict[str, Dict[str, str]] = {}

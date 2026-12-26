@@ -27,6 +27,7 @@ from .. import records
 from ..loader import ModelFileError, parse_data_text
 from ..model import Model
 from ..schema import ENTITY_TYPES
+from .dependencies import DEPENDS_ON, RELATIONS_FILE, USES, changed, not_ours, relations_text
 from .pull import PullPlan, Retire, _flat
 from .settings import ID_ANNOTATION
 
@@ -44,6 +45,8 @@ class Written(NamedTuple):
     #: The harvested records a change moves into a file of their own, by id,
     #: with the shared file they leave.
     moved: Tuple[Tuple[str, str], ...] = ()
+    #: How many dependencies the pull's relations file gains and loses.
+    dependencies: Tuple[int, int] = (0, 0)
 
 
 class WriteFailed(Exception):
@@ -219,10 +222,27 @@ def apply_plan(model: Model, root: Path, plan: PullPlan) -> Written:
         files = trial
         if note:
             moved.append((record_id, records.home_of(record_type, record).path.name))
+    dependencies = (0, 0)
+    if plan.relations is not None:
+        # A software component refused above is in no file, and a row naming
+        # it would be a reference to nothing.
+        rows = {name: [r for r in plan.relations.get(name, []) if not not_added & set(r.values())]
+                for name in (DEPENDS_ON, USES)}
+        dependencies = changed(model, rows)
+        path = root / RELATIONS_FILE
+        if any(dependencies):
+            before = path.read_text(encoding="utf-8-sig") if path.exists() else None
+            why = not_ours(before) if before is not None else ""
+            if why:
+                dependencies = (0, 0)
+                refused.append((RELATIONS_FILE, "it is where a pull keeps the dependencies, and %s; move what is in "
+                                                "it to another file of that folder and pull again." % why))
+            else:
+                files[path] = (before, relations_text(rows))
     # A change the file already says (a value written the way it reads) is
     # no file to write: the second pull of a catalog writes none.
     files = {path: texts for path, texts in files.items() if texts[0] != texts[1]}
-    return Written(files, refused, tuple(moved))
+    return Written(files, refused, tuple(moved), dependencies)
 
 
 def write(written: Written) -> int:
@@ -309,6 +329,13 @@ def describe(plan: PullPlan, written: Written, dry_run: bool) -> List[str]:
     for record_id, shared in written.moved:
         lines.append("%s %s out of %s into a file of its own, which the next import leaves alone"
                      % (would("move"), record_id, shared))
+    if RELATIONS_FILE in refused:
+        lines.append("cannot write %s: %s" % (RELATIONS_FILE, refused[RELATIONS_FILE]))
+    for count, verb in zip(written.dependencies, ("add", "remove")):
+        if count:
+            said = "would %s" % verb if dry_run else {"add": "added", "remove": "removed"}[verb]
+            lines.append("%s %d dependenc%s of the software components in %s"
+                         % (said, count, "y" if count == 1 else "ies", RELATIONS_FILE))
     for held in plan.held:
         lines.append("held back %s: %s" % (held.entity_ref, held.reason))
     lines.extend(plan.notes)

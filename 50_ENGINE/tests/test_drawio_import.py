@@ -53,6 +53,24 @@ class TestPages(unittest.TestCase):
         with self.assertRaises(DrawioError):
             pages('<mxfile><diagram name="p">not base64 at all!!</diagram></mxfile>')
 
+    def _squashed_page(self, cut: int = 0, tail: bytes = b"") -> str:
+        """The sample's first page compressed as draw.io writes it, cut
+        short by `cut` bytes or followed by `tail`."""
+        inner = re.search(r"<mxGraphModel.*?</mxGraphModel>", SAMPLE, flags=re.S).group(0)
+        raw = zlib.compressobj(9, zlib.DEFLATED, -15)
+        data = raw.compress(urllib.parse.quote(inner, safe="").encode("utf-8")) + raw.flush()
+        data = (data[:-cut] if cut else data) + tail
+        return '<mxfile><diagram name="p">%s</diagram></mxfile>' % base64.b64encode(data).decode("ascii")
+
+    def test_a_page_cut_short_is_refused_as_it_was(self) -> None:
+        # The bounded inflate returned the part it could, where
+        # `zlib.decompress` had refused the page.
+        with self.assertRaises(DrawioError):
+            pages(self._squashed_page(cut=40))
+
+    def test_a_page_with_bytes_after_its_end_reads_as_it_did(self) -> None:
+        self.assertEqual(len(pages(self._squashed_page(tail=b"garbage!"))[0][1]), len(pages(SAMPLE)[0][1]))
+
 
 class TestSketch(unittest.TestCase):
     def test_boxes_become_records_by_their_shape(self) -> None:

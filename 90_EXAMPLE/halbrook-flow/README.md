@@ -89,11 +89,11 @@ connection kinds and the S/4HANA target were drawn in here.
 ## Running it
 
 ```bash
-cd 50_ENGINE && python -m terrane --root ../90_EXAMPLE/halbrook-flow validate
+terrane --root 90_EXAMPLE/halbrook-flow validate
 ```
 
 ```bash
-python -m terrane --root ../90_EXAMPLE/halbrook-flow impact SYS-ECC
+terrane --root 90_EXAMPLE/halbrook-flow impact SYS-ECC
 ```
 
 ```bash

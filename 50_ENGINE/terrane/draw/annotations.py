@@ -30,11 +30,11 @@ import functools
 import json
 import math
 from typing import Dict, List, Mapping, NamedTuple, Optional, Sequence, Tuple
-from xml.sax.saxutils import escape
 
 from ..annotations import (CONTAINERS, DEFAULT_LOOK, FILLS, KIND_ICONS, LINE_WEIGHTS, TEXT_SIZES, WEIGHTS, WORDS_ON,
-                           heads_of)
+                           LINK, heads_of)
 from ..icons import mark_file
+from ..markup import attr, escape
 from ..uml import as_line, band_height, class_rows, compartment_heights, end_words, is_relation, self_loop
 from .metrics import Metrics, default_metrics
 
@@ -831,7 +831,7 @@ def swim_parts(item: Mapping, box: Box, names: str, m: Metrics) -> List[Tuple[st
 def _swim(item: Mapping, box: Box, m: Metrics, names: str) -> str:
     """A swimlane's pool or lane, as `swim_parts` makes it, whatever the
     diagram's look: a swimlane is drawn one way."""
-    out = ['<g class="own" data-key="%s" data-role="%s">' % (escape(str(item["key"]), {'"': "&quot;"}), item["role"])]
+    out = ['<g class="own" data-key="%s" data-role="%s">' % (attr(item["key"]), attr(item["role"]))]
     for kind, (x1, y1, x2, y2), fill, label, size, bold in swim_parts(item, box, names, m):
         if kind == "rect":
             out.append('<rect x="%s" y="%s" width="%s" height="%s" fill="%s" stroke="%s" stroke-width="%s"/>' % (
@@ -857,14 +857,14 @@ def _box(item: Mapping, box: Box, m: Metrics, look: str = DEFAULT_LOOK, ground: 
         turn = float(item.get("rotate") or 0)
         spin = ' transform="rotate(%s %s %s)"' % (fmt(turn), fmt((x1 + x2) / 2), fmt((y1 + y2) / 2)) if turn else ""
         return _linked("\n".join(['<g class="own" data-key="%s" data-role="%s"%s>' % (
-            escape(str(item["key"]), {'"': "&quot;"}), role, spin)] + _tiled(item, box, m, ground) + ["</g>"]), item)
+            attr(item["key"]), attr(role), spin)] + _tiled(item, box, m, ground) + ["</g>"]), item)
     fill, edge, dash, size, words = _look(item)
     x1, y1, x2, y2 = box
     w, h = x2 - x1, y2 - y1
     turn = float(item.get("rotate") or 0)
     # Turned about its middle, words, shadow and all, as maxGraph turns it.
     spin = ' transform="rotate(%s %s %s)"' % (fmt(turn), fmt(x1 + w / 2), fmt(y1 + h / 2)) if turn else ""
-    out = ['<g class="own" data-key="%s" data-role="%s"%s>' % (escape(str(item["key"]), {'"': "&quot;"}), role, spin)]
+    out = ['<g class="own" data-key="%s" data-role="%s"%s>' % (attr(item["key"]), attr(role), spin)]
     radius, kind = corners_of(item), str(item.get("shape") or "rectangle")
 
     def outline(dx: float, dy: float, paint: str) -> str:
@@ -919,12 +919,14 @@ def _linked(svg: str, item: Mapping) -> str:
     """One of its own that links somewhere (`link:`), as a link of the
     picture's: the shape opens it in a browser, and says where on hover. No
     mark is drawn: the canvas's is over the drawing for the person, as its
-    handles are, and its export leaves it out too."""
+    handles are, and its export leaves it out too. An address of any other
+    kind is no link: the file's reader refuses one, and a caller that came
+    past it must not write a `javascript:` a click would run."""
     link = str(item.get("link") or "")
-    if not link:
+    if not LINK.fullmatch(link):
         return svg
     return '<a href="%s" target="_blank" rel="noopener"><title>%s</title>\n%s\n</a>' % (
-        escape(link, {'"': "&quot;"}), escape(link), svg)
+        attr(link), escape(link), svg)
 
 
 def _clip(box: Box, inner: Point, outer: Point, shape: str = "") -> Point:
@@ -936,13 +938,20 @@ def _clip(box: Box, inner: Point, outer: Point, shape: str = "") -> Point:
 def _clip_outline(box: Box, inner: Point, outer: Point, shape: str = "") -> Point:
     """Where the line from a box's middle toward a point leaves its outline,
     as maxGraph's perimeters put a joined line's end: an ellipse's and a
-    diamond's own, every other shape's box."""
+    diamond's own, every other shape's box. A line that leaves square from
+    beside the middle (`square_from`) meets an ellipse or a diamond where
+    its outline is there, short of the box it is drawn in."""
     x1, y1, x2, y2 = box
     dx, dy = outer[0] - inner[0], outer[1] - inner[1]
     if not dx and not dy:
         return inner
     hw, hh = (x2 - x1) / 2, (y2 - y1) / 2
     shape = OUTLINE_OF.get(shape, shape)
+    off = (inner[0] - (x1 + x2) / 2, inner[1] - (y1 + y2) / 2)
+    if shape in ("ellipse", "diamond") and (dx == 0 or dy == 0) and any(off):
+        aside, reach = (abs(off[0]) / hw, hh) if dx == 0 else (abs(off[1]) / hh, hw)
+        reach *= math.sqrt(max(0.0, 1 - aside * aside)) if shape == "ellipse" else max(0.0, 1 - aside)
+        return (inner[0], inner[1] + math.copysign(reach, dy)) if dx == 0 else (inner[0] + math.copysign(reach, dx), inner[1])
     if shape == "ellipse":
         t = 1 / math.sqrt((dx / hw) ** 2 + (dy / hh) ** 2)
     elif shape == "diamond":
@@ -1124,6 +1133,17 @@ def kept_turns(a: Box, b: Box, kept: Sequence[Point]) -> List[Point]:
         turns.insert(0, (f[0], (a[1] + a[3]) / 2))
     if not b[0] <= last[0] <= b[2] and not b[1] <= last[1] <= b[3]:
         turns.append((last[0], (b[1] + b[3]) / 2))
+    # A turn it would only come back from is left out: with a box moved, its
+    # line ran on to where the box had been and back, a spur to nowhere.
+    i = 1
+    while i < len(turns) - 1:
+        p, q, r = turns[i - 1], turns[i], turns[i + 1]
+        if (p[0] == q[0] == r[0] and (q[1] - p[1]) * (r[1] - q[1]) < 0) or (
+                p[1] == q[1] == r[1] and (q[0] - p[0]) * (r[0] - q[0]) < 0):
+            del turns[i]
+            i = max(1, i - 1)
+        else:
+            i += 1
     return turns  # type: ignore[return-value]
 
 
@@ -1222,7 +1242,7 @@ def _line(item: Mapping, ends: Tuple[object, object], m: Metrics, shapes: Tuple[
     p2 = pts[-1]
     dash = dash_of(look.get("line"))
     heavy = LINE_WEIGHTS.get(str(look.get("weight") or "m"), LINE_WEIGHTS["m"])
-    out = ['<g class="own" data-key="%s" data-role="line">' % escape(str(item["key"]), {'"': "&quot;"})]
+    out = ['<g class="own" data-key="%s" data-role="line">' % attr(item["key"])]
     # The line stops where each head's base is, so its end does not show
     # past the point of the arrow or through a hollow head.
     line = list(pts)
@@ -1266,7 +1286,7 @@ def _line(item: Mapping, ends: Tuple[object, object], m: Metrics, shapes: Tuple[
     # edge's label halfway along its length; its start's and its end's a
     # share in from each end (V16); each on a paper tag edged in ink, as the
     # app's pictures label a joint.
-    words = [(str(item.get("label") or ""), _halfway(pts))]
+    words = [(str(item.get("label") or ""), along(pts, label_share(item)))]
     if related:
         # A relationship's end words are set as UML sets a role and a
         # multiplicity: plain, in the caption's ink, beside the line next
@@ -1305,16 +1325,9 @@ def related_words(item: Mapping, pts: Sequence[Point], ends: Tuple[object, objec
     return end_words(pts, boxed, item.get("labels") or {}, size, lambda t, s: m.width(t, "Geist", 400, s))
 
 
-def _halfway(pts: Sequence[Point]) -> Point:
-    """The point halfway along a run of pieces."""
-    lengths = [math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) for i in range(len(pts) - 1)]
-    half, walked = sum(lengths) / 2, 0.0
-    for i, piece in enumerate(lengths):
-        if walked + piece >= half and piece:
-            t = (half - walked) / piece
-            return (pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t)
-        walked += piece
-    return pts[0]
+def label_share(item: Mapping) -> float:
+    """How far along its line a label sits: halfway, unless the file says."""
+    return float(item.get("label_at") or 0.5)
 
 
 def paint(items: Sequence[Mapping], origin: Point, records: Mapping[str, Box], m: Metrics,
@@ -1514,6 +1527,8 @@ class Own(NamedTuple):
     turns: str = ""
     #: A line's heads at its start and its end (V16), as `heads_of` says.
     heads: Tuple[str, str] = ("none", "arrow")
+    #: How far along the line its label sits, a share of its length.
+    label_at: float = 0.5
     #: A UML class's rows for a painter that sets its own: the words over its
     #: name, each compartment's rows as text, what each row says of itself
     #: (`"static"`, `"abstract"`, both or blank), and the room it is made of
@@ -1624,6 +1639,7 @@ def scene(items: Sequence[Mapping], origin: Point, records: Mapping[str, Box],
                            labels=tuple((place, str(words)) for place, words in sorted((item.get("labels") or {}).items())
                                         if words),
                            turns="" if loop else str(item.get("turns") or ""), heads=heads_of(item),
+                           label_at=label_share(item),
                            end_words=tuple(related_words(item, pts, ends, float(TEXT_SIZES.get(mine.get("text"), 11)),
                                                          default_metrics())) if related else ()))
             continue

@@ -50,6 +50,23 @@ class ImportError_(ValueError):
     """The import source could not be read."""
 
 
+def _own_file(folder: Path, entity_id: str) -> Path:
+    """The file a record of its own is written to, which sits directly in its
+    type's folder; refused when the id would put it anywhere else. A
+    separator, a way up, a NUL or a name ending in a dot or a space (which
+    Windows drops, so `x.` is `x`) is not an id a file can be named by."""
+    path = folder / ("%s.yaml" % entity_id)
+    plain = (
+        entity_id.strip() == entity_id and entity_id not in ("", ".", "..") and ".." not in entity_id
+        and "\x00" not in entity_id and not entity_id.endswith(".")
+        and path.parent == folder and path.name == "%s.yaml" % entity_id
+    )
+    if not plain:
+        raise ImportError_("the id %r cannot name a file in %s/, so nothing was written for it, or for "
+                           "the rest of this import" % (entity_id, folder.name))
+    return path
+
+
 class Outcome(NamedTuple):
     written: List[Path]
     imported: Dict[str, int]
@@ -228,6 +245,18 @@ def import_csv(
                 batches.append((type_name, path.name, rows))
 
     from . import records as records_module
+
+    # Every id that names a file is checked before any file is written, so a
+    # refusal leaves the model as it was. An id is the export's own text: a
+    # row saying `../../x` or `/etc/x` was written beside the estate, or at
+    # the root of the disk, since a path joined with an absolute name is
+    # that name.
+    for type_name, _origin, rows in batches:
+        if type_name in GROUPED:
+            continue
+        folder = root / "10_MODEL" / ENTITY_TYPES[type_name].folder
+        for row in rows:
+            _own_file(folder, str(row[ENTITY_TYPES[type_name].pk]))
 
     for type_name, origin, rows in batches:
         entity_type = ENTITY_TYPES[type_name]

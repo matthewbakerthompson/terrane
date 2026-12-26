@@ -7,6 +7,9 @@ handles the files this repository writes. Both paths return plain dicts.
 from __future__ import annotations
 
 import json
+import os
+import threading
+import time
 from pathlib import Path
 from typing import Any, Iterator, List, Tuple
 
@@ -45,6 +48,29 @@ else:  # pragma: no cover
 
 PARSER = "PyYAML" if _pyyaml is not None else "yamlish (bundled)"
 
+#: Said of a file that names an anchor or uses an alias.
+NO_ANCHORS = "anchors and aliases are not read"
+
+
+def _pyyaml_load(text: str) -> Any:
+    """PyYAML's reading of `text`, refusing any anchor or alias first.
+
+    An alias is a reference to a node written once, so a few lines of
+    nested aliases are small on disk and gigabytes when the record is
+    walked: a 742-byte record saved through the app made a 110 MB answer
+    from the records table, eight levels would have ended the process, and
+    the file stayed saved. So PyYAML refuses them; the bundled reader does
+    not refuse them but reads `&x` and `*x` as plain text, so neither
+    expands an alias. The scan is of events, before
+    anything is built, and only when the text has a character an anchor or
+    an alias starts with, so the files that have neither pay nothing; the C
+    composer has no hook to refuse them as it goes."""
+    if "&" in text or "*" in text:
+        for event in _pyyaml.parse(text, Loader=_ModelLoader):
+            if isinstance(event, _pyyaml.AliasEvent) or getattr(event, "anchor", None) is not None:
+                raise ValueError(NO_ANCHORS)
+    return _pyyaml.load(text, Loader=_ModelLoader)
+
 MODEL_SUFFIXES = (".yaml", ".yml", ".json")
 
 
@@ -64,10 +90,30 @@ def read_data_file(path: Path) -> Any:
         if path.suffix.lower() == ".json":
             return json.loads(text)
         if _pyyaml is not None:
-            return _pyyaml.load(text, Loader=_ModelLoader)
+            return _pyyaml_load(text)
         return yamlish.loads(text)
     except Exception as exc:  # noqa: BLE001 - re-raised with the file name attached
         raise ModelFileError(path, str(exc)) from exc
+
+
+def write_whole(path: Path, content: bytes) -> None:
+    """Write a file that others read while it is written, as a draft diagram
+    is by the canvas and the assistant's tools at once: beside it, then put in
+    its place, so no reader finds it empty or half there."""
+    made = path.with_name("%s.%d-%d.new" % (path.name, os.getpid(), threading.get_ident()))
+    try:
+        made.write_bytes(content)
+        for turn in range(20):
+            try:
+                os.replace(made, path)
+                return
+            except PermissionError:
+                # Windows does not replace a file someone has open, and a
+                # reader has it open for a few milliseconds.
+                time.sleep(0.025)
+        path.write_bytes(content)
+    finally:
+        made.unlink(missing_ok=True)
 
 
 def parse_data_text(text: str, what: str = "<text>") -> Any:
@@ -78,7 +124,7 @@ def parse_data_text(text: str, what: str = "<text>") -> Any:
     """
     try:
         if _pyyaml is not None:
-            return _pyyaml.load(text, Loader=_ModelLoader)
+            return _pyyaml_load(text)
         return yamlish.loads(text)
     except Exception as exc:  # noqa: BLE001 - re-raised with a name attached
         raise ModelFileError(Path(what), str(exc)) from exc

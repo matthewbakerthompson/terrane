@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import atexit
 import json
+import threading
 from pathlib import Path
 from typing import Callable, Dict, List, NamedTuple, Optional, Tuple
 
@@ -338,10 +339,13 @@ class SharedRunner:
     sketch paid a browser launch, a bundle sent and a second's wait on
     each, and a test suite paid it a few hundred times. `close` is a
     courtesy that keeps the browser; the process closes it at exit, and a
-    browser that has gone away is opened again on the next graph."""
+    browser that has gone away is opened again on the next graph. One graph
+    at a time: a server asks on a thread for each person, and the page has one
+    connection, which two threads would read each other's answers from."""
 
     def __init__(self, runner: ElkRunner) -> None:
         self._runner = runner
+        self._turn = threading.Lock()
 
     @property
     def means(self) -> str:
@@ -352,11 +356,12 @@ class SharedRunner:
         return self._runner.has_cose
 
     def _retrying(self, work):
-        try:
-            return work()
-        except (ConnectionError, OSError, RuntimeError):
-            self._runner.close()
-            return work()
+        with self._turn:
+            try:
+                return work()
+            except (ConnectionError, OSError, RuntimeError):
+                self._runner.close()
+                return work()
 
     def __call__(self, graph: dict) -> dict:
         return self._retrying(lambda: self._runner(graph))
@@ -395,6 +400,5 @@ def open_runner(web: Optional[Path]) -> Optional[SharedRunner]:
     if script is None or not browser_path():
         return None
     key = script.resolve()
-    if key not in _SHARED:
-        _SHARED[key] = SharedRunner(ElkRunner(script, vendor_file(web, CYTOSCAPE_FILE)))
-    return _SHARED[key]
+    # In one step, so that two threads asking first are given the same one.
+    return _SHARED.setdefault(key, SharedRunner(ElkRunner(script, vendor_file(web, CYTOSCAPE_FILE))))

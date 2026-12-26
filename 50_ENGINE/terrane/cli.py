@@ -10,6 +10,7 @@
     terrane impact ID                what is affected if this changes
     terrane cmdb drift --export FILE
     terrane backstage drift --catalog FILE | --url BASE   compare a Backstage catalog with the model, read-only
+    terrane backstage check FILE...                       hold a service's catalog-info.yaml against the model
     terrane backstage pull --catalog FILE | --url BASE    bring Backstage's software components into the model;
                                                           --dry-run and --picture show it first
     terrane new system|product ...
@@ -25,9 +26,11 @@ import sys
 import tempfile
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Set
+from urllib.parse import urlsplit
 
 from . import backstage as backstage_module
 from . import cmdb as cmdb_module
+from . import team as team_module
 from . import exports, impact as impact_module, importer, jsonschema, scaffold, validate
 from .archetype import ArchetypeError, landing_providers
 from .blocks import LibraryError, load_blocks, load_components, load_patterns
@@ -103,6 +106,11 @@ def _select_views(views: Sequence[View], wanted: Optional[Sequence[str]]) -> Lis
 
 
 def cmd_validate(args: argparse.Namespace) -> int:
+    # A gate that passes on nothing passes on a path typed wrong: `--root`
+    # naming no folder said 0 errors and exited 0.
+    if not (_root(args) / "10_MODEL").is_dir():
+        print("error: no model in %s: it has no 10_MODEL folder" % _root(args), file=sys.stderr)
+        return 2
     root, model, views = _load(args)
     report = validate.run(model, views)
     for finding in report.findings:
@@ -756,7 +764,30 @@ def cmd_export(args: argparse.Namespace) -> int:
     if args.target == "csv":
         written = exports.export_csv(model, out_dir / "csv")
     elif args.target == "backstage":
-        written = exports.export_backstage(model, out_dir / "backstage")
+        try:
+            settings = backstage_module.settings_of(model)
+        except backstage_module.CatalogError as exc:
+            print(exc, file=sys.stderr)
+            return 2
+        have = {v.view_id for v in views}
+        found, notes = backstage_module.entities(model, settings, have)
+        written = []
+        if args.docs:
+            docs = backstage_module.build_docs(model, settings, have)
+            found = backstage_module.with_docs(found, docs, model, settings)
+            pages, stale = backstage_module.write_docs(docs, out_dir / "backstage")
+            notes = notes + docs.notes
+            if stale:
+                notes.append("%d file(s) in %s are of records the model no longer has; remove them: %s%s"
+                             % (len(stale), out_dir / "backstage" / "docs", ", ".join(p.name for p in stale[:6]),
+                                ", and others" if len(stale) > 6 else ""))
+        for note in notes:
+            print("note: %s" % note)
+        # The pictures and pages are hundreds of files, so their folder is
+        # said and not each of them.
+        written = [backstage_module.write_catalog(found, out_dir / "backstage")]
+        if args.docs:
+            print("%s: %d pages and pictures" % (out_dir / "backstage" / "docs", len(pages) - 1))
     elif args.target == "archimate":
         # The way out to Archi: elements, relationships and every view that
         # is a picture, placed by the engine's own layout.
@@ -913,6 +944,26 @@ def cmd_backstage(args: argparse.Namespace) -> int:
     print("")
     print("Read-only. Nothing was written to Backstage or to the model.")
     return 0
+
+
+def cmd_backstage_check(args: argparse.Namespace) -> int:
+    """A service's own catalog file held against the model, for the
+    service's pipeline: exit 1 on what a pull would hold back."""
+    root, model, _views = _load(args)
+    try:
+        settings = backstage_module.settings_of(model)
+        files = {str(f): backstage_module.read_entities(Path(f)) for f in args.files}
+    except backstage_module.CatalogError as exc:
+        print(exc, file=sys.stderr)
+        return 2
+    said = backstage_module.check(model, settings, files)
+    for s in said:
+        print("%-5s %s %s: %s" % (s.level, s.file, s.entity_ref, s.message))
+    errors = sum(1 for s in said if s.level == "error")
+    print("%d entit%s checked against %s: %d error(s), %d warning(s)"
+          % (sum(len(e) for e in files.values()), "y" if sum(len(e) for e in files.values()) == 1 else "ies",
+             model.config.get("name") or root, errors, len(said) - errors))
+    return 1 if errors else 0
 
 
 def cmd_backstage_pull(args: argparse.Namespace) -> int:
@@ -1333,15 +1384,36 @@ def is_sample_estate(root: Path) -> bool:
 
 def cmd_mcp(args: argparse.Namespace) -> int:
     """The catalog's tools served to an MCP client (`terrane.agent`,
-    `terrane.mcp_server`): read, draw and propose, never write. The
-    prototype has no sign-in, so a host beyond this machine is refused
-    here, before anything is served."""
+    `terrane.mcp_server`): read, draw and propose, never write. A host
+    beyond this machine is refused here, before anything is served, unless
+    a sign-in goes with it."""
     from .mcp_server import LOOPBACK
 
     root = _root(args)
-    if not args.stdio and args.host not in LOOPBACK:
-        print("terrane mcp: the prototype has no sign-in, so it serves this machine only; --host takes %s"
-              % ", ".join(LOOPBACK), file=sys.stderr)
+    public = None
+    named = [flag for flag, value in (("--public-url", args.public_url), ("--tenant", args.tenant),
+                                      ("--audience", args.audience), ("--user-header", args.user_header)) if value]
+    if named:
+        from .entra import EntraTokens
+        from .public_door import Public, checked_url
+
+        if args.stdio or args.allow_origin:
+            print("terrane mcp: %s is for a server people sign in to, which takes no %s"
+                  % (named[0], "--stdio" if args.stdio else "--allow-origin"), file=sys.stderr)
+            return 2
+        if not (args.public_url and args.tenant and args.audience):
+            print("terrane mcp: a server people sign in to needs --public-url, --tenant and --audience together",
+                  file=sys.stderr)
+            return 2
+        try:
+            public = Public(checked_url(args.public_url), EntraTokens(args.tenant, args.audience, args.scope),
+                            (args.user_header or "").strip())
+        except ValueError as exc:
+            print("terrane mcp: %s" % exc, file=sys.stderr)
+            return 2
+    if not args.stdio and args.host not in LOOPBACK and public is None:
+        print("terrane mcp: with no sign-in it serves this machine only; --host takes %s, or anything once "
+              "--public-url, --tenant and --audience say who may call" % ", ".join(LOOPBACK), file=sys.stderr)
         return 2
     origins = args.allow_origin or []
     if origins:
@@ -1373,9 +1445,11 @@ def cmd_mcp(args: argparse.Namespace) -> int:
             return 2
     try:
         from .mcp_server import build
+        from .public_door import Clone
 
         server = build(root, out_dir, log, submit=args.submit, pictures=not args.no_pictures,
-                       app=not args.no_app, panel=not args.no_panel)
+                       app=not args.no_app, panel=not args.no_panel, public=public,
+                       clone=Clone(root, args.pull).start() if args.pull else None)
     except ImportError:
         print('terrane mcp: needs the MCP SDK, which is an extra: pip install "terrane[mcp]"', file=sys.stderr)
         return 2
@@ -1384,6 +1458,14 @@ def cmd_mcp(args: argparse.Namespace) -> int:
         print("terrane mcp: serving %s over stdio; pictures and proposals go to %s" % (root, out_dir),
               file=sys.stderr)
         server.run("stdio")
+    elif public is not None:
+        import uvicorn
+
+        print("terrane mcp: serving %s at %s/mcp, listening on %s:%d; %s; pictures and proposals go to %s"
+              % (root, public.url, args.host, args.port,
+                 "the canvas is there too, for whoever %s names" % public.user_header if public.user_header
+                 and not args.no_app else "no canvas, so a diagram comes with no link", out_dir), file=sys.stderr)
+        uvicorn.run(server.public_app(), host=args.host, port=args.port, log_level="info", server_header=False)
     else:
         print("terrane mcp: serving %s at http://%s:%d/mcp; pictures and proposals go to %s"
               % (root, args.host, args.port, out_dir), file=sys.stderr)
@@ -1398,6 +1480,23 @@ def cmd_mcp(args: argparse.Namespace) -> int:
             server.run("streamable-http", host=args.host, port=args.port)
     server.close_pictures()
     server.close_app()
+    return 0
+
+
+def cmd_copilot(args: argparse.Namespace) -> int:
+    """The agent package for Microsoft 365 Copilot (`terrane.copilot`)."""
+    from .copilot import PackageError, package
+
+    try:
+        body = package(url=args.url, auth=args.auth, publisher=args.publisher, name=args.name,
+                       version=args.package_version, privacy=args.privacy_url, terms=args.terms_url)
+    except PackageError as exc:
+        print("terrane copilot: %s" % exc, file=sys.stderr)
+        return 2
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(body)
+    print("%s: upload it in the Microsoft 365 admin center, or in Teams to try it yourself" % out)
     return 0
 
 
@@ -1592,6 +1691,8 @@ def cmd_clear(args: argparse.Namespace) -> int:
             print("and keep %s." % ", ".join(sorted(keep)))
         if sample:
             print("model.yaml would stop saying this is the sample estate.")
+        elif total:
+            print("These are not the sample estate's: they are records someone here made.")
         if answered:
             print("model.yaml would drop %s, which name the estate's records."
                   % " and ".join("`%s`" % key for key in answered))
@@ -1759,18 +1860,40 @@ def cmd_stats(args: argparse.Namespace) -> int:
     return 0
 
 
+def _app_server(server_file: Path):
+    """The app's server, loaded from wherever `shipped_app` found it: it is
+    in no package, so it is not imported by name."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("terrane_app_server", server_file)
+    server = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(server)
+    return server
+
+
 def cmd_app(args: argparse.Namespace) -> int:
     """The app on an estate, in the browser: the repository's server in a
     clone, the copy inside the package once installed. It reads and writes
     the estate `--root` names, else the one the command is run in (in a
     clone, the sample). The browser opens once the server answers, so a
     model that does not load opens no empty page."""
-    import importlib.util
     import socket
     import threading
     import time
     import webbrowser
 
+    # Refused here as the server refuses them, before the browser thread
+    # starts: a blank header (an unset variable) started the app with no
+    # sign-in gate at all, and without --pinned the server stopped only
+    # after the thread was waiting on it.
+    if args.user_header is not None and not args.user_header.strip():
+        print("error: --user-header names no header: give the header the sign-in proxy sets, or leave "
+              "the option out", file=sys.stderr)
+        return 2
+    if args.user_header is not None and not args.pinned:
+        print("error: --user-header needs --pinned: the header is trusted only when the app serves one "
+              "estate behind the proxy", file=sys.stderr)
+        return 2
     server_file = shipped_app()
     if server_file is None:
         print("error: this terrane has no app in it; install it with pip (pip install terrane)", file=sys.stderr)
@@ -1780,9 +1903,7 @@ def cmd_app(args: argparse.Namespace) -> int:
         print("error: %s holds no estate (no 10_MODEL folder). Start one here with `terrane init`, copy "
               "the sample here with `terrane init --sample`, or name one with --root." % root, file=sys.stderr)
         return 1
-    spec = importlib.util.spec_from_file_location("terrane_app_server", server_file)
-    server = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(server)
+    server = _app_server(server_file)
     url = "http://%s:%d" % (args.host, args.port)
 
     def open_when_up() -> None:
@@ -1796,7 +1917,107 @@ def cmd_app(args: argparse.Namespace) -> int:
 
     if not args.no_browser:
         threading.Thread(target=open_when_up, daemon=True).start()
-    return server.main(["--root", str(root), "--port", str(args.port), "--host", args.host])
+    forwarded = ["--root", str(root), "--port", str(args.port), "--host", args.host]
+    for name in args.allow_host:
+        forwarded += ["--allow-host", name]
+    if args.pinned:
+        forwarded.append("--pinned")
+    if args.user_header is not None:
+        forwarded += ["--user-header", args.user_header]
+    return server.main(forwarded)
+
+
+def _carries_a_password(address: str) -> bool:
+    """Whether the address has a secret in it. A user's name alone is not one
+    (Azure DevOps writes its organization there), and `git@host:path` has no
+    place to put one."""
+    if "://" not in address:
+        return False
+    try:
+        split = urlsplit(address)
+        split.port  # raises when a password holds an unescaped / and reads as a port
+    except ValueError:
+        return "@" in address
+    if split.password is not None:
+        return True
+    # A / ? or # in a password ends the authority there, and what is left of
+    # it reads as a port, or as an empty one: `https://name:12/rest@host/...`.
+    return ":" in split.netloc and "@" in address.split(split.netloc, 1)[1]
+
+
+def cmd_serve(args: argparse.Namespace) -> int:
+    """The app for a team, on a clone of its repository. A container is set up
+    by its environment, so each setting is read from there when its option is
+    left out. Nothing here prints the repository's address: it can carry a
+    token, and what a server prints is kept in logs."""
+
+    def refused(why: str) -> int:
+        print("error: %s" % why, file=sys.stderr)
+        return 2
+
+    if args.root is not None:
+        return refused("--root is not for serve, which serves its own clone of --repository (TERRANE_REPOSITORY); "
+                       "the folder to clone into is --into (TERRANE_INTO)")
+    given: Dict[str, str] = {}
+    for name, usual in (("repository", None), ("base", team_module.Settings.base),
+                        ("working", team_module.Settings.working), ("user-header", None),
+                        ("host", "0.0.0.0"), ("port", "8020"), ("into", "")):
+        variable = "TERRANE_" + name.upper().replace("-", "_")
+        value = getattr(args, name.replace("-", "_"))
+        if value is None:
+            value = os.environ.get(variable)
+        if value is None:
+            if usual is None:
+                return refused("--%s (%s) is not set" % (name, variable))
+            value = usual
+        elif not value.strip():
+            # An unset variable expanded into a setting, which would
+            # otherwise be taken for the default and say nothing.
+            return refused("--%s (%s) is blank" % (name, variable))
+        given[name] = value.strip()
+    if args.allow_host:
+        hosts = [host.strip() for host in args.allow_host]
+        blank = not all(hosts)
+    else:
+        listed = os.environ.get("TERRANE_ALLOW_HOST")
+        hosts = [host.strip() for host in (listed or "").split(",") if host.strip()]
+        blank = listed is not None and not hosts
+    if blank:
+        return refused("--allow-host (TERRANE_ALLOW_HOST) is blank")
+    try:
+        port = int(given["port"])
+    except ValueError:
+        port = 0
+    if not 1 <= port <= 65535:
+        return refused("--port (TERRANE_PORT) is %s, not a number from 1 to 65535" % given["port"])
+    # Before anything is cloned: git writes the address into the clone's
+    # config, and a process listing shows it to the machine.
+    if _carries_a_password(given["repository"]):
+        return refused("--repository (TERRANE_REPOSITORY) carries a password or token: give the address without "
+                       "it and let git's own credential helper sign in")
+    base, working = given["base"], given["working"]
+    if base == working:
+        return refused("--working (TERRANE_WORKING) and --base (TERRANE_BASE) are both %s: every save would go "
+                       "straight to the base branch, with no review" % base)
+
+    server_file = shipped_app()
+    if server_file is None:
+        print("error: this terrane has no app in it; install it with pip (pip install terrane)", file=sys.stderr)
+        return 1
+    try:
+        into = Path(given["into"] or tempfile.mkdtemp(prefix="terrane-serve-"))
+        team_module.clone(team_module.Settings(given["repository"], base, working), into)
+    except (team_module.TeamError, OSError) as exc:
+        print("error: %s" % exc, file=sys.stderr)
+        return 1
+    # Flushed: a container's output is a pipe, and the server never returns.
+    print("Team server on port %d: saves go to the branch %s, to be reviewed into %s" % (port, working, base),
+          flush=True)
+    forwarded = ["--root", str(into), "--port", str(port), "--host", given["host"], "--pinned",
+                 "--user-header", given["user-header"], "--team-base", base, "--team-working", working]
+    for host in hosts:
+        forwarded += ["--allow-host", host]
+    return _app_server(server_file).main(forwarded)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -1834,6 +2055,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_export.add_argument("target", choices=("csv", "backstage", "json", "archimate", "drawio", "plantuml", "excel",
                                              "csdm"))
     p_export.add_argument("--out", help="output directory")
+    p_export.add_argument("--docs", action="store_true",
+                          help="with backstage: also write a TechDocs site, a page per product and system with its "
+                               "diagram and connections, which the exported entities point at")
     p_export.set_defaults(func=cmd_export)
 
     p_cmdb = sub.add_parser("cmdb", help="ServiceNow CMDB reconciliation")
@@ -1878,6 +2102,10 @@ def build_parser() -> argparse.ArgumentParser:
                          help="retire more than a fifth of the software components the model holds: the catalog "
                               "read is whole, not a slice of it")
     p_bpull.set_defaults(func=cmd_backstage_pull)
+    p_bcheck = backstage_sub.add_parser(
+        "check", help="hold a service's own catalog-info.yaml against the model, in that service's pipeline")
+    p_bcheck.add_argument("files", nargs="+", metavar="FILE", help="a catalog-info.yaml; repeatable")
+    p_bcheck.set_defaults(func=cmd_backstage_check)
 
     p_connect = sub.add_parser(
         "connect", help="clone an estate's repository and fetch the governance it pins; in a clone, the governance alone")
@@ -1902,8 +2130,42 @@ def build_parser() -> argparse.ArgumentParser:
     p_app.add_argument("--port", type=int, default=8020, help="the port it listens on (default: 8020)")
     p_app.add_argument("--host", default="127.0.0.1",
                        help="the address it listens on (default: this machine only; the app has no sign-in)")
+    p_app.add_argument("--allow-host", action="append", default=[], metavar="NAME",
+                       help="another host name the app answers on (repeatable); any other Host is refused")
+    p_app.add_argument("--pinned", action="store_true",
+                       help="serve only this estate: no opening, starting or joining another, no folder read "
+                            "by name, no save into the shared library, and no git, so no history, log or "
+                            "changes between revisions")
+    p_app.add_argument("--user-header", default=None, metavar="NAME",
+                       help="the header a sign-in proxy puts the person's name in; /api requests without "
+                            "it are refused. Needs --pinned")
     p_app.add_argument("--no-browser", action="store_true", help="start it without opening a browser")
     p_app.set_defaults(func=cmd_app)
+
+    p_serve = sub.add_parser(
+        "serve", help="run the app for a team behind a sign-in proxy, on a clone of its repository: each save is "
+                      "a commit in the person's name, pushed to one working branch for review",
+        description="Run the app for a team behind a sign-in proxy. Each setting is read from its variable when "
+                    "the option is left out. Give the repository's address with no password or token in it, or it "
+                    "is refused: git's own credential helper signs in. A user's name alone may stay.")
+    p_serve.add_argument("--repository", metavar="URL",
+                         help="the estate's repository, as git clones it; an address with a password or token in it "
+                              "is refused, and git's own credential helper signs in (TERRANE_REPOSITORY; required)")
+    p_serve.add_argument("--base", metavar="BRANCH",
+                         help="the branch the team's work is reviewed into (TERRANE_BASE; default: main)")
+    p_serve.add_argument("--working", metavar="BRANCH",
+                         help="the branch the saves are pushed to (TERRANE_WORKING; default: terrane/working)")
+    p_serve.add_argument("--user-header", metavar="NAME",
+                         help="the header the sign-in proxy puts the person's name in "
+                              "(TERRANE_USER_HEADER; required)")
+    p_serve.add_argument("--allow-host", action="append", default=[], metavar="NAME",
+                         help="a host name the app is reached by (repeatable; TERRANE_ALLOW_HOST, comma-separated)")
+    p_serve.add_argument("--host", help="the address it listens on (TERRANE_HOST; default: 0.0.0.0, every address)")
+    p_serve.add_argument("--port", help="the port it listens on (TERRANE_PORT; default: 8020)")
+    p_serve.add_argument("--into", metavar="FOLDER",
+                         help="where to clone the repository, a folder that is empty or not there yet "
+                              "(TERRANE_INTO; default: a new temporary folder)")
+    p_serve.set_defaults(func=cmd_serve)
 
     p_new = sub.add_parser("new", help="scaffold a new model entry")
     p_new.add_argument("entity_type", choices=sorted(ENTITY_TYPES))
@@ -2058,14 +2320,43 @@ def build_parser() -> argparse.ArgumentParser:
                        help="reply with the path of a drawing only, and not the picture itself as a PNG")
     p_mcp.add_argument("--port", type=int, default=8765, help="the port to serve on (default 8765)")
     p_mcp.add_argument("--host", default="127.0.0.1",
-                       help="the address to serve on; this machine only, since there is no sign-in yet")
+                       help="the address to listen on; this machine only, unless --public-url, --tenant and "
+                            "--audience say who may call")
+    p_mcp.add_argument("--public-url", metavar="URL",
+                       help="the https address people reach this server at; with it every call needs a Microsoft "
+                            "Entra ID sign-in (deploy/azure has the whole of it)")
+    p_mcp.add_argument("--tenant", metavar="ID", help="the id of the Entra tenant whose people may call")
+    p_mcp.add_argument("--audience", action="append", metavar="URI",
+                       help="what a token must have been issued for: the registration's Application ID URI or its "
+                            "client id; repeat it for more")
+    p_mcp.add_argument("--scope", default="access_as_user", metavar="NAME",
+                       help="the scope a token must carry (default access_as_user)")
+    p_mcp.add_argument("--user-header", metavar="NAME",
+                       help="serve the canvas at the public address too, for the person this header names; trust it "
+                            "only behind the sign-in proxy that sets it")
+    p_mcp.add_argument("--pull", type=float, default=0, metavar="MINUTES",
+                       help="bring the estate's clone up to date between calls, this often at most; off unless given")
     p_mcp.add_argument("--stdio", action="store_true",
                        help="serve over standard input and output, for a client that starts the server itself")
     p_mcp.add_argument("--log", metavar="FILE", help="append every call and its result to this file, a line each")
-    p_mcp.add_argument("--submit", nargs="?", const="none", choices=("none", "github"), metavar="PROVIDER",
+    p_mcp.add_argument("--submit", nargs="?", const="none", choices=("none", "github", "azure"), metavar="PROVIDER",
                        help="let a proposal be sent for approval: a branch pushed to the estate's remote, and "
-                            "with `github` a pull request opened through gh; off unless given")
+                            "with `github` or `azure` (Azure DevOps) a pull request opened; off unless given")
     p_mcp.set_defaults(func=cmd_mcp)
+
+    p_copilot = sub.add_parser("copilot", help="make the agent package Microsoft 365 Copilot installs, for a "
+                                               "`terrane mcp` people sign in to")
+    p_copilot.add_argument("--url", required=True, help="the server's public address, as its --public-url")
+    p_copilot.add_argument("--auth", required=True, metavar="ID",
+                           help="the id the Teams developer portal gave the sign-in's registration")
+    p_copilot.add_argument("--publisher", required=True, metavar="NAME", help="who the agent is from: your organization")
+    p_copilot.add_argument("--name", default="Architecture", help="what people see the agent called")
+    p_copilot.add_argument("--package-version", default="1.0.0", metavar="N.N.N",
+                           help="higher each time the package is uploaded again (default 1.0.0)")
+    p_copilot.add_argument("--privacy-url", default="", help="your privacy statement (default: the server's address)")
+    p_copilot.add_argument("--terms-url", default="", help="your terms of use (default: the server's address)")
+    p_copilot.add_argument("--out", default="terrane-copilot.zip", help="the package (default terrane-copilot.zip)")
+    p_copilot.set_defaults(func=cmd_copilot)
 
     p_adopt = sub.add_parser("adopt", help="write a sketch, or a diagram a reader reads, into this repository as "
                                             "its own records; nothing already here is touched unless --correct")

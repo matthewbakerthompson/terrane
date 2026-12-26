@@ -20,7 +20,8 @@ import struct
 import zipfile
 from pathlib import Path
 from typing import List, Optional, Sequence, Tuple, Union
-from xml.sax.saxutils import escape
+
+from .markup import attr, escape
 
 EMU = 914400
 #: PowerPoint's widescreen, pptxgenjs's `LAYOUT_WIDE`: 13 1/3 by 7.5 inches,
@@ -87,7 +88,7 @@ class Slide:
                 run_color = str(options.get("color", color))
                 runs.append('<a:r><a:rPr lang="en-US" sz="%d"%s dirty="0"><a:solidFill><a:srgbClr val="%s"/>'
                             '</a:solidFill><a:latin typeface="%s"/></a:rPr><a:t>%s</a:t></a:r>'
-                            % (run_size, run_bold, run_color, escape(font), escape(text)))
+                            % (run_size, run_bold, run_color, attr(font), escape(text)))
             if not runs:
                 runs.append('<a:endParaRPr lang="en-US" sz="%d"/>' % int(round(size * 100)))
             body.append("<a:p>%s</a:p>" % "".join(runs))
@@ -145,7 +146,7 @@ class Slide:
                         % (i + 2, REL, first_image + i))
         for i, url in enumerate(self.links):
             rels.append('<Relationship Id="rIdLink%d" Type="%shyperlink" Target="%s" TargetMode="External"/>'
-                        % (i + 1, REL, escape(url, {'"': "&quot;"})))
+                        % (i + 1, REL, attr(url)))
         return ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships '
                 'xmlns="http://schemas.openxmlformats.org/package/2006/relationships">%s</Relationships>' % "".join(rels))
 

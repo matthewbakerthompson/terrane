@@ -38,9 +38,9 @@ from __future__ import annotations
 import math
 import re
 from typing import Callable, List, Sequence, Tuple
-from xml.sax.saxutils import escape
 
 from .. import uml
+from ..markup import attr, escape
 from . import annotations as own_module
 from .annotations import Own
 from .iconpath import strokes
@@ -241,7 +241,7 @@ def _boundary_xml(shape_id: int, b, sheet: _Sheet) -> str:
             '%s<a:ln w="%d">%s%s</a:ln></p:spPr>'
             '<p:txBody><a:bodyPr wrap="square" lIns="%d" tIns="%d" rIns="%d" bIns="0" anchor="t"/><a:lstStyle/>%s'
             '</p:txBody></p:sp>'
-            % (shape_id, escape("Boundary %s" % b.id), sheet.x(x1), sheet.y(y1), sheet.size(w), sheet.size(h), adj,
+            % (shape_id, attr("Boundary %s" % b.id), sheet.x(x1), sheet.y(y1), sheet.size(w), sheet.size(h), adj,
                _color(b.fill, "F3F5FB"), sheet.line(b.width), _color(b.stroke, "8F9BB5"), _dash(b.dash),
                sheet.size(12), sheet.size(6), sheet.size(6),
                _paragraph(_run(text, sheet.font(11), b.ink, True), "l")))
@@ -259,7 +259,7 @@ def _node_xml(shape_id: int, n: SceneNode, sheet: _Sheet) -> str:
             '%s<a:ln w="%d">%s%s</a:ln></p:spPr>'
             '<p:txBody><a:bodyPr wrap="square" lIns="%d" tIns="%d" rIns="%d" bIns="%d" anchor="ctr">'
             '<a:normAutofit/></a:bodyPr><a:lstStyle/>%s</p:txBody></p:sp>'
-            % (shape_id, escape(n.label or n.id), sheet.x(n.x - n.w / 2), sheet.y(n.y - n.h / 2), sheet.size(n.w),
+            % (shape_id, attr(n.label or n.id), sheet.x(n.x - n.w / 2), sheet.y(n.y - n.h / 2), sheet.size(n.w),
                sheet.size(n.h), GUIDES, SITES, node_path(n.shape, n.w, n.h),
                _color(n.fill, "FFFFFF", alpha), sheet.line(n.width), _color(n.stroke, "8F9BB5", alpha), _dash(n.dash),
                inset, inset, inset, inset, paragraphs))
@@ -353,7 +353,7 @@ def _edge_xml(shape_id: int, e: SceneEdge, source_id: int, source: SceneNode, ta
             '<a:prstGeom prst="%s"><a:avLst>%s</a:avLst></a:prstGeom><a:noFill/>'
             '<a:ln w="%d" cap="rnd">%s%s<a:round/>%s</a:ln>'
             '</p:spPr></p:cxnSp>'
-            % (shape_id, escape("Connector %s" % e.id), source_id, site(source, pts[0]), target_id,
+            % (shape_id, attr("Connector %s" % e.id), source_id, site(source, pts[0]), target_id,
                site(target, pts[-1]), xfrm, sheet.x(bx), sheet.y(by), sheet.extent(bw), sheet.extent(bh), prst, adj,
                sheet.line(1.6 if layered else 1.3), _color(EDGE, "7B8798", 1.0 if layered else 0.45), _dash(e.style),
                "" if e.kind in HEADLESS else '<a:tailEnd type="triangle" w="med" len="med"/>'))
@@ -366,7 +366,7 @@ def _label_xml(shape_id: int, e: SceneEdge, sheet: _Sheet) -> str:
             '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>%s<a:ln w="%d">%s</a:ln></p:spPr>'
             '<p:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr"/><a:lstStyle/>%s'
             '</p:txBody></p:sp>'
-            % (shape_id, escape("Label %s" % e.id), sheet.x(x1), sheet.y(y1), sheet.size(x2 - x1), sheet.size(y2 - y1),
+            % (shape_id, attr("Label %s" % e.id), sheet.x(x1), sheet.y(y1), sheet.size(x2 - x1), sheet.size(y2 - y1),
                _color(LABEL_FILL, LABEL_FILL, 0.96), HAIRLINE, _color(LABEL_LINE, LABEL_LINE),
                _paragraph(_run(e.label, sheet.font(10), LABEL_INK, False), "ctr")))
 
@@ -445,7 +445,7 @@ def _own_xml(shape_id: int, o: Own, sheet: _Sheet) -> str:
             '<p:spPr><a:xfrm%s><a:off x="%d" y="%d"/><a:ext cx="%d" cy="%d"/></a:xfrm>%s%s%s</p:spPr>'
             '<p:txBody><a:bodyPr wrap="square" lIns="%d" tIns="%d" rIns="%d" bIns="%d" anchor="%s"/><a:lstStyle/>%s'
             '</p:txBody></p:sp>'
-            % (shape_id, escape("%s %s" % (o.role.capitalize(), o.key)),
+            % (shape_id, attr("%s %s" % (o.role.capitalize(), o.key)),
                # Clockwise, in sixty-thousandths of a degree, about its middle.
                ' rot="%d"' % int(round((o.rotate % 360) * 60000)) if o.rotate else "", sheet.x(x1), sheet.y(y1),
                sheet.size(w),
@@ -550,7 +550,7 @@ def _class_part_xml(shape_id: int, o: Own, sheet: _Sheet) -> str:
             '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>%s%s</p:spPr>'
             '<p:txBody><a:bodyPr wrap="none" lIns="%d" tIns="%d" rIns="%d" bIns="0" anchor="%s"/><a:lstStyle/>%s'
             '</p:txBody></p:sp>'
-            % (shape_id, escape("Shape %s" % o.key), sheet.x(x1), sheet.y(y1), sheet.size(x2 - x1), sheet.size(y2 - y1),
+            % (shape_id, attr("Shape %s" % o.key), sheet.x(x1), sheet.y(y1), sheet.size(x2 - x1), sheet.size(y2 - y1),
                fill, _outline(o, sheet), sheet.size(insets[0]), sheet.size(insets[1]) if insets[1] else 0,
                sheet.size(insets[2]) if insets[2] else 0, anchor, paragraphs))
 
@@ -565,7 +565,7 @@ def _class_group_xml(take: Callable[[], int], o: Own, parts: Sequence[Own], shee
     return ('<p:grpSp><p:nvGrpSpPr><p:cNvPr id="%d" name="%s"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>'
             '<p:grpSpPr><a:xfrm><a:off x="%d" y="%d"/><a:ext cx="%d" cy="%d"/><a:chOff x="%d" y="%d"/>'
             '<a:chExt cx="%d" cy="%d"/></a:xfrm></p:grpSpPr>%s</p:grpSp>'
-            % (group, escape("Class %s" % o.key), off[0], off[1], ext[0], ext[1], off[0], off[1], ext[0], ext[1],
+            % (group, attr("Class %s" % o.key), off[0], off[1], ext[0], ext[1], off[0], off[1], ext[0], ext[1],
                "".join(_class_part_xml(take(), part, sheet) for part in parts)))
 
 
@@ -588,7 +588,7 @@ def _icon_xml(shape_id: int, o: Own, sheet: _Sheet) -> str:
             '<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="w" b="h"/>'
             '<a:pathLst><a:path w="%d" h="%d" fill="none">%s</a:path></a:pathLst></a:custGeom><a:noFill/>'
             '<a:ln w="%d" cap="rnd">%s<a:round/></a:ln></p:spPr></p:sp>'
-            % (shape_id, escape("Icon %s" % o.key), sheet.x(x), sheet.y(y), sheet.size(side), sheet.size(side),
+            % (shape_id, attr("Icon %s" % o.key), sheet.x(x), sheet.y(y), sheet.size(side), sheet.size(side),
                24 * unit, 24 * unit, paths, sheet.line(2 * side / 24), _color(ink, "211C18")))
 
 
@@ -619,7 +619,7 @@ def _tile_xml(shape_id: int, o: Own, sheet: _Sheet) -> str:
             '<a:ln><a:noFill/></a:ln></p:spPr>'
             '<p:txBody><a:bodyPr wrap="none" lIns="0" tIns="%d" rIns="0" bIns="0" anchor="t"/><a:lstStyle/>%s'
             '</p:txBody></p:sp>'
-            % (shape_id, escape("Shape %s" % o.key),
+            % (shape_id, attr("Shape %s" % o.key),
                ' rot="%d"' % int(round((o.rotate % 360) * 60000)) if o.rotate else "", sheet.x(x1), sheet.y(y1),
                sheet.size(side), sheet.size(side), radius, fill,
                sheet.size(side + (o.box[3] - y2) + own_module.TILE_GAP), paragraphs))
@@ -655,7 +655,7 @@ def _head_xml(take: Callable[[], int], key: str, parts: Sequence[Tuple[str, Tupl
             '<p:spPr><a:xfrm><a:off x="%d" y="%d"/><a:ext cx="%d" cy="%d"/></a:xfrm>'
             '<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="w" b="h"/>'
             '<a:pathLst>%s</a:pathLst></a:custGeom>%s<a:ln w="%d" cap="rnd">%s<a:round/></a:ln></p:spPr></p:sp>'
-            % (take(), escape("Head %s" % key), sheet.x(bx1), sheet.y(by1), sheet.extent(w), sheet.extent(h),
+            % (take(), attr("Head %s" % key), sheet.x(bx1), sheet.y(by1), sheet.extent(w), sheet.extent(h),
                "".join(paths), _color(o.edge, "5B6577"), sheet.line(o.weight), _color(o.edge, "5B6577")))
 
 
@@ -699,14 +699,14 @@ def _own_line_xml(take: Callable[[], int], o: Own, sheet: _Sheet) -> List[str]:
             '<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="w" b="h"/>'
             '<a:pathLst><a:path w="%d" h="%d" fill="none">%s</a:path></a:pathLst></a:custGeom><a:noFill/>'
             '<a:ln w="%d" cap="rnd">%s%s<a:round/>%s</a:ln></p:spPr></p:sp>'
-            % (take(), escape("Line %s" % o.key), sheet.x(bx1), sheet.y(by1), sheet.extent(w), sheet.extent(h),
+            % (take(), attr("Line %s" % o.key), sheet.x(bx1), sheet.y(by1), sheet.extent(w), sheet.extent(h),
                int(round(w * K)), int(round(h * K)), "".join(parts), sheet.line(o.weight), _color(o.edge, "5B6577"),
                _dash("dotted" if o.dotted else "dashed" if o.dashed else ""), heads))]
     out.extend(_head_xml(take, o.key, parts, o, sheet) for parts in drawn)
     # Its words on cards: its middle's halfway along it, its start's and its
     # end's a share in from each end, as the picture sets them.
     placed = {} if o.end_words else dict(o.labels)
-    cards = [(o.label, own_module._halfway(pts))] + [
+    cards = [(o.label, own_module.along(pts, o.label_at))] + [
         (placed.get(place, ""), own_module.along(pts, share))
         for place, share in (("start", own_module.END_LABELS_AT), ("end", 1 - own_module.END_LABELS_AT))]
     for label, (cx, cy) in cards:
@@ -720,7 +720,7 @@ def _own_line_xml(take: Callable[[], int], o: Own, sheet: _Sheet) -> List[str]:
                    '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>%s<a:ln w="%d">%s</a:ln></p:spPr>'
                    '<p:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr"/><a:lstStyle/>%s'
                    '</p:txBody></p:sp>'
-                   % (take(), escape("Label %s" % o.key), sheet.x(cx - lw / 2), sheet.y(cy - lh / 2),
+                   % (take(), attr("Label %s" % o.key), sheet.x(cx - lw / 2), sheet.y(cy - lh / 2),
                       sheet.size(lw), sheet.size(lh), _color("FFFDF8", "FFFDF8"), HAIRLINE, _color("2E2A25", "2E2A25"),
                       _paragraph(_run(label, sheet.font(o.size), own_module.INK, False), "ctr")))
     # A relationship's role and multiplicity are plain words where the
@@ -733,7 +733,7 @@ def _own_line_xml(take: Callable[[], int], o: Own, sheet: _Sheet) -> List[str]:
                    '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr>'
                    '<p:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr"/><a:lstStyle/>%s'
                    '</p:txBody></p:sp>'
-                   % (take(), escape("Words %s~%s" % (o.key, place)), sheet.x(bx1), sheet.y(by1), sheet.size(bx2 - bx1),
+                   % (take(), attr("Words %s~%s" % (o.key, place)), sheet.x(bx1), sheet.y(by1), sheet.size(bx2 - bx1),
                       sheet.size(by2 - by1),
                       _paragraph(_run(said, sheet.font(o.size), own_module.CAPTION_INK, False),
                                  "r" if (bx1 + bx2) / 2 < tip[0] else "l")))

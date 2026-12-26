@@ -9,7 +9,7 @@ from ..match import Matcher, normalize
 from ..model import Model
 from ..schema import ENTITY_TYPES
 from .catalog import Catalog, entity_ref
-from .settings import ID_ANNOTATION, Settings
+from .settings import ID_ANNOTATION, MADE_ANNOTATION, Settings
 
 
 class Kind(NamedTuple):
@@ -123,6 +123,11 @@ def kind_word(kind: str) -> str:
     return ("an " if word[:1] in "AEIO" else "a ") + word
 
 
+def _annotation(entity: dict, key: str) -> str:
+    annotations = _meta(entity).get("annotations")
+    return _text(annotations.get(key)) if isinstance(annotations, dict) else ""
+
+
 def _shown_name(entity: dict) -> str:
     meta = _meta(entity)
     return str(meta.get("title") or meta.get("name") or "").strip()
@@ -139,6 +144,10 @@ def _partition(catalog: Catalog, settings: Settings) -> Tuple[Dict[str, List[dic
             why = "other namespaces"
         elif entity["kind"] not in wanted:
             why = "other kinds"
+        elif _annotation(entity, MADE_ANNOTATION):
+            # The Component that holds the export's own pages: read as a
+            # software component, every pull held it back for no system.
+            why = "Terrane's own pages"
         else:
             groups.setdefault(entity["kind"], []).append(entity)
             continue

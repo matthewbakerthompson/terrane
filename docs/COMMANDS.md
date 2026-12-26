@@ -39,6 +39,7 @@ Export the model to another format.
 |---|---|
 | `target` | one of: csv, backstage, json, archimate, drawio, plantuml, excel, csdm |
 | `--out OUT` | output directory |
+| `--docs` | with backstage: also write a TechDocs site, a page per product and system with its diagram and connections, which the exported entities point at |
 
 ## terrane cmdb
 
@@ -82,6 +83,14 @@ Bring Backstage's software components, and the teams that own them, into the mod
 | `--picture PATH` | draw the change against the estate to PATH (an SVG) before anything is written |
 | `--confirm-retire` | retire more than a fifth of the software components the model holds: the catalog read is whole, not a slice of it |
 
+### terrane backstage check
+
+Hold a service's own catalog-info.yaml against the model, in that service's pipeline.
+
+| Argument | What it is |
+|---|---|
+| `FILE` | a catalog-info.yaml; repeatable |
+
 ## terrane connect
 
 Clone an estate's repository and fetch the governance it pins; in a clone, the governance alone.
@@ -112,7 +121,25 @@ Open the app on an estate: its diagrams, its records and the library, in the bro
 |---|---|
 | `--port PORT` | the port it listens on (default: 8020) |
 | `--host HOST` | the address it listens on (default: this machine only; the app has no sign-in) |
+| `--allow-host NAME` | another host name the app answers on (repeatable); any other Host is refused |
+| `--pinned` | serve only this estate: no opening, starting or joining another, no folder read by name, no save into the shared library, and no git, so no history, log or changes between revisions |
+| `--user-header NAME` | the header a sign-in proxy puts the person's name in; /api requests without it are refused. Needs --pinned |
 | `--no-browser` | start it without opening a browser |
+
+## terrane serve
+
+Run the app for a team behind a sign-in proxy, on a clone of its repository: each save is a commit in the person's name, pushed to one working branch for review.
+
+| Argument | What it is |
+|---|---|
+| `--repository URL` | the estate's repository, as git clones it; an address with a password or token in it is refused, and git's own credential helper signs in (TERRANE_REPOSITORY; required) |
+| `--base BRANCH` | the branch the team's work is reviewed into (TERRANE_BASE; default: main) |
+| `--working BRANCH` | the branch the saves are pushed to (TERRANE_WORKING; default: terrane/working) |
+| `--user-header NAME` | the header the sign-in proxy puts the person's name in (TERRANE_USER_HEADER; required) |
+| `--allow-host NAME` | a host name the app is reached by (repeatable; TERRANE_ALLOW_HOST, comma-separated) |
+| `--host HOST` | the address it listens on (TERRANE_HOST; default: 0.0.0.0, every address) |
+| `--port PORT` | the port it listens on (TERRANE_PORT; default: 8020) |
+| `--into FOLDER` | where to clone the repository, a folder that is empty or not there yet (TERRANE_INTO; default: a new temporary folder) |
 
 ## terrane new
 
@@ -246,10 +273,31 @@ Serve the catalog's tools to an MCP client: read, draw and propose, never write.
 | `--no-panel` | leave out the page that shows a diagram inside the chat, for a client that shows MCP apps; without it the reply is the picture and the link |
 | `--no-pictures` | reply with the path of a drawing only, and not the picture itself as a PNG |
 | `--port PORT` | the port to serve on (default 8765) |
-| `--host HOST` | the address to serve on; this machine only, since there is no sign-in yet |
+| `--host HOST` | the address to listen on; this machine only, unless --public-url, --tenant and --audience say who may call |
+| `--public-url URL` | the https address people reach this server at; with it every call needs a Microsoft Entra ID sign-in (deploy/azure has the whole of it) |
+| `--tenant ID` | the id of the Entra tenant whose people may call |
+| `--audience URI` | what a token must have been issued for: the registration's Application ID URI or its client id; repeat it for more |
+| `--scope NAME` | the scope a token must carry (default access_as_user) |
+| `--user-header NAME` | serve the canvas at the public address too, for the person this header names; trust it only behind the sign-in proxy that sets it |
+| `--pull MINUTES` | bring the estate's clone up to date between calls, this often at most; off unless given |
 | `--stdio` | serve over standard input and output, for a client that starts the server itself |
 | `--log FILE` | append every call and its result to this file, a line each |
-| `--submit PROVIDER` | let a proposal be sent for approval: a branch pushed to the estate's remote, and with `github` a pull request opened through gh; off unless given; one of: none, github |
+| `--submit PROVIDER` | let a proposal be sent for approval: a branch pushed to the estate's remote, and with `github` or `azure` (Azure DevOps) a pull request opened; off unless given; one of: none, github, azure |
+
+## terrane copilot
+
+Make the agent package Microsoft 365 Copilot installs, for a `terrane mcp` people sign in to.
+
+| Argument | What it is |
+|---|---|
+| `--url URL` | the server's public address, as its --public-url |
+| `--auth ID` | the id the Teams developer portal gave the sign-in's registration |
+| `--publisher NAME` | who the agent is from: your organization |
+| `--name NAME` | what people see the agent called |
+| `--package-version N.N.N` | higher each time the package is uploaded again (default 1.0.0) |
+| `--privacy-url PRIVACY_URL` | your privacy statement (default: the server's address) |
+| `--terms-url TERMS_URL` | your terms of use (default: the server's address) |
+| `--out OUT` | the package (default terrane-copilot.zip) |
 
 ## terrane adopt
 

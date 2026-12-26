@@ -26,6 +26,7 @@ from typing import Any, Dict, List, Optional, Sequence
 
 from . import impact as impact_module
 from . import search as search_module
+from .diagram_kinds import KINDS
 from .estate import CONFIG, views_of
 from .jsonschema import ID_PATTERN
 from .loader import read_data_file
@@ -76,19 +77,37 @@ def describe_catalog(root: Path) -> dict:
     root = Path(root)
     model = load(root)
     config = read_data_file(root / CONFIG) or {}
+    # A field every type has, the same way, is said once. Said under each of
+    # the twenty-one types, with `required: false` on every optional one,
+    # the fields were two thirds of a reply of 44,000 characters that a
+    # model reads at the start of every conversation.
+    shared = [f for f in next(iter(ENTITY_TYPES.values())).fields
+              if all(_as_said(f) in [_as_said(g) for g in e.fields] for e in ENTITY_TYPES.values())]
+    everywhere = {_as_said(f) for f in shared}
     types = []
     for name, entity_type in ENTITY_TYPES.items():
-        fields = []
-        for field in entity_type.fields:
-            said: Dict[str, Any] = {"name": field.name, "required": bool(field.required)}
-            if field.enum:
-                said["values"] = list(field.enum)
-            fields.append(said)
+        own = [f for f in entity_type.fields if _as_said(f) not in everywhere]
         types.append({"type": name, "label": entity_type.label, "id_field": entity_type.pk,
-                      "count": len(model.all_of(name)), "fields": fields})
+                      "count": len(model.all_of(name)), **_fields_said(own)})
     views = [{"view": v.view_id, "kind": v.kind, "subject": _subject(v), "title": v.title,
               "shows": _first_sentence(v.description)} for v in views_of(root)]
-    return {"name": str(config.get("name") or ""), "types": types, "views": views}
+    return {"name": str(config.get("name") or ""), "every_type": _fields_said(shared), "types": types,
+            "views": views}
+
+
+def _as_said(field: Any) -> tuple:
+    return (field.name, bool(field.required), tuple(field.enum or ()))
+
+
+def _fields_said(fields: list) -> dict:
+    """Fields as a model is told them: the names that must be given, the
+    names that may be, and for a field that takes one of a list, the list."""
+    said: Dict[str, Any] = {"required": [f.name for f in fields if f.required],
+                            "optional": [f.name for f in fields if not f.required]}
+    values = {f.name: list(f.enum) for f in fields if f.enum}
+    if values:
+        said["values"] = values
+    return said
 
 
 def _capped(asked: Any, most: int, default: int) -> tuple:
@@ -442,7 +461,10 @@ def propose_change(root: Path, out_dir: Path, records: dict, same: Optional[Dict
     if not adds and not rows:
         return {"state": "nothing_new", "already_here": already,
                 "said": "everything proposed is in the catalog already; draw it with draw_view"}
-    canonical = json.dumps({"records": doc, "same": same, "owner": owner}, sort_keys=True, default=str)
+    # With who asked: two people proposing one thing were one proposal, in
+    # the name of whoever came second.
+    canonical = json.dumps(dict({"records": doc, "same": same, "owner": owner},
+                                **({"requester": str(requester)} if requester else {})), sort_keys=True, default=str)
     proposal = "P-" + hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:10]
     folder = out_dir / "proposals"
     folder.mkdir(parents=True, exist_ok=True)
@@ -474,7 +496,9 @@ TOOLS: Dict[str, str] = {
     "describe_catalog": (
         "Returns the architecture catalog's own terms: its record types with their fields and how many records "
         "of each there are, and the views it can be drawn with, each with the record type it is about (subject) "
-        "or none for a view of the whole estate. Call this first, once, to learn which views and types exist. "
+        "or none for a view of the whole estate. A type's fields are its own, required and optional, with the "
+        "values a field is limited to; the fields under every_type belong to every type as well and are not "
+        "repeated. Call this first, once, to learn which views and types exist. "
         "Never name a view or a record type that is not in this list."),
     "search_catalog": (
         "Returns the records a query finds, best first, each with its id, type and name. Use it to turn what a "
@@ -486,7 +510,8 @@ TOOLS: Dict[str, str] = {
         "Draws one of the catalog's views to an SVG file and returns its path and title. It draws only what is "
         "recorded: it takes a view id from describe_catalog and, for a view about one record, that record's id "
         "from search_catalog, and nothing else. It cannot add a box, a line or a label. If the person asks for "
-        "something that is not recorded, say so; to add it, use propose_change. A result with state empty "
+        "something that is not recorded, say so; draw_diagram draws it as drawing, and propose_change proposes it "
+        "as records. A result with state empty "
         "means the catalog holds nothing for that view. The picture is finished as it is: when the person wants "
         "to change what it shows, or to go on editing it themselves, use make_diagram from the same view."),
     "impact_of": (
@@ -510,20 +535,39 @@ TOOLS: Dict[str, str] = {
         "subject where the view is about one record) or from records named by id (records, from "
         "search_catalog). Use it instead of draw_view when the person wants their own diagram, wants to change "
         "what is on one, or wants to edit it by hand. Give them the link. It is a draft kept for them, not a "
-        "change to the catalog; they keep it in the catalog's repository themselves, on the canvas."),
+        "change to the catalog."),
+    "draw_diagram": (
+        "Draws a diagram from text you write, and returns its id, its picture and, as `edit`, a link that opens "
+        "it on the canvas in the person's browser. Use it when the person asks for a kind of diagram, or for a "
+        "picture of more than one box of things that are not recorded; what is recorded is drawn with draw_view or "
+        "make_diagram. The diagram is drawing and not the catalog: nothing on it is recorded, and you must say "
+        "so whenever you describe it. Give the person the link. 6 to 15 boxes read well. Always "
+        "pass kind, which settles how the text is read: one of these, each with its own text. "
+        + " ".join("%s (%s): %s." % (k.title, k.name, k.short) for k in KINDS.values())
+        + " The skill, where you have it, holds each format in full with an example. A result with state refused "
+        "says why no diagram was made. drawn false means the text is kept and the person's browser draws it from "
+        "the link."),
     "change_diagram": (
-        "Changes a diagram made with make_diagram and draws it again: put records on it (add) or take them off "
-        "(remove) by id, give it a new title, or draw on it. A thing the catalog does not hold can be drawn as a "
-        "sketch box (sketch, each with a label, and a key of your own if you want to name it) and joined to "
-        "what is on the diagram with a sketch line (connect, each with from and to: a record id, or a sketch "
-        "box's key or label), in the same call if you like. A sketch box or line is only "
-        "drawing: it is not in the catalog and no other diagram shows it, and you must say so whenever you "
-        "describe the diagram. When the person asks for something that is not recorded, ask whether they want "
-        "it sketched on this diagram or proposed for the catalog, and do not choose for them."),
+        "Changes a diagram made with make_diagram or draw_diagram and draws it again. A diagram can have records "
+        "on it, a text, or both. A diagram with a text (draw_diagram) is changed by sending its whole new text "
+        "(text), which replaces what the old text drew. Where its shapes are not as you last drew them, because "
+        "the person changed them or their browser drew them, that is refused, and you pass replace_edited true "
+        "only after asking them. A diagram with records on it: put records on it (add) or take them off (remove) "
+        "by id, or draw on it. A thing the catalog does not hold can be drawn as a sketch box (sketch, each with "
+        "a label, and a key of your own if you want to name it) and joined to what is on the diagram with a "
+        "sketch line (connect, each with from and to: a record id, or a sketch box's key or label), in the same "
+        "call if you like. A diagram with a text and no records takes none of those, and text does not go in the "
+        "same call as them. Any diagram can be given a new title. A sketch box or line, and whatever a text drew, "
+        "is only drawing: it is not in the catalog and no other diagram shows it, and you must say so whenever "
+        "you describe the diagram. When the person asks to put one thing that is not recorded on a diagram of "
+        "records, ask whether they want it sketched there or proposed for the catalog, and do not choose for them; "
+        "a whole diagram of things not recorded is draw_diagram's."),
     "read_diagram": (
-        "Returns a diagram as it is now, with its picture: the records on it and what is only drawing. The "
-        "person may have changed it by hand on the canvas since you last saw it, so call this before you "
-        "describe it or change it again after they say they edited it."),
+        "Returns a diagram as it is now, with its picture: the records on it and what is only drawing; for "
+        "a diagram with a text, also its text and kind, and edited true when its shapes are not as you last drew "
+        "them, because the person changed them or their browser drew them. The person may have changed it on the "
+        "canvas since you last saw it, so call this before you describe it or change it again after they say "
+        "they edited it."),
     "promote_sketch": (
         "Proposes a sketch box on a diagram as a record of the catalog, with the sketch lines between it and "
         "systems as the connections they stand for. It is propose_change for that box, and comes back the same "
@@ -544,10 +588,10 @@ _FUNCTIONS = {"describe_catalog": describe_catalog, "search_catalog": search_cat
               "impact_of": impact_of, "propose_change": propose_change}
 
 
-def _submit(root: Path, out_dir: Path, proposal: str, provider: str = "") -> dict:
+def _submit(root: Path, out_dir: Path, proposal: str, provider: str = "", sender: str = "") -> dict:
     from .submit import submit_proposal
 
-    return submit_proposal(root, out_dir, proposal, provider=provider)
+    return submit_proposal(root, out_dir, proposal, provider=provider, sender=sender)
 
 
 _FUNCTIONS["submit_proposal"] = _submit
@@ -566,20 +610,25 @@ def _diagram(name: str):
 
 _DIAGRAM_TAKES = {
     "make_diagram": ("title", "records", "view", "subject"),
-    "change_diagram": ("diagram", "add", "remove", "title", "sketch", "connect", "remove_sketch"),
+    "draw_diagram": ("title", "text", "kind"),
+    "change_diagram": ("diagram", "add", "remove", "title", "sketch", "connect", "remove_sketch", "text",
+                       "replace_edited"),
     "read_diagram": ("diagram",),
     "diagram_panel": ("diagram",),
     "promote_sketch": ("diagram", "key", "type", "id", "fields", "owner", "requester", "same", "new"),
 }
-_DIAGRAM_NEEDS = {"make_diagram": ("title",), "change_diagram": ("diagram",), "read_diagram": ("diagram",),
-                  "diagram_panel": ("diagram",),
+_DIAGRAM_NEEDS = {"make_diagram": ("title",), "draw_diagram": ("title", "text"), "change_diagram": ("diagram",),
+                  "read_diagram": ("diagram",), "diagram_panel": ("diagram",),
                   "promote_sketch": ("diagram", "key")}
 for _name in _DIAGRAM_TAKES:
     _FUNCTIONS[_name] = _diagram(_name)
 
+#: The tools that have the canvas draw a text, and so are handed the drawer.
+_DRAWS = ("draw_diagram", "change_diagram")
+
 
 def call(root: Path, out_dir: Path, tool: str, arguments: Any, log: Optional[Path] = None,
-         submit: Optional[str] = None) -> dict:
+         submit: Optional[str] = None, drawer: Any = None, sender: str = "") -> dict:
     """Run one tool by name, for a server. A refusal, a wrong argument or
     an unknown tool comes back as `{"state": "refused", "said": ...}` and
     never as an exception. `submit` is the provider pull requests are opened
@@ -589,7 +638,10 @@ def call(root: Path, out_dir: Path, tool: str, arguments: Any, log: Optional[Pat
     and handed a sentence it reads it. Where the estate and the output
     folder are is the server's to say, so neither is an argument a caller
     may pass. With `log`, every call is appended to it as a line of JSON,
-    which is what the evaluation scores."""
+    which is what the evaluation scores. `drawer` is how a diagram's text
+    is drawn (`terrane.agent_text.Drawer`), the server's to give: without
+    one a text is kept and drawn by the person's browser. `sender` is who
+    the server knows to be calling, for the request a proposal is sent as."""
     function = _FUNCTIONS.get(str(tool))
     if function is None:
         result = {"state": "refused", "said": "there is no tool %r; the tools are %s" % (tool, ", ".join(TOOLS))}
@@ -607,7 +659,7 @@ def call(root: Path, out_dir: Path, tool: str, arguments: Any, log: Optional[Pat
             missing = [name for name in _DIAGRAM_NEEDS[tool] if name not in arguments]
         else:
             parameters = inspect.signature(function).parameters
-            takes = [name for name in parameters if name not in ("root", "out_dir", "provider")]
+            takes = [name for name in parameters if name not in ("root", "out_dir", "provider", "sender")]
             missing = [name for name in takes if parameters[name].default is inspect.Parameter.empty
                        and name not in arguments]
         unknown = sorted(set(arguments) - set(takes))
@@ -626,6 +678,10 @@ def call(root: Path, out_dir: Path, tool: str, arguments: Any, log: Optional[Pat
                 given["out_dir"] = Path(out_dir)
             if "provider" in parameters:
                 given["provider"] = submit
+            if "sender" in parameters:
+                given["sender"] = sender
+            if tool in _DRAWS:
+                given["drawer"] = drawer
             try:
                 result = function(**given)
             except AgentError as exc:

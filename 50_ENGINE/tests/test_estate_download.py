@@ -113,7 +113,7 @@ class TestTheEndpoint(unittest.TestCase):
 
     def test_it_is_sent_as_a_file_to_save(self) -> None:
         # An ephemeral port, so this runs beside the rest of the suite.
-        httpd = self.server.ThreadingHTTPServer(("127.0.0.1", 0), self.server.Handler)
+        httpd = self.server.Server(("127.0.0.1", 0), self.server.Handler)
         thread = threading.Thread(target=httpd.serve_forever, daemon=True)
         thread.start()
         try:

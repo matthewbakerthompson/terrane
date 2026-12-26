@@ -43,6 +43,7 @@ import zipfile
 from typing import Dict, List, Optional, Sequence, Tuple
 from xml.etree import ElementTree
 
+from . import limits
 from .compose import COMPOSE_KEY
 from .connections import find_kind, kind_of, kinds_for_reading
 from .inventory_import import InventoryError, _norm, columns_of, sketch_from_inventory
@@ -77,7 +78,7 @@ def _column(letters: str) -> int:
 def _shared_strings(archive: zipfile.ZipFile, names: set) -> List[str]:
     if "xl/sharedStrings.xml" not in names:
         return []
-    root = ElementTree.fromstring(archive.read("xl/sharedStrings.xml"))
+    root = limits.parse_xml(limits.read_member(archive, "xl/sharedStrings.xml"))
     # A rich-text string is several runs; the text is all of them.
     return ["".join(t.text or "" for t in item.iter(NS + "t")) for item in root.iter(NS + "si")]
 
@@ -96,7 +97,7 @@ def _date_styles(archive: zipfile.ZipFile, names: set) -> List[str]:
     with a date format from Excel, and the serial is not the date."""
     if "xl/styles.xml" not in names:
         return []
-    root = ElementTree.fromstring(archive.read("xl/styles.xml"))
+    root = limits.parse_xml(limits.read_member(archive, "xl/styles.xml"))
     custom: Dict[int, str] = {}
     for fmt in root.iter(NS + "numFmt"):
         try:
@@ -170,12 +171,12 @@ def _cell_text(cell: ElementTree.Element, shared: List[str], date_styles: Sequen
     return text.strip()
 
 
-def sheets(data: bytes) -> List[Tuple[str, List[List[str]]]]:
+def _sheets(data: bytes) -> List[Tuple[str, List[List[str]]]]:
     """Every sheet of the workbook: its name and its rows, each a list of
     cell texts with the gaps filled, in the workbook's order."""
     try:
-        archive = zipfile.ZipFile(io.BytesIO(data))
-    except zipfile.BadZipFile as exc:
+        archive = limits.open_archive(data)
+    except (zipfile.BadZipFile, limits.TooLarge) as exc:
         raise ExcelError("not an .xlsx: %s" % exc) from exc
     names = set(archive.namelist())
     if "xl/workbook.xml" not in names:
@@ -184,10 +185,10 @@ def sheets(data: bytes) -> List[Tuple[str, List[List[str]]]]:
     date_styles = _date_styles(archive, names)
     rels: Dict[str, str] = {}
     if "xl/_rels/workbook.xml.rels" in names:
-        for rel in ElementTree.fromstring(archive.read("xl/_rels/workbook.xml.rels")).iter(PKG_REL + "Relationship"):
+        for rel in limits.parse_xml(limits.read_member(archive, "xl/_rels/workbook.xml.rels")).iter(PKG_REL + "Relationship"):
             rels[rel.get("Id") or ""] = rel.get("Target") or ""
     out: List[Tuple[str, List[List[str]]]] = []
-    workbook = ElementTree.fromstring(archive.read("xl/workbook.xml"))
+    workbook = limits.parse_xml(limits.read_member(archive, "xl/workbook.xml"))
     for n, sheet in enumerate(workbook.iter(NS + "sheet"), 1):
         name = sheet.get("name") or "Sheet%d" % n
         target = rels.get(sheet.get(RID) or "", "worksheets/sheet%d.xml" % n)
@@ -195,7 +196,7 @@ def sheets(data: bytes) -> List[Tuple[str, List[List[str]]]]:
         if member not in names:
             continue
         rows: List[List[str]] = []
-        for row in ElementTree.fromstring(archive.read(member)).iter(NS + "row"):
+        for row in limits.parse_xml(limits.read_member(archive, member)).iter(NS + "row"):
             cells: List[str] = []
             for cell in row.findall(NS + "c"):
                 m = CELL_REF.match(cell.get("r") or "")
@@ -212,6 +213,19 @@ def sheets(data: bytes) -> List[Tuple[str, List[List[str]]]]:
     if not out:
         raise ExcelError("no sheet in the workbook")
     return out
+
+
+def sheets(data: bytes) -> List[Tuple[str, List[List[str]]]]:
+    """Every sheet of the workbook: its name and its rows, each a list of
+    cell texts with the gaps filled, in the workbook's order. A file past
+    the limits, or with a document type declaration, is refused as an
+    `ExcelError`."""
+    try:
+        return _sheets(data)
+    except ExcelError:
+        raise
+    except (limits.TooLarge, ValueError) as exc:
+        raise ExcelError("not read: %s" % exc) from exc
 
 
 def _header_row(rows: List[List[str]]) -> Optional[int]:

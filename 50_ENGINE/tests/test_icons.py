@@ -203,7 +203,7 @@ class TestTheMarksATileCarries(unittest.TestCase):
         self.assertEqual(sorted(m["icon"] for m in self.marks), shipped)
         # The providers' whole sets (80_APP/tools/widen_icons.py): 168 until
         # 2026-12-03, the subset the library's kinds are drawn with.
-        self.assertEqual(len(shipped), 5367)
+        self.assertEqual(len(shipped), 5362)
         order = [title for _, title in MARK_SETS]
         sets = [order.index(m["set"]) for m in self.marks]
         self.assertEqual(sets, sorted(sets))

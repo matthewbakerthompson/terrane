@@ -15,6 +15,9 @@ keeping a diagram in the estate is a person's act, on the canvas.
 A box that is only drawing is said to be, everywhere it is named. It can
 be proposed (`promote_sketch`): the proposal goes the way every new record
 goes, and once the record is in the catalog the box becomes it.
+
+A diagram can also be drawn from text the assistant writes, with no record
+on it at all; what that takes is in `terrane.agent_text`.
 """
 
 from __future__ import annotations
@@ -27,7 +30,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from .agent import AgentError, _checked_subject, _view, propose_change
-from .loader import read_data_file
+from .loader import read_data_file, write_whole
 from .model import load
 from .schema import ENTITY_TYPES
 from .sketch import yaml_text
@@ -46,7 +49,8 @@ SKETCH_ROLES = ("shape", "note", "text")
 #: The key order the canvas writes a diagram's file in, so a file changed
 #: here and one changed there differ only in what changed.
 _ORDER = ("view_id", "title", "page", "description", "category", "section", "status", "drawing", "kind", "look", "saved_styles", "layers",
-          "groups", "places", "layout", "node_label", "group_by", "scope", "edges", "style", "limits")
+          "groups", "places", "layout", "node_label", "group_by", "scope", "edges", "style", "limits",
+          "from_text", "rev")
 _LAST = ("annotations", "positions", "pages")
 
 _BOX = (180, 64)
@@ -78,7 +82,7 @@ def _ordered(data: dict) -> dict:
 def _write(out_dir: Path, data: dict) -> None:
     folder = _folder(out_dir)
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / ("%s.view.yaml" % data["view_id"])).write_text(yaml_text(_ordered(data)), encoding="utf-8")
+    write_whole(folder / ("%s.view.yaml" % data["view_id"]), yaml_text(_ordered(data)).encode("utf-8"))
 
 
 def _notes_path(out_dir: Path, diagram: str) -> Path:
@@ -119,6 +123,25 @@ def _svg(root: Path, model, data: dict, sheet: bool = True, faces: bool = True) 
         raise AgentError("the diagram could not be drawn: %s" % exc) from exc
 
 
+def _picture(root: Path, model, data: dict, **how: bool) -> str:
+    """The drawing, or "" for a diagram from text with nothing to show: one
+    waiting to be drawn has at most the picture of its old text, which would
+    pass for the new one."""
+    from . import agent_text
+
+    if agent_text.of_text(data):
+        empty = not _own(data) and not _pins(data) and not data.get("places")
+        if data["from_text"].get("pending") or data["from_text"].get("waiting") or empty:
+            return ""
+    return _svg(root, model, data, **how)
+
+
+def _raised(data: dict) -> int:
+    """The revision after this write. An open canvas reloads when it rises,
+    so every write an assistant's tool makes to a diagram raises it."""
+    return int(data.get("rev") or 0) + 1
+
+
 def _pins(data: dict) -> List[str]:
     return [str(i) for i in ((data.get("scope") or {}).get("pin") or [])]
 
@@ -130,23 +153,40 @@ def _own(data: dict) -> List[dict]:
 def _said(out_dir: Path, data: dict, svg: str) -> dict:
     """What a diagram holds, for whoever asked: the records on it, and
     what is only drawing, each named for what it is."""
+    from . import agent_text
+
     diagram = data["view_id"]
     file = _folder(out_dir) / ("%s.svg" % diagram)
-    file.write_text(svg, encoding="utf-8")
+    if svg:
+        file.write_text(svg, encoding="utf-8")
+    # A diagram can have records on it, a text, or both, and each is named
+    # for what it is: what the text drew is never listed as sketch.
+    textual = agent_text.text_keys(data)
     promoted = _promoted(out_dir, diagram)
-    own = _own(data)
+    own = [a for a in _own(data) if a.get("key") not in textual]
     sketch = [{"key": a["key"], "label": str(a.get("label") or ""), "in_catalog": False,
                "proposal": (promoted.get(a["key"]) or {}).get("proposal", "")}
               for a in own if a.get("role") != "line"]
     lines = [{"key": a["key"], "from": a.get("from"), "to": a.get("to"), "label": str(a.get("label") or "")}
              for a in own if a.get("role") == "line"]
+    has_text = agent_text.of_text(data)
     said = ""
     if sketch or lines:
+        # A box beside a text with no records is not one promote_sketch takes.
         said = ("%d box(es) and %d line(s) on this diagram are only drawing: they are not in the catalog, and no "
-                "other diagram shows them. Say so when you describe it; promote_sketch proposes one for the catalog"
-                % (len(sketch), len(lines)))
-    return {"state": "drawn", "diagram": diagram, "title": str(data.get("title") or ""), "records": _pins(data),
-            "sketch": sketch, "lines": lines, "file": str(file), "said": said}
+                "other diagram shows them. Say so when you describe it; %s proposes one for the catalog"
+                % (len(sketch), len(lines), "propose_change" if has_text and not _pins(data) else "promote_sketch"))
+    reply = {"state": "drawn", "diagram": diagram, "title": str(data.get("title") or ""), "records": _pins(data),
+             "sketch": sketch, "lines": lines, "said": said}
+    if svg:
+        reply["file"] = str(file)
+    if has_text:
+        kept = data["from_text"]
+        words = agent_text.said(data, sketched=bool(sketch or lines))
+        reply.update(kind=str(data.get("drawing") or kept.get("kind") or ""), text=kept["text"],
+                     drawn=not (kept.get("pending") or kept.get("waiting")), edited=agent_text.edited(data),
+                     said=" ".join(part for part in (words, said) if part))
+    return reply
 
 
 def _checked_ids(model, records: Any, what: str) -> List[str]:
@@ -209,6 +249,13 @@ def make_diagram(root: Path, out_dir: Path, title: str, records: Sequence[str] =
     return _said(out_dir, data, svg)
 
 
+def draw_diagram(root: Path, out_dir: Path, title: str, text: str, kind: str = "", drawer=None) -> dict:
+    """A new diagram from text (`terrane.agent_text.draw_diagram`)."""
+    from . import agent_text
+
+    return agent_text.draw_diagram(root, out_dir, title, text, kind, drawer)
+
+
 def _settle(out_dir: Path, model, data: dict) -> bool:
     """A sketch box whose proposal was approved becomes the record it was
     proposed as: pinned in the box's place, the lines that were proposed
@@ -239,6 +286,7 @@ def _settle(out_dir: Path, model, data: dict) -> bool:
         changed = True
     if changed:
         _keep_promoted(out_dir, diagram, promoted)
+        data["rev"] = _raised(data)
         _write(out_dir, data)
     return changed
 
@@ -250,7 +298,14 @@ def _open(root: Path, out_dir: Path, diagram: Any) -> Tuple[Any, dict]:
         raise AgentError("the file of diagram %s is not a diagram any more; make a new one with make_diagram"
                          % diagram)
     model = load(Path(root))
-    _settle(Path(out_dir), model, data)
+    if _promoted(Path(out_dir), diagram):
+        # Settling writes the file, so it waits for a draw in progress and
+        # reads again what that left.
+        from . import agent_text
+
+        with agent_text.LOCK:
+            data = read_data_file(path)
+            _settle(Path(out_dir), model, data)
     return model, data
 
 
@@ -258,7 +313,7 @@ def read_diagram(root: Path, out_dir: Path, diagram: str) -> dict:
     """The diagram as it is now, drawn again: what a person moved, added
     or took off on the canvas since it was made is in the file, and so here."""
     model, data = _open(root, out_dir, diagram)
-    return _said(Path(out_dir), data, _svg(Path(root), model, data))
+    return _said(Path(out_dir), data, _picture(Path(root), model, data))
 
 
 def diagram_panel(root: Path, out_dir: Path, diagram: str) -> dict:
@@ -268,8 +323,8 @@ def diagram_panel(root: Path, out_dir: Path, diagram: str) -> dict:
     page says itself, and without the faces, which a client does not let
     such a page load."""
     model, data = _open(root, out_dir, diagram)
-    said = _said(Path(out_dir), data, _svg(Path(root), model, data))
-    said["svg"] = _svg(Path(root), model, data, sheet=False, faces=False)
+    said = _said(Path(out_dir), data, _picture(Path(root), model, data))
+    said["svg"] = _picture(Path(root), model, data, sheet=False, faces=False)
     return said
 
 
@@ -301,14 +356,47 @@ def _next_key(data: dict, stem: str) -> str:
 
 def change_diagram(root: Path, out_dir: Path, diagram: str, add: Sequence[str] = (), remove: Sequence[str] = (),
                    title: str = "", sketch: Sequence[dict] = (), connect: Sequence[dict] = (),
-                   remove_sketch: Sequence[str] = ()) -> dict:
+                   remove_sketch: Sequence[str] = (), text: str = "", replace_edited: bool = False,
+                   drawer=None) -> dict:
     """Change a diagram and draw it again: records put on (`add`) or taken
     off (`remove`), a new title, sketch boxes (`sketch`, each a label) and
     sketch lines (`connect`, each from one thing on the diagram to
-    another) drawn on it, or sketch things taken off by key. Nothing here
+    another) drawn on it, or sketch things taken off by key. A diagram that
+    has a text is given its whole new text (`text`), in a call of its own; one
+    with a text and no records takes nothing else but a title. Nothing here
     touches the catalog: taking a record off a diagram leaves the record."""
-    root, out_dir = Path(root), Path(out_dir)
+    from . import agent_text
+
+    # Held from the first read: what kind of diagram this is, and what is in
+    # it, must not be read while a draw on it is half written.
+    with agent_text.LOCK:
+        return _changed(Path(root), Path(out_dir), diagram, add, remove, title, sketch, connect, remove_sketch,
+                        text, replace_edited, drawer)
+
+
+def _changed(root: Path, out_dir: Path, diagram: str, add, remove, title: str, sketch, connect, remove_sketch,
+             text: str, replace_edited: bool, drawer) -> dict:
+    from . import agent_text
+
+    pieces = add or remove or sketch or connect or remove_sketch
     model, data = _open(root, out_dir, diagram)
+    has_text = agent_text.of_text(data)
+    if text and pieces:
+        raise AgentError("one call sends a diagram's new text (text) or changes what is on it (add, remove, sketch, "
+                         "connect, remove_sketch), not both; ask for one and then the other")
+    text_alone = has_text and not _pins(data)
+    if pieces and text_alone:
+        raise AgentError("this diagram is drawn from its text and has no records on it, so it is changed by sending "
+                         "its whole text again (text)")
+    if text:
+        return agent_text.change_text(root, out_dir, diagram, text, title, replace_edited, drawer)
+    if replace_edited:
+        raise AgentError("replace_edited goes with text, the new text of a diagram made from text")
+    if text_alone:
+        if not title:
+            raise AgentError("a diagram made from text is changed by sending its whole text again (text), or "
+                             "its title")
+        return agent_text.change_title(root, out_dir, diagram, title)
     pins = _pins(data)
     for entity_id in _checked_ids(model, remove or [], "remove"):
         if entity_id not in pins:
@@ -321,6 +409,9 @@ def change_diagram(root: Path, out_dir: Path, diagram: str, add: Sequence[str] =
         data["title"] = " ".join(str(title).split())
     own = _own(data)
     for key in remove_sketch or []:
+        if key in agent_text.text_keys(data):
+            raise AgentError("%r was drawn by the diagram's text, not sketched; change it by sending new text (text)"
+                             % (key,))
         if not any(item["key"] == key for item in own):
             raise AgentError("there is no sketch box or line %r on this diagram; read_diagram lists them" % (key,))
         own = [item for item in own if item["key"] != key
@@ -373,7 +464,14 @@ def change_diagram(root: Path, out_dir: Path, diagram: str, add: Sequence[str] =
             data["annotations"] = own
     if not pins and not own:
         raise AgentError("that would leave the diagram with nothing on it")
-    svg = _svg(root, model, data)
+    # With its last record gone it is a diagram of its text alone, which takes
+    # no sketch, and what was sketched on it could not be changed or taken off.
+    if remove and not pins and agent_text.of_text(data):
+        raise AgentError("that would take the last record off a diagram that also has a text; to put another record "
+                         "in its place, send add and remove in one call")
+    # Not the plain drawing: a text still waiting would be pictured as its old shapes.
+    svg = _picture(root, model, data)
+    data["rev"] = _raised(data)
     _write(out_dir, data)
     return _said(out_dir, data, svg)
 
@@ -401,6 +499,16 @@ def promote_sketch(root: Path, out_dir: Path, diagram: str, key: str, type: str 
     stays a sketch until the record is in the catalog, and is then it."""
     root, out_dir = Path(root), Path(out_dir)
     model, data = _open(root, out_dir, diagram)
+    from . import agent_text
+
+    # With no records on it, all it holds is its text's, drawn again whole by
+    # the next one: there is no sketch, and nowhere for a record to go.
+    if agent_text.of_text(data) and not _pins(data):
+        raise AgentError("this diagram is made from text and has no sketch boxes to promote; propose the record "
+                         "itself with propose_change")
+    if key in agent_text.text_keys(data):
+        raise AgentError("%r was drawn by the diagram's text, not sketched; propose the record with propose_change"
+                         % (key,))
     box = next((item for item in _own(data) if item["key"] == key and item.get("role") != "line"), None)
     if box is None:
         raise AgentError("there is no sketch box %r on this diagram; read_diagram lists them" % (key,))

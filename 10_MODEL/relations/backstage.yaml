@@ -1,0 +1,27 @@
+# What the software components depend on, from Backstage.
+# `terrane backstage pull` writes the whole of this file. A row of your own
+# goes in another file of this folder.
+
+software_component_depends_on:
+  - from_software_component_id: SWC-CARD-SERVICING-SERVICE
+    to_software_component_id: SWC-CARD-SERVICING-EVENTS
+  - from_software_component_id: SWC-CARD-SERVICING-WEB
+    to_software_component_id: SWC-CARD-SERVICING-SERVICE
+  - from_software_component_id: SWC-STAND-IN-AUTHORIZER
+    to_software_component_id: SWC-SCHEME-GATEWAY
+  - from_software_component_id: SWC-STATEMENT-RENDERER
+    to_software_component_id: SWC-CARD-SERVICING-SERVICE
+
+software_component_uses_interface:
+  - software_component_id: SWC-CARD-SERVICING-CLIENT
+    offered_interface_id: OI-CARDSVC-API
+    part: Consumes
+  - software_component_id: SWC-CARD-SERVICING-SERVICE
+    offered_interface_id: OI-CARDSVC-API
+    part: Provides
+  - software_component_id: SWC-CARD-SERVICING-WEB
+    offered_interface_id: OI-CARDSVC-API
+    part: Consumes
+  - software_component_id: SWC-STATEMENT-RENDERER
+    offered_interface_id: OI-CARDSVC-API
+    part: Consumes

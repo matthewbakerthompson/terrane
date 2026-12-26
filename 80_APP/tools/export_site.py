@@ -61,6 +61,7 @@ import server  # noqa: E402
 
 from terrane import icons as icons_module  # noqa: E402
 from terrane.cli import is_sample_estate  # noqa: E402
+from terrane.markup import escape  # noqa: E402
 from terrane.schema import ENTITY_TYPES  # noqa: E402
 
 #: Copied verbatim into the site. `fonts/` and `vendor/` are what make the
@@ -559,7 +560,7 @@ def name_the_page(out: Path) -> None:
     marker = "<title>Terrane</title>"
     if marker not in html:
         raise SystemExit("index.html no longer carries the title the export names")
-    path.write_text(html.replace(marker, "<title>%s · Terrane, read-only</title>" % name), encoding="utf-8")
+    path.write_text(html.replace(marker, "<title>%s · Terrane, read-only</title>" % escape(name)), encoding="utf-8")
 
 
 def _model_name(site: Path) -> str:

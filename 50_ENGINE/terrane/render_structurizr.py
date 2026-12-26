@@ -12,6 +12,7 @@ the header of the generated file rather than silently invented.
 
 from __future__ import annotations
 
+import re
 from typing import Dict, Iterable, List, Optional, Set, Tuple
 
 from .model import Model
@@ -19,6 +20,9 @@ from .palette import Palette
 from .query import View, ViewGraph
 from .render_mermaid import node_id
 from .schema import ENTITY_TYPES, RELATION_TYPES
+
+#: What ends a line, to one reader or another.
+_LINE_ENDS = re.compile("[\n\r\x0b\x0c\x1c-\x1e\x85\u2028\u2029]")
 
 TAGS = {
     "systems": "System",
@@ -49,7 +53,9 @@ def placement_of(record: dict) -> tuple:
 
 
 def _quote(text: str) -> str:
-    return '"%s"' % str(text or "").replace('"', "'").replace("\n", " ").strip()
+    # Java ends a line at more than a line feed, and a line of its own here is
+    # a line of the workspace: a name could have written an `!include`.
+    return '"%s"' % _LINE_ENDS.sub(" ", str(text or "").replace('"', "'")).strip()
 
 
 def _identifier(entity_id: str) -> str:

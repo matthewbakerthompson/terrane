@@ -28,6 +28,7 @@ from .adoption import candidates, drifts
 from .build_types import BuildType, conformance, uses_by_build_types
 from .blocks import BuildingBlock, ComponentType, Pattern, PATTERN_STATUS
 from .answers import adopted_patterns
+from .markup import attr
 from .modules import Module, members_of, uses_of
 from .schema import ENTITY_TYPES
 
@@ -183,7 +184,7 @@ def render_patterns(
     lines.append("")
 
     for pattern in ordered:
-        lines.append('<a id="%s"></a>' % pattern.pattern_id)
+        lines.append('<a id="%s"></a>' % attr(pattern.pattern_id))
         lines.append("## %s" % pattern.name)
         lines.append("")
         facts = [
@@ -305,7 +306,7 @@ def render_blocks(
     lines.append("")
 
     for block in ordered:
-        lines.append('<a id="%s"></a>' % block.building_block_id)
+        lines.append('<a id="%s"></a>' % attr(block.building_block_id))
         lines.append("## %s" % block.name)
         lines.append("")
         lines.append("`%s` · %s" % (block.building_block_id, block.category))
@@ -426,7 +427,7 @@ def render_modules(
     lines.append("")
 
     for module in ordered:
-        lines.append('<a id="%s"></a>' % module.module_id)
+        lines.append('<a id="%s"></a>' % attr(module.module_id))
         lines.append("## %s" % module.name)
         lines.append("")
         facts = ["`%s`" % module.module_id, module.category,
@@ -557,7 +558,7 @@ def render_shapes(
     lines.append("")
 
     for archetype in ordered:
-        lines.append('<a id="%s"></a>' % archetype.archetype_id)
+        lines.append('<a id="%s"></a>' % attr(archetype.archetype_id))
         lines.append("## %s" % archetype.title)
         lines.append("")
         lines.append(
@@ -728,7 +729,7 @@ def render_landing_zones(
 
     for provider in providers:
         own = {k for (p, k) in zone if p == provider}
-        lines.append('<a id="%s"></a>' % _anchor(provider))
+        lines.append('<a id="%s"></a>' % attr(_anchor(provider)))
         lines.append("## %s" % provider)
         lines.append("")
         lines.append(
@@ -945,7 +946,7 @@ def render_build_types(
         )
     lines.append("")
     for build_type in ordered:
-        lines.append('<a id="%s"></a>' % build_type.build_type_id)
+        lines.append('<a id="%s"></a>' % attr(build_type.build_type_id))
         lines.append("## %s" % build_type.name)
         lines.append("")
         lines.append("`%s`" % build_type.build_type_id)
@@ -1028,7 +1029,7 @@ def render_connections(kinds, patterns=None, model=None) -> str:
             record.get("source_system_id"), record.get("target_system_id"))
 
     for kind in kinds.values():
-        lines.append('<a id="%s"></a>' % kind.connection_id)
+        lines.append('<a id="%s"></a>' % attr(kind.connection_id))
         lines.append("## %s" % kind.name)
         lines.append("")
         lines.append("`%s`" % kind.connection_id)

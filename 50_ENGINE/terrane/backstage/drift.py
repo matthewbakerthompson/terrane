@@ -8,9 +8,10 @@ from typing import Any, Dict, List, NamedTuple, Optional, Tuple
 
 from ..model import Model
 from .catalog import Catalog
+from .dependencies import Unrecorded, unrecorded
 from .matching import (KINDS, Kind, _compared, _Context, _links, _links_of, _Match, _matches, _record_id,
                        _records_of, _reference_key, _retirable, _shown_name, _spec, _flat, entity_ref, field_owner)
-from .pull import Components, _decided
+from .pull import Components, _decided, _read
 from .settings import ID_ANNOTATION, Settings
 
 #: What a Component says for each field a pull can hold its software
@@ -195,10 +196,22 @@ def reconcile(model: Model, catalog: Catalog, settings: Settings,
                 # Backstage disagreed with.
                 rows.append(DriftRow("MODEL_ONLY", record_type, record_id, "", str(record.get("name") or ""), "",
                                      "", "", "", "none", _model_only_note(record_type, record, ctx)))
+    if "Component" in matches:
+        found = _links_of(matches)
+        reading = _read(model, catalog, settings, found)
+        rows.extend(_connection_row(model, u)
+                    for u in unrecorded(model, reading.components, reading.entities, found))
     counts: Dict[str, int] = {}
     for r in rows:
         counts[r.category] = counts.get(r.category, 0) + 1
     return DriftResult(rows, counts, field_sot, catalog.source, coverage, set_aside, tuple(uncompared))
+
+
+def _connection_row(model: Model, u: Unrecorded) -> DriftRow:
+    names = [str((model.get("systems", s) or {}).get("name") or s) for s in (u.source, u.target)]
+    return DriftRow("CONNECTION_MISSING", "interfaces", "%s;%s" % (u.source, u.target), u.entity_ref,
+                    " to ".join(names), "", "", "", "; ".join(u.evidence), "none",
+                    "The teams' software joins these two systems and the model records no connection between them.")
 
 
 def _model_only_note(record_type: str, record: dict, ctx: _Context) -> str:
@@ -273,6 +286,8 @@ _ACTIONS = (
     # says so; a software component's system is a reference too.
     ("UNRESOLVED_REF", "Link the System, Group or Domain first, unless the note says a pull brings the Group in; "
                        "then the comparison can be made."),
+    ("CONNECTION_MISSING", "Ask the teams what the connection is, and record it as an interface. A dependency says "
+                           "that two systems talk, not how, so a pull never makes one."),
     # A linked Component a pull holds back for any other reason: no system,
     # owner or lifecycle, an owner that is a User, a System that is not one.
     ("HELD_BACK", "Put right what the note names, in Backstage or in the model, then pull again."),
@@ -282,13 +297,13 @@ _ACTIONS = (
 _CELL_LIMIT = 120
 
 
-def _cell(value: Any) -> str:
+def _cell(value: Any, limit: int = _CELL_LIMIT) -> str:
     """Free text made safe for one Markdown table cell. Descriptions are
     routinely several lines, and one holding a pipe and a `## heading` broke
     its row and put a stray heading in the report."""
     text = " ".join(str(value or "").split())
-    if len(text) > _CELL_LIMIT:
-        text = text[:_CELL_LIMIT - 1].rstrip() + "…"
+    if len(text) > limit:
+        text = text[:limit - 1].rstrip() + "…"
     return text.replace("|", "\\|")
 
 
@@ -298,6 +313,8 @@ def set_aside_sentence(why: str, count: int, markdown: bool = True) -> str:
     entities = "entity" if count == 1 else "entities"
     if why == "other namespaces":
         text = "%d %s set aside: in a namespace other than the one `source.yaml` names." % (count, entities)
+    elif why == "Terrane's own pages":
+        text = "%d %s set aside: the pages `terrane export backstage --docs` wrote." % (count, entities)
     else:
         text = ("%d %s set aside: of a kind no record is (not a System, Group, Domain, API or Component)."
                 % (count, entities))
@@ -377,6 +394,19 @@ def write_drift_markdown(result: DriftResult, path: Path, model: Model) -> Path:
         if len(mismatches) > 200:
             lines.append("")
             lines.append("_%d further mismatches are in `drift.csv`._" % (len(mismatches) - 200))
+        lines.append("")
+
+    missing = [r for r in result.rows if r.category == "CONNECTION_MISSING"]
+    if missing:
+        lines.append("## Connections Backstage shows and the model lacks")
+        lines.append("")
+        lines.append("| Systems | What the teams say |")
+        lines.append("|---|---|")
+        for row in missing[:100]:
+            lines.append("| %s | %s |" % (_cell(row.model_name), _cell(row.backstage_value, 400)))
+        if len(missing) > 100:
+            lines.append("")
+            lines.append("_%d further pairs are in `drift.csv`._" % (len(missing) - 100))
         lines.append("")
 
     candidates = [r for r in result.rows if r.category == "CANDIDATE_MATCH"]

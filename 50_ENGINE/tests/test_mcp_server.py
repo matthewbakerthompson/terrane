@@ -13,12 +13,18 @@ import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 from _fixture import remove_scratch, seeded_root
+from test_draw_text import EXAMPLES
 
 from terrane import agent, cli
 
 HAS_SDK = importlib.util.find_spec("mcp") is not None
+
+#: A name from each kind's example, which its picture has to show.
+NAMED = {"cloud": "CloudFront", "er": "order_lines", "uml": "Savings", "sequence": "Warehouse",
+         "process": "Warehouse", "flow": "Refuse"}
 
 
 def _page_meta(server) -> dict:
@@ -109,6 +115,12 @@ class TestTheServer(unittest.TestCase):
         self.addCleanup(remove_scratch, self.out, "aac-mcp-")
         self.server = mcp_server.build(seeded_root(), self.out, log=self.out / "calls.jsonl")
 
+    def test_it_says_which_terrane_it_is(self) -> None:
+        # A client was told version "", the library's default.
+        import terrane
+
+        self.assertEqual(self.server.version, terrane.__version__)
+
     def test_it_offers_the_agents_tools_and_no_others(self) -> None:
         offered = asyncio.run(self.server.list_tools())
         # The tool that sends a proposal is not shown unless the server was started with it.
@@ -189,12 +201,54 @@ class TestTheServer(unittest.TestCase):
             "make_diagram", {"title": "Ledgers", "records": ["SYS-GL"]})).content[0].text)
         self.assertNotIn("edit", made)
 
+    def test_a_diagram_drawn_from_text_is_drawn_by_the_canvas(self) -> None:
+        # The one test through the real page: a fake drawer cannot show that
+        # what the canvas saves is drawn here, or read back as unchanged.
+        from terrane import draw_text, mcp_server
+        from terrane.draw.browser import browser_path
+
+        if not browser_path():
+            self.skipTest("no browser on this machine")
+        # Sixteen test files share the cores; how fast the canvas opens is
+        # not what is tested here.
+        patience = mock.patch.object(draw_text, "TIMEOUT", 150.0)
+        patience.start()
+        self.addCleanup(patience.stop)
+        server = mcp_server.build(seeded_root(), self.out)
+        try:
+            for kind, text in EXAMPLES.items():
+                with self.subTest(kind=kind):
+                    result = asyncio.run(server.call_tool(
+                        "draw_diagram", {"title": "Drawn %s" % kind, "text": text, "kind": kind}))
+                    said = json.loads(result.content[0].text)
+                    self.assertEqual((said["state"], said.get("drawn"), said.get("kind")),
+                                     ("drawn", True, kind), said)
+                    self.assertRegex(said["edit"], r"/#draw=%s$" % said["diagram"])
+                    self.assertEqual([part.type for part in result.content], ["text", "image"])
+                    self.assertIn(NAMED[kind], Path(said["file"]).read_text(encoding="utf-8"))
+                    read = json.loads(asyncio.run(server.call_tool(
+                        "read_diagram", {"diagram": said["diagram"]})).content[0].text)
+                    self.assertEqual((read["edited"], read["text"]), (False, text))
+            changed = json.loads(asyncio.run(server.call_tool("change_diagram", {
+                "diagram": said["diagram"], "text": "Open > Shipped"})).content[0].text)
+            self.assertEqual((changed["state"], changed["drawn"]), ("drawn", True), changed)
+            self.assertIn("Shipped", Path(changed["file"]).read_text(encoding="utf-8"))
+        finally:
+            server.close_app()
+            server.close_pictures()
+        # A server with no app draws nothing and says so.
+        plain = mcp_server.build(seeded_root(), self.out, app=False)
+        result = asyncio.run(plain.call_tool("draw_diagram", {"title": "Later", "text": "A > B"}))
+        said = json.loads(result.content[0].text)
+        self.assertEqual((said["state"], said["drawn"]), ("drawn", False), said)
+        self.assertEqual([part.type for part in result.content], ["text"])
+
     def test_a_diagram_tool_carries_the_panel_a_client_shows_beside_it(self) -> None:
         from terrane import mcp_panel, mcp_server
 
         server = mcp_server.build(seeded_root(), self.out, pictures=False, app=False)
         offered = {tool.name: tool for tool in asyncio.run(server.list_tools())}
-        for name in ("make_diagram", "change_diagram", "read_diagram"):
+        for name in ("make_diagram", "draw_diagram", "change_diagram", "read_diagram"):
             self.assertEqual(offered[name].meta["ui"]["resourceUri"], mcp_panel.URI, name)
         self.assertNotIn("ui", offered["search_catalog"].meta or {})
         # The tool the page calls for the drawing is the page's, not the model's.

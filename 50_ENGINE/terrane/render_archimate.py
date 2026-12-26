@@ -34,7 +34,6 @@ from __future__ import annotations
 import re
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
-from xml.sax.saxutils import escape, quoteattr
 
 from .draw import Undrawable, drawing_mode
 from .draw.layered import group_body, is_ribbon, layout_layered
@@ -42,6 +41,7 @@ from .draw.metrics import default_metrics
 from .draw.packed import layout_packed, prepare
 from .draw.tiles import layout_tiles
 from .draw.wheel import layout_wheel
+from .markup import escape, quoteattr
 from .model import Model
 from .payload import graph_payload
 from .query import View, ViewError, bind, render_targets, resolve
@@ -80,6 +80,8 @@ RELATIONSHIPS: Dict[str, Tuple[str, bool]] = {
     "product_realizes_capability": ("Realization", False),
     "system_uses_tech_service": ("Serving", True),
     "tech_service_connects_to": ("Association", False),
+    "software_component_depends_on": ("Serving", True),
+    "software_component_uses_interface": ("Association", False),
     "system_governed_by_control": ("Realization", False),
     "process_governed_by_control": ("Realization", False),
     "data_governed_by_control": ("Realization", False),

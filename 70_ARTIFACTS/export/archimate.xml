@@ -46527,6 +46527,78 @@
         </property>
       </properties>
     </relationship>
+    <relationship identifier="id-rel-software_component_depends_on-SWC-CARD-SERVICING-SERVICE-SWC-CARD-SERVICING-EVENTS" source="id-SWC-CARD-SERVICING-EVENTS" target="id-SWC-CARD-SERVICING-SERVICE" xsi:type="Serving">
+      <properties>
+        <property propertyDefinitionRef="propid-relation">
+          <value xml:lang="en">software_component_depends_on</value>
+        </property>
+      </properties>
+    </relationship>
+    <relationship identifier="id-rel-software_component_depends_on-SWC-CARD-SERVICING-WEB-SWC-CARD-SERVICING-SERVICE" source="id-SWC-CARD-SERVICING-SERVICE" target="id-SWC-CARD-SERVICING-WEB" xsi:type="Serving">
+      <properties>
+        <property propertyDefinitionRef="propid-relation">
+          <value xml:lang="en">software_component_depends_on</value>
+        </property>
+      </properties>
+    </relationship>
+    <relationship identifier="id-rel-software_component_depends_on-SWC-STAND-IN-AUTHORIZER-SWC-SCHEME-GATEWAY" source="id-SWC-SCHEME-GATEWAY" target="id-SWC-STAND-IN-AUTHORIZER" xsi:type="Serving">
+      <properties>
+        <property propertyDefinitionRef="propid-relation">
+          <value xml:lang="en">software_component_depends_on</value>
+        </property>
+      </properties>
+    </relationship>
+    <relationship identifier="id-rel-software_component_depends_on-SWC-STATEMENT-RENDERER-SWC-CARD-SERVICING-SERVICE" source="id-SWC-CARD-SERVICING-SERVICE" target="id-SWC-STATEMENT-RENDERER" xsi:type="Serving">
+      <properties>
+        <property propertyDefinitionRef="propid-relation">
+          <value xml:lang="en">software_component_depends_on</value>
+        </property>
+      </properties>
+    </relationship>
+    <relationship identifier="id-rel-software_component_uses_interface-SWC-CARD-SERVICING-CLIENT-OI-CARDSVC-API" source="id-SWC-CARD-SERVICING-CLIENT" target="id-OI-CARDSVC-API" xsi:type="Association">
+      <name xml:lang="en">Consumes</name>
+      <properties>
+        <property propertyDefinitionRef="propid-relation">
+          <value xml:lang="en">software_component_uses_interface</value>
+        </property>
+        <property propertyDefinitionRef="propid-part">
+          <value xml:lang="en">Consumes</value>
+        </property>
+      </properties>
+    </relationship>
+    <relationship identifier="id-rel-software_component_uses_interface-SWC-CARD-SERVICING-SERVICE-OI-CARDSVC-API" source="id-SWC-CARD-SERVICING-SERVICE" target="id-OI-CARDSVC-API" xsi:type="Association">
+      <name xml:lang="en">Provides</name>
+      <properties>
+        <property propertyDefinitionRef="propid-relation">
+          <value xml:lang="en">software_component_uses_interface</value>
+        </property>
+        <property propertyDefinitionRef="propid-part">
+          <value xml:lang="en">Provides</value>
+        </property>
+      </properties>
+    </relationship>
+    <relationship identifier="id-rel-software_component_uses_interface-SWC-CARD-SERVICING-WEB-OI-CARDSVC-API" source="id-SWC-CARD-SERVICING-WEB" target="id-OI-CARDSVC-API" xsi:type="Association">
+      <name xml:lang="en">Consumes</name>
+      <properties>
+        <property propertyDefinitionRef="propid-relation">
+          <value xml:lang="en">software_component_uses_interface</value>
+        </property>
+        <property propertyDefinitionRef="propid-part">
+          <value xml:lang="en">Consumes</value>
+        </property>
+      </properties>
+    </relationship>
+    <relationship identifier="id-rel-software_component_uses_interface-SWC-STATEMENT-RENDERER-OI-CARDSVC-API" source="id-SWC-STATEMENT-RENDERER" target="id-OI-CARDSVC-API" xsi:type="Association">
+      <name xml:lang="en">Consumes</name>
+      <properties>
+        <property propertyDefinitionRef="propid-relation">
+          <value xml:lang="en">software_component_uses_interface</value>
+        </property>
+        <property propertyDefinitionRef="propid-part">
+          <value xml:lang="en">Consumes</value>
+        </property>
+      </properties>
+    </relationship>
     <relationship identifier="id-rel-system_governed_by_control-SYS-DISPUTES-SAAS-CTL-TPRM-DD" source="id-SYS-DISPUTES-SAAS" target="id-CTL-TPRM-DD" xsi:type="Realization">
       <properties>
         <property propertyDefinitionRef="propid-relation">
@@ -60380,6 +60452,9 @@
     </propertyDefinition>
     <propertyDefinition identifier="propid-connection" type="string">
       <name xml:lang="en">Connection</name>
+    </propertyDefinition>
+    <propertyDefinition identifier="propid-part" type="string">
+      <name xml:lang="en">Part</name>
     </propertyDefinition>
     <propertyDefinition identifier="propid-basis" type="string">
       <name xml:lang="en">Basis</name>
@@ -79125,63 +79200,121 @@
       </view>
       <view identifier="id-view-system-software-components--sys-auth-switch" xsi:type="Diagram">
         <name xml:lang="en">Authorization Switch — Software Components</name>
-        <node identifier="id-view-system-software-components--sys-auth-switch-grp-Authorization-Operations" xsi:type="Container" x="20" y="130" w="345" h="87">
+        <node identifier="id-view-system-software-components--sys-auth-switch-grp-Authorization-Operations" xsi:type="Container" x="20" y="20" w="345" h="87">
           <label xml:lang="en">Authorization Operations</label>
-          <node identifier="id-view-system-software-components--sys-auth-switch-SWC-STAND-IN-AUTHORIZER" elementRef="id-SWC-STAND-IN-AUTHORIZER" xsi:type="Element" x="109" y="156" w="167" h="36">
+          <node identifier="id-view-system-software-components--sys-auth-switch-SWC-STAND-IN-AUTHORIZER" elementRef="id-SWC-STAND-IN-AUTHORIZER" xsi:type="Element" x="109" y="46" w="167" h="36">
           </node>
         </node>
-        <node identifier="id-view-system-software-components--sys-auth-switch-grp-Payments-Operations" xsi:type="Container" x="413" y="67" w="284" h="103">
+        <node identifier="id-view-system-software-components--sys-auth-switch-grp-Payments-Operations" xsi:type="Container" x="50" y="284" w="284" h="103">
           <label xml:lang="en">Payments Operations</label>
-          <node identifier="id-view-system-software-components--sys-auth-switch-SYS-AUTH-SWITCH" elementRef="id-SYS-AUTH-SWITCH" xsi:type="Element" x="470" y="93" w="170" h="52">
+          <node identifier="id-view-system-software-components--sys-auth-switch-SYS-AUTH-SWITCH" elementRef="id-SYS-AUTH-SWITCH" xsi:type="Element" x="108" y="310" w="170" h="52">
           </node>
         </node>
-        <node identifier="id-view-system-software-components--sys-auth-switch-grp-Scheme-Connectivity" xsi:type="Container" x="20" y="20" w="284" h="87">
+        <node identifier="id-view-system-software-components--sys-auth-switch-grp-Scheme-Connectivity" xsi:type="Container" x="50" y="152" w="284" h="87">
           <label xml:lang="en">Scheme Connectivity</label>
-          <node identifier="id-view-system-software-components--sys-auth-switch-SWC-SCHEME-GATEWAY" elementRef="id-SWC-SCHEME-GATEWAY" xsi:type="Element" x="79" y="46" w="167" h="36">
+          <node identifier="id-view-system-software-components--sys-auth-switch-SWC-SCHEME-GATEWAY" elementRef="id-SWC-SCHEME-GATEWAY" xsi:type="Element" x="109" y="178" w="167" h="36">
           </node>
         </node>
+        <connection identifier="id-view-system-software-components--sys-auth-switch-c1" relationshipRef="id-rel-software_component_depends_on-SWC-STAND-IN-AUTHORIZER-SWC-SCHEME-GATEWAY" xsi:type="Relationship" source="id-view-system-software-components--sys-auth-switch-SWC-STAND-IN-AUTHORIZER" target="id-view-system-software-components--sys-auth-switch-SWC-SCHEME-GATEWAY"/>
       </view>
       <view identifier="id-view-system-software-components--sys-cardsvc-api" xsi:type="Diagram">
         <name xml:lang="en">Card Servicing Service — Software Components</name>
-        <node identifier="id-view-system-software-components--sys-cardsvc-api-grp-Digital-Servicing" xsi:type="Container" x="20" y="20" w="417" h="239">
-          <label xml:lang="en">Digital Servicing</label>
-          <node identifier="id-view-system-software-components--sys-cardsvc-api-SWC-CARD-SERVICING-CLIENT" elementRef="id-SWC-CARD-SERVICING-CLIENT" xsi:type="Element" x="46" y="46" w="170" h="52">
+        <node identifier="id-view-system-software-components--sys-cardsvc-api-grp-Customer-Servicing" xsi:type="Container" x="20" y="180" w="272" h="239">
+          <label xml:lang="en">Customer Servicing</label>
+          <node identifier="id-view-system-software-components--sys-cardsvc-api-SWC-STATEMENT-RENDERER" elementRef="id-SWC-STATEMENT-RENDERER" xsi:type="Element" x="71" y="206" w="170" h="52">
           </node>
-          <node identifier="id-view-system-software-components--sys-cardsvc-api-SWC-CARD-SERVICING-SERVICE" elementRef="id-SWC-CARD-SERVICING-SERVICE" xsi:type="Element" x="242" y="46" w="170" h="52">
-          </node>
-          <node identifier="id-view-system-software-components--sys-cardsvc-api-SYS-CARDSVC-API" elementRef="id-SYS-CARDSVC-API" xsi:type="Element" x="138" y="170" w="182" h="63">
+          <node identifier="id-view-system-software-components--sys-cardsvc-api-SYS-STATEMENTS" elementRef="id-SYS-STATEMENTS" xsi:type="Element" x="65" y="330" w="182" h="63">
           </node>
         </node>
+        <node identifier="id-view-system-software-components--sys-cardsvc-api-grp-Digital-Servicing" xsi:type="Container" x="338" y="20" w="750" h="559">
+          <label xml:lang="en">Digital Servicing</label>
+          <node identifier="id-view-system-software-components--sys-cardsvc-api-OI-CARDSVC-API" elementRef="id-OI-CARDSVC-API" xsi:type="Element" x="634" y="341" w="142" h="60">
+          </node>
+          <node identifier="id-view-system-software-components--sys-cardsvc-api-SWC-CARD-SERVICING-CLIENT" elementRef="id-SWC-CARD-SERVICING-CLIENT" xsi:type="Element" x="364" y="193" w="170" h="52">
+          </node>
+          <node identifier="id-view-system-software-components--sys-cardsvc-api-SWC-CARD-SERVICING-EVENTS" elementRef="id-SWC-CARD-SERVICING-EVENTS" xsi:type="Element" x="887" y="345" w="170" h="52">
+          </node>
+          <node identifier="id-view-system-software-components--sys-cardsvc-api-SWC-CARD-SERVICING-SERVICE" elementRef="id-SWC-CARD-SERVICING-SERVICE" xsi:type="Element" x="560" y="189" w="170" h="60">
+          </node>
+          <node identifier="id-view-system-software-components--sys-cardsvc-api-SWC-CARD-SERVICING-WEB" elementRef="id-SWC-CARD-SERVICING-WEB" xsi:type="Element" x="665" y="46" w="170" h="52">
+          </node>
+          <node identifier="id-view-system-software-components--sys-cardsvc-api-SYS-CARDSVC-API" elementRef="id-SYS-CARDSVC-API" xsi:type="Element" x="456" y="491" w="182" h="63">
+          </node>
+          <node identifier="id-view-system-software-components--sys-cardsvc-api-SYS-CARDSVC-EVENTS" elementRef="id-SYS-CARDSVC-EVENTS" xsi:type="Element" x="881" y="491" w="182" h="63">
+          </node>
+          <node identifier="id-view-system-software-components--sys-cardsvc-api-SYS-CARDSVC-WEB" elementRef="id-SYS-CARDSVC-WEB" xsi:type="Element" x="756" y="188" w="182" h="63">
+          </node>
+        </node>
+        <connection identifier="id-view-system-software-components--sys-cardsvc-api-c1" relationshipRef="id-rel-software_component_depends_on-SWC-CARD-SERVICING-SERVICE-SWC-CARD-SERVICING-EVENTS" xsi:type="Relationship" source="id-view-system-software-components--sys-cardsvc-api-SWC-CARD-SERVICING-SERVICE" target="id-view-system-software-components--sys-cardsvc-api-SWC-CARD-SERVICING-EVENTS"/>
+        <connection identifier="id-view-system-software-components--sys-cardsvc-api-c2" relationshipRef="id-rel-software_component_depends_on-SWC-CARD-SERVICING-WEB-SWC-CARD-SERVICING-SERVICE" xsi:type="Relationship" source="id-view-system-software-components--sys-cardsvc-api-SWC-CARD-SERVICING-WEB" target="id-view-system-software-components--sys-cardsvc-api-SWC-CARD-SERVICING-SERVICE"/>
+        <connection identifier="id-view-system-software-components--sys-cardsvc-api-c3" relationshipRef="id-rel-software_component_depends_on-SWC-STATEMENT-RENDERER-SWC-CARD-SERVICING-SERVICE" xsi:type="Relationship" source="id-view-system-software-components--sys-cardsvc-api-SWC-STATEMENT-RENDERER" target="id-view-system-software-components--sys-cardsvc-api-SWC-CARD-SERVICING-SERVICE"/>
+        <connection identifier="id-view-system-software-components--sys-cardsvc-api-c4" relationshipRef="id-rel-software_component_uses_interface-SWC-CARD-SERVICING-CLIENT-OI-CARDSVC-API" xsi:type="Relationship" source="id-view-system-software-components--sys-cardsvc-api-SWC-CARD-SERVICING-CLIENT" target="id-view-system-software-components--sys-cardsvc-api-OI-CARDSVC-API"/>
+        <connection identifier="id-view-system-software-components--sys-cardsvc-api-c5" relationshipRef="id-rel-software_component_uses_interface-SWC-CARD-SERVICING-SERVICE-OI-CARDSVC-API" xsi:type="Relationship" source="id-view-system-software-components--sys-cardsvc-api-SWC-CARD-SERVICING-SERVICE" target="id-view-system-software-components--sys-cardsvc-api-OI-CARDSVC-API"/>
+        <connection identifier="id-view-system-software-components--sys-cardsvc-api-c6" relationshipRef="id-rel-software_component_uses_interface-SWC-CARD-SERVICING-WEB-OI-CARDSVC-API" xsi:type="Relationship" source="id-view-system-software-components--sys-cardsvc-api-SWC-CARD-SERVICING-WEB" target="id-view-system-software-components--sys-cardsvc-api-OI-CARDSVC-API"/>
+        <connection identifier="id-view-system-software-components--sys-cardsvc-api-c7" relationshipRef="id-rel-software_component_uses_interface-SWC-STATEMENT-RENDERER-OI-CARDSVC-API" xsi:type="Relationship" source="id-view-system-software-components--sys-cardsvc-api-SWC-STATEMENT-RENDERER" target="id-view-system-software-components--sys-cardsvc-api-OI-CARDSVC-API"/>
+        <connection identifier="id-view-system-software-components--sys-cardsvc-api-c8" relationshipRef="id-rel-offers-SYS-CARDSVC-API-OI-CARDSVC-API" xsi:type="Relationship" source="id-view-system-software-components--sys-cardsvc-api-OI-CARDSVC-API" target="id-view-system-software-components--sys-cardsvc-api-SYS-CARDSVC-API"/>
       </view>
       <view identifier="id-view-system-software-components--sys-cardsvc-events" xsi:type="Diagram">
         <name xml:lang="en">Card Servicing Event Publisher — Software Components</name>
-        <node identifier="id-view-system-software-components--sys-cardsvc-events-grp-Digital-Servicing" xsi:type="Container" x="20" y="20" w="259" h="239">
+        <node identifier="id-view-system-software-components--sys-cardsvc-events-grp-Digital-Servicing" xsi:type="Container" x="20" y="20" w="474" h="398">
           <label xml:lang="en">Digital Servicing</label>
-          <node identifier="id-view-system-software-components--sys-cardsvc-events-SWC-CARD-SERVICING-EVENTS" elementRef="id-SWC-CARD-SERVICING-EVENTS" xsi:type="Element" x="65" y="46" w="170" h="52">
+          <node identifier="id-view-system-software-components--sys-cardsvc-events-OI-CARDSVC-API" elementRef="id-OI-CARDSVC-API" xsi:type="Element" x="111" y="196" w="142" h="35">
           </node>
-          <node identifier="id-view-system-software-components--sys-cardsvc-events-SYS-CARDSVC-EVENTS" elementRef="id-SYS-CARDSVC-EVENTS" xsi:type="Element" x="59" y="170" w="182" h="63">
+          <node identifier="id-view-system-software-components--sys-cardsvc-events-SWC-CARD-SERVICING-EVENTS" elementRef="id-SWC-CARD-SERVICING-EVENTS" xsi:type="Element" x="292" y="188" w="170" h="52">
+          </node>
+          <node identifier="id-view-system-software-components--sys-cardsvc-events-SWC-CARD-SERVICING-SERVICE" elementRef="id-SWC-CARD-SERVICING-SERVICE" xsi:type="Element" x="97" y="46" w="170" h="52">
+          </node>
+          <node identifier="id-view-system-software-components--sys-cardsvc-events-SYS-CARDSVC-API" elementRef="id-SYS-CARDSVC-API" xsi:type="Element" x="46" y="330" w="182" h="63">
+          </node>
+          <node identifier="id-view-system-software-components--sys-cardsvc-events-SYS-CARDSVC-EVENTS" elementRef="id-SYS-CARDSVC-EVENTS" xsi:type="Element" x="286" y="330" w="182" h="63">
           </node>
         </node>
+        <connection identifier="id-view-system-software-components--sys-cardsvc-events-c1" relationshipRef="id-rel-software_component_depends_on-SWC-CARD-SERVICING-SERVICE-SWC-CARD-SERVICING-EVENTS" xsi:type="Relationship" source="id-view-system-software-components--sys-cardsvc-events-SWC-CARD-SERVICING-SERVICE" target="id-view-system-software-components--sys-cardsvc-events-SWC-CARD-SERVICING-EVENTS"/>
+        <connection identifier="id-view-system-software-components--sys-cardsvc-events-c2" relationshipRef="id-rel-software_component_uses_interface-SWC-CARD-SERVICING-SERVICE-OI-CARDSVC-API" xsi:type="Relationship" source="id-view-system-software-components--sys-cardsvc-events-SWC-CARD-SERVICING-SERVICE" target="id-view-system-software-components--sys-cardsvc-events-OI-CARDSVC-API"/>
+        <connection identifier="id-view-system-software-components--sys-cardsvc-events-c3" relationshipRef="id-rel-offers-SYS-CARDSVC-API-OI-CARDSVC-API" xsi:type="Relationship" source="id-view-system-software-components--sys-cardsvc-events-OI-CARDSVC-API" target="id-view-system-software-components--sys-cardsvc-events-SYS-CARDSVC-API"/>
       </view>
       <view identifier="id-view-system-software-components--sys-cardsvc-web" xsi:type="Diagram">
         <name xml:lang="en">Card Servicing Web — Software Components</name>
-        <node identifier="id-view-system-software-components--sys-cardsvc-web-grp-Digital-Servicing" xsi:type="Container" x="20" y="20" w="259" h="223">
+        <node identifier="id-view-system-software-components--sys-cardsvc-web-grp-Digital-Servicing" xsi:type="Container" x="20" y="20" w="513" h="534">
           <label xml:lang="en">Digital Servicing</label>
-          <node identifier="id-view-system-software-components--sys-cardsvc-web-SWC-CARD-SERVICING-WEB" elementRef="id-SWC-CARD-SERVICING-WEB" xsi:type="Element" x="65" y="46" w="170" h="52">
+          <node identifier="id-view-system-software-components--sys-cardsvc-web-OI-CARDSVC-API" elementRef="id-OI-CARDSVC-API" xsi:type="Element" x="366" y="341" w="142" h="35">
           </node>
-          <node identifier="id-view-system-software-components--sys-cardsvc-web-SYS-CARDSVC-WEB" elementRef="id-SYS-CARDSVC-WEB" xsi:type="Element" x="64" y="170" w="172" h="47">
+          <node identifier="id-view-system-software-components--sys-cardsvc-web-SWC-CARD-SERVICING-SERVICE" elementRef="id-SWC-CARD-SERVICING-SERVICE" xsi:type="Element" x="46" y="193" w="170" h="52">
+          </node>
+          <node identifier="id-view-system-software-components--sys-cardsvc-web-SWC-CARD-SERVICING-WEB" elementRef="id-SWC-CARD-SERVICING-WEB" xsi:type="Element" x="248" y="46" w="170" h="52">
+          </node>
+          <node identifier="id-view-system-software-components--sys-cardsvc-web-SYS-CARDSVC-API" elementRef="id-SYS-CARDSVC-API" xsi:type="Element" x="196" y="466" w="182" h="63">
+          </node>
+          <node identifier="id-view-system-software-components--sys-cardsvc-web-SYS-CARDSVC-WEB" elementRef="id-SYS-CARDSVC-WEB" xsi:type="Element" x="242" y="188" w="182" h="63">
           </node>
         </node>
+        <connection identifier="id-view-system-software-components--sys-cardsvc-web-c1" relationshipRef="id-rel-software_component_depends_on-SWC-CARD-SERVICING-WEB-SWC-CARD-SERVICING-SERVICE" xsi:type="Relationship" source="id-view-system-software-components--sys-cardsvc-web-SWC-CARD-SERVICING-WEB" target="id-view-system-software-components--sys-cardsvc-web-SWC-CARD-SERVICING-SERVICE"/>
+        <connection identifier="id-view-system-software-components--sys-cardsvc-web-c2" relationshipRef="id-rel-software_component_uses_interface-SWC-CARD-SERVICING-SERVICE-OI-CARDSVC-API" xsi:type="Relationship" source="id-view-system-software-components--sys-cardsvc-web-SWC-CARD-SERVICING-SERVICE" target="id-view-system-software-components--sys-cardsvc-web-OI-CARDSVC-API"/>
+        <connection identifier="id-view-system-software-components--sys-cardsvc-web-c3" relationshipRef="id-rel-software_component_uses_interface-SWC-CARD-SERVICING-WEB-OI-CARDSVC-API" xsi:type="Relationship" source="id-view-system-software-components--sys-cardsvc-web-SWC-CARD-SERVICING-WEB" target="id-view-system-software-components--sys-cardsvc-web-OI-CARDSVC-API"/>
+        <connection identifier="id-view-system-software-components--sys-cardsvc-web-c4" relationshipRef="id-rel-offers-SYS-CARDSVC-API-OI-CARDSVC-API" xsi:type="Relationship" source="id-view-system-software-components--sys-cardsvc-web-OI-CARDSVC-API" target="id-view-system-software-components--sys-cardsvc-web-SYS-CARDSVC-API"/>
       </view>
       <view identifier="id-view-system-software-components--sys-statements" xsi:type="Diagram">
         <name xml:lang="en">Statement Generation — Software Components</name>
-        <node identifier="id-view-system-software-components--sys-statements-grp-Customer-Servicing" xsi:type="Container" x="20" y="20" w="272" h="212">
+        <node identifier="id-view-system-software-components--sys-statements-grp-Customer-Servicing" xsi:type="Container" x="20" y="80" w="272" h="239">
           <label xml:lang="en">Customer Servicing</label>
-          <node identifier="id-view-system-software-components--sys-statements-SWC-STATEMENT-RENDERER" elementRef="id-SWC-STATEMENT-RENDERER" xsi:type="Element" x="76" y="46" w="160" h="36">
+          <node identifier="id-view-system-software-components--sys-statements-SWC-STATEMENT-RENDERER" elementRef="id-SWC-STATEMENT-RENDERER" xsi:type="Element" x="71" y="105" w="170" h="52">
           </node>
-          <node identifier="id-view-system-software-components--sys-statements-SYS-STATEMENTS" elementRef="id-SYS-STATEMENTS" xsi:type="Element" x="71" y="154" w="170" h="52">
+          <node identifier="id-view-system-software-components--sys-statements-SYS-STATEMENTS" elementRef="id-SYS-STATEMENTS" xsi:type="Element" x="65" y="230" w="182" h="63">
           </node>
         </node>
+        <node identifier="id-view-system-software-components--sys-statements-grp-Digital-Servicing" xsi:type="Container" x="340" y="20" w="259" h="358">
+          <label xml:lang="en">Digital Servicing</label>
+          <node identifier="id-view-system-software-components--sys-statements-OI-CARDSVC-API" elementRef="id-OI-CARDSVC-API" xsi:type="Element" x="431" y="176" w="142" h="35">
+          </node>
+          <node identifier="id-view-system-software-components--sys-statements-SWC-CARD-SERVICING-SERVICE" elementRef="id-SWC-CARD-SERVICING-SERVICE" xsi:type="Element" x="372" y="46" w="170" h="52">
+          </node>
+          <node identifier="id-view-system-software-components--sys-statements-SYS-CARDSVC-API" elementRef="id-SYS-CARDSVC-API" xsi:type="Element" x="366" y="290" w="182" h="63">
+          </node>
+        </node>
+        <connection identifier="id-view-system-software-components--sys-statements-c1" relationshipRef="id-rel-software_component_depends_on-SWC-STATEMENT-RENDERER-SWC-CARD-SERVICING-SERVICE" xsi:type="Relationship" source="id-view-system-software-components--sys-statements-SWC-STATEMENT-RENDERER" target="id-view-system-software-components--sys-statements-SWC-CARD-SERVICING-SERVICE"/>
+        <connection identifier="id-view-system-software-components--sys-statements-c2" relationshipRef="id-rel-software_component_uses_interface-SWC-CARD-SERVICING-SERVICE-OI-CARDSVC-API" xsi:type="Relationship" source="id-view-system-software-components--sys-statements-SWC-CARD-SERVICING-SERVICE" target="id-view-system-software-components--sys-statements-OI-CARDSVC-API"/>
+        <connection identifier="id-view-system-software-components--sys-statements-c3" relationshipRef="id-rel-software_component_uses_interface-SWC-STATEMENT-RENDERER-OI-CARDSVC-API" xsi:type="Relationship" source="id-view-system-software-components--sys-statements-SWC-STATEMENT-RENDERER" target="id-view-system-software-components--sys-statements-OI-CARDSVC-API"/>
+        <connection identifier="id-view-system-software-components--sys-statements-c4" relationshipRef="id-rel-offers-SYS-CARDSVC-API-OI-CARDSVC-API" xsi:type="Relationship" source="id-view-system-software-components--sys-statements-OI-CARDSVC-API" target="id-view-system-software-components--sys-statements-SYS-CARDSVC-API"/>
       </view>
       <view identifier="id-view-data-landscape" xsi:type="Diagram">
         <name xml:lang="en">Data Landscape</name>

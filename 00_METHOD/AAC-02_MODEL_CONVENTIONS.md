@@ -161,7 +161,7 @@ Fields this repository adds beyond metamodel v2 are listed in
 ## Editor support
 
 ```bash
-cd 50_ENGINE && python -m terrane schema
+terrane schema
 ```
 
 writes JSON Schemas into `40_SCHEMAS/`. Point the YAML language server at them and you

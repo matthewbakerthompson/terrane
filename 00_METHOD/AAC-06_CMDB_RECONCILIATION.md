@@ -1,4 +1,7 @@
-# AAC-06 — ServiceNow CMDB reconciliation
+# AAC-06 — Reconciling with ServiceNow and Backstage
+
+Two other catalogs describe the same estate: ServiceNow's CMDB, covered first, and
+[Backstage](#backstage-a-second-reconciled-source), after it.
 
 ## The position
 
@@ -21,14 +24,13 @@ here are nine attributes that disagree".
 ## Running it
 
 ```bash
-cd 50_ENGINE && python -m terrane cmdb drift --export ../60_SOURCES/servicenow/sample_cmdb_ci_export.csv
+terrane cmdb drift --export 60_SOURCES/servicenow/sample_cmdb_ci_export.csv
 ```
 
 Writes `70_ARTIFACTS/cmdb/drift_report.md` and `drift.csv`. `terrane render`
 writes the same two from the sample exports whenever it runs, so the committed
-report is regenerated with the diagrams and CI's staleness check covers it; it
-had said thirty systems when the model held seventy-four before that. The
-app's **Drift** panel is the same reconciliation, read-only, off
+report is regenerated with the diagrams and CI's staleness check covers it.
+The app's **Drift** panel is the same reconciliation, read-only, off
 `/api/cmdb/drift`. `--export` is repeatable: a list export is one table, and
 the business applications, capabilities, information objects and offerings
 are four. A source kept in a folder of `60_SOURCES/` is its every export:
@@ -237,10 +239,12 @@ the same reason: the catalog is what the engineering teams keep, the model is
 what the architecture team keeps, and the drift between them is a work list for
 both. The drift report writes nothing to Backstage and nothing to the model;
 the pull (below) is the one command that writes, and only into the model.
+[Terrane and Backstage](../docs/BACKSTAGE.md) is the same subject step by step; this
+section is what each step does and why.
 
 ```bash
-cd 50_ENGINE && python -m terrane backstage drift --catalog ~/backstage-catalog.json --out ~/backstage-drift
-cd 50_ENGINE && python -m terrane backstage drift --url https://backstage.example.com --out ~/backstage-drift
+terrane backstage drift --catalog ~/backstage-catalog.json --out ~/backstage-drift
+terrane backstage drift --url https://backstage.example.com --out ~/backstage-drift
 ```
 
 The catalog comes in as a saved file, or is read from Backstage's catalog API
@@ -303,7 +307,7 @@ nothing to, `UNMAPPED_VALUE` for a lifecycle word with no entry, and
 `HELD_BACK` for the rest. So after a pull the report lists nothing for a
 software component that the next pull would change by itself.
 
-Four categories are the catalog's own; the rest read as the CMDB's do.
+Five categories are the catalog's own; the rest read as the CMDB's do.
 
 | Category | Meaning | Action |
 |---|---|---|
@@ -311,6 +315,7 @@ Four categories are the catalog's own; the rest read as the CMDB's do.
 | `UNMAPPED_VALUE` | A lifecycle word `source.yaml`'s `lifecycles` has no entry for | Give the word an entry, then run again. A status is never guessed |
 | `UNRESOLVED_REF` | An owner or Domain that names no Group or Domain in the catalog, one that links to no record, or an entity of another kind (a user as an owner, for one); for a software component, a System or owning Group the model links nothing to | Link the System, Group or Domain first, unless the note says a pull brings the Group in (it does for a Group that owns a software component the pull adds or re-owns); then the comparison can be made. The pair still counts as linked |
 | `HELD_BACK` | A linked Component a pull holds back for another reason: no system, owner or lifecycle, an owner that is a User, a system that is not a System | Put right what the note names, in Backstage or in the model, then pull again |
+| `CONNECTION_MISSING` | Two systems whose software components depend on each other in Backstage (`dependsOn`, `consumesApis`), with no connection between them in the model | Ask the teams what the connection is and record it as an interface. A dependency says that two systems talk, not how, so a pull never makes one |
 
 A kind the catalog holds no entity of is not reconciled, as with the CMDB's
 tables. Entities in another namespace and of another kind are counted and set
@@ -333,8 +338,8 @@ of its software components, each in a box for the team that owns it.
 They come into the model by a pull, and by nothing else that reads Backstage:
 
 ```bash
-cd 50_ENGINE && python -m terrane backstage pull --catalog ~/backstage-catalog.json --dry-run --picture ~/pull.svg
-cd 50_ENGINE && python -m terrane backstage pull --catalog ~/backstage-catalog.json
+terrane backstage pull --catalog ~/backstage-catalog.json --dry-run --picture ~/pull.svg
+terrane backstage pull --catalog ~/backstage-catalog.json
 ```
 
 `--url` reads the catalog from Backstage itself, as the drift report does. The
@@ -360,6 +365,14 @@ and writes:
 * **Retires** a software component whose Component is gone: `status` set to
   `Retired`, the file left where it is. One that comes back takes its
   lifecycle's status again.
+
+* **Keeps the dependencies**: what each Component says it depends on, and
+  which APIs it provides and consumes, as relations of the software
+  components in `10_MODEL/relations/backstage.yaml`. The pull writes the
+  whole of that file, so a row of your own goes in another file of the
+  folder; a file of that name it did not write is left alone, and said. A dependency whose other end the model does not hold, or on
+  a Resource, is left out and said. A system's software components diagram
+  draws them, and impact analysis follows them.
 
 What the plan never does, whatever the catalog says: create a system, apply
 a `CANDIDATE_MATCH`, overwrite a record no Component links to, or delete a
@@ -435,5 +448,51 @@ A pull writes what the drift report already shows, so read the report first.
 * **An entity listed twice is read once**, as first listed, and both
   commands say how many repeats they left out.
 
-The export is the next round: it writes only the kinds `source.yaml`
-publishes, and never a software component, which came from Backstage.
+### Terrane in Backstage
+
+`terrane export backstage` writes the catalog the other way,
+`70_ARTIFACTS/export/backstage/catalog-info.yaml`: the org units as Groups,
+the products as Domains, the systems as Systems and the offered interfaces
+as APIs, of the kinds `publish` names in `source.yaml`, and never a software
+component, which is Backstage's own. One thing stays one entity: a record
+linked to an entity of another name than the export would give it is left
+out, since Backstage has it already, and whatever points at it names that
+entity. With `app_url` set, each entity links to its record and its diagram
+in Terrane.
+
+Two settings on Backstage's side are needed. A stock one takes in only
+Components, Systems, APIs, Resources and Locations, so its `catalog.rules`
+has to allow `Domain`, and `Group` where the export publishes them. And the
+file is registered from where Backstage can read it, a repository as a rule;
+a file on disk is for trying it out.
+
+**`--docs` puts the diagrams there.** With it the export also writes a
+TechDocs site beside the catalog: a page for each product and system, with
+its architecture diagram, what it calls and what calls it with links from
+page to page, its data and its software components. Each System and Domain
+the export writes points at its own page, so its TechDocs tab in Backstage
+opens on it, with no plugin to install. For one Backstage keeps under a name
+of its own, the site's "Pages to turn on" has the two lines its team adds.
+One Component, `terrane-architecture`, holds the
+pages; `docs_owner` in `source.yaml` says which team owns it. A pull and the
+drift report pass over it. The pictures are as fresh as the last export, so
+run it where the model's own checks run and commit or publish what it
+writes.
+
+```bash
+terrane export backstage --docs --out ../architecture-portal
+```
+
+**`terrane backstage check` is for a service's own pipeline.** It holds a
+`catalog-info.yaml` against the model and says there what a pull would
+otherwise say weeks later: no system, a system the model does not have (with
+the one probably meant), no owner, a lifecycle word the estate does not
+read, a `dependsOn` Backstage would refuse. Those are errors, and the
+command exits 1. A team the model has not met and a connection the model
+does not record are warnings. In a service's pipeline, with the estate's
+repository checked out beside it:
+
+```bash
+pip install terrane
+terrane --root ../architecture backstage check catalog-info.yaml
+```

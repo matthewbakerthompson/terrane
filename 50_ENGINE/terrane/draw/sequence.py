@@ -137,10 +137,10 @@ def render_sequence_svg(model, flow_id: str, palette: Palette, *, metrics: Optio
             attr(pid), attr(etype), escape(label)))
         if etype == "actors":
             out.append('<ellipse cx="%s" cy="%s" rx="%s" ry="%s" fill="%s" stroke="%s" stroke-width="1.6"/>' % (
-                fmt(cx), fmt(BOX_H / 2), fmt(w / 2), fmt(BOX_H / 2), sw.fill, sw.stroke))
+                fmt(cx), fmt(BOX_H / 2), fmt(w / 2), fmt(BOX_H / 2), attr(sw.fill), attr(sw.stroke)))
         else:
             out.append('<rect x="%s" y="0" width="%s" height="%s" rx="8" fill="%s" stroke="%s" stroke-width="1.6"/>' % (
-                fmt(cx - w / 2), fmt(w), fmt(BOX_H), sw.fill, sw.stroke))
+                fmt(cx - w / 2), fmt(w), fmt(BOX_H), attr(sw.fill), attr(sw.stroke)))
         lines = lines_of[pid]
         top = BOX_H / 2 - len(lines) * 12 / 2
         for i, line in enumerate(lines):
@@ -153,7 +153,7 @@ def render_sequence_svg(model, flow_id: str, palette: Palette, *, metrics: Optio
         event = msg["kind"] == "event"
         color = INK_3 if reply else EDGE
         dash = ' stroke-dasharray="5 3"' if reply else ""
-        out.append('<g class="message" data-kind="%s"%s>' % (msg["kind"], (' data-interface="%s"' % attr(msg["interface"])) if msg.get("interface") else ""))
+        out.append('<g class="message" data-kind="%s"%s>' % (attr(msg["kind"]), (' data-interface="%s"' % attr(msg["interface"])) if msg.get("interface") else ""))
         if abs(x1 - x2) < 1:
             # A system calling itself: a small loop out to the right and back.
             out.append('<path d="M%s %s h30 v18 h-24" fill="none" stroke="%s" stroke-width="1.6"%s/>' % (

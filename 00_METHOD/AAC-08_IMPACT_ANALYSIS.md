@@ -9,7 +9,7 @@ these:
 - This capability is degraded. What could be causing it?
 
 ```bash
-cd 50_ENGINE && python -m terrane impact SYS-CORE-LEDGER
+terrane impact SYS-CORE-LEDGER
 ```
 
 In the app, select anything and press **Impact**. The map highlights everything

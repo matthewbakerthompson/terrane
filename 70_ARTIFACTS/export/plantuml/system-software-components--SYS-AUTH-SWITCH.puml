@@ -23,6 +23,8 @@ Boundary(b_Scheme_Connectivity, "Scheme Connectivity") {
 
 Rel(SWC_SCHEME_GATEWAY, SYS_AUTH_SWITCH, "part of")
 Rel(SWC_STAND_IN_AUTHORIZER, SYS_AUTH_SWITCH, "part of")
+Rel(SWC_STAND_IN_AUTHORIZER, SWC_SCHEME_GATEWAY, "depends on")
+' aac rel: source="SWC_STAND_IN_AUTHORIZER"; target="SWC_SCHEME_GATEWAY"; label="depends on"; relation="software_component_depends_on"
 
 SHOW_LEGEND()
 @enduml

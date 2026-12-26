@@ -33,6 +33,8 @@ application means adding a file; each diagram whose filter it matches then shows
 
 The app and the command line are two doors into the same files. The app writes the
 same YAML a person would write by hand, and `terrane validate` is the gate either way.
+An assistant is a third door, and a narrower one: it reads and draws, and can only
+propose a change.
 
 Three consequences follow:
 
@@ -63,10 +65,19 @@ product that looks like the last four products — is a twenty-line file.
 | Frameworks | [AAC-12](AAC-12_FRAMEWORKS.md) | Which body of practice each capability domain answers to |
 | Governance | [AAC-13](AAC-13_GOVERNANCE_LAYER.md) | The control register, imported, and where the estate enforces it |
 | Diagram conventions | [AAC-14](AAC-14_DIAGRAM_CONVENTIONS.md) | What AWS, Azure and Google Cloud say a diagram owes its reader, what the generators do about it, and what is left |
+| ServiceNow and Backstage | [AAC-06](AAC-06_CMDB_RECONCILIATION.md) | Comparing the model with both, and what comes in from Backstage |
+| The metamodel | [AAC-07](AAC-07_METAMODEL_CONTRACT.md) | How the model stays compatible with the canonical metamodel |
+| Adopting it | [AAC-15](AAC-15_ADOPTING.md) | The first day, week and month in an organization of your own |
+| The library | [AAC-16](AAC-16_EXTENDING_THE_LIBRARY.md) | What products are built from, and how to add to it |
+| Drawing from Python | [AAC-17](AAC-17_DRAWING_FROM_PYTHON.md) | Drawing one file, reading other tools' files, exporting and the review pack |
+| How the model is built | [AAC-18](AAC-18_HOW_THE_MODEL_IS_BUILT.md) | Records, relations and frameworks, and why. A good place to start |
 
-Two more documents cover the edges: [AAC-06](AAC-06_CMDB_RECONCILIATION.md) on the
-ServiceNow position, and [AAC-07](AAC-07_METAMODEL_CONTRACT.md) on how this stays
-compatible with the canonical metamodel.
+The commands in these chapters are written as they are run in the model's
+folder with Terrane installed (`pip install terrane`, or `pip install .` in a
+clone of this repository). Without installing, run them from `50_ENGINE/` as
+`python -m terrane`, with paths to match. The practical guides, for drawing a
+diagram, connecting Backstage or running it for a team, are in
+[docs](../docs/README.md).
 
 ## What this is not
 
@@ -80,9 +91,10 @@ how to get from here to there while the CMDB is not yet accurate enough to rely 
 belong in a business architecture capture effort. This model holds the application,
 data and technology layers, and links to capabilities so the two meet.
 
-**It is not a drawing tool.** If you need a diagram with a specific narrative layout
-for a specific board paper, draw it; it is not the source, and it will not change when
-the model does. What this replaces is the set of diagrams that are supposed to be
+**A drawing is not the model.** You can draw one by hand here
+([how](../docs/DIAGRAMS.md)), for a board paper or an idea nobody has built. What is
+only drawn stays on that diagram: it is not a record, and it does not change when the
+model does. What the model replaces is the set of diagrams that are supposed to be
 current.
 
 ## Where the effort goes

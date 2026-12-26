@@ -12,9 +12,10 @@ the sample's.
 from __future__ import annotations
 
 import io
+import re
 import sys
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -53,6 +54,21 @@ class TestClear(unittest.TestCase):
         said = _run("--root", str(self.root), "clear")
         self.assertIn("Nothing has been changed", said)
         self.assertEqual(sorted(p for p in (self.root / "10_MODEL").rglob("*") if p.is_file()), before)
+
+    def test_clear_says_when_the_records_are_not_the_samples(self) -> None:
+        """The front page's commands, run in an estate `terrane init` made,
+        would remove the records someone wrote there."""
+        theirs = "These are not the sample estate's"
+        self.assertNotIn(theirs, _run("--root", str(self.root), "clear"))
+        config = self.root / "10_MODEL" / "model.yaml"
+        config.write_text(re.sub(r"(?m)^sample_estate:.*\n", "", config.read_text(encoding="utf-8")), encoding="utf-8")
+        self.assertIn(theirs, _run("--root", str(self.root), "clear"))
+
+    def test_the_gate_does_not_pass_on_a_folder_with_no_model(self) -> None:
+        said = io.StringIO()
+        with redirect_stderr(said):
+            self.assertEqual(cli.main(["--root", str(self.root / "nowhere"), "validate"]), 2)
+        self.assertIn("no 10_MODEL folder", said.getvalue())
 
     def test_clear_leaves_settings_library_and_views(self) -> None:
         views = sorted(p.name for p in (self.root / "30_VIEWS").iterdir())

@@ -31,6 +31,7 @@ import zlib
 from typing import Dict, List, Optional, Tuple
 from xml.etree import ElementTree
 
+from . import limits
 from .mermaid_import import ReadError, _document, _ident, _merge, _protocol_like, _Read
 from .schema import ENTITY_TYPES
 
@@ -84,7 +85,7 @@ def _inflate(text: str) -> str:
     if stripped.startswith("<"):
         return stripped
     try:
-        raw = zlib.decompress(base64.b64decode(stripped), -15)
+        raw = limits.inflate(base64.b64decode(stripped), -15)
     except (ValueError, zlib.error) as exc:
         raise DrawioError("a page is neither XML nor the compressed text draw.io writes: %s" % exc) from exc
     return urllib.parse.unquote(raw.decode("utf-8"))
@@ -106,8 +107,8 @@ class Cell:
 def pages(text: str) -> List[Tuple[str, List[Cell]]]:
     """Every page of the file: its name and its cells, in order."""
     try:
-        root = ElementTree.fromstring(text)
-    except ElementTree.ParseError as exc:
+        root = limits.parse_xml(text)
+    except (ElementTree.ParseError, ValueError) as exc:
         raise DrawioError("not XML: %s" % exc) from exc
     tag = root.tag.rsplit("}", 1)[-1]
     if tag == "mxGraphModel":
@@ -123,8 +124,8 @@ def pages(text: str) -> List[Tuple[str, List[Cell]]]:
             if not inner:
                 continue
             try:
-                model = ElementTree.fromstring(inner)
-            except ElementTree.ParseError as exc:
+                model = limits.parse_xml(inner)
+            except (ElementTree.ParseError, ValueError) as exc:
                 raise DrawioError("page %r: not XML once inflated: %s" % (name, exc)) from exc
         out.append((name, _cells(model)))
     if not out:

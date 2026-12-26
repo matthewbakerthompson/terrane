@@ -185,7 +185,7 @@ HTML = r"""<!doctype html>
   // --- the canvas itself, framed -----------------------------------------
   var canvas = null, noCanvas = false, turn = 0, toldTimer = null;
   function showCanvas() {
-    if (noCanvas || !state || !state.edit) return;
+    if (noCanvas || !state || !state.edit || state.framed === false) return;
     var at = state.edit.split("/#");
     if (at.length !== 2) return;
     turn += 1;

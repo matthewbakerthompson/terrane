@@ -329,6 +329,47 @@ class TestHeldEnds(unittest.TestCase):
             self.assertFalse(drawn._cuts(p, q, (0.0, 0.0, 100.0, 50.0)), "through its own box: %r" % (own.points,))
 
 
+class TestWhereALinesWordsSit(unittest.TestCase):
+    """`label_at`, how far along a line its label is: read, refused off the
+    line, and the same place in the picture, the scene and draw.io."""
+
+    BOXES = [{"key": "a", "role": "shape", "at": [0, 0], "size": [100, 40]},
+             {"key": "b", "role": "shape", "at": [500, 0], "size": [100, 40]}]
+    LINE = {"key": "l", "role": "line", "from": "a", "to": "b", "label": "asks"}
+
+    def test_read_and_refused_off_the_line(self) -> None:
+        self.assertEqual(read(self.BOXES + [dict(self.LINE, label_at=0.25)], "here")[2]["label_at"], 0.25)
+        for wrong in (0, 1, -0.2, "half", True):
+            with self.subTest(wrong=wrong), self.assertRaisesRegex(AnnotationError, "between 0 and 1"):
+                read(self.BOXES + [dict(self.LINE, label_at=wrong)], "here")
+
+    def test_the_picture_sets_them_there_and_halfway_unasked(self) -> None:
+        from terrane.draw.metrics import default_metrics
+
+        for more, x in (({}, 300), ({"label_at": 0.25}, 200)):
+            with self.subTest(more=more):
+                items = self.BOXES + [dict(self.LINE, **more)]
+                svg, _taken = drawn.paint(items, (0.0, 0.0), {}, default_metrics(), "over")
+                self.assertIn('<text x="%d" ' % x, svg)
+                own = [o for o in drawn.scene(items, (0.0, 0.0), {}) if o.key == "l"][0]
+                self.assertEqual(own.label_at, more.get("label_at", 0.5))
+
+    def test_a_box_moved_leaves_no_spur_where_it_was(self) -> None:
+        # Turned at 200 for a box that stood at 300 and stands at 100 now.
+        self.assertEqual(drawn.kept_turns((0, 0, 50, 40), (400, 80, 500, 120), [(200, 20), (200, 300)]),
+                         [(200, 20), (200, 100)])
+        self.assertEqual(drawn.kept_turns((0, 0, 50, 40), (400, 280, 500, 320), [(200, 20), (200, 300)]),
+                         [(200, 20), (200, 300)])
+
+    def test_a_line_from_beside_the_middle_meets_a_diamond_and_an_ellipse(self) -> None:
+        # It ended on the box around them, and hung in the air under a decision.
+        box = (0.0, 0.0, 200.0, 100.0)
+        self.assertEqual(drawn._clip(box, (150.0, 50.0), (150.0, 300.0), "diamond"), (150.0, 75.0))
+        x, y = drawn._clip(box, (160.0, 50.0), (160.0, 300.0), "ellipse")
+        self.assertEqual((x, round(y, 6)), (160.0, 90.0))
+        self.assertEqual(drawn._clip(box, (150.0, 50.0), (150.0, 300.0)), (150.0, 100.0))
+
+
 class TestAroundBoxes(unittest.TestCase):
     """A square or curved line around the boxes in its way (`detour`): the
     plain turns when nothing is in the way, a way round when something is,

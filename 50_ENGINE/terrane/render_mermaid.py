@@ -534,8 +534,9 @@ def _reached(graph: ViewGraph) -> Dict[str, List[Tuple[str, str]]]:
 
 def _gantt_text(text: str) -> str:
     # A colon starts a task's metadata and a hash a comment; neither belongs
-    # in a name, and a name is the only place either could arrive from.
-    return str(text).replace(":", " -").replace("#", "")
+    # in a name, and a name is the only place either could arrive from. Nor
+    # does a line end, after which the rest of the name was a statement.
+    return re.sub(r"\s+", " ", str(text)).replace(":", " -").replace("#", "")
 
 
 def render_timeline(graph: ViewGraph) -> str:

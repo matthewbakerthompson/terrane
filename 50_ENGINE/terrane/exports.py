@@ -9,7 +9,8 @@ Two targets:
   folder), which is what the Collibra import path and the existing
   `scripts/validate_csvs.py` already expect. The same files zipped are what
   the app's Model page downloads (`csv_zip`).
-* `backstage` writes catalog entities for the Backstage pilot.
+* `backstage` writes the catalog a Backstage reads
+  (`terrane.backstage.export`).
 """
 
 from __future__ import annotations
@@ -108,185 +109,13 @@ def csv_zip(model: Model, folder: str = "") -> bytes:
     return buffer.getvalue()
 
 
-def _slug(value: str) -> str:
-    """Backstage names allow lower-case alphanumerics plus `-`, `_` and `.`."""
-    out = []
-    for ch in str(value).lower():
-        out.append(ch if (ch.isalnum() or ch in "-_.") else "-")
-    return "".join(out).strip("-") or "unnamed"
+def export_backstage(model: Model, out_dir: Path, views=None) -> List[Path]:
+    """Write Backstage catalog entities derived from the model, by the
+    estate's own settings for Backstage (`terrane.backstage.export`).
+    `views` are the ids of the estate's views, for the links to them."""
+    from .backstage.export import export_catalog
 
-
-def _entity_yaml(entity: dict) -> str:
-    """Serialize a Backstage entity without needing a YAML writer."""
-    lines: List[str] = []
-
-    def emit(data: dict, indent: str) -> None:
-        for key, value in data.items():
-            if value in (None, "", [], {}):
-                continue
-            if isinstance(value, dict):
-                lines.append("%s%s:" % (indent, key))
-                emit(value, indent + "  ")
-            elif isinstance(value, list):
-                lines.append("%s%s:" % (indent, key))
-                for item in value:
-                    lines.append("%s  - %s" % (indent, json.dumps(str(item))))
-            else:
-                lines.append("%s%s: %s" % (indent, key, json.dumps(str(value))))
-
-    emit(entity, "")
-    return "\n".join(lines)
-
-
-def export_backstage(model: Model, out_dir: Path) -> List[Path]:
-    """Write Backstage catalog entities derived from the model."""
-    out_dir = Path(out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
-    documents: List[str] = []
-
-    for record in model.all_of("org_units"):
-        documents.append(
-            _entity_yaml(
-                {
-                    "apiVersion": "backstage.io/v1alpha1",
-                    "kind": "Group",
-                    "metadata": {
-                        "name": _slug(record["org_unit_id"]),
-                        "title": record.get("name"),
-                        "description": record.get("description"),
-                        "annotations": {"architecture-as-code/id": record["org_unit_id"]},
-                    },
-                    "spec": {"type": "team", "children": []},
-                }
-            )
-        )
-
-    for record in model.all_of("products"):
-        documents.append(
-            _entity_yaml(
-                {
-                    "apiVersion": "backstage.io/v1alpha1",
-                    "kind": "Domain",
-                    "metadata": {
-                        "name": _slug(record["product_id"]),
-                        "title": record.get("name"),
-                        "description": record.get("description"),
-                        "annotations": {"architecture-as-code/id": record["product_id"]},
-                    },
-                    "spec": {"owner": _slug(record.get("owner_org_id") or "unowned")},
-                }
-            )
-        )
-
-    product_of: Dict[str, str] = {}
-    for row in model.relation_rows("product_includes_system"):
-        product_of.setdefault(str(row["system_id"]), str(row["product_id"]))
-
-    for record in model.all_of("systems"):
-        system_id = str(record["system_id"])
-        tags = [_slug(t) for t in model.tags(record)]
-        if record.get("criticality"):
-            tags.append(_slug("criticality-%s" % record["criticality"]))
-        entity = {
-            "apiVersion": "backstage.io/v1alpha1",
-            "kind": "System",
-            "metadata": {
-                "name": _slug(system_id),
-                "title": record.get("name"),
-                "description": record.get("description"),
-                "tags": sorted(set(tags)),
-                "annotations": {
-                    "architecture-as-code/id": system_id,
-                    "architecture-as-code/archetype": record.get("archetype") or "",
-                    "servicenow.com/cmdb-ci-sys-id": record.get("cmdb_ci_sys_id") or "",
-                },
-            },
-            "spec": {
-                "owner": _slug(record.get("owner_org_id") or "unowned"),
-                "lifecycle": _slug(record.get("status") or "unknown"),
-            },
-        }
-        if system_id in product_of:
-            entity["spec"]["domain"] = _slug(product_of[system_id])
-        documents.append(_entity_yaml(entity))
-
-    # What a system offers is Backstage's API, as it is ArchiMate's
-    # application interface: one entity, in its system, whatever number of
-    # connections go through it.
-    for record in model.all_of("offered_interfaces"):
-        documents.append(
-            _entity_yaml(
-                {
-                    "apiVersion": "backstage.io/v1alpha1",
-                    "kind": "API",
-                    "metadata": {
-                        "name": _slug(record["offered_interface_id"]),
-                        "title": record.get("name"),
-                        "description": record.get("description"),
-                        "annotations": {"architecture-as-code/id": record["offered_interface_id"]},
-                    },
-                    "spec": {
-                        "type": _api_type(record),
-                        "owner": _slug(record.get("owner_org_id") or "unowned"),
-                        "lifecycle": _slug(record.get("status") or "unknown"),
-                        "system": _slug(str(record.get("system_id") or "")),
-                        "definition": record.get("specification") or record.get("description") or "See the model.",
-                    },
-                }
-            )
-        )
-
-    # A connection through an offered interface is a use of that API, not
-    # an API of its own. One through none is still written as one, its
-    # caller's, until it says which door it opens.
-    for record in model.all_of("interfaces"):
-        if model.get("offered_interfaces", str(record.get("offered_interface_id") or "")):
-            continue
-        documents.append(
-            _entity_yaml(
-                {
-                    "apiVersion": "backstage.io/v1alpha1",
-                    "kind": "API",
-                    "metadata": {
-                        "name": _slug(record["interface_id"]),
-                        "title": record.get("name"),
-                        "description": record.get("description"),
-                        "annotations": {"architecture-as-code/id": record["interface_id"]},
-                    },
-                    "spec": {
-                        "type": _slug(record.get("protocol") or "other"),
-                        "owner": _slug(record.get("owner_org_id") or "unowned"),
-                        "lifecycle": _slug(record.get("status") or "unknown"),
-                        "system": _slug(str(record.get("source_system_id") or "")),
-                        "definition": record.get("description") or "See the model.",
-                    },
-                }
-            )
-        )
-
-    header = (
-        "# Generated from the model by `terrane export backstage`. Do not edit by hand.\n"
-        "# The model in 10_MODEL/ is the source; this catalog is a projection of it.\n"
-    )
-    path = out_dir / "catalog-info.yaml"
-    path.write_text(header + "\n---\n".join(documents) + "\n", encoding="utf-8")
-    return [path]
-
-
-def _api_type(record: dict) -> str:
-    """Backstage's word for what kind of API this is: its specification
-    formats where the protocol and style say one, else the protocol."""
-    protocol = str(record.get("protocol") or "").lower()
-    style = str(record.get("integration_style") or "")
-    if protocol == "grpc":
-        return "grpc"
-    if protocol == "graphql":
-        return "graphql"
-    if style == "Event":
-        return "asyncapi"
-    if protocol in ("https", "http") and style in ("", "Request-response"):
-        return "openapi"
-    return _slug(protocol or "other")
+    return [export_catalog(model, out_dir, views=set(views or ()))[0]]
 
 
 def export_json(model: Model, out_path: Path) -> Path:

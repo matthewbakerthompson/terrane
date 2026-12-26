@@ -20,8 +20,8 @@ moved every three months would not be.
 from __future__ import annotations
 
 from typing import Dict, List, Optional, Tuple
-from xml.sax.saxutils import escape
 
+from ..markup import escape
 from .metrics import Metrics, default_metrics
 from .svg import IconLoader, attr, fmt, frame_sheet, text_el
 

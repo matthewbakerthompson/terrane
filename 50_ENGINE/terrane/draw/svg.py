@@ -30,8 +30,8 @@ from __future__ import annotations
 import base64
 import math
 from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple
-from xml.sax.saxutils import escape
 
+from ..markup import attr, escape
 from . import annotations as own_module
 from . import labels as labels_module
 from .arranged import arrange
@@ -176,10 +176,6 @@ def fmt(value: float) -> str:
     text = "%.2f" % value
     text = text.rstrip("0").rstrip(".") if "." in text else text
     return "0" if text in ("-0", "") else text
-
-
-def attr(value: str) -> str:
-    return escape(str(value), {'"': "&quot;"})
 
 
 def round_rect_radius(w: float, h: float) -> float:
@@ -328,9 +324,9 @@ def text_el(x: float, y: float, content: str, size: float, weight: int, fill: st
             anchor: str = "start", extra: str = "") -> str:
     """One line of text with its baseline at `y`."""
     return '<text x="%s" y="%s" font-size="%s" font-weight="%d" fill="%s"%s%s%s>%s</text>' % (
-        fmt(x), fmt(y), fmt(size), weight, fill,
+        fmt(x), fmt(y), fmt(size), weight, attr(fill),
         ' font-family="%s"' % attr(family) if family != SANS else "",
-        ' text-anchor="%s"' % anchor if anchor != "start" else "", extra, escape(content))
+        ' text-anchor="%s"' % attr(anchor) if anchor != "start" else "", extra, escape(content))
 
 
 class _Corner:
@@ -708,7 +704,8 @@ def render_svg(payload: dict, layout: Optional[object] = None, *, sheet_width: f
         stroke = d.get("bstroke") or "#8f9bb5"
         out.append('<g class="boundary" data-id="%s">' % attr(group.id))
         out.append('<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="%s" stroke="%s" stroke-width="%s"%s/>' % (
-            fmt(x1), fmt(y1), fmt(x2 - x1), fmt(y2 - y1), fmt(round_rect_radius(x2 - x1, y2 - y1)), fill, stroke,
+            fmt(x1), fmt(y1), fmt(x2 - x1), fmt(y2 - y1), fmt(round_rect_radius(x2 - x1, y2 - y1)), attr(fill),
+            attr(stroke),
             fmt(group_border(group)), dash(str(d.get("bdash") or "solid"), False)))
         # The name, on its one line, centered where the stylesheet's
         # margin puts it: twelve in from the outer left edge plus half the
@@ -749,7 +746,7 @@ def render_svg(payload: dict, layout: Optional[object] = None, *, sheet_width: f
         width = max(line_width, float(d.get("strokeWidth") or 0))
         # And in the payload's own ink where it gives one: a connection that
         # was retired, on a map, whose lines carry no words to say it.
-        ink = str(d.get("stroke") or EDGE)
+        ink = attr(d.get("stroke") or EDGE)
         out.append('<path d="%s" fill="none" stroke="%s" stroke-width="%s"%s/>' % (edge.path, ink, fmt(width),
                                                                                  dash(style, True)))
         if edge.arrow:
@@ -781,7 +778,7 @@ def render_svg(payload: dict, layout: Optional[object] = None, *, sheet_width: f
                                                                         faded))
         out.append("<title>%s</title>" % escape(str(d.get("label") or "")))
         out.append('%s fill="%s" stroke="%s" stroke-width="%s"%s/>' % (
-            shape_path(leaf.shape, x, y, w, h), d.get("fill") or "#ffffff", d.get("stroke") or "#8f9bb5",
+            shape_path(leaf.shape, x, y, w, h), attr(d.get("fill") or "#ffffff"), attr(d.get("stroke") or "#8f9bb5"),
             fmt(float(d.get("strokeWidth") or 1)), dash(str(d.get("dash") or "solid"), False)))
         # The name, wrapped the way Cytoscape wraps it, moved up for the
         # technology line and left for the mark.
@@ -816,7 +813,7 @@ def render_svg(payload: dict, layout: Optional[object] = None, *, sheet_width: f
             gx, gy = x2 - 12 - 6, y1 + 5
             out.append('<svg x="%s" y="%s" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" '
                        'stroke="%s" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">%s</svg>' % (
-                           fmt(gx), fmt(gy), d.get("stroke") or "#8f9bb5", body_svg))
+                           fmt(gx), fmt(gy), attr(d.get("stroke") or "#8f9bb5"), body_svg))
         out.append("</g>")
 
     # And the rest of its own, over the boxes.
@@ -990,7 +987,12 @@ def frame_sheet(payload: dict, m: Metrics, drawing: str, extent: Box, drawn_by: 
         foot_h = (len(rows) * 22 + 14 if rows else 0) + (len(note_lines) * 18 + 8 if note_lines else 0) + 30 + pad
         height = head_h + draw_h + foot_h
         parts = [text(pad, pad + 24, title, 24, 600, "#101828")]
-        said = "   ·   ".join(f for f in (model_name, date, facts) if f)
+        # A diagram's own shapes with no record among them are not a picture of
+        # the model, and its sheet neither names the model nor says it was
+        # generated from it. One that stands for a record, a lane that is an
+        # actor, is a record among them.
+        recorded = drawn_by != "own" or any(a.get("stands_for") for a in payload.get("annotations") or [])
+        said = "   ·   ".join(f for f in (model_name if recorded else "", date, facts) if f)
         if said:
             parts.append(text(width - pad, pad + 22, said, 12, 400, "#495366", MONO, anchor="end"))
         for i, line in enumerate(desc_lines):
@@ -1020,7 +1022,8 @@ def frame_sheet(payload: dict, m: Metrics, drawing: str, extent: Box, drawn_by: 
             parts.append(text(pad, y + 14, line, 12, 400, "#7c2d12"))
             y += 18
         parts.append(text(pad, height - pad + 6,
-                          "Generated from the model by Terrane · %s · edit the model, not the picture"
+                          ("Generated from the model by Terrane · %s · edit the model, not the picture" if recorded
+                           else "Drawn in Terrane · %s · shapes of the diagram's own, nothing from the model")
                           % str(payload.get("viewId") or ""), 11, 400, "#495366", MONO))
         foot = "\n".join(parts)
         offset = ((width - draw_w) / 2 - dx1, head_h - dy1)
@@ -1030,7 +1033,7 @@ def frame_sheet(payload: dict, m: Metrics, drawing: str, extent: Box, drawn_by: 
     doc = [
         '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="%s" height="%s" '
         'viewBox="0 0 %s %s" font-family="%s" data-layout="%s">' % (
-            fmt(width), fmt(height), fmt(width), fmt(height), attr(SANS), drawn_by),
+            fmt(width), fmt(height), fmt(width), fmt(height), attr(SANS), attr(drawn_by)),
         "<title>%s</title>" % escape(str(payload.get("title") or "")),
     ]
     if style:
@@ -1087,7 +1090,7 @@ def paint_tiles(lay: TileLayout, m: Metrics) -> str:
             # sits half a border in, and the corner's radius shrinks with it.
             out.append('<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="%s" stroke="%s" stroke-width="%s"/>' % (
                 fmt(tl.x + b / 2), fmt(tl.y + b / 2), fmt(tl.w - b), fmt(tl.h - b), fmt(max(0.0, TILE_RADIUS - b / 2)),
-                d.get("fill") or PANEL, d.get("stroke") or "#9aa3b5", fmt(b)))
+                attr(d.get("fill") or PANEL), attr(d.get("stroke") or "#9aa3b5"), fmt(b)))
             run(tl.name, INK)
             if tl.tech:
                 run(tl.tech, INK_3)
@@ -1254,6 +1257,8 @@ def lens_rows(payload: dict) -> List[dict]:
 def legend_key(key: dict, x: float, y: float) -> str:
     """One key on the sheet, 20 wide: the entity's own shape for a type, a
     box for a boundary, a line with its arrow for a relation."""
+    # The estate's own colors, when its palette gives any.
+    fill, stroke = attr(key.get("fill") or "none"), attr(key.get("stroke") or "none")
     if key["kind"] == "line":
         head = ('<path d="M16 4l5 3-5 3" fill="none" stroke="%s" stroke-width="1.6"/>' % EDGE if key.get("open")
                 else "" if key.get("bare") else '<path d="M16 4l5 3-5 3z" fill="%s"/>' % EDGE)
@@ -1264,16 +1269,16 @@ def legend_key(key: dict, x: float, y: float) -> str:
         line = "" if key.get("bare") else '<path d="M3.5 9h7" stroke="%s" stroke-width="1.2"/>' % INK_3
         return ('<g transform="translate(%s %s)"><rect x="0.7" y="0.7" width="18.6" height="12.6" rx="2" fill="%s" '
                 'stroke="%s" stroke-width="1.4"/><path d="M3.5 5h10" stroke="%s" stroke-width="1.6"/>%s</g>' % (
-                    fmt(x), fmt(y), key["fill"], key["stroke"], INK, line))
+                    fmt(x), fmt(y), fill, stroke, INK, line))
     if key["kind"] == "dot":
         return ('<g transform="translate(%s %s)"><circle cx="10" cy="7" r="4" fill="%s" stroke="%s" '
-                'stroke-width="1.5"/></g>' % (fmt(x), fmt(y), key["fill"], key["stroke"]))
+                'stroke-width="1.5"/></g>' % (fmt(x), fmt(y), fill, stroke))
     if key["kind"] == "box":
         return ('<g transform="translate(%s %s)"><rect x="1" y="1" width="18" height="12" rx="2" fill="%s" '
-                'stroke="%s" stroke-width="1.4"%s/></g>' % (fmt(x), fmt(y), key["fill"], key["stroke"],
+                'stroke="%s" stroke-width="1.4"%s/></g>' % (fmt(x), fmt(y), fill, stroke,
                                                             dash(key["dash"], False)))
     from .shapes import shape_of
     shape = SHAPE_KEYS.get(key.get("shape") or shape_of(key["type"])) or SHAPE_KEYS["round-rectangle"]
     return '<g transform="translate(%s %s)" fill="%s" stroke="%s" stroke-width="%s"%s>%s</g>' % (
-        fmt(x), fmt(y), key["fill"], key["stroke"], fmt(float(key.get("width") or 1.4)), dash(key["dash"], False),
+        fmt(x), fmt(y), fill, stroke, fmt(float(key.get("width") or 1.4)), dash(key["dash"], False),
         shape)

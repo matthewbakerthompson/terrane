@@ -7,8 +7,9 @@ up: domain-landscape
 description: >
   One system and the software components it is made of, each in a box for the
   team that owns it. A software component is a unit of code with a repository
-  and an owner, usually brought in from a Backstage catalog. The system's box
-  offers this diagram beside its architecture diagram.
+  and an owner, usually brought in from a Backstage catalog. Lines between them
+  say what each depends on, here or in another system, and the interfaces it
+  provides and consumes.
 layout: LR
 node_label: name
 renderers: [mermaid]
@@ -34,10 +35,27 @@ scope:
     - relation: system_id
       depth: 1
       types: [software_components]
+    # One hop out from those: what each depends on and is needed by, which
+    # is where this system's software reaches into another's.
+    - relation: software_component_depends_on
+      depth: 1
+      types: [software_components]
+    - relation: software_component_uses_interface
+      depth: 1
+      types: [offered_interfaces]
+    # The system each of those belongs to, so a line into another system
+    # says which one.
+    - relation: system_id
+      depth: 1
+      types: [systems]
 
 edges:
   - via: system_id
     text: part of
+  - via: software_component_depends_on
+    text: depends on
+  - via: software_component_uses_interface
+    label: part
 
 # Drawn for the systems a software component names, and offered for those
 # alone: any other system would draw itself in its owner's box.

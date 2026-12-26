@@ -453,6 +453,21 @@ class TestJoin(unittest.TestCase):
             self.assertTrue(any(el.get("opacity") is None for el in edges), "no line the parts made is drawn in full")
             self.assertIsNone(load(root).get("products", "PRD-PORTAL"))
 
+    def test_a_new_connection_says_what_kind_it_is(self) -> None:
+        # A proposal that gave four connections their protocol and style was
+        # a picture of four bare arrows: the person who asked for an
+        # integration could not see what had been proposed.
+        from terrane.join import change_picture
+        with Sandbox(seed=True) as root:
+            doc = {"systems": [{"system_id": "SYS-TICKETS", "name": "Ticketing", "status": "Proposed",
+                                "criticality": "Medium"}],
+                   "interfaces": [{"interface_id": "INT-LEDGER-TICKETS", "name": "Ledger to Ticketing",
+                                   "status": "Proposed", "source_system_id": "SYS-CORE-LEDGER",
+                                   "target_system_id": "SYS-TICKETS", "protocol": "HTTPS",
+                                   "integration_style": "Event"}]}
+            picture = change_picture(doc, root, owner="ORG-PAYMENTS", source_name="the proposal")
+            self.assertIn("HTTPS \u00b7 Event", picture.svg)
+
     def test_the_change_is_a_picture_of_the_new_among_the_faded(self) -> None:
         from terrane.join import change_picture
         with Sandbox(seed=True) as root:

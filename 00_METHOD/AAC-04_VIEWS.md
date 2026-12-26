@@ -824,7 +824,9 @@ on one diagram was misled by the next. Ordered data drawn as unrelated hues
 had to be read from the legend rather than seen. Both made the maps hard to
 read, and neither could be fixed by choosing different colors.
 
-Override a type's swatch under `palette:` in `10_MODEL/model.yaml`.
+Override a type's swatch under `palette:` in `10_MODEL/model.yaml`. A color
+there is hex digits in quotes (three, four, six or eight of them),
+`"#1f4e8c"`, or a CSS color name, `navy`.
 
 ### Three palettes, one rule
 

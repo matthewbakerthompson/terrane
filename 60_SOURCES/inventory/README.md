@@ -16,7 +16,7 @@ cannot drift from what the importer accepts.
 Into an empty model (`terrane clear --yes` first, or a sandbox):
 
 ```bash
-cd 50_ENGINE && python -m terrane import csv --from ../60_SOURCES/inventory --map ../60_SOURCES/inventory/mapping.yaml
+terrane import csv --from 60_SOURCES/inventory --map 60_SOURCES/inventory/mapping.yaml
 ```
 
 It makes five org units, one per department the applications name; ten

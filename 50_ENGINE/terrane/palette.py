@@ -5,7 +5,11 @@ stroke of the same hue, and slate `#0f172a` text throughout. Keeping generated
 diagrams on the same palette is what stops the model-driven output from looking
 like it came from a different organization than the hand-drawn set it replaces.
 
-`10_MODEL/model.yaml` may override or extend any bucket under `palette:`.
+`10_MODEL/model.yaml` may override or extend any bucket under `palette:`, each
+a `fill` and a `stroke` and, if it likes, an `ink`: colors written `#` and 3, 4,
+6 or 8 hex digits, in quotes, or by a CSS color name. Anything else is an error
+`terrane validate` names (`palette_problems`) and is drawn in the bucket's own
+default meanwhile.
 
 Three bases. `classic` is that house palette and what every export is drawn
 in unless the estate says otherwise; `stone` and `graphite` are the app's two
@@ -20,8 +24,11 @@ tone by name, so the same estate can be read in either.
 
 from __future__ import annotations
 
+import re
 import zlib
-from typing import Dict, NamedTuple
+from typing import Dict, List, NamedTuple, Optional
+
+from .css_colors import NAMED_COLORS
 
 INK = "#0f172a"
 #: Ink for the deepest ordinal tints, where slate on a strong fill goes muddy.
@@ -316,6 +323,60 @@ def legend_order(dimension: str | None, values) -> list:
     return sorted(present)
 
 
+#: A color as an estate may write one, beside CSS's names for them
+#: (css_colors.py): every shipped color is six digits, and the shorter and the
+#: see-through forms are CSS's own. No function: `url(...)` is a paint in SVG
+#: too, and fetches what it names.
+_COLOR = re.compile("#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})")
+#: The parts of a bucket.
+_PARTS = ("fill", "stroke", "ink")
+
+
+def color(value: object) -> Optional[str]:
+    """The color as `#` and six digits, or None for what is not one.
+
+    Six, however it was given: the tints are mixed from six digits (`#fff` or
+    `navy` failed a drawing with a shaded scale), and PowerPoint, draw.io and Structurizr take no
+    other form. A see-through color is the one it makes on the white sheet."""
+    if not isinstance(value, str):
+        return None
+    if value.lower() in NAMED_COLORS:
+        return NAMED_COLORS[value.lower()]
+    if _COLOR.fullmatch(value) is None:
+        return None
+    digits = value[1:]
+    if len(digits) in (3, 4):
+        digits = "".join(c * 2 for c in digits)
+    if len(digits) == 6:
+        return "#" + digits
+    return _mix("#ffffff", "#" + digits[:6], int(digits[6:], 16) / 255)
+
+
+def palette_problems(config: object) -> List[str]:
+    """What is not a color in an estate's `palette:`, a sentence each naming
+    where; the drawing uses the default there until it is put right."""
+    said: List[str] = []
+
+    def look(buckets: dict, where: str, tones: bool) -> None:
+        for key, value in buckets.items():
+            if not isinstance(value, dict):
+                continue
+            if tones and key in BASES:
+                look(value, "%s: %s" % (where, key), False)
+            for part in _PARTS:
+                if part not in value or color(value[part]) is not None:
+                    continue
+                given = value[part]
+                shown = ("is blank, as YAML reads a color with no quotes: # starts a comment"
+                         if given is None else "is %.40r, which is not a color" % (given,))
+                said.append('%s: %s: %s %s; a color is # and 3, 4, 6 or 8 hex digits, in quotes, like "#0f766e", '
+                            "or a CSS color name, like navy" % (where, key, part, shown))
+
+    if isinstance(config, dict):
+        look(config, "palette", True)
+    return said
+
+
 class Palette:
     """Resolves style keys to swatches, assigning ramp colors as needed."""
 
@@ -341,12 +402,23 @@ class Palette:
         for layer in (config, own if isinstance(own, dict) else {}):
             for key, value in layer.items():
                 if isinstance(value, dict) and "fill" in value and "stroke" in value:
-                    swatch = Swatch(value["fill"], value["stroke"], value.get("ink", self.ink))
-                    self.named[key] = swatch
                     if key in self.types:
-                        self.types[key] = swatch
+                        self.types[key] = self._given(value, self.types[key])
+                    self.named[key] = self._given(value, self.named.get(key) or self.types.get(key)
+                                                  or self._hashed(key))
         #: Collision-free colors for one diagram's free-text keys, from `assign`.
         self._assigned: Dict[str, Swatch] = {}
+
+    def _given(self, value: dict, default: Swatch) -> Swatch:
+        """The estate's swatch, and the default's color where it gives what
+        is no color: an estate that holds one still draws, and validate says
+        which. Written as it came, one closed the attribute it was in and
+        brought a script into the picture."""
+        return Swatch(color(value["fill"]) or default.fill, color(value["stroke"]) or default.stroke,
+                      color(value.get("ink")) or self.ink)
+
+    def _hashed(self, key: object) -> Swatch:
+        return self.ramp[zlib.crc32(str(key).encode("utf-8")) % len(self.ramp)]
 
     def type_swatch(self, entity_type: str) -> Swatch:
         return self.types.get(entity_type, self.types["default"])
@@ -460,7 +532,7 @@ class Palette:
             return self.named[key]
         if key in self._assigned:
             return self._assigned[key]
-        return self.ramp[zlib.crc32(str(key).encode("utf-8")) % len(self.ramp)]
+        return self._hashed(key)
 
     def used(self, keys) -> Dict[str, Swatch]:
         return {key: self.swatch(key) for key in keys}

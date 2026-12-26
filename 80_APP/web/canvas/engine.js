@@ -311,10 +311,12 @@
         });
       }
       paintLine(c, pts, rounded) {
-        var hops = jumpsOn && this.state ? hopsOf(this, pts) : null;
+        // Painted in the drawing's own size, whatever the zoom: `pts` are not
+        // the screen's points, as the lines it is held against are.
+        var zoom = this.scale || 1, hops = jumpsOn && this.state ? hopsOf(this, pts, zoom) : null;
         this.hopsDrawn = 0;
         if (!hops) { super.paintLine(c, pts, rounded); return; }
-        this.hopsDrawn = hopPath(c, pts, rounded ? this.getBaseArcSize() : 0, hops, HOP * this.state.view.scale);
+        this.hopsDrawn = hopPath(c, pts, rounded ? this.getBaseArcSize() : 0, hops, HOP * this.state.view.scale / zoom);
         c.stroke();
       }
     }
@@ -460,6 +462,13 @@
     if (!(b.x1 <= last[0] && last[0] <= b.x2) && !(b.y1 <= last[1] && last[1] <= b.y2)) {
       turns.push([last[0], (b.y1 + b.y2) / 2]);
     }
+    // A turn it would only come back from is left out: with a box moved, its
+    // line ran on to where the box had been and back, a spur to nowhere.
+    for (var i = 1; i < turns.length - 1;) {
+      var p = turns[i - 1], q = turns[i], r = turns[i + 1];
+      if ((p[0] === q[0] && q[0] === r[0] && (q[1] - p[1]) * (r[1] - q[1]) < 0)
+        || (p[1] === q[1] && q[1] === r[1] && (q[0] - p[0]) * (r[0] - q[0]) < 0)) { turns.splice(i, 1); i = Math.max(1, i - 1); } else i += 1;
+    }
     return turns;
   }
 
@@ -485,16 +494,18 @@
   function near(p, q, d) { return !!q && Math.abs(p.x - q.x) < d && Math.abs(p.y - q.y) < d; }
 
   // For each stretch of the line, how far along it each hop is; null when
-  // it hops nothing.
-  function hopsOf(shape, pts) {
-    var st = shape.state, node = shape.node, r = HOP * st.view.scale, others = [], out = [], any = false;
+  // it hops nothing. `zoom` is what the points were divided by, where they
+  // were: the other lines are divided by it too. Held against them on the
+  // screen, a line hopped where nothing crossed it at any zoom but full size.
+  function hopsOf(shape, pts, zoom) {
+    var k = zoom || 1, st = shape.state, node = shape.node, r = HOP * st.view.scale / k, others = [], out = [], any = false;
     if (!node || !node.parentNode || !pts || pts.length < 2) return null;
     st.view.states.forEach(function (o) {
       if (o === st || !o.cell || !o.cell.isEdge() || !o.shape || !o.shape.node || !o.absolutePoints) return;
       if ((o.style && o.style.curved) || o.shape.node.style.visibility === "hidden") return;
       // Drawn under this one: before it in the page.
       if (!(o.shape.node.compareDocumentPosition(node) & 4)) return;
-      var q = o.absolutePoints.filter(Boolean);
+      var q = o.absolutePoints.filter(Boolean).map(function (p) { return { x: p.x / k, y: p.y / k }; });
       if (q.length > 1) others.push(q);
     });
     if (!others.length) return null;
@@ -1794,6 +1805,12 @@
         }
         return wordsLabel(cell.terraneOwn, v);
       }
+      // A line's words at its start and its end, a cell of their own with
+      // none of the above: put in as they were typed, a link in them could
+      // be laid over the whole page of whoever opened the diagram.
+      if (cell && cell.terraneLabel) return escapeText(String(cell.value || ""));
+      // The estate's own: textPart has made these HTML already, the words in
+      // them escaped, so they are not escaped here a second time.
       return typeof cell.value === "string" ? cell.value : "";
     };
     // Shift adds one of its own to what is picked, or takes it out, as it
@@ -2346,6 +2363,12 @@
     [0, 0.75], [0, 0.5], [0, 0.25]];
   var PINS_ROUND = [[0.5, 0], [1, 0.5], [0.5, 1], [0, 0.5]];
 
+  // Where along the line its label sits: maxGraph counts from -1 at the
+  // start to 1 at the end, and halfway is 0, which it is left at.
+  function placeLabel(geometry, a) {
+    geometry.x = typeof a.label_at === "number" ? 2 * a.label_at - 1 : 0;
+  }
+
   // A straight line with bends: a square or curved one turns by itself.
   function bent(a) {
     return Array.isArray(a.via) && a.via.length > 0;
@@ -2397,6 +2420,7 @@
         var g = edge.geometry.clone();
         if (!src) g.setTerminalPoint(new mg.Point(Number(a.from[0]) + at.x, Number(a.from[1]) + at.y), true);
         if (!tgt) g.setTerminalPoint(new mg.Point(Number(a.to[0]) + at.x, Number(a.to[1]) + at.y), false);
+        placeLabel(g, a);
         if (bent(a)) g.points = a.via.map(function (p) { return new mg.Point(Number(p[0]) + at.x, Number(p[1]) + at.y); });
         s.model.setGeometry(edge, g);
         edge.terraneOwn = copy(a);
@@ -2516,11 +2540,13 @@
           item.to = endOf(c, false, at);
           Object.assign(item, savedLine(a));
           // Where maxGraph holds each end on its box, if it does: a share of
-          // the box, to the hundredth.
+          // the box, to the thousandth: a lifeline is a thousand tall and a
+          // message is held to it, and to the hundredth no two messages were
+          // the same distance apart.
           [["from_at", true, "exitX", "exitY"], ["to_at", false, "entryX", "entryY"]].forEach(function (e) {
             var fx = c.style && c.style[e[2]], fy = c.style && c.style[e[3]];
             if (c.getTerminal(e[1]) && typeof fx === "number" && typeof fy === "number") {
-              item[e[0]] = [Math.round(fx * 100) / 100, Math.round(fy * 100) / 100];
+              item[e[0]] = [Math.round(fx * 1000) / 1000, Math.round(fy * 1000) / 1000];
               a[e[0]] = item[e[0]];
             } else delete a[e[0]];
           });
@@ -2556,6 +2582,7 @@
     if (a.route && a.route !== "straight") item.route = a.route;
     if (a.turns === "rounded") item.turns = "rounded";
     if (a.labels && Object.keys(a.labels).length) item.labels = copy(a.labels);
+    if (typeof a.label_at === "number") item.label_at = a.label_at;
     ["relation", "roles", "multiplicity", "navigable"].forEach(function (k) {
       if (a[k] !== undefined) item[k] = copy(a[k]);
     });
@@ -2710,9 +2737,29 @@
     return made;
   }
 
+  // A line's words are placed for the way it runs, so its last bend taken
+  // out by its handle lets them go as the panel's Remove the bend does.
+  function wordsHalfway(s) {
+    var straight = [];
+    s.graph.view.states.forEach(function (st) {
+      var a = st.cell && st.cell.isEdge() && st.cell.terraneOwn;
+      if (a && a.via && typeof a.label_at === "number" && !(st.cell.geometry.points || []).length) straight.push(st.cell);
+    });
+    if (!straight.length) return;
+    quiet(function () {
+      straight.forEach(function (cell) {
+        delete cell.terraneOwn.label_at;
+        var g = cell.geometry.clone();
+        placeLabel(g, cell.terraneOwn);
+        s.model.setGeometry(cell, g);
+      });
+    });
+  }
+
   function changed() {
     var s = surface;
     if (!s) return;
+    wordsHalfway(s);
     // A frame moved into or out of a boundary goes on it or under it; that
     // is the engine's own keeping in step, after the person's change.
     if (!s.restacking) {
@@ -2769,6 +2816,12 @@
     if (a.to_at) a.from_at = a.to_at; else delete a.from_at;
     if (at) a.to_at = at; else delete a.to_at;
     if (a.via) a.via = a.via.slice().reverse();
+    if (typeof a.label_at === "number") {
+      a.label_at = Math.round((1 - a.label_at) * 1000) / 1000;
+      g = cell.geometry.clone();
+      placeLabel(g, a);
+      s.model.setGeometry(cell, g);
+    }
   }
 
   // A change from the panel: its words, its look, its shape or its ends;
@@ -2807,8 +2860,11 @@
       // Its bends taken out, or a line made square or curved, which turns
       // by itself.
       if (patch.via === null || (patch.route && patch.route !== "straight")) {
+        // Its label was placed for the way it ran.
+        delete a.label_at;
         var bare = cell.geometry.clone();
         bare.points = [];
+        placeLabel(bare, a);
         s.model.setGeometry(cell, bare);
         delete a.via;
       }
@@ -3467,6 +3523,7 @@
         var g = cell.geometry.clone();
         if (!src) g.setTerminalPoint(new mg.Point(a.fromAt.x, a.fromAt.y), true);
         if (!tgt) g.setTerminalPoint(new mg.Point(a.toAt.x, a.toAt.y), false);
+        placeLabel(g, a);
         if (bent(a)) {
           var o0 = origin();
           g.points = a.via.map(function (p) { return new mg.Point(o0.x + Number(p[0]), o0.y + Number(p[1])); });

@@ -115,7 +115,7 @@ class TestInit(_Estate):
                 pass
 
         out = io.StringIO()
-        with mock.patch.object(server, "ThreadingHTTPServer", Stopped), redirect_stdout(out):
+        with mock.patch.object(server, "Server", Stopped), redirect_stdout(out):
             self.assertEqual(server.main(["--root", str(self.root)]), 0)
         lines = out.getvalue().splitlines()
         self.assertIn("terrane adopt <a spreadsheet>", out.getvalue())

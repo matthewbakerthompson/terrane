@@ -33,7 +33,6 @@ import base64
 import math
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
-from xml.sax.saxutils import escape, quoteattr
 
 from . import uml
 from .draw.annotations import BAND, CAPTION_INK, CAPTION_STEP, INK, TILE_GAP, Own, icon_place, tile_box
@@ -41,6 +40,7 @@ from .draw.shapes import HEADLESS
 from .draw.uml import PAD as CLASS_PAD
 from .icons import mark_file
 from .draw.svg import EDGE, Scene, SceneBoundary, SceneEdge, SceneNode
+from .markup import escape, quoteattr
 from .schema import ENTITY_TYPES, RELATION_TYPES
 
 MARGIN = 20
@@ -383,8 +383,9 @@ def own_line_style(o: Own) -> str:
     start, end = (("%sArrow=%s;%sFill=%d;" % (k, DRAWIO_HEADS[h][0], k, DRAWIO_HEADS[h][1]))
                   if h in DRAWIO_HEADS else "%sArrow=none;" % k for k, h in zip(("start", "end"), o.heads))
     # An end held at a point of its box, as draw.io holds a joined end: a
-    # share to the hundredth, which _f's tenth would have made 0.25 into 0.2.
-    held = "".join("%sX=%s;%sY=%s;%sPerimeter=0;" % (k, format(round(v[0], 2), "g"), k, format(round(v[1], 2), "g"), k)
+    # share to the thousandth, as the file has it: _f's tenth would have
+    # made 0.25 into 0.2.
+    held = "".join("%sX=%s;%sY=%s;%sPerimeter=0;" % (k, format(round(v[0], 3), "g"), k, format(round(v[1], 3), "g"), k)
                    for k, v in (("exit", o.from_at), ("entry", o.to_at)) if v)
     return "".join([route, held, "html=1;strokeColor=%s;strokeWidth=%s;" % (o.edge, _f(o.weight)), end, start,
                     ("dashed=1;dashPattern=%s;" % ("2 3" if o.dotted else "6 4")) if o.dashed else "",
@@ -595,7 +596,9 @@ def diagram_xml(scene: Scene, kinds: Optional[Dict[str, str]] = None,
             out.append('    <UserObject id=%s label=%s aac_own="line">' % (quoteattr(own_cell_id[o.key]),
                                                                            quoteattr(_html(o.label))))
             out.append('      <mxCell style=%s edge="1" parent="1"%s%s>' % (quoteattr(own_line_style(o)), ends[0], ends[1]))
-            out.append('        <mxGeometry relative="1" as="geometry">')
+            # Its label's place along it, from -1 at the start to 1 at the end.
+            put = "" if o.label_at == 0.5 else ' x="%s"' % format(round(2 * o.label_at - 1, 3), "g")
+            out.append('        <mxGeometry%s relative="1" as="geometry">' % put)
             # An end on a point of the sheet is that point; an end on a box
             # is where draw.io puts it, on the box's outline.
             for name, (x, y), joined in (("sourcePoint", o.points[0], ends[0]), ("targetPoint", o.points[-1], ends[1])):
@@ -636,12 +639,15 @@ def diagram_xml(scene: Scene, kinds: Optional[Dict[str, str]] = None,
                            '</mxGeometry>' % (("%.3f" % (2 * t - 1)).rstrip("0").rstrip("."), _f(cx - px), _f(cy - py)))
                 out.append("    </mxCell>")
 
+    # The styles say `html=1`, so draw.io reads each label as HTML: escaped
+    # for that first, or a name with a tag in it was one, an image from
+    # another site included.
     own_cells("under", "1")
     for index, b in enumerate(scene.boundaries):
         px, py = origin(b.parent)
         x1, y1, x2, y2 = b.box
         out.append('    <mxCell id=%s value=%s style=%s vertex="1" parent=%s>' % (
-            quoteattr(b.id), quoteattr(" ".join(b.lines)), quoteattr(boundary_style(b)), quoteattr(parent_of(b.parent))))
+            quoteattr(b.id), quoteattr(escape(" ".join(b.lines))), quoteattr(boundary_style(b)), quoteattr(parent_of(b.parent))))
         out.append('      <mxGeometry x="%s" y="%s" width="%s" height="%s" as="geometry"/>' % (
             _f(ox + x1 - px), _f(oy + y1 - py), _f(x2 - x1), _f(y2 - y1)))
         out.append("    </mxCell>")
@@ -658,7 +664,7 @@ def diagram_xml(scene: Scene, kinds: Optional[Dict[str, str]] = None,
             # the box reads back as the record and not as what its label,
             # shape and container suggest.
             out.append('    <UserObject id=%s label=%s%s%s>' % (
-                quoteattr(n.id), quoteattr(n.label), " tooltip=%s" % quoteattr(n.tech) if n.tech else "",
+                quoteattr(n.id), quoteattr(escape(n.label)), " tooltip=%s" % quoteattr(n.tech) if n.tech else "",
                 _attributes(mark)))
             out.append('      <mxCell style=%s vertex="1" parent=%s>' % (quoteattr(node_style(n)),
                                                                           quoteattr(parent_of(n.parent))))
@@ -667,7 +673,7 @@ def diagram_xml(scene: Scene, kinds: Optional[Dict[str, str]] = None,
             out.append("    </UserObject>")
         else:
             out.append('    <mxCell id=%s value=%s style=%s vertex="1" parent=%s>' % (
-                quoteattr(n.id), quoteattr(n.label), quoteattr(node_style(n)), quoteattr(parent_of(n.parent))))
+                quoteattr(n.id), quoteattr(escape(n.label)), quoteattr(node_style(n)), quoteattr(parent_of(n.parent))))
             out.append(geometry)
             out.append("    </mxCell>")
     for e in scene.edges:
@@ -681,12 +687,12 @@ def diagram_xml(scene: Scene, kinds: Optional[Dict[str, str]] = None,
             # so the reader takes the line back as a connection of that
             # kind; its id and its record's own values ride the same way.
             out.append('    <UserObject id=%s label=%s%s%s>' % (
-                quoteattr(e.id), quoteattr(e.label), " kind=%s" % quoteattr(kind) if kind else "", _attributes(mark)))
+                quoteattr(e.id), quoteattr(escape(e.label)), " kind=%s" % quoteattr(kind) if kind else "", _attributes(mark)))
             out.append('      <mxCell style=%s edge="1" parent="1" source=%s target=%s>' % (
                 quoteattr(edge_style(e, scene.layered)), quoteattr(e.source), quoteattr(e.target)))
         else:
             out.append('    <mxCell id=%s value=%s style=%s edge="1" parent="1" source=%s target=%s>' % (
-                quoteattr(e.id), quoteattr(e.label), quoteattr(edge_style(e, scene.layered)), quoteattr(e.source),
+                quoteattr(e.id), quoteattr(escape(e.label)), quoteattr(edge_style(e, scene.layered)), quoteattr(e.source),
                 quoteattr(e.target)))
         bends = e.points[1:-1]
         # draw.io sets a label at the middle of its line; the engine put it

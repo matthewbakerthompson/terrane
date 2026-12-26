@@ -40,7 +40,9 @@ def main(argv=None) -> int:
                 url = Path(item).resolve().as_uri()
             else:
                 view = item.split("&")[0]
-                url = base + "/api/svg?view=" + item
+                # Its faces inside it: opened on its own the picture may fetch
+                # nothing, and named by address they fell back to the system's.
+                url = base + "/api/svg?fonts=embed&view=" + item
                 # A refusal comes back as JSON; say why rather than shoot it.
                 with urllib.request.urlopen(url, timeout=120) as response:
                     kind = response.headers.get("Content-Type", "")

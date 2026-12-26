@@ -1,43 +1,108 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="344.4" viewBox="0 0 1100 344.4" font-family="Geist, system-ui, sans-serif" data-layout="elk">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="882.4" viewBox="0 0 1100 882.4" font-family="Geist, system-ui, sans-serif" data-layout="elk">
 <title>Statement Generation — Software Components</title>
 <rect width="100%" height="100%" fill="#ffffff"/>
 <g class="head"><text x="28" y="52" font-size="24" font-weight="600" fill="#101828">Statement Generation — Software Components</text>
-<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   2 nodes · 1 edges</text>
+<text x="1072" y="50" font-size="12" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace" text-anchor="end">Architecture Model   ·   5 nodes · 6 edges</text>
 <text x="28" y="78" font-size="14" font-weight="400" fill="#343d50">One system and the software components it is made of, each in a box for the team that owns it. A software component is a unit of code with a repository and an</text>
-<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">owner, usually brought in from a Backstage catalog. The system's box offers this diagram beside its architecture diagram.</text>
-<line x1="28" y1="112" x2="1072" y2="112" stroke="#d2dae5" stroke-width="1"/></g>
-<g class="drawing" transform="translate(339 99.2)">
+<text x="28" y="98" font-size="14" font-weight="400" fill="#343d50">owner, usually brought in from a Backstage catalog. Lines between them say what each depends on, here or in another system, and the interfaces it provides and</text>
+<text x="28" y="118" font-size="14" font-weight="400" fill="#343d50">consumes.</text>
+<line x1="28" y1="132" x2="1072" y2="132" stroke="#d2dae5" stroke-width="1"/></g>
+<g class="drawing" transform="translate(392.98 119.2)">
 <g class="boundary" data-id="grp::Customer Servicing">
-<rect x="10.3" y="24.3" width="401.4" height="103.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
-<text x="76.7" y="41.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Customer Servicing</text>
+<rect x="2" y="24.3" width="272" height="186.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="68.4" y="41.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Customer Servicing</text>
 </g>
-<g class="edge" data-id="e0::SWC-STATEMENT-RENDERER::SYS-STATEMENTS">
+<g class="boundary" data-id="grp::Digital Servicing">
+<rect x="33.3" y="365.3" width="278.73" height="280.4" rx="8" fill="#f3f5fb" stroke="#8f9bb5" stroke-width="1"/>
+<text x="96.65" y="382.7" font-size="11" font-weight="600" fill="#3b4a6b" text-anchor="middle">Digital Servicing</text>
+</g>
+<g class="edge" data-id="e0::SWC-CARD-SERVICING-SERVICE::SYS-CARDSVC-API">
 <title>part of</title>
-<path d="M196 76 L212.48 76" fill="none" stroke="#7b8798" stroke-width="1.6"/>
-<path d="M216 76 L206.43 80.78 L206.43 71.22 Z" fill="#7b8798"/>
+<path d="M115.67 443 L115.67 448 A5 5 0 0 1 110.67 453 L107.3 453 A8.37 8.37 0 0 0 98.93 461.37 L98.93 537 A10 10 0 0 0 108.93 547 L151.43 547 A3.24 3.24 0 0 1 154.67 550.24 L154.67 553.48" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M154.67 557 L149.88 547.43 L159.45 547.43 Z" fill="#7b8798"/>
+</g>
+<g class="edge" data-id="e1::SWC-STATEMENT-RENDERER::SYS-STATEMENTS">
+<title>part of</title>
+<path d="M138 102 L138 118.48" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M138 122 L133.22 112.43 L142.78 112.43 Z" fill="#7b8798"/>
+</g>
+<g class="edge" data-id="e2::SWC-STATEMENT-RENDERER::SWC-CARD-SERVICING-SERVICE">
+<title>depends on</title>
+<path d="M95.5 102 L95.5 107 A5 5 0 0 1 90.5 112 L46 112 A10 10 0 0 0 36 122 L36 241 L36 294.5 L36 310 A10 10 0 0 0 46 320 L134 320 A10 10 0 0 1 144 330 L144 348 L144 387.48" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M144 391 L139.22 381.43 L148.78 381.43 Z" fill="#7b8798"/>
+</g>
+<g class="edge" data-id="e3::SWC-CARD-SERVICING-SERVICE::OI-CARDSVC-API">
+<title>Provides</title>
+<path d="M172.33 443 L172.33 482.33 A9.67 9.67 0 0 0 182 492 L188.43 492 A3.24 3.24 0 0 1 191.67 495.24 L191.67 498.48" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M191.67 502 L186.88 492.43 L196.45 492.43 Z" fill="#7b8798"/>
+</g>
+<g class="edge-label" data-edge="e3::SWC-CARD-SERVICING-SERVICE::OI-CARDSVC-API">
+<rect x="116.83" y="464.5" width="46.61" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
+<text x="140.13" y="476.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Provides</text>
+</g>
+<g class="edge" data-id="e4::SWC-STATEMENT-RENDERER::OI-CARDSVC-API">
+<title>Consumes</title>
+<path d="M180.5 102 L180.5 107 A5 5 0 0 0 185.5 112 L229 112 A10 10 0 0 1 239 122 L239 241 L239 348 L239 498.48" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+<path d="M239 502 L234.22 492.43 L243.78 492.43 Z" fill="#7b8798"/>
+</g>
+<g class="edge-label" data-edge="e4::SWC-STATEMENT-RENDERER::OI-CARDSVC-API">
+<rect x="246.44" y="286.5" width="55.51" height="16" rx="3" fill="#ffffff" fill-opacity="0.96" stroke="#cdd5e1" stroke-width="1"/>
+<text x="274.2" y="298.05" font-size="10" font-weight="500" fill="#3f4a5c" text-anchor="middle">Consumes</text>
+</g>
+<g class="edge" data-id="e5::OI-CARDSVC-API::SYS-CARDSVC-API">
+<path d="M215.33 537 L215.33 557" fill="none" stroke="#7b8798" stroke-width="1.6"/>
+</g>
+<g class="node" data-id="OI-CARDSVC-API" data-type="offered_interfaces">
+<title>Card Servicing API</title>
+<rect x="144.33" y="502" width="142" height="35" rx="14" fill="#e6ecff" stroke="#6366f1" stroke-width="1.4"/>
+<text x="215.33" y="518.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Card Servicing API</text>
+<text x="215.33" y="531.5" font-size="8" font-weight="500" fill="#5b6577" text-anchor="middle">HTTPS</text>
+</g>
+<g class="node" data-id="SWC-CARD-SERVICING-SERVICE" data-type="software_components">
+<title>Card Servicing Backend</title>
+<rect x="59" y="391" width="170" height="52" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"/>
+<text x="140" y="415.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Card Servicing</text>
+<text x="140" y="427.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Backend</text>
+<svg x="211" y="396" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>
 </g>
 <g class="node" data-id="SWC-STATEMENT-RENDERER" data-type="software_components">
 <title>Statement Renderer</title>
-<rect x="36" y="58" width="160" height="36" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"/>
-<text x="112" y="80.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Statement Renderer</text>
-<svg x="178" y="63" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>
+<rect x="53" y="50" width="170" height="52" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"/>
+<text x="134" y="80.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Statement Renderer</text>
+<svg x="205" y="55" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>
+</g>
+<g class="node" data-id="SYS-CARDSVC-API" data-type="systems">
+<title>Card Servicing Service</title>
+<rect x="94" y="557" width="182" height="63" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
+<text x="175" y="581.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Card Servicing</text>
+<text x="175" y="593.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Service</text>
+<text x="185" y="614.5" font-size="8" font-weight="500" fill="#5b6577" text-anchor="middle">AKS · Card Servicing Cache</text>
+<image x="254" y="561" width="18" height="18" href="data:image/svg+xml;base64,PHN2ZyBpZD0iYWY2YTJjNDItYmQ0OC00ODU3LWE0NzktYWVjZjhiM2RlNGY2IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImI3MGM5Y2YxLWJhYjgtNDdlMC1iYmRiLWNlMWNkNjY0ZDI2OCIgeDE9IjIuOTQiIHkxPSIzLjc0IiB4Mj0iOC42NyIgeTI9IjMuNzQiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNiNzdhZjQiIC8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNzczYWRjIiAvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJiZWI2OTk1My1iZDk2LTQ1MTUtODg0My1hYzEyNTQ2YWY5MzYiIHgxPSI5LjEzIiB5MT0iMy43OSIgeDI9IjE0Ljg1IiB5Mj0iMy43OSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2I3N2FmNCIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM3NzNhZGMiIC8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImEzOWM3NmU4LTU0N2UtNGViNC1iYzI1LWQ4MWMwZjhjZGE2MiIgeDE9IjAuMDEiIHkxPSI5LjEyIiB4Mj0iNS43MyIgeTI9IjkuMTIiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNiNzdhZjQiIC8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNzczYWRjIiAvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJmMGEyYTQ5MS0xN2RjLTRiYjgtYmJmYy1lZTU4YTVjZjQ3ZGEiIHgxPSI2LjE4IiB5MT0iOS4wOCIgeDI9IjExLjkiIHkyPSI5LjA4IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYjc3YWY0IiAvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzc3M2FkYyIgLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iZWZjNmE1NmQtODU4NS00MTdkLTkzMWEtMWRhYzIxMTRjY2QwIiB4MT0iMTIuMzUiIHkxPSI5LjEzIiB4Mj0iMTguMDgiIHkyPSI5LjEzIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYjc3YWY0IiAvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzc3M2FkYyIgLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iZTM5OWFhOTMtMzQxZi00ZGYyLTljMDItNjAzYjgyYjQ4NGMyIiB4MT0iMi44NyIgeTE9IjE0LjU2IiB4Mj0iOC42IiB5Mj0iMTQuNTYiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNiNzdhZjQiIC8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNzczYWRjIiAvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJhMTUyYmJhMC1iYTJiLTQ4M2EtYjhjMS0wYWU3ZGUzNTU5OTAiIHgxPSI5LjA1IiB5MT0iMTQuNiIgeDI9IjE0Ljc4IiB5Mj0iMTQuNiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2I3N2FmNCIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM3NzNhZGMiIC8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHRpdGxlPkljb24tY29tcHV0ZS0yMzwvdGl0bGU+PHBvbHlnb24gcG9pbnRzPSI1LjggMS4yMiAyLjk0IDEuNzUgMi45NCA1LjY1IDUuOCA2LjI2IDguNjcgNS4xMSA4LjY3IDIuMiA1LjggMS4yMiIgZmlsbD0idXJsKCNiNzBjOWNmMS1iYWI4LTQ3ZTAtYmJkYi1jZTFjZDY2NGQyNjgpIiAvPjxwYXRoIGQ9Ik01LjkxLDYuMiw4LjUzLDUuMTRBLjIuMiwwLDAsMCw4LjY1LDVWMi4zNmEuMjEuMjEsMCwwLDAtLjEzLS4xOGwtMi42NS0uOUg1Ljc1bC0yLjYuNDhBLjIuMiwwLDAsMCwzLDEuOTRWNS40N2EuMTkuMTksMCwwLDAsLjE1LjE5bDIuNjMuNTVBLjMyLjMyLDAsMCwwLDUuOTEsNi4yWiIgZmlsbD0ibm9uZSIgLz48cGF0aCBkPSJNMi45NCwxLjc1djMuOWwyLjg5LjYxdi01Wm0xLjIyLDMuNi0uODEtLjE2di0zbC44MS0uMTNabTEuMjYuMjMtLjkzLS4xNVYybC45My0uMTZaIiBmaWxsPSIjMzQxYTZlIiAvPjxwb2x5Z29uIHBvaW50cz0iMTEuOTkgMS4yNyA5LjEzIDEuOCA5LjEzIDUuNyAxMS45OSA2LjMxIDE0Ljg1IDUuMTUgMTQuODUgMi4yNSAxMS45OSAxLjI3IiBmaWxsPSJ1cmwoI2JlYjY5OTUzLWJkOTYtNDUxNS04ODQzLWFjMTI1NDZhZjkzNikiIC8+PHBhdGggZD0iTTkuMTMsMS44VjUuN0wxMiw2LjMxdi01Wm0xLjIxLDMuNi0uODEtLjE2di0zbC44MS0uMTNabTEuMjYuMjMtLjkzLS4xNVYyLjA1bC45My0uMTdaIiBmaWxsPSIjMzQxYTZlIiAvPjxwb2x5Z29uIHBvaW50cz0iMi44NyA2LjYgMC4wMSA3LjEzIDAuMDEgMTEuMDMgMi44NyAxMS42NCA1Ljc0IDEwLjQ5IDUuNzQgNy41OCAyLjg3IDYuNiIgZmlsbD0idXJsKCNhMzljNzZlOC01NDdlLTRlYjQtYmMyNS1kODFjMGY4Y2RhNjIpIiAvPjxwYXRoIGQ9Ik0wLDcuMTNWMTFsMi44OS42MXYtNVptMS4yMSwzLjYxLS44MS0uMTd2LTNsLjgxLS4xNFpNMi40OCwxMWwtLjkzLS4xNVY3LjM4bC45My0uMTZaIiBmaWxsPSIjMzQxYTZlIiAvPjxwb2x5Z29uIHBvaW50cz0iOS4wNCA2LjU2IDYuMTggNy4wOSA2LjE4IDEwLjk5IDkuMDQgMTEuNjEgMTEuOSAxMC40NSAxMS45IDcuNTQgOS4wNCA2LjU2IiBmaWxsPSJ1cmwoI2YwYTJhNDkxLTE3ZGMtNGJiOC1iYmZjLWVlNThhNWNmNDdkYSkiIC8+PHBhdGggZD0iTTYuMTgsNy4wOVYxMWwyLjg4LjYxdi01Wk03LjM5LDEwLjdsLS44MS0uMTd2LTNsLjgxLS4xNFptMS4yNi4yMi0uOTMtLjE1VjcuMzRsLjkzLS4xNloiIGZpbGw9IiMzNDFhNmUiIC8+PHBvbHlnb24gcG9pbnRzPSIxNS4yMSA2LjYxIDEyLjM1IDcuMTQgMTIuMzUgMTEuMDQgMTUuMjEgMTEuNjUgMTguMDggMTAuNSAxOC4wOCA3LjU5IDE1LjIxIDYuNjEiIGZpbGw9InVybCgjZWZjNmE1NmQtODU4NS00MTdkLTkzMWEtMWRhYzIxMTRjY2QwKSIgLz48cGF0aCBkPSJNMTIuMzUsNy4xNFYxMWwyLjg5LjYxdi01Wm0xLjIyLDMuNjEtLjgxLS4xN3YtM2wuODEtLjE0Wm0xLjI2LjIyLS45My0uMTVWNy4zOWwuOTMtLjE2WiIgZmlsbD0iIzM0MWE2ZSIgLz48cG9seWdvbiBwb2ludHM9IjUuNzMgMTIuMDQgMi44NyAxMi41NiAyLjg3IDE2LjQ2IDUuNzMgMTcuMDggOC42IDE1LjkyIDguNiAxMy4wMiA1LjczIDEyLjA0IiBmaWxsPSJ1cmwoI2UzOTlhYTkzLTM0MWYtNGRmMi05YzAyLTYwM2I4MmI0ODRjMikiIC8+PHBhdGggZD0iTTUuODQsMTcsOC40NSwxNmEuMTguMTgsMCwwLDAsLjEyLS4xOHYtMi42QS4yLjIsMCwwLDAsOC40NCwxM0w1LjgsMTIuMWEuMTcuMTcsMCwwLDAtLjEyLDBsLTIuNi40N2EuMTkuMTksMCwwLDAtLjE2LjE5djMuNTRhLjE5LjE5LDAsMCwwLC4xNS4xOUw1LjcsMTdBLjIzLjIzLDAsMCwwLDUuODQsMTdaIiBmaWxsPSJub25lIiAvPjxwYXRoIGQ9Ik0yLjg3LDEyLjU2djMuOWwyLjg5LjYyVjEyWm0xLjIyLDMuNjFMMy4yOCwxNlYxM2wuODEtLjE0Wm0xLjI2LjIzLS45My0uMTVWMTIuODFsLjkzLS4xNloiIGZpbGw9IiMzNDFhNmUiIC8+PHBvbHlnb24gcG9pbnRzPSIxMS45MSAxMi4wOCA5LjA1IDEyLjYxIDkuMDUgMTYuNTEgMTEuOTEgMTcuMTIgMTQuNzggMTUuOTcgMTQuNzggMTMuMDYgMTEuOTEgMTIuMDgiIGZpbGw9InVybCgjYTE1MmJiYTAtYmEyYi00ODNhLWI4YzEtMGFlN2RlMzU1OTkwKSIgLz48cGF0aCBkPSJNOS4wNSwxMi42MXYzLjlsMi44OS42MXYtNVptMS4yMiwzLjYxLS44MS0uMTd2LTNsLjgxLS4xNFptMS4yNi4yMi0uOTMtLjE1VjEyLjg2bC45My0uMTZaIiBmaWxsPSIjMzQxYTZlIiAvPjwvc3ZnPg=="/>
 </g>
 <g class="node" data-id="SYS-STATEMENTS" data-type="systems">
 <title>Statement Generation</title>
-<rect x="216" y="50" width="170" height="52" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
-<text x="297" y="74.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Statement</text>
-<text x="297" y="86.26" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Generation</text>
-<svg x="368" y="55" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
+<rect x="47" y="122" width="182" height="63" rx="8" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"/>
+<text x="134" y="151.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Statement</text>
+<text x="134" y="163.76" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Generation</text>
+<svg x="211" y="127" width="12" height="12" viewBox="0 0 24 24" opacity="0.85" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
 </g>
 </g>
-<g class="foot"><line x1="28" y1="242.4" x2="1072" y2="242.4" stroke="#d2dae5" stroke-width="1"/>
-<text x="28" y="266.4" font-size="11" font-weight="600" fill="#6b7489">Type</text>
-<g transform="translate(67.26 255.4)" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"><rect x="1" y="1" width="18" height="12"/></g>
-<text x="93.26" y="266.4" font-size="12" font-weight="400" fill="#343d50">software component · 1</text>
-<g transform="translate(237.57 255.4)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
-<text x="263.57" y="266.4" font-size="12" font-weight="400" fill="#343d50">system · 1</text>
-<text x="28" y="288.4" font-size="11" font-weight="600" fill="#6b7489">Lines</text>
-<g transform="translate(70 277.4)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
-<text x="96" y="288.4" font-size="12" font-weight="400" fill="#343d50">part of</text>
-<text x="28" y="322.4" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-software-components--sys-statements · edit the model, not the picture</text></g>
+<g class="foot"><line x1="28" y1="780.4" x2="1072" y2="780.4" stroke="#d2dae5" stroke-width="1"/>
+<text x="28" y="804.4" font-size="11" font-weight="600" fill="#6b7489">Type</text>
+<g transform="translate(67.26 793.4)" fill="#e6ecff" stroke="#6366f1" stroke-width="1.4"><rect x="1" y="2.5" width="18" height="9" rx="4.5"/></g>
+<text x="93.26" y="804.4" font-size="12" font-weight="400" fill="#343d50">offered interface · 1</text>
+<g transform="translate(214.42 793.4)" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"><rect x="1" y="1" width="18" height="12"/></g>
+<text x="240.42" y="804.4" font-size="12" font-weight="400" fill="#343d50">software component · 2</text>
+<g transform="translate(387.55 793.4)" fill="#c7d6ff" stroke="#4338ca" stroke-width="1.4"><rect x="1" y="1" width="18" height="12" rx="2.5"/></g>
+<text x="413.55" y="804.4" font-size="12" font-weight="400" fill="#343d50">system · 2</text>
+<text x="28" y="826.4" font-size="11" font-weight="600" fill="#6b7489">Lines</text>
+<g transform="translate(70 815.4)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/></g>
+<text x="96" y="826.4" font-size="12" font-weight="400" fill="#343d50">offers</text>
+<g transform="translate(145.1 815.4)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="171.1" y="826.4" font-size="12" font-weight="400" fill="#343d50">depends on</text>
+<g transform="translate(253.18 815.4)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="279.18" y="826.4" font-size="12" font-weight="400" fill="#343d50">provides or consumes</text>
+<g transform="translate(417.41 815.4)"><path d="M0 7h20" fill="none" stroke="#7b8798" stroke-width="1.6"/><path d="M16 4l5 3-5 3z" fill="#7b8798"/></g>
+<text x="443.41" y="826.4" font-size="12" font-weight="400" fill="#343d50">part of</text>
+<text x="28" y="860.4" font-size="11" font-weight="400" fill="#495366" font-family="Geist Mono, ui-monospace, monospace">Generated from the model by Terrane · system-software-components--sys-statements · edit the model, not the picture</text></g>
 </svg>

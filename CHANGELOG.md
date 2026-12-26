@@ -1,5 +1,219 @@
 # Changelog
 
+## 1.6.0 (2026-12-26)
+
+- **Security: what an estate says can no longer become markup in a picture.**
+  A color under `palette:` in `model.yaml` was written into every picture and
+  into the app's legends as it came. One made for the purpose could carry a
+  script, or an image fetched from another site, into a picture file people
+  open on its own, and, when the app is served to several people, could put
+  markup into another person's page, where the app's own policy let no script
+  run. If you draw estates you did not write, update.
+  On the canvas, the words at a line's start and end were put into the page as
+  HTML: a link typed there could be laid over the whole page of whoever opened
+  the diagram, to another site. They are shown as typed now, `<5 ms` included.
+  A color is `#` and 3, 4, 6 or 8 hex digits, in quotes, or a CSS color name.
+  Anything else is an error `terrane validate` names, and is drawn in the
+  default until it is put right. Every value is escaped where it is
+  written as well, in SVG, PowerPoint, Excel, ArchiMate and draw.io files,
+  the notebook's page and the hosted demo's title; and a picture the app
+  serves can run and fetch nothing when it is opened on its own.
+- **A quote or a control character in a name no longer spoils a file.** The
+  picture, the deck or the workbook would not open. In draw.io a name with
+  `<` or `&` in it is shown as typed. And a palette color of three digits,
+  `#fff`, or by its name, `navy`, draws in every view: it stopped any with a
+  shaded scale, one colored by criticality say. The files for PowerPoint and
+  draw.io, which take no names, have its digits.
+- **A team can share one Terrane.** `terrane serve` runs the app for a few
+  people behind your own sign-in, on a clone of your repository. People open
+  an address in the browser and install nothing. Each save is a commit in
+  the person's name, pushed to one working branch before the page says it is
+  saved; one that cannot be pushed is undone on the server, and the page
+  says why, in the repository's own words where it has a rule against it,
+  and keeps what was typed. Nobody is shown a change until it is pushed:
+  pages wait the second or so a save takes. A bar over every page has Get latest,
+  which takes in what review has merged and what was pushed by hand, and
+  names the files of a conflict, and Propose, which checks the estate, lists
+  and draws what changed, and opens the pull request page of Azure DevOps or
+  GitHub with both branches filled in. Two people on one diagram are asked,
+  Reload or Keep mine, and neither writes over the other unawares. The
+  server never forces a push, needs no right to the main branch, and holds
+  no password: git signs in, and an address with a password in it is refused.
+- **An image and a page for whoever runs it.** The `Dockerfile` installs the
+  release you name, as a user that is not root, and
+  [docs/TEAM-SERVER.md](docs/TEAM-SERVER.md) says what the server stores and
+  talks to, how to put it behind a sign-in, every setting, how to merge the
+  pull request, and what to do when something is not saved. Its example for Azure Container Apps has not
+  been run.
+- **Terrane's diagrams on Backstage's own pages.** `terrane export backstage
+  --docs` writes a TechDocs site beside the catalog: a page for each product
+  and system with its architecture diagram, what it calls and what calls it,
+  its data and its software components. Each System and Domain in Backstage
+  opens on its own page, with no plugin to install.
+- **The Backstage export is one a Backstage takes.** Tried on a stock one, it
+  refused every Group, for want of a field the export left out. Names and
+  tags are held to Backstage's rules; `publish` and `app_url` in
+  `source.yaml` are read now, where they did nothing; a team's parent goes
+  with it; and a record linked to an entity Backstage has under another name
+  is not written out as a second one, with whatever points at it pointing at
+  the entity there is.
+- **What the teams' software depends on.** A pull keeps each Component's
+  `dependsOn`, `providesApis` and `consumesApis`, as two new relations of the
+  software components; the software components diagram draws them and impact
+  analysis follows them. The drift report names each pair of systems whose
+  software says they talk where the model has no connection.
+- **`terrane backstage check`**, for a service's own pipeline, holds its
+  `catalog-info.yaml` against the model: a system the model does not have
+  (with the one probably meant), no owner, a lifecycle word nobody reads or a
+  dependency Backstage would refuse fails it, and an unrecorded connection is
+  a warning.
+- **Terrane in Microsoft 365 Copilot.** `deploy/azure` puts `terrane mcp` in
+  an organization's own Azure at one https address, a container that people
+  sign in to with Entra ID: Copilot asks it about the architecture and shows
+  the picture, and the diagram's link opens on the canvas behind the same
+  sign-in. `terrane copilot` makes the agent package an administrator
+  uploads. The catalog is read only there: a diagram is saved as a draft, and
+  a new record is a pull request in the name of whoever signed in.
+- **`terrane mcp` beyond its own machine**, and only with a sign-in:
+  `--public-url`, `--tenant` and `--audience` go together, and every call's
+  token is checked. `--pull MINUTES` keeps the estate's clone up to date.
+- **`terrane mcp --submit azure`** opens the pull request on Azure DevOps,
+  with the credential git already has for the repository.
+- **Pictures asked of one server at once** no longer fail, or come out at each
+  other's size: they take turns at the browser that lays them out. A browser
+  that died is opened again.
+- **A proposal's pull request says who sent it**, when that is not who asked,
+  and a record's name cannot write a line of its own into it.
+- **A dependency between two software components comes back from an ArchiMate
+  file the way it went out.** It came back reversed.
+- **The assistant draws a diagram of a named kind from a description.** Ask
+  for an AWS architecture, a data model, the classes of a system, a
+  sequence, a process or a flow chart, and `draw_diagram` draws it from text
+  the assistant writes, laid out by the canvas itself, with the products'
+  marks, and gives a picture and a link that opens it on the canvas. Ask for
+  a change and the same diagram changes: `change_diagram` takes the whole
+  new text, and shapes a person drew stay. Where a person has moved what the
+  text drew, new text is refused until they have been asked. Nothing on such
+  a diagram is in the catalog, and every reply and the foot of the picture
+  says so. Drawing needs Chrome or Edge on the server's machine; without
+  one the text is kept and drawn when the link is opened.
+- **A drawing whose page came up without its canvas**, on a busy machine, is
+  tried once more before the assistant is told it did not open.
+- **An open canvas follows the assistant.** A diagram open in the browser
+  draws what the assistant changed within a few seconds, whole if the whole
+  of it was in view. Where there is work not saved it asks: Reload, or Keep
+  mine. While the assistant draws, a person's changes wait and one line says
+  so, and the draft is not kept in the estate until the drawing is there.
+- **From text draws better**, for a person as for the assistant. Lines run
+  where the layout put them, and their words have room: they were joined up
+  again from middle to middle, along each other and over each other's words.
+  A process's lines go round its events' and gateways' names; a sequence's
+  loops and alternatives stand apart, its messages evenly spaced and an
+  activation starts at the message that caused it; a decision is as wide as
+  its words; a step of a flow chart has no logo it did not ask for; and text
+  drawn again starts where the last did.
+- **From text knows products by the names people use.** S3, Postgres,
+  Kafka, Kubernetes and Pub/Sub find their marks. A load balancer, a
+  database, a cache or a queue named plainly has the mark of the one cloud
+  the diagram is of and a plain icon otherwise, where an AWS diagram's load
+  balancer, and Users, had Azure's. Frames in frames may be written on one
+  line: `AWS { VPC { EC2, RDS }, S3 }`.
+- **A line's words can sit anywhere along it**, `label_at` in the file, kept
+  by the picture, PowerPoint and draw.io. A terrane before this one refuses
+  a view file that has it, and every diagram drawn from text with words on
+  its lines may: move everyone who reads the estate to this version before
+  keeping such a diagram in it.
+- **Three faults of lines on the canvas.** At any zoom but full size a line
+  hopped where nothing crossed it. A line drawn from beside a diamond's or
+  an ellipse's middle ended in the air in the picture. A square line kept to
+  its turns ran on to where a moved box had been, and back.
+- **Five marks are not shipped:** 4chan, 9GAG, OnlyFans, Tinder and Rumble.
+  No organization draws its estate with them, and they sat in the list
+  beside AWS and Postgres. 5,362 marks ship; the page PyPI shows said 5,055,
+  a count from before the last sets were added. A saved diagram that uses one
+  of the five is refused until its icon is changed.
+- **A picture of a change says what each line is.** A new or corrected
+  connection carries its protocol and its style, "HTTPS · Event", and the
+  lines already there their protocol, as the estate's own views do; a line
+  to a technology service says "runs on" and one to data its operation.
+  The picture of a proposal was arrows with no words.
+- **The assistant is told the catalog in half the words.** `describe_catalog`
+  said every field under each of the twenty-one record types, fifteen of
+  them the same on all; it says those once, under `every_type`, and a type
+  says its own, as the names that must be given, the names that may be and
+  the values a field is limited to. On the sample the reply is 22,800
+  characters where it was 44,100. Its views are told as before.
+- **`terrane mcp` says which terrane it is.** A client was told version
+  "". The plugin's README gives the command that names the estate with the
+  plugin's full name, which the installer asks for, and the same steps from
+  a terminal.
+- **The app can run behind a sign-in proxy.** `terrane app` takes three
+  options for a copy an organization runs for its people, one estate to a
+  process, for example beside an agent it brings itself. `--pinned` serves
+  only the estate it opened: opening, starting
+  and joining another, reading a folder a request names, saving into the
+  shared library and running git are turned off, an unexpected error's text
+  stays in the log, and no answer carries the estate's whole path or the
+  temporary folder's. `--allow-host NAME` names another host name the app
+  answers on; a request with any other Host is refused, which also closes
+  DNS rebinding for the app on a person's own machine. `--user-header NAME`
+  takes the signed-in person's name from the proxy's header and refuses
+  /api requests without it, or with it twice; it needs `--pinned`, and a
+  blank one is refused. Pinned, the page may be framed only by its own
+  origin.
+- **What changes for the app on your own machine**, with none of the three
+  options given. A name other than 127.0.0.1, localhost, ::1 or the
+  `--host` value needs `--allow-host` (a LAN address with `--host 0.0.0.0`,
+  a hosts-file alias, an editor's port forward). A change must be JSON of
+  at most 64 MB from the app's own page. The readers' caps below apply. With
+  PyYAML, a model file with a YAML anchor or alias is not read. Ids are stricter (no
+  trailing dot, no `..`, no separator), and one bad id in an import refuses
+  the whole import. A staged upload is let go when the next is staged after
+  an hour, or past twenty.
+- **Every request is checked before it is answered.** A change comes from
+  the app's own page (its Origin), as JSON, with its length, at most 64 MB;
+  a refused request's small body is read and thrown away before the answer,
+  so the answer is not lost to a reset, and a connection that sends nothing
+  is closed after a minute. Every write is held inside the estate,
+  symbolic links included, or, when the estate has no library of its own
+  and the app is not pinned, inside the library the app resolved; a draft
+  diagram is read and saved inside the folder of drafts; an id is a name a
+  file can have.
+- **The readers refuse a file that asks for too much.** The Visio, Excel,
+  draw.io and ArchiMate readers unpack at most 64 MB a member and 128 MB an
+  archive, counted as read, and 10,000 members; an XML document type
+  declaration is refused, in any encoding; draw.io's compressed pages are
+  inflated within the same limit. With PyYAML, a model file with a YAML
+  anchor or alias (a merge key `<<: *x` among them) is refused ("anchors
+  and aliases are not read"), where PyYAML expanded a few lines into
+  gigabytes; the bundled reader reads them as plain text, as it did.
+- **A mapping does not reach outside its folder.** A source's mapping
+  (`60_SOURCES/<source>/mapping.yaml`) names the file each kind of record is
+  read from, and the engine opened whatever that came to: `file: ../../x.csv`,
+  a whole path or a drive read a file that was never part of the source. Such
+  a mapping is now refused when it is read, by `terrane import csv --map` and
+  by Sources in the app, naming the mapping and the value ("a source's file
+  sits in the source's own folder"); a folder inside the source's own is
+  still read. The CSDM mapping is held the same way for what it writes: a
+  table named `../../x` in `60_SOURCES/servicenow/csdm.yaml` wrote a CSV two
+  folders above the export's, and is refused with nothing written.
+- **A first diagram and a first shape are saved.** On an estate just
+  started, keeping the first diagram on the canvas answered an error where
+  `30_VIEWS` was not there yet, and so did keeping the first product as a
+  shape where the estate's own library (`library_paths: [library]`) had no
+  `20_ARCHETYPES`. Each folder is made when its first file is written.
+- **`terrane validate` on a folder with no model** is an error. A path typed
+  wrong passed with nothing checked.
+- **`terrane clear` says when the records it would remove are not the
+  sample's.**
+- **Guides for what you want to do.** [docs](docs/README.md) says what to read
+  for each task and compares the three ways to run Terrane.
+  [Drawing a diagram](docs/DIAGRAMS.md) covers every kind, by hand or from text,
+  with the text to write; [Terrane and Backstage](docs/BACKSTAGE.md) is the walk
+  through it. The app's own page is in sections instead of one table, its Help
+  covers drawing, and a test holds every link and command in the documents to
+  what there is.
+
 ## 1.5.0 (2026-12-19)
 
 - **A UML class diagram on the canvas.** A new diagram can be a UML class

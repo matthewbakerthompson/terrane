@@ -55,11 +55,11 @@ CI's Mermaid parse hold it instead, and `70_ARTIFACTS/` here is ignored.
 ## Running it
 
 ```bash
-cd 50_ENGINE && python -m terrane --root ../90_EXAMPLE/thurman-health validate
+terrane --root 90_EXAMPLE/thurman-health validate
 ```
 
 ```bash
-python -m terrane --root ../90_EXAMPLE/thurman-health impact SYS-INTERFACE-ENGINE
+terrane --root 90_EXAMPLE/thurman-health impact SYS-INTERFACE-ENGINE
 ```
 
 ```bash

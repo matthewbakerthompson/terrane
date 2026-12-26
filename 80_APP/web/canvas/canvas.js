@@ -27,6 +27,7 @@
     keepAll = app.keepAll,
     keepGroupMove = app.keepGroupMove,
     keepLeaf = app.keepLeaf,
+    leaveGone = app.leaveGone,
     loadIndex = app.loadIndex,
     openConnectChooser = app.openConnectChooser,
     openDiagrams = app.openDiagrams,
@@ -40,12 +41,14 @@
     renderViewList = app.renderViewList,
     rerouteInPlace = app.rerouteInPlace,
     selectView = app.selectView,
+    sendMarked = app.sendMarked,
     showPanel = app.showPanel,
     state = app.state,
     svgIcon = app.svgIcon,
     syncUrl = app.syncUrl,
     toast = app.toast,
     typeWord = app.typeWord,
+    unsavedWhy = app.unsavedWhy,
     updateZoomPct = app.updateZoomPct,
     VIEW_CATEGORIES = app.VIEW_CATEGORIES;
   /* ---- the canvas -----------------------------------------------------------
@@ -80,15 +83,33 @@
     }
   }
 
-  function openCanvas(viewId, layer) {
-    if (window.__AAC_STATIC__) {
-      toast("warn", "Drawing needs the local app", "The published copy is read-only.");
+  /* Each open counted, so a diagram loaded again in place does not land over
+   * one opened while it was on its way. */
+  var opening = 0;
+  // What a reload answers when it was no longer wanted by the time it loaded.
+  var STALE = {};
+
+  /* `again`, when the open diagram is being loaded again because its file
+   * changed: the page and the view to keep, `still` (whether it is still
+   * safe to swap, asked once the file is in hand) and `asked` (a person
+   * pressed Reload, so a failure is theirs to hear). The same code as a
+   * first open, so what an open sets is set here too, and Undo starts
+   * again: a step back would put shapes on the sheet that the file no
+   * longer has. */
+  function openCanvas(viewId, layer, again) {
+    // Where the catalog is read only a draft is still drawn on, and one is
+    // opened by its id; a new diagram would have nowhere to be saved.
+    if (window.__AAC_STATIC__ || !viewId && catalogKept()) {
+      toast("warn", "Drawing needs the local app", "This copy is read-only.");
+      readyNow(false);
       return;
     }
     closeContextMenu();
+    var turn = ++opening, mine = null;
     var loading = viewId ? api("/api/view?id=" + encodeURIComponent(viewId)) : Promise.resolve(null);
-    Promise.all([loading, api("/api/canvas/parts")]).then(function (got) {
+    return Promise.all([loading, api("/api/canvas/parts")]).then(function (got) {
       var d = got[0];
+      if (again && (turn !== opening || !again.still())) return STALE;
       if (viewId && (!d || !d.data)) {
         throw new Error("The file of " + viewId + " does not parse, so it opens in the view editor instead.");
       }
@@ -109,7 +130,47 @@
         // A draft is a diagram kept outside the estate, as one an
         // assistant made is: drawn on like any other, and the estate's
         // only once someone keeps it.
-        draft: !!(d && d.draft) };
+        draft: !!(d && d.draft),
+        // The assistant's writes to this file so far; a higher one later
+        // says the file holds something this page has not loaded.
+        rev: data.rev || 0, poll: null, saves: 0, drawingText: false, holdView: null,
+        // The highest revision seen, and whether work is waiting that no save
+        // has carried. `under` counts what is being done to the diagram and
+        // has not reached a save yet; `looking` that a look is out.
+        seen: data.rev || 0, owed: false, under: 0, looking: false,
+        // What a save did not get to the file: the sheet, and a record's
+        // fields by record and field. Sent again with the next that does.
+        // `fieldsLatest` is the last value typed in each, `fieldSends` the
+        // sends of each in turn, and `fieldsOut` how many are out.
+        sheetUnsent: false, fieldsUnsent: {}, fieldsLatest: {}, fieldSends: {}, fieldsOut: 0,
+        // On a team server: the mark of the file this sheet was drawn on,
+        // which each save is held to, none for a diagram not kept yet, and
+        // the saves with no word of what became of them (sendMarked); what
+        // that file said; `moved`, that it is another's now and the person has
+        // not chosen, with its mark and what it says, and `gone`, that they removed it;
+        // `reload`, that it is to be loaded again. `hush`: a save tried again
+        // for a button, which says what came of it.
+        mark: d ? d.mark : "", lost: [], base: viewId ? sameFile(data) : "", moved: false, movedTo: "", movedBase: "",
+        gone: false, reload: false, hush: false,
+        // The server is holding this page's saves while the assistant draws.
+        waits: false };
+      mine = cv;
+      // The file's own text outranks what this browser kept: a person on
+      // another machine, or an assistant, drew it.
+      var held = data.from_text;
+      if (held && typeof held.text === "string" && held.text) {
+        cv.textDrawn = { text: held.text, keys: Array.isArray(held.keys) ? held.keys.slice() : [] };
+      }
+      if (again) {
+        cv.holdView = again.view;
+        // A bare sheet is fitted once; with no view to keep, fit it again, or
+        // what arrives on an empty one can land out of sight.
+        if (!again.view && state.cy && !state.cy.destroyed()) state.cy.scratch("_fitted", false);
+        if (again.page && (data.pages || []).length >= again.page) {
+          cv.page = again.page;
+          cv.data = pageData(cv, again.page);
+        }
+      }
       if (viewId) state.viewId = viewId;
       state.selectedId = null;
       document.querySelector(".shell").classList.add("canvas-mode");
@@ -123,13 +184,62 @@
       renderPages();
       syncUrl();
       return canvasDraw();
-    }).then(function () { if (cv) { canvasSelect(null); tellFrame("ready", cv.id); } }).catch(fail);
+    }).then(function (got) {
+      if (got === STALE || !cv) return;
+      // The layout's own drawings take the kept view when they are done
+      // (canvasFocus); a bare sheet is done now.
+      if (noRecords()) {
+        var whole = cv.holdView && cv.holdView.whole;
+        // Someone looking at the whole drawing goes on looking at the whole of
+        // it: at the old zoom, what the assistant added was off the sheet.
+        if (holdView() && whole && !allInSight()) { fitSheet(state.cy); updateZoomPct(); }
+      }
+      canvasSelect(null);
+      tellFrame("ready", cv.id);
+      if (cv !== mine) return;
+      drawWaiting(mine);
+      follow(mine);
+    }).catch(function (err) {
+      // Loaded again unasked, a file that will not read is left for the next
+      // look, with the drawing on the sheet as it was.
+      if (again && !again.asked) {
+        if (again.failed) again.failed(err);
+        return;
+      }
+      readyNow(false);
+      fail(err);
+    });
   }
+
+  /* A diagram whose text the server could not draw, having no browser, is
+   * drawn by the first person to open it. Only on that mark: a diagram with
+   * a text and nothing from it may be one a person cleared, or one an
+   * assistant is drawing this moment (`waiting`). */
+  function drawWaiting(mine) {
+    var held = mine.file.from_text;
+    if (!held || !held.pending || held.waiting || !mine.textDrawn) return;
+    drawTextAndSave(held.text, true).then(function (got) {
+      if (got.error && cv === mine) toast("err", "The diagram was not drawn", got.error);
+    });
+  }
+
+  /* True once a diagram is open and the engine is drawing on it, false where
+   * it will not be (the open failed, or the engine did not load): what a page
+   * driven from outside (the assistant's headless one) waits for before it
+   * asks the canvas to draw, so it must not be left waiting. A promise, so
+   * only the first answer counts. */
+  var readyNow;
+  window.TerraneCanvasReady = new Promise(function (resolve) { readyNow = resolve; });
 
   function leaveCanvas() {
     if (!cv) return;
     clearTimeout(cv.timer);
+    clearTimeout(cv.poll);
+    hideChanged();
     cv = null;
+    // Left for something that is not a canvas before it was ever live. Asked
+    // a moment later: one diagram replacing another leaves here too.
+    setTimeout(function () { if (!cv) readyNow(false); }, 0);
     cvDrag = null;
     closeCanvasPicker();
     closeKitPanel();
@@ -226,11 +336,33 @@
   // is, in its place among the others.
   function canvasFile(c) {
     var page = canvasData(c);
-    if (!c.page) return page;
+    if (!c.page) return withText(c, page);
     commitPage(c);
     var file = JSON.parse(JSON.stringify(c.file)), at = file.pages[c.page - 1];
     PAGE_FIELDS.forEach(function (k) { if (k in page) at[k] = page[k]; else delete at[k]; });
     file.view_id = page.view_id;
+    return withText(c, file);
+  }
+
+  /* The text a diagram was drawn from, as a save says it. The body's text
+   * wins over the file's, and what the canvas loaded may be older than the
+   * file by then (an assistant wrote it meanwhile), so the canvas sends a
+   * text only when it has drawn one that no save has carried yet (canvasSave
+   * lowers the flag), and never the revision or the hashes of what was
+   * drawn: those are the server's, kept from the file. Left out, the file's
+   * text stands. */
+  function withText(c, file) {
+    delete file.rev;
+    delete file.from_text;
+    // Keep mine, on a sheet with no text of its own: the file's goes, or it
+    // would be drawn over what the person kept.
+    if (c.dropText) file.from_text = null;
+    else if (c.textChanged && c.textDrawn) {
+      var kind = c === cv ? diagramKind() : (c.kindOf || "");
+      // `estate` is the sheet's kind when it draws records; the file's
+      // kinds are the ones a text can be.
+      file.from_text = { text: c.textDrawn.text, kind: kind === "estate" ? "" : kind, keys: c.textDrawn.keys || [] };
+    }
     return file;
   }
 
@@ -444,28 +576,196 @@
 
   /* Saves one after another, so a name typed while a part was being placed
    * cannot be overwritten by the older file. */
-  function canvasSave() {
-    var mine = cv;
+  /* `which` is the canvas a longer piece of work began on, saved even where
+   * another is open by then. `unsaid`: the frame is not told, for a save that
+   * is not the person's doing. */
+  function canvasSave(which, unsaid) {
+    var mine = which || cv;
     clearTimeout(mine.timer);
-    setCanvasStatus("saving");
+    mine.timer = null;
+    mine.saves += 1;
+    if (mine === cv) setCanvasStatus("saving");
+    var carried = null;
     mine.saving = mine.saving.catch(function () {}).then(function () {
-      return api("/api/canvas/save", { id: mine.id, data: canvasFile(mine) });
+      // Asked when the save's turn comes: the assistant may have written
+      // since it was queued.
+      // A text being drawn is let past the wait, for the server to judge: the
+      // assistant's own page saves the kind or a new record's place first,
+      // which is held as a person's, and then never sent the drawing. Not
+      // past a choice between this sheet and somebody else's.
+      if (holding(mine) && (mine.moved || !(mine.drawingText && mine.seen <= mine.rev))) return null;
+      var data = canvasFile(mine);
+      carried = data.from_text ? mine.textDrawn : null;
+      var body = { id: mine.id, data: data };
+      // What this sheet was loaded from, so the server can refuse to write it
+      // over a newer file the page has not looked at yet.
+      if (mine.draft) body.rev = mine.rev;
+      return sendMarked(mine, "/api/canvas/save", body, function (d) { return knownTo(mine, d); }).catch(function (err) {
+        if (!err.said || !err.said.moved) throw err;
+        mine.moved = true;
+        mine.movedTo = err.said.mark;
+        mine.gone = err.gone;
+        // What it says is known once Keep mine is pressed, not before. Changed
+        // again since the refusal, the file read is newer than the one the
+        // person is asked about, and is never taken as known.
+        mine.movedBase = !err.gone && err.file.mark === mine.movedTo ? sameFile(err.file.data) : "";
+        // The sheet has been left, and there is nowhere to ask.
+        if (cv !== mine) {
+          toast("err", "The diagram was not saved", "Someone else " + (mine.gone ? "removed" : "changed") + " "
+            + (mine.file.title || mine.id) + " while you had it open, so your last changes to it were dropped.");
+        }
+        return null;
+      });
     }).then(function (res) {
-      var created = !mine.id;
+      if (!res || res.held) {
+        mine.saves -= 1;
+        if (res) { mine.seen = res.rev; mine.waits = !!res.drawing; }
+        mine.owed = true;
+        if (cv === mine) showChanged(mine);
+        return { id: mine.id, path: "", held: true };
+      }
+      mine.owed = false;
+      mine.sheetUnsent = false;
+      if (res.data) mine.base = sameFile(res.data);
+      if (mine.waits) {
+        mine.waits = false;
+        if (cv === mine) hideChanged();
+      }
+      mine.dropText = false;
+      // A text rides one save that lands. Sent with every save after, a box
+      // moved on this page wrote its old text over one drawn since. A text
+      // drawn again while this save was out is another object, and goes next.
+      if (carried && mine.textDrawn === carried) mine.textChanged = false;
+      mine.saves -= 1;
+      var created = !mine.id || res.created;
       mine.id = res.id;
       mine.data.view_id = res.id;
       if (cv !== mine) return res;
       state.viewId = res.id;
       setCanvasStatus("saved");
-      tellFrame("saved", res.id);
+      sendUnsent(mine);
+      if (!unsaid) tellFrame("saved", res.id);
       syncUrl();
       if (created) canvasRefreshList();
       return res;
     }, function (err) {
+      mine.saves -= 1;
+      mine.sheetUnsent = true;
       if (cv === mine) setCanvasStatus("failed", err.message);
       throw err;
     });
     return mine.saving;
+  }
+
+  function unsent(c) { return c.sheetUnsent || Object.keys(c.fieldsUnsent).length > 0; }
+
+  // The reason for the head's Not saved, when another save has landed since.
+  function unsentWhy(c) {
+    var first = c.fieldsUnsent[Object.keys(c.fieldsUnsent)[0]];
+    return first ? fieldNotSaved(first.field) + ". " + unsavedWhy(first.why) : "";
+  }
+
+  /* What could not be saved before, once something has been: the sheet goes
+   * whole with every save of its own, but a record's name typed while the
+   * repository was away was sent once and then never again. A value the
+   * server refused stays marked and is not sent: it would be refused again. */
+  function sendUnsent(mine) {
+    if (cv !== mine) return;
+    Object.keys(mine.fieldsUnsent).forEach(function (key) {
+      var ask = mine.fieldsUnsent[key];
+      if (!ask.out && !ask.refused && mine.fieldsLatest[key] === ask) sendField(mine, key, ask);
+    });
+    if (mine.sheetUnsent && !mine.saves && !holding(mine)) savedBehind();
+  }
+
+  // Nothing waiting on a timer and nothing out, a save or a record's field.
+  function idle(c) {
+    return !c.timer && !c.saves && !c.under && !Object.keys(c.fieldTimers).length;
+  }
+
+  /* Everything on the sheet sent, what failed before included, and
+   * answered: whether all of it is saved. What Propose and Get latest wait
+   * for, and they say what came of it, so no toast does. */
+  function finish() {
+    if (!cv) return Promise.resolve(true);
+    var mine = cv;
+    mine.hush = true;
+    if (mine.timer) savedBehind();
+    else sendUnsent(mine);
+    return new Promise(function (resolve) {
+      (function look() {
+        if (cv === mine && !idle(mine)) { setTimeout(look, 100); return; }
+        mine.hush = false;
+        resolve(cv !== mine || !unsaved(mine));
+      })();
+    });
+  }
+
+  /* A diagram's file as a string that is equal when what it says is: a file
+   * leaves out what is empty and keeps its own order of fields. */
+  function sameFile(data) {
+    var tidy = function (v) {
+      if (Array.isArray(v)) return v.map(tidy);
+      if (typeof v === "string") return v.replace(/\s+$/, "");
+      if (!v || typeof v !== "object") return v;
+      var out = {};
+      Object.keys(v).sort().forEach(function (k) {
+        var one = tidy(v[k]);
+        var empty = one === null || one === undefined || one === "" || (typeof one === "object" && !Object.keys(one).length);
+        if (!empty) out[k] = one;
+      });
+      return out;
+    };
+    return JSON.stringify(tidy(data || null));
+  }
+
+  /* Whether the diagram's file, read again after a save was refused, says
+   * only what this page knew: what it read or last saved, or a save of its
+   * own whose answer never came. */
+  function knownTo(mine, d) {
+    if (sameFile(d.data) === mine.base) return true;
+    var before = mine.base ? JSON.parse(mine.base) || {} : {};
+    return mine.lost.some(function (body) {
+      var sent = Object.assign({}, body.data), now = Object.assign({}, d.data);
+      // What the server keeps from the file for a save that does not say it
+      // (withText): the revision, the text, the hashes of what was drawn.
+      sent.rev = before.rev;
+      if (!("from_text" in sent)) sent.from_text = before.from_text;
+      else if (sent.from_text && now.from_text) {
+        now.from_text = Object.assign({}, now.from_text);
+        delete now.from_text.drawn;
+      }
+      return sameFile(sent) === sameFile(now);
+    });
+  }
+
+  /* The estate's files have changed under the open diagram. What was not
+   * saved is sent, for the server to judge; and the diagram is loaded again
+   * as soon as nothing here would be lost by it. */
+  function takeIn() {
+    if (!cv) return;
+    cv.reload = !!cv.id;
+    sendUnsent(cv);
+    bringUp(cv);
+  }
+
+  /* Looked at again until it is safe: work in hand when the answer came was
+   * once a reason never to load, and the next save went over what came in. */
+  function bringUp(mine) {
+    if (cv !== mine || !mine.reload) return;
+    if (unsaved(mine) || holding(mine) || busy(mine) || state.drawer) {
+      setTimeout(function () { bringUp(mine); }, 500);
+      return;
+    }
+    mine.reload = false;
+    var wrong = null;
+    loadAgain(mine, false, function (err) { wrong = err; }).then(function () {
+      if (cv !== mine) return;
+      // Not tried again by itself: the next save is held to the file's mark.
+      if (wrong) { toast("err", "The diagram was not loaded again", capFirst(wrong.message)); return; }
+      mine.reload = true;
+      bringUp(mine);
+    });
   }
 
   /* Saved while the sheet is drawn, not before it: the drawing is made from
@@ -481,6 +781,7 @@
   function canvasSoon(delay) {
     if (!cv) return;
     clearTimeout(cv.timer);
+    cv.timer = null;
     if (!cv.id && canvasEmpty()) return;
     var mine = cv;
     cv.timer = setTimeout(function () {
@@ -498,23 +799,36 @@
 
   var CANVAS_STATUS = {
     fresh: "Saved once something is on it", saving: "Saving…", saved: "Saved as you draw", failed: "Not saved",
+    // Kept back while the person chooses between theirs and the assistant's.
+    held: "Not saved",
   };
 
-  function setCanvasStatus(kind, why) {
+  // `what` was not saved, where that is not the diagram.
+  function setCanvasStatus(kind, why, what) {
     if (!cv) return;
+    var still = "";
+    // Nothing else that lands while the choice is waiting is the diagram saved.
+    if (kind === "saved" && $("cvChanged")) kind = "held";
+    // Nor is another save landing the one that did not.
+    if (kind === "saved" && unsent(cv)) {
+      kind = "failed";
+      still = unsentWhy(cv);
+    } else if (kind === "saved" && (cv.saves || cv.fieldsOut || Object.keys(cv.fieldTimers).length)) kind = "saving";
+    if (why) why = unsavedWhy(why);
     cv.status = kind;
     var box = $("viewMeta");
     box.textContent = "";
-    box.appendChild(el("span", { class: "cv-status is-" + kind, title: why || "" }, [
-      kind === "saved" ? svgIcon("i-circle-check") : kind === "failed" ? svgIcon("i-circle-alert") : null,
+    var unwritten = kind === "failed" || kind === "held";
+    box.appendChild(el("span", { class: "cv-status is-" + (unwritten ? "failed" : kind), title: why || still }, [
+      kind === "saved" ? svgIcon("i-circle-check") : unwritten ? svgIcon("i-circle-alert") : null,
       el("span", { text: cv.draft && kind === "saved" ? "A draft, not in the estate yet"
         : CANVAS_STATUS[kind] || "" }),
     ]));
-    if (cv.draft) {
+    if (cv.draft && !catalogKept()) {
       box.appendChild(el("button", { type: "button", class: "btn small", id: "cvKeep",
         title: "Save this diagram as one of the estate's own", onclick: keepDraft }, ["Keep in the estate"]));
     }
-    if (kind === "failed" && why) toast("err", "The diagram was not saved", why);
+    if (kind === "failed" && why && !cv.hush) toast("err", what || "The diagram was not saved", why);
   }
 
   /* A draft kept: the server writes it as a diagram of the estate's and
@@ -523,13 +837,214 @@
     if (!cv || !cv.draft) return;
     var mine = cv;
     cv.saving.then(function () {
+      // Keeping takes the file, which is not what is on the sheet until the
+      // person has chosen.
+      if (holding(mine) && unsaved(mine)) {
+        if (mine.waits) toast("warn", "Not yet", "The assistant is drawing this diagram. Try again in a moment.");
+        else toast("warn", "Choose first", "The assistant changed this diagram: press Reload or Keep mine, then keep it.");
+        return null;
+      }
       return api("/api/canvas/keep", { id: mine.id });
     }).then(function (res) {
-      toast("ok", "Kept in the estate", "Saved in " + res.path + ".");
+      if (!res) return;
+      toast("ok", "Kept in the estate", "Saved in " + res.path + "." + (res.draftLeft
+        ? " The assistant changed the draft meanwhile, so the draft is still there too, with that change." : ""));
       tellFrame("kept", res.id);
       canvasRefreshList();
       openCanvas(res.id);
     }).catch(fail);
+  }
+
+  /* ---- following the chat ----
+   * A draft is what an assistant writes to, so an open one asks its
+   * revision while it is looked at, and loads the file again when that has
+   * risen. A diagram of the estate is never asked about. */
+  var FOLLOW_MS = 2000;
+
+  function follow(mine, wait) {
+    if (!mine.draft) return;
+    var next = function () { mine.looking = false; if (cv === mine) follow(mine); };
+    mine.poll = setTimeout(function () {
+      if (cv !== mine) return;
+      if (document.visibilityState !== "visible") { next(); return; }
+      mine.looking = true;
+      fetch("/api/canvas/rev?id=" + encodeURIComponent(mine.id)).then(function (res) {
+        // Not a draft any more (kept, or removed): there is nothing to follow.
+        if (res.status === 404) return null;
+        return res.ok ? res.json() : {};
+      }).then(function (got) {
+        if (cv !== mine) return got === null ? null : undefined;
+        if (got === null) {
+          // Nothing will come of the wait, and nobody asks again.
+          if (mine.waits) {
+            mine.waits = false;
+            hideChanged();
+            setCanvasStatus("failed", "Its draft is no longer there, so what you changed has no file to go to.");
+          }
+          return null;
+        }
+        var over = mine.waits && !got.drawing;
+        // Asked only of a page with work held: with none, there is nothing to
+        // keep back until it draws something.
+        if (mine.owed) mine.waits = !!got.drawing;
+        if (!(got.rev > mine.rev)) {
+          // Refused, or never finished: the file is as this page loaded it,
+          // so what was held is saved, with nothing to ask.
+          if (over) { hideChanged(); savedBehind(); }
+          return undefined;
+        }
+        mine.seen = got.rev;
+        // The next look waits for the load, so a slow one is not overtaken
+        // by another every two seconds and never lands.
+        return changed(mine);
+      }).then(function (ended) { if (ended !== null) next(); }, next);
+    }, wait === undefined ? FOLLOW_MS : wait);
+  }
+
+  // Back from the chat: looked at once, not after the timer's two seconds.
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState !== "visible" || !cv || cv.poll === null || cv.looking) return;
+    clearTimeout(cv.poll);
+    follow(cv, 0);
+  });
+
+  /* The file has moved on. With nothing in hand it is loaded. With work in
+   * hand nothing is saved over it and the person chooses; nothing is merged.
+   * The page stops its own saves once it has seen the write (holding), and
+   * the server refuses one from before it (the `rev` in the body), so an edit
+   * made between looks, or with the tab hidden, asks the same question. */
+  function changed(mine) {
+    if (mine.saves) return undefined;
+    if (!unsaved(mine)) {
+      if (!busy(mine)) return loadAgain(mine, false);
+    } else if (holding(mine)) {
+      showChanged(mine);
+    }
+    return undefined;
+  }
+
+  // The assistant has written what this page has not loaded, or is drawing.
+  // Never so for a diagram of the estate, which is not followed and sends no
+  // revision.
+  function holding(c) {
+    return c.waits || c.moved || c.seen > c.rev;
+  }
+
+  // Waiting on the autosave, out in a save, refused by one, held back, or
+  // still being made: a record asked for, a box being taken off, a name not
+  // yet sent. Loading over any of those lost it without a word.
+  function unsaved(c) {
+    return !!c.timer || c.saves > 0 || c.owed || c.under > 0 || c.status === "saving" || c.status === "failed" || unsent(c)
+      || Object.keys(c.fieldTimers).length > 0;
+  }
+
+  // Counted as under way until the whole of it, its save included, is done.
+  function underWay(c, work) {
+    c.under += 1;
+    var done = function () { c.under -= 1; };
+    work.then(done, done);
+    return work;
+  }
+
+  var pressed = false;
+  window.addEventListener("pointerdown", function () { pressed = true; }, true);
+  window.addEventListener("pointerup", function () { pressed = false; }, true);
+  window.addEventListener("pointercancel", function () { pressed = false; }, true);
+  // A release outside the window is never heard.
+  window.addEventListener("blur", function () { pressed = false; });
+
+  // Something in hand that loading again would take away: a press or a drag,
+  // words being typed, a text being drawn, or a box open that asks something.
+  function busy(c) {
+    var at = document.activeElement;
+    var typing = !!at && (at.isContentEditable || at.tagName === "TEXTAREA"
+      || at.tagName === "INPUT" && !/^(button|checkbox|radio|range|color|submit)$/.test(at.type));
+    return pressed || !!cvDrag || typing || c.drawingText || !!$("ctxMenu")
+      || ["cvPicker", "cvKit", "cvPageMenu"].some(function (id) { return !!$(id) && !$(id).hidden; });
+  }
+
+  function loadAgain(mine, asked, failed) {
+    var cy = state.cy && !state.cy.destroyed() ? state.cy : null;
+    return openCanvas(mine.id, null, {
+      asked: asked,
+      failed: failed,
+      page: mine.page,
+      // An empty sheet has no view worth keeping: what arrives is fitted.
+      view: cy && !canvasEmpty(mine) ? { zoom: cy.zoom(), pan: { x: cy.pan().x, y: cy.pan().y }, whole: allInSight() } : null,
+      still: function () { return cv === mine && (asked || !unsaved(mine) && !busy(mine)); },
+    });
+  }
+
+  // Whether the whole drawing is on the sheet as it stands.
+  function allInSight() {
+    var cy = state.cy, eng = Canvas.engine;
+    if (!cy || cy.destroyed() || !eng || !eng.live()) return false;
+    var seen = cy.extent(), all = eng.around(cy.elements().boundingBox({ includeLabels: false }));
+    return !!all && all.x1 >= seen.x1 && all.y1 >= seen.y1 && all.x2 <= seen.x2 && all.y2 <= seen.y2;
+  }
+
+  function holdView() {
+    var view = cv && cv.holdView;
+    if (!view || !state.cy || state.cy.destroyed()) return false;
+    cv.holdView = null;
+    state.cy.viewport({ zoom: view.zoom, pan: view.pan });
+    updateZoomPct();
+    return true;
+  }
+
+  function showChanged(mine) {
+    // Owed from here, whatever made it unsaved, until a choice is made.
+    mine.owed = true;
+    // Not at every look: the header drawn again took the pointer's button from under it.
+    if (mine.status !== "held") setCanvasStatus("held");
+    var box = $("cvChanged");
+    if (box && box.classList.contains("is-drawing") === mine.waits) return;
+    hideChanged();
+    // While it draws there is nothing to choose between: Reload would bring the
+    // old drawing back, and Keep mine be held again.
+    if (mine.waits) {
+      $("mapSheet").appendChild(el("div", { class: "cv-changed is-drawing", id: "cvChanged", role: "status" }, [
+        el("span", { text: "The assistant is drawing this diagram. Your changes wait until it is done." }),
+      ]));
+      return;
+    }
+    var who = mine.moved ? "Someone else" : "The assistant", they = mine.moved ? "they" : "the assistant";
+    $("mapSheet").appendChild(el("div", { class: "cv-changed", id: "cvChanged", role: "status" }, [
+      el("span", { text: who + (mine.gone ? " removed this diagram" : " changed this diagram") }),
+      el("button", { type: "button", class: "btn small primary", id: "cvReload", text: "Reload",
+        title: mine.gone ? "Leave the diagram, as it is not there any more. What you have not saved is dropped."
+          : "Load the diagram as " + they + " left it. What you have not saved is dropped.",
+        onclick: function () {
+          clearTimeout(mine.timer);
+          mine.timer = null;
+          if (mine.gone) { leaveGone().catch(fail); return; }
+          // A save already out lands first, so the load reads what it left.
+          mine.saving.catch(function () {}).then(function () { if (cv === mine) return loadAgain(mine, true); });
+        } }),
+      el("button", { type: "button", class: "btn small", id: "cvMine", text: "Keep mine",
+        title: mine.gone ? "Save the diagram again, as it is on your sheet."
+          : "Save the diagram as it is on your sheet, over what " + they + " " + (mine.moved ? "saved." : "wrote."),
+        onclick: function () {
+          // Taken as seen, so the same change is not announced again.
+          mine.rev = mine.seen;
+          // Over the file the person was asked about, and nothing newer.
+          if (mine.moved) { mine.moved = mine.gone = false; mine.mark = mine.movedTo; mine.base = mine.movedBase; }
+          hideChanged();
+          // The save says what the text is, or that there is none: left to the
+          // file, a text still waiting to be drawn was drawn over the person's
+          // sheet the next time it was opened.
+          if (mine.textDrawn) mine.textChanged = true;
+          // From the sheet as it is now: left from an earlier choice whose
+          // save did not land, it sent no text over one drawn since.
+          mine.dropText = !mine.textDrawn;
+          canvasSave().catch(function () {});
+        } }),
+    ]));
+  }
+
+  function hideChanged() {
+    var box = $("cvChanged");
+    if (box) box.remove();
   }
 
   function setCanvasHead() {
@@ -570,8 +1085,8 @@
       $("legend").textContent = "";
       $("stageEmpty").hidden = true;
       renderCanvasLayout();
-      if (!Canvas.engine) return Promise.resolve();
-      return Canvas.engine.attach(bare).then(function () {
+      if (!Canvas.engine) { readyNow(false); return Promise.resolve(); }
+      return attachEngine(bare, mine).then(function () {
         if (cv !== mine || state.cy !== bare || bare.scratch("_fitted")) return;
         bare.scratch("_fitted", true);
         fitOwn(bare);
@@ -594,10 +1109,22 @@
       canvasMark();
       // maxGraph draws the canvas over what Cytoscape laid out, with the
       // diagram's own shapes (canvas/engine.js); with the old canvas asked
-      // for, this does nothing.
-      if (Canvas.engine && state.cy) return Canvas.engine.attach(state.cy);
+      // for, this does nothing. A map with no lines is drawn as tiles, with
+      // no sheet under them for the engine: that is an answer too.
+      if (Canvas.engine && state.cy) return attachEngine(state.cy, mine);
+      readyNow(false);
     }).catch(function (err) {
-      if (cv === mine) setCanvasStatus("failed", err.message);
+      if (cv === mine) { setCanvasStatus("failed", err.message); readyNow(false); }
+    });
+  }
+
+  /* The engine laid over a drawing of the open diagram. Every draw comes
+   * through here, so a first one overtaken by a second still says ready. */
+  function attachEngine(cy, mine) {
+    return Canvas.engine.attach(cy).then(function (made) {
+      // Nothing made of a drawing since replaced is not a failure: the draw
+      // that replaced it says.
+      if (cv === mine && (made || !cy.destroyed())) readyNow(!!made);
     });
   }
 
@@ -662,6 +1189,8 @@
    * drawing; or, for a change to a box already in view, the same zoom with
    * the box in the middle. */
   function canvasFocus() {
+    // A diagram loaded again stays where the person was looking.
+    if (holdView()) return;
     if (!cv || !state.cy || !cv.focus) return;
     var cy = state.cy, want = cv.focus;
     cv.focus = null;
@@ -750,7 +1279,7 @@
     if (!cv.sel) canvasSelect(null);
     var mine = cv;
     canvasSave().then(function (res) {
-      if (!first || cv !== mine) return;
+      if (!first || cv !== mine || res.held) return;
       toast("ok", "Kept where you put it", "This diagram is arranged by hand from now on: nothing moves on its "
         + "own, and what you place goes where there is room. Its positions are saved in " + res.path + ".",
         { label: "Undo", go: function () {
@@ -912,6 +1441,7 @@
       return canvasDraw().then(function () {
         if (cv !== mine) return;
         if (!cv.sel) canvasSelect(null);
+        if (res.held) return;
         toast("ok", "Laid out again", "Every box is where the layout puts it, and the positions are cleared from "
           + res.path + ". Move a box to arrange it by hand again.", { label: "Undo", go: function () {
             if (cv !== mine) return;
@@ -3344,7 +3874,7 @@
     STYLES.forEach(function (s) { row.appendChild(styleChip(s[0], s[1], a, key, redo)); });
     // The estate's, offered on every diagram, kept in model.yaml.
     every.forEach(function (s) {
-      var chip = styleChip(s.name, s.look || {}, a, key, redo, function () {
+      var chip = styleChip(s.name, s.look || {}, a, key, redo, catalogKept() ? null : function () {
         keepEstateStyles(every.filter(function (o) { return o !== s; }), redo);
       });
       chip.classList.add("is-estate");
@@ -3390,7 +3920,7 @@
         forEvery = v === "every";
         Array.prototype.forEach.call(where.children, function (b, i) { b.setAttribute("aria-checked", String((i === 1) === forEvery)); });
       });
-    form.appendChild(where);
+    if (!catalogKept()) form.appendChild(where);
     form.appendChild(name);
     form.appendChild(el("button", { type: "button", class: "btn small", onclick: keep }, [el("span", { text: "Save" })]));
     var open = el("button", { type: "button", class: "cv-link-b", text: "Save this as a style",
@@ -3647,13 +4177,13 @@
       return true;
     }
     adding.forEach(function (id) { pinsOf().push(id); });
-    canvasSave().then(canvasDraw).then(function () {
+    underWay(mine, canvasSave().then(canvasDraw).then(function () {
       if (cv !== mine) return;
       var made = drawOwn();
       said(made);
       // What was pasted is picked, the records with the shapes.
       canvasPick(adding.slice(), made);
-    }).catch(fail);
+    })).catch(fail);
     return true;
   }
 
@@ -3904,7 +4434,7 @@
       box.textContent = "";
       var r = data.record, type = data.type, spec = state.schema.entities[type];
       var home = data.home || { kind: data.generated ? "generated" : "own" };
-      var editable = !data.generated && home.kind !== "imported" && home.kind !== "harvested";
+      var editable = !data.generated && home.kind !== "imported" && home.kind !== "harvested" && !catalogKept();
       var fresh = !!cv.made[id];
       box.appendChild(el("span", { class: "cv-badge" + (fresh ? " is-new" : ""),
         text: capFirst(spec.label) + (fresh ? " · new" : "") }));
@@ -3917,6 +4447,7 @@
       if (!editable) {
         box.appendChild(el("p", { class: "cv-note" }, [svgIcon("i-info"), el("span", { text: data.generated
           ? "Made by the shape " + r.archetype_instance + "; it is changed there."
+          : catalogKept() ? "The catalog's own record. A change to it is proposed, and approved, not made here."
           : (home.note || "It is brought in from elsewhere and changed there.") })]));
       }
 
@@ -4031,7 +4562,7 @@
     var domains = (state.schema && state.schema.companyDomains) || [];
     if (type !== "systems" || !domains.length) return null;
     var under = (state.schema && state.schema.companySubdomains) || {};
-    var editable = !r.archetype_instance;
+    var editable = !r.archetype_instance && !catalogKept();
     var domain = el("select", { class: "cv-input", "aria-label": "Company domain" });
     var subdomain = el("select", { class: "cv-input", "aria-label": "Company subdomain" });
     function options(select, names, mine, none) {
@@ -4058,7 +4589,7 @@
     subdomain.addEventListener("change", function () { canvasSetField(type, id, "company_subdomain", subdomain.value); });
     var out = el("div", {}, [el("h3", { class: "cv-sub", text: "In the company" }),
       el("div", { class: "cv-pair" }, [cvField("Company domain", domain, false), cvField("Company subdomain", subdomain, false)])]);
-    if (!editable) {
+    if (r.archetype_instance) {
       out.appendChild(el("p", { class: "cv-small", text: "Set by the shape that made it: its product names the domain." }));
     }
     return out;
@@ -4077,21 +4608,97 @@
     // must not be dropped because a field of another was changed.
     var key = id + " " + field;
     clearTimeout(cv.fieldTimers[key]);
+    // From here nothing typed before it is sent again, or counted.
+    var ask = { type: type, id: id, field: field, values: values };
+    cv.fieldsLatest[key] = ask;
     cv.fieldTimers[key] = setTimeout(function () {
-      if (cv !== mine) return;
-      setCanvasStatus("saving");
-      api("/api/save", { type: type, id: id, patch: true, values: values }).then(function () {
-        if (cv !== mine) return;
-        setCanvasStatus("saved");
-        loadIndex();
-        if (field === "name") {
-          var h = cv.sel && cv.sel.id === id ? $("cvDetails").querySelector(".cv-h") : null;
-          if (h) h.textContent = value || id;
-          cv.focus = { id: id, keep: true, zoom: state.cy ? state.cy.zoom() : null };
-          canvasDraw();
-        }
-      }).catch(function (err) { if (cv === mine) setCanvasStatus("failed", err.message); });
+      delete mine.fieldTimers[key];
+      if (cv === mine) sendField(mine, key, ask);
     }, field === "name" ? 600 : 0);
+  }
+
+  function fieldNotSaved(field) { return "The record's " + fieldWord(field) + " was not saved"; }
+
+  /* One value of a record's field. Each field's go one at a time, and only
+   * the last typed counts: an older one whose push was slow to fail was kept
+   * and sent again over the newer, which had been saved. */
+  function sendField(mine, key, ask) {
+    var id = ask.id;
+    ask.out = true;
+    mine.fieldsOut += 1;
+    if (cv === mine) setCanvasStatus("saving");
+    var latest = function () { return mine.fieldsLatest[key] === ask; };
+    // Something newer took its place, which has a send of its own or was
+    // saved by another form: the head says where that leaves the diagram.
+    var passed = function () { if (cv === mine && cv.status === "saving") setCanvasStatus("saved"); };
+    var sent = (mine.fieldSends[key] || Promise.resolve()).then(function () { return ask.held; }).then(function () {
+      return latest() ? api("/api/save", { type: ask.type, id: id, patch: true, values: ask.values }) : null;
+    }).then(function () {
+      ask.out = false;
+      mine.fieldsOut -= 1;
+      if (!latest()) { passed(); return; }
+      delete mine.fieldsUnsent[key];
+      if (cv !== mine) return;
+      setCanvasStatus("saved");
+      sendUnsent(mine);
+      loadIndex();
+      if (ask.field === "name") {
+        var h = cv.sel && cv.sel.id === id ? $("cvDetails").querySelector(".cv-h") : null;
+        if (h) h.textContent = ask.values.name || id;
+        cv.focus = { id: id, keep: true, zoom: state.cy ? state.cy.zoom() : null };
+        canvasDraw();
+      }
+    }, function (err) {
+      ask.out = false;
+      mine.fieldsOut -= 1;
+      if (!latest()) { passed(); return; }
+      // Whatever went wrong, it is not saved.
+      ask.why = err.message;
+      ask.refused = refusedForGood(err);
+      mine.fieldsUnsent[key] = ask;
+      if (cv === mine) setCanvasStatus("failed", err.message, fieldNotSaved(ask.field));
+    });
+    mine.fieldSends[key] = sent;
+    underWay(mine, sent);
+  }
+
+  /* A record about to be saved by something other than its panel here: the
+   * form of every field, its file, a box moved into a boundary. What was
+   * typed here before it is held until it is answered, and dropped once it
+   * lands: a name that had failed was sent again over the one saved since.
+   * What to call with whether it landed, or null when it touches nothing. */
+  function writing(route, body) {
+    if (!cv || !body.id || ["/api/save", "/api/entity/source/save", "/api/delete"].indexOf(route) === -1) return null;
+    // Without `patch` a save is the whole record: a field left out is cleared.
+    var mine = cv, whole = route !== "/api/save" || !body.patch;
+    var typed = {}, release;
+    Object.keys(mine.fieldsLatest).forEach(function (key) {
+      var ask = mine.fieldsLatest[key];
+      // Its own send, told by the values it carries, is not somebody else's.
+      if (ask.id === body.id && ask.values !== body.values && (whole || ask.field in (body.values || {}))) typed[key] = ask;
+    });
+    if (!Object.keys(typed).length) return null;
+    var held = new Promise(function (resolve) { release = resolve; });
+    Object.keys(typed).forEach(function (key) { typed[key].held = held; });
+    return function (landed) {
+      var dropped = false;
+      Object.keys(typed).forEach(function (key) {
+        // Typed again here since, it is the newer one.
+        if (!landed || mine.fieldsLatest[key] !== typed[key]) return;
+        delete mine.fieldsLatest[key];
+        if (mine.fieldsUnsent[key]) dropped = true;
+        delete mine.fieldsUnsent[key];
+      });
+      release();
+      if (dropped && cv === mine && cv.status === "failed") setCanvasStatus("saved");
+    };
+  }
+
+  // The app's own answer that it will not take this value. Not a push that
+  // failed, no answer, a page from something in front, or a sign-in gone.
+  function refusedForGood(err) {
+    return !!err.said && err.saved !== false && err.status >= 400 && err.status < 500
+      && err.status !== 401 && err.status !== 403;
   }
 
   /* Records taken off the diagram, one or several, by the Delete key or the
@@ -4119,7 +4726,7 @@
       if (kept) Object.keys(kept).forEach(function (k) { if (k === id || k.slice(-tail.length) === tail) delete kept[k]; });
     });
     canvasSelect(null);
-    canvasDraw().then(function () {
+    underWay(mine, canvasDraw().then(function () {
       if (cv !== mine) return null;
       // Pinned, and drawn by a placed view as well: off its pin, it is
       // still there, so it is left out too.
@@ -4141,7 +4748,7 @@
           savedBehind();
           canvasDraw().then(function () { if (cv === mine) canvasPick(ids, []); }).catch(fail);
         } });
-    }).catch(fail);
+    })).catch(fail);
   }
 
   // The records picked on the sheet: one, or those among several.
@@ -4343,7 +4950,7 @@
     { id: "starter", side: "library", name: "For this diagram", icon: "shapes",
       say: "What this kind of diagram is drawn with. Each is this diagram's own: placed in a click, and yours to move and name." },
     { id: "products", side: "library", name: "Icons and logos", icon: "cloud",
-      say: "One click each: a product with its mark, drawn on this diagram only. Nothing is written to the model until you make one a record." },
+      say: "One click each: a product with its mark, drawn on this diagram only, and not a record of the model." },
     { id: "kits", side: "library", name: "Whole applications", icon: "blocks",
       say: "A kit places the systems an application is made of, with their lines, in the account you drop it in." },
     { id: "parts", side: "library", name: "Parts of an application", icon: "box",
@@ -4377,6 +4984,9 @@
   //: The shelves of what is placed whole, rather than as a box: quick
   //: connect joins its line to one box, so it offers none of these.
   var WHOLE_SHELVES = ["kits", "blocks", "boundaries"];
+
+  //: The shelves whose things become records of the estate when placed.
+  var RECORD_SHELVES = ["kits", "parts", "business", "blocks", "cloud"];
 
   //: The lines a record placed from Add brings (V19): what reads and writes
   //: a data asset and the system that keeps its master, the systems an
@@ -4523,12 +5133,18 @@
     return clouds.map(function (c) { return ((x.products || {})[c] || [])[0]; }).filter(Boolean).join(", ");
   }
 
+  /* Whether the estate's records are changed elsewhere, by an approved
+   * proposal: the canvas then draws, and offers nothing that would write one. */
+  function catalogKept() { return !!(state.overview && state.overview.readOnly); }
+
   /* Everything Add offers, shelf by shelf, each with the heading it is
    * listed under: the kinds as the server orders them, the kits by their
    * category, the estate's systems by domain and its boundaries by what
    * they are. Opened by quick connect, only what is a box. */
   function shelfItems(link) {
     var p = cv.parts, out = {};
+    // A kind, a block and a kit each make records of the estate's.
+    if (catalogKept()) p = Object.assign({}, p, { blocks: [], kits: [], parts: [] });
     SHELVES.forEach(function (s) { out[s.id] = []; });
     (link ? [] : p.blocks || []).forEach(function (b) {
       out.blocks.push({ kind: "block", id: b.id, name: b.name, block: b, group: b.category, tag: "Block", icon: "layers",
@@ -4680,6 +5296,7 @@
     var kind = diagramKind();
     var shelves = SHELVES.filter(function (s) {
       if (s.id === "starter") return !link && !!(kind && STARTERS[kind]);
+      if (catalogKept() && RECORD_SHELVES.indexOf(s.id) !== -1) return false;
       return !link || WHOLE_SHELVES.indexOf(s.id) === -1;
     });
     var ids = shelves.map(function (s) { return s.id; });
@@ -5405,7 +6022,7 @@
       made.makes.forEach(function (g) { g.systems.forEach(function (s) { systems.push(s.id); }); });
       var land = (made.landsOptions || []).filter(function (l) { return l.value === made.lands; })[0];
       setCanvasStatus("saving");
-      api("/api/assemble/create", made.assembly).then(function (out) {
+      underWay(mine, api("/api/assemble/create", made.assembly).then(function (out) {
         if (cv !== mine) return null;
         closeKitPanel();
         var ids = systems.filter(function (id) { return (out.generated || []).indexOf(id) !== -1; });
@@ -5414,7 +6031,10 @@
           if (pinsOf().indexOf(id) === -1) pinsOf().push(id);
         });
         cv.focus = ids.length ? { id: ids[0] } : null;
-        return loadIndex().then(canvasSave).then(canvasDraw).then(function () {
+        return loadIndex().then(function () { return canvasSave(mine); }).then(function () {
+          return cv === mine ? canvasDraw() : null;
+        }).then(function () {
+          if (cv !== mine) return;
           if (ids.length) canvasSelect({ kind: "record", id: ids[0] });
           toast("ok", "Placed " + made.name, counted(ids.length, "system") + " and their lines"
             + (land ? ", in " + land.account : "") + ". Saved in " + out.path + ".");
@@ -5424,7 +6044,7 @@
         if (cv !== mine) return;
         setCanvasStatus("failed", err.message);
         if (cv.kit === ask) { waits.hidden = false; waits.textContent = err.message; draw(); }
-      });
+      }));
     }
   }
 
@@ -5588,7 +6208,7 @@
       draw();
       var land = (res.landsOptions || []).filter(function (l) { return l.value === res.lands; })[0];
       setCanvasStatus("saving");
-      api("/api/canvas/block", Object.assign(asked(), { place: true })).then(function (out) {
+      underWay(mine, api("/api/canvas/block", Object.assign(asked(), { place: true })).then(function (out) {
         if (cv !== mine) return null;
         closeKitPanel();
         out.placed.forEach(function (id) {
@@ -5598,7 +6218,10 @@
         addLines("tech_services");
         cv.focus = out.placed.length ? { id: out.placed[0] } : null;
         var folder = (out.paths[0] || "").replace(/[^/]*$/, "");
-        return loadIndex().then(canvasSave).then(canvasDraw).then(function () {
+        return loadIndex().then(function () { return canvasSave(mine); }).then(function () {
+          return cv === mine ? canvasDraw() : null;
+        }).then(function () {
+          if (cv !== mine) return;
           if (out.placed.length) canvasSelect({ kind: "record", id: out.placed[0] });
           toast("ok", "Placed " + out.name, counted(out.placed.length, "cloud service") + " and their lines"
             + (land ? ", in " + land.account : "") + ". Saved in " + folder + ".");
@@ -5610,7 +6233,7 @@
         // Drawn first: draw says what Place waits for, and would wipe why it
         // failed.
         if (cv.kit === ask) { draw(); waits.hidden = false; waits.textContent = err.message; }
-      });
+      }));
     }
   }
 
@@ -5931,6 +6554,8 @@
    * a diagram with nothing of the estate's on it is drawn as Icon tiles
    * from the first, since Illustrated draws a shape's box and not its mark.
    * "Make it a record" in its panel is the way into the model. */
+  //: A tile's side, in the middle of its room (TILE in engine.js).
+  var TILE = 48;
   var SKETCH_SIZE = { w: 120, h: 64 }, SKETCH_STEP = { x: 190, y: 130 };
 
   function placeSketch(item, at, joined) {
@@ -6019,7 +6644,7 @@
    * and drawn as shapes of the diagram's own, to be moved and changed like
    * any drawn by hand. The quickest way to a first drawing is to type it;
    * the canvas had only the pointer. */
-  var TEXT_HOW = "A name is a box, and a name that is a product's carries its mark: Lambda, S3, Postgres.\n"
+  var TEXT_HOW = "A name is a box, and a name that is a product's carries its mark: Lambda, DynamoDB, Cloud Run.\n"
     + "A > B: words   a line with its words.   A - B   no arrowhead.   A --> B   dashed.   A <> B   both ways.\n"
     + "A > B > C   a chain.   A > B, C   one to several.\n"
     + "Name { A, B }   a frame around them; a frame may sit in a frame, and a line may run to one.\n"
@@ -6172,7 +6797,33 @@
 
   function keepText(text, keys) {
     cv.textDrawn = { text: text, keys: keys || [] };
+    // The next save writes it to the file; a diagram only opened does not.
+    cv.textChanged = true;
+    cv.dropText = false;
+    canvasSoon(0);
     try { localStorage.setItem(TEXT_KEY + (cv.id || "new"), JSON.stringify(cv.textDrawn)); } catch (e) { /* this page only */ }
+  }
+
+  /* The same draw From text makes, and the save after it, for a page driven
+   * from outside. Resolves with what was drawn, or `{error}` with nothing
+   * saved: a refused text leaves the file as it was. `unsaid` for a draw on
+   * open, which the frame must not report as the person's own edit. */
+  function drawTextAndSave(text, unsaid) {
+    var mine = cv, kept = cv ? textKept() : null;
+    if (mine) mine.drawingText = true;
+    var done = function (got) { if (mine) mine.drawingText = false; return got; };
+    return drawFromText(text, kept ? kept.keys : []).then(function (made) {
+      if (made.error) return { error: made.error };
+      // Another diagram opened while this one was laid out: the text is not
+      // its, and is not kept on it.
+      if (cv !== mine) return { error: "The diagram was left before it was drawn." };
+      keepText(text, made.keys);
+      var kind = diagramKind();
+      return canvasSave(mine, unsaid).then(function (saved) {
+        if (saved.held) return { error: "The diagram was changed while it was drawn, so it was not saved." };
+        return { keys: made.keys, kind: kind };
+      });
+    }).catch(function (err) { return { error: (err && err.message) || String(err) }; }).then(done);
   }
 
   // What was typed, read: its boxes in the order they are first named,
@@ -6236,8 +6887,7 @@
         }); });
       }
     }
-    legend.text.split(/\r?\n/).forEach(function (raw) {
-      var line = uncomment(raw).trim();
+    legend.text.split(/\r?\n/).reduce(function (all, raw) { return all.concat(frameLines(uncomment(raw).trim())); }, []).forEach(function (line) {
       if (!line || error) return;
       // A frame opened, with what is on its line; and closed.
       var m = masked(line), brace = m.indexOf("{");
@@ -6264,41 +6914,28 @@
       legend: legend.entries, style: style, error: error };
   }
 
-  // The mark a name carries: the one asked for, else the product's it names.
-  // Asked for as Eraser and others name icons (`aws-ec2`,
-  // `aws-simple-storage-service`, `aws-vpc`): the provider first, then the
-  // product by its name, its file's name or its initials.
-  function markFor(name, asked) {
-    var products = cv.parts.products || [];
-    var plain = function (s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, ""); };
-    var bare = function (s) { return plain(s).replace(/^(amazon|aws|azure|microsoft|googlecloud|google|gcp|oraclecloud|oci|kubernetes|k8s|cisco|network|net)/, ""); };
-    var said = String(asked || name).trim().toLowerCase();
-    var set = (/^(aws|azure|gcp|oci|k8s|cisco|net)-/.exec(said) || [])[1] || "";
-    var want = bare(said), exact = plain(said.replace(/^(aws|azure|gcp)-/, "$1/"));
-    want = LONG_NAMES[want] || want;
-    var mine = products.filter(function (p) {
-      if (!set) return true;
-      // Asked for as Cisco's, a network's own symbol: Cisco publishes none to ship.
-      if (set === "cisco" || set === "net") return p.icon.indexOf("brands/net-") === 0;
-      return set === "oci" || set === "k8s" ? p.icon.indexOf("brands/" + set + "-") === 0 : p.icon.indexOf(set + "/") === 0;
-    });
-    var initials = function (p) {
-      return String(p.name || "").replace(/^(Amazon|AWS|Azure|Google Cloud|Google)\s+/, "").split(/[^A-Za-z0-9]+/)
-        .map(function (w) { return w.charAt(0); }).join("").toLowerCase();
-    };
-    // Asked for by a plain word and no provider, the general icon of that
-    // name comes before a vendor whose name is the word: `icon: box` is a
-    // box, and `icon: x` a cross.
-    var word = said.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    if (asked && !set && (window.TerraneOwnIcons || {})[word]) return word;
-    if (!asked && plain(said).length < 3) return "";
-    var hit = mine.filter(function (p) { return plain(p.icon) === exact; })[0]
-      || mine.filter(function (p) { return bare(p.short) === want || bare(p.name) === want || bare(p.icon.split("/")[1]) === want; })[0]
-      || (asked && want.length >= 2 ? mine.filter(function (p) { return initials(p) === want; })[0] : null);
-    if (hit) return hit.icon;
-    // Else a general icon of the name: Users, Database, Lock.
-    var general = said.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    return (window.TerraneOwnIcons || {})[general] ? general : "";
+  /* A line that opens or closes more than one frame, or goes on after
+   * closing one, cut into the lines a person would have written: read whole,
+   * `AWS { VPC { EC2, RDS } }` was a box named `VPC { EC2`. What a line says
+   * before a frame's name is its own, `S3, VPC { EC2 }`. */
+  function frameLines(line) {
+    var m = masked(line), opens = m.split("{").length - 1, closes = m.split("}").length - 1;
+    if (opens < 2 && closes < 2 && !/\}\s*[^\s]/.test(m)) return [line];
+    var out = [], from = 0;
+    var put = function (s) { s = s.replace(/^\s*,|,\s*$/g, "").trim(); if (s) out.push(s); };
+    for (var i = 0; i < m.length; i += 1) {
+      var ch = m.charAt(i);
+      if (ch === "}") { put(line.slice(from, i)); out.push("}"); from = i + 1; }
+      if (ch !== "{") continue;
+      // The frame's name is what follows the last comma, so a line drawn
+      // before it stays a line.
+      var comma = m.slice(from, i).lastIndexOf(",");
+      if (comma !== -1) { put(line.slice(from, from + comma)); from += comma + 1; }
+      out.push(line.slice(from, i).trim() + " {");
+      from = i + 1;
+    }
+    put(line.slice(from));
+    return out;
   }
 
   /* Read, laid out and drawn; the answer comes when the layout has (a
@@ -6323,13 +6960,23 @@
     read.order.forEach(function (n) {
       for (var g = read.nodes[n].group; g && inside[g]; g = read.tree[g].parent) inside[g].push(n);
     });
-    var marks = bag(), any = false;
+    var marks = bag(), any = false, kindSaid = diagramKind();
     // A process is drawn in its own shapes, an event, a task, a gateway,
     // and carries no marks: given the small pictures Eraser hangs on a
     // task (`icon: x`, `icon: box`), its gateways came out as a vendor's
     // logo and the whole of it as tiles.
     if (kind !== "process") {
-      read.order.forEach(function (n) { marks[n] = markFor(n, read.nodes[n].props.icon); if (marks[n]) any = true; });
+      // A step of a flow chart is an action, not a product it is named for:
+      // only the icons it asks for.
+      marks = window.TerraneMarks.marksFor(read.order.map(function (n) {
+        var within = [];
+        for (var g = read.nodes[n].group; g && read.tree[g]; g = read.tree[g].parent) within.push(g);
+        return { name: n, asked: read.nodes[n].props.icon, within: within };
+      })
+        .filter(function (one) { return one.asked || kindSaid !== "flow"; }), read.groups, cv.parts.products || [],
+        cv.parts.marks || {}, window.TerraneOwnIcons || {});
+      // Nor is it made of tiles for a small picture on a step.
+      any = read.order.some(function (n) { return marks[n] && (kindSaid !== "flow" || marks[n].indexOf("/") !== -1); });
     } else {
       // Its tasks keep the small picture the text gives them, a plain icon
       // over the name; an event and a gateway are their own shapes.
@@ -6351,6 +6998,14 @@
     read.lines.forEach(function (l) { leads[l.from] = true; led[l.to] = true; });
     read.shapes = bag();
     read.sizes = bag();
+    // A box as large as its words need: a diamond holds a third less than its
+    // width, and `Customers affected?` ran out over both its sides.
+    var roomy = function (shape, name, icon) {
+      var words = String(name).length * 7.4, holds = { diamond: 0.68, ellipse: 0.78, hexagon: 0.8, triangle: 0.5 }[shape] || 0.88;
+      var w = Math.max(size.w, Math.min(230, Math.ceil(Math.min(words, 2 * 150) / (words > 170 ? 2 : 1) / holds / 10) * 10));
+      var lines = Math.ceil(words / (w * holds));
+      return { w: w, h: Math.max(size.h, Math.round((lines * 18 + 24 + (icon ? 18 : 0)) / (shape === "diamond" ? 0.72 : 1))) };
+    };
     read.order.forEach(function (n) {
       var given = read.nodes[n].props, type = String(given.type || "").toLowerCase();
       var shape = SHAPE_WORDS[String(given.shape || "").toLowerCase()]
@@ -6358,7 +7013,7 @@
       read.shapes[n] = shape;
       read.sizes[n] = /event$/.test(shape) ? { w: 40, h: 40, words: 34, wide: 110 }
         : /gateway$/.test(shape) ? { w: 52, h: 52, words: 34, wide: 110 }
-        : { w: size.w, h: size.h, words: tiles ? 30 : 0, wide: size.w };
+        : tiles ? { w: size.w, h: size.h, words: 30, wide: size.w } : Object.assign({ words: 0, wide: 0 }, roomy(shape, given.label || n, marks[n]));
     });
     if (kind === "process" && !diagramKind()) setDiagramKind("process", true);
     // A process with pools is laid in lanes, one under another, the flow
@@ -6373,6 +7028,7 @@
       remember();
       cv.holdUndo = true;
       try {
+        var corner = cornerOf(eng, old);
         if (old.length) eng.remove(old);
         if (tiles && cv.data.look !== "tiles") {
           cv.data.look = "tiles";
@@ -6384,7 +7040,7 @@
         else if (!diagramKind() && read.order.some(function (n) { return SHAPE_WORDS[String(read.nodes[n].props.shape || "").toLowerCase()]; })) {
           setDiagramKind("flow", true);
         }
-        return drawLaid(read, eng, marks, laid, size);
+        return drawLaid(read, eng, marks, laid, size, corner);
       } finally { cv.holdUndo = false; }
     });
   }
@@ -6406,6 +7062,12 @@
     if (has(/\[[^\]]*\btype\s*:\s*(event|gateway|activity)/i)) return "process";
     if (has(/^notation\b/i) || has(/^[\w"]+\.[\w"]+\s+(<>|<|>|-)\s+[\w"]+\.[\w"]+/)) return "er";
     if (window.TerraneUml.isClassText(text, diagramKind() === "uml")) return "uml";
+    var said = diagramKind();
+    // Past here an entity text is only guessed at, by lines that look like
+    // columns, and a frame's names look so too: `Load Balancer` in one frame
+    // and `Orders database` in another made a cloud diagram read as tables.
+    // A diagram that says it is of another kind is not guessed at.
+    var guess = ["cloud", "flow", "process", "sequence", "uml"].indexOf(said) === -1;
     var open = false, columns = 0, plain = 0;
     lines.forEach(function (l) {
       if (/\{\s*$/.test(l)) { open = true; return; }
@@ -6413,8 +7075,7 @@
       if (!open) return;
       if (/^[\w"]+\s+[\w"(),. ]+$/.test(l) && !CONNECTORS.test(" " + l + " ") && l.indexOf(",") === -1) columns += 1; else plain += 1;
     });
-    if (columns > plain && columns >= 2) return "er";
-    var said = diagramKind();
+    if (guess && columns > plain && columns >= 2) return "er";
     return said === "er" || said === "sequence" ? said : "";
   }
 
@@ -6429,9 +7090,10 @@
       remember();
       cv.holdUndo = true;
       try {
+        var corner = cornerOf(eng, old, kind === "sequence" ? "lifeline" : "");
         if (old.length) eng.remove(old);
         if (kind && !diagramKind()) setDiagramKind(kind, true);
-        var made = plan.draw();
+        var made = plan.draw(corner);
         eng.select([]);
         $("cvEmpty").hidden = true;
         if (state.cy) fitSheet(state.cy);
@@ -6440,8 +7102,21 @@
     });
   }
 
-  // Where what a text draws starts: under whatever the diagram has already.
-  function textOrigin(eng) {
+  /* The top left corner of what a text drew, for what it draws next to start
+   * at: found afresh, a diagram revised by a word moved across the sheet under
+   * whoever was looking at it. Of one shape alone where that is what starts
+   * at the corner; null where nothing was drawn. */
+  function cornerOf(eng, keys, shape) {
+    var boxes = keys.filter(function (k) { var a = eng.item(k); return a && a.role !== "line" && (!shape || a.shape === shape); })
+      .map(function (k) { return eng.boxOf(k); }).filter(Boolean);
+    return boxes.length ? { x: Math.min.apply(null, boxes.map(function (b) { return b.x1; })),
+      y: Math.min.apply(null, boxes.map(function (b) { return b.y1; })) } : null;
+  }
+
+  // Where what a text draws starts: where it was, `least` being the corner of
+  // the new drawing in its own layout; else under whatever is there already.
+  function textOrigin(eng, corner, least) {
+    if (corner) return { x: Math.round(corner.x - (least ? least.x : 0)), y: Math.round(corner.y - (least ? least.y : 0)) };
     var seen = state.cy ? state.cy.extent() : { x1: 0, y1: 0 };
     var taken = (cv.data.annotations || []).filter(function (a) { return a.role !== "line"; })
       .map(function (a) { return eng.boxOf(a.key); }).filter(Boolean);
@@ -6509,28 +7184,34 @@
     var sizes = bag();
     order.forEach(function (n) { sizes[n] = { w: 220, h: Math.max(64, 30 + 6 + entities[n].length * 14.6 + 10) }; });
     var graph = { id: "root", layoutOptions: { "elk.algorithm": "layered", "elk.direction": "RIGHT",
+        // Room for a crow's foot before a line turns.
+        "elk.layered.spacing.edgeNodeBetweenLayers": "28",
         "elk.layered.spacing.nodeNodeBetweenLayers": "90", "elk.spacing.nodeNode": "46" },
       children: order.map(function (n) { return { id: n, width: sizes[n].w, height: sizes[n].h }; }),
-      edges: rels.filter(function (r) { return r.from !== r.to; }).map(function (r, i) { return { id: "e" + i, sources: [r.from], targets: [r.to] }; }) };
+      edges: rels.map(function (r, i) { return { id: "e" + i, sources: [r.from], targets: [r.to] }; })
+        .filter(function (e) { return e.sources[0] !== e.targets[0]; }) };
     var HEADS = { ">": ["many", "one"], "<": ["one", "many"], "-": ["one", "one"], "<>": ["many", "many"] };
+    var routes = bag();
     var laid = window.ELK ? new window.ELK().layout(graph).then(function (out) {
       var at = bag();
       out.children.forEach(function (c) { at[c.id] = { x: c.x, y: c.y }; });
+      routes = elkRoutes(out);
       return at;
     }) : Promise.resolve(order.reduce(function (at, n, i) { at[n] = { x: (i % 3) * 300, y: Math.floor(i / 3) * 220 }; return at; }, bag()));
     return laid.then(function (at) {
-      return { draw: function () {
-        var origin = textOrigin(eng), keys = bag(), made = [], lines = 0;
+      return { draw: function (corner) {
+        var origin = textOrigin(eng, corner, leastOf(at)), keys = bag(), made = [], lines = 0;
         order.forEach(function (n) {
           keys[n] = eng.add({ role: "shape", shape: "entity", label: [n].concat(entities[n]).join("\n"),
             look: pictures[n] ? { icon: pictures[n] } : {},
             box: { x: Math.round(origin.x + at[n].x), y: Math.round(origin.y + at[n].y), w: sizes[n].w, h: Math.round(sizes[n].h) } });
           if (keys[n]) made.push(keys[n]);
         });
-        rels.forEach(function (r) {
+        rels.forEach(function (r, i) {
           if (r.from === r.to || !keys[r.from] || !keys[r.to]) return;
           var joined = { role: "line", from: keys[r.from], to: keys[r.to], route: "square",
             heads: { start: HEADS[r.op][0], end: HEADS[r.op][1] } };
+          runAs(joined, routes["e" + i], origin, eng.origin());
           if (fillFor(r.color) && fillFor(r.color) !== "white") joined.look = { fill: fillFor(r.color) };
           var key = eng.add(joined);
           if (key) { made.push(key); lines += 1; }
@@ -6558,39 +7239,45 @@
     var up = function (r) { return r.relation === "inheritance" || r.relation === "realization"; };
     return (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
       read.classes.forEach(function (c) { sizes.push({ w: eng.naturalWidth(c), h: U.classHeight(c) }); });
-      var edges = [];
+      var edges = [], worded = false;
       read.relations.forEach(function (r, i) {
         if (r.from === r.to) return;
-        edges.push({ id: "e" + i, sources: [index[up(r) ? r.to : r.from]], targets: [index[up(r) ? r.from : r.to]] });
+        var edge = { id: "e" + i, sources: [index[up(r) ? r.to : r.from]], targets: [index[up(r) ? r.from : r.to]] };
+        if (r.label) { edge.labels = [wordsRoom(r.label)]; worded = true; }
+        edges.push(edge);
       });
       var graph = { id: "root", layoutOptions: { "elk.algorithm": "layered", "elk.direction": "DOWN",
-          "elk.layered.spacing.nodeNodeBetweenLayers": "90", "elk.spacing.nodeNode": "46" },
+          // A name on a line stands in a step of its own between two classes.
+          "elk.layered.spacing.nodeNodeBetweenLayers": worded ? "46" : "90", "elk.spacing.nodeNode": "46",
+          // Room for a triangle or a diamond before a line turns.
+          "elk.layered.spacing.edgeNodeBetweenLayers": "28" },
         children: read.classes.map(function (c, i) { return { id: "c" + i, width: sizes[i].w, height: sizes[i].h }; }),
         edges: edges };
       if (!window.ELK) {
-        return { ends: bag(), at: read.classes.reduce(function (at, c, i) {
+        return { routes: bag(), at: read.classes.reduce(function (at, c, i) {
           at["c" + i] = { x: (i % 3) * 300, y: Math.floor(i / 3) * 220 };
           return at;
         }, bag()) };
       }
       return new window.ELK().layout(graph).then(function (out) {
-        var laid = { at: bag(), ends: bag() };
+        var laid = { at: bag(), routes: elkRoutes(out) };
         out.children.forEach(function (c) { laid.at[c.id] = { x: c.x, y: c.y }; });
-        (out.edges || []).forEach(function (e) {
-          var s = (e.sections || [])[0];
-          if (s) laid.ends[e.id] = [s.startPoint, s.endPoint];
-        });
         return laid;
       });
     }).then(function (laid) {
       // Where a point is on a class, a share of it across and down.
       var share = function (p, name) {
         var i = Number(index[name].slice(1)), b = laid.at[index[name]];
-        var part = function (v) { return Math.min(1, Math.max(0, Math.round(v * 100) / 100)); };
-        return [part((p.x - b.x) / sizes[i].w), part((p.y - b.y) / sizes[i].h)];
+        var part = function (v) { return Math.min(1, Math.max(0, Math.round(v * 1000) / 1000)); };
+        // Of the class where it is drawn, on whole points: of where ELK had
+        // it, a line straight down came out with a step in it.
+        return [part((origin.x + p.x - Math.round(origin.x + b.x)) / sizes[i].w),
+          part((origin.y + p.y - Math.round(origin.y + b.y)) / sizes[i].h)];
       };
-      return { draw: function () {
-        var origin = textOrigin(eng), keys = Object.create(null), made = [], lines = 0;
+      var origin = null;
+      return { draw: function (corner) {
+        origin = textOrigin(eng, corner, leastOf(laid.at));
+        var keys = Object.create(null), made = [], lines = 0;
         read.classes.forEach(function (c, i) {
           var spot = laid.at["c" + i];
           keys[c.label] = eng.add(Object.assign({}, c, { box: { x: Math.round(origin.x + spot.x), y: Math.round(origin.y + spot.y),
@@ -6599,10 +7286,19 @@
         });
         read.relations.forEach(function (r, i) {
           if (!keys[r.from] || !keys[r.to]) return;
-          var line = Object.assign({}, r, { from: keys[r.from], to: keys[r.to] }), ends = laid.ends["e" + i];
-          if (ends) {
-            line.from_at = share(ends[up(r) ? 1 : 0], r.from);
-            line.to_at = share(ends[up(r) ? 0 : 1], r.to);
+          var line = Object.assign({}, r, { from: keys[r.from], to: keys[r.to] }), route = laid.routes["e" + i];
+          // Laid from the parent down, an inheritance is drawn from the child up.
+          if (route && up(r)) {
+            route = { turns: route.turns.slice().reverse(), turned: route.turned, ends: route.ends.slice().reverse(),
+              at: route.at === undefined ? undefined : 1 - route.at };
+          }
+          // Turned as ELK turned it, an end is held by the turn next to it;
+          // with none, where ELK put it.
+          if (route && route.turned) runAs(line, route, origin, eng.origin());
+          else if (route) {
+            wordsAt(line, route);
+            line.from_at = share(route.ends[0], r.from);
+            line.to_at = share(route.ends[1], r.to);
           }
           var key = eng.add(line);
           if (key) { made.push(key); lines += 1; }
@@ -6679,18 +7375,50 @@
     Object.keys(bars).forEach(function (name) { done.push({ who: name, from: bars[name], to: steps.length }); });
     if (!error && !who.length) error = "Nothing to draw yet: say who sends what to whom, as A > B: words.";
     if (error) return { error: error };
-    var STEP = 52, GAP = 200, W = 140, HEAD = 40, tall = HEAD + 34 + Math.max(1, steps.length) * STEP + 16;
-    return { draw: function () {
-      var origin = textOrigin(eng), keys = bag(), made = [], lines = 0;
+    var STEP = 52, GAP = 200, W = 140, HEAD = 40, TAB = 26, LOOP = 34;
+    // How far down each message is, with room of its own for each block that
+    // starts at it or has ended before it: a step apart whatever they were in,
+    // a block's edge lay on the next one's and over its first message.
+    var down = [], tops = [], feet = [], run = HEAD + 34, foot = 0;
+    steps.forEach(function (s, i) {
+      var starts = blocks.filter(function (b) { return b.from === i && b.to > i; });
+      if (starts.length) run = Math.max(run + 10, foot + 24);
+      starts.forEach(function (b, k) { tops[blocks.indexOf(b)] = run - TAB + k * TAB; });
+      if (starts.length) run += (starts.length - 1) * TAB + 8;
+      down[i] = run;
+      foot = run + (s.from === s.to ? LOOP : 0) + 20;
+      // The innermost ends first, each a little inside the one around it.
+      blocks.map(function (b, k) { return [b, k]; }).filter(function (p) { return p[0].to === i + 1 && p[0].from <= i; }).reverse()
+        .forEach(function (p) { feet[p[1]] = foot; foot += 10; });
+      run = Math.max(run + STEP + (s.from === s.to ? 8 : 0), foot + 14);
+    });
+    // How many blocks are in each, one in another: it is that much wider.
+    function titled(b) { return b.word + (b.label ? " [" + b.label + "]" : ""); }
+    var holds = blocks.map(function (_b, k) { return inner(k); });
+    function inner(k) {
+      var deep = 0;
+      for (var j = k + 1; j < blocks.length; j += 1) if (blocks[j].from >= blocks[k].from && blocks[j].to <= blocks[k].to) deep = Math.max(deep, 1 + inner(j));
+      return deep;
+    }
+    var tall = Math.max(HEAD + 34 + STEP, foot, run - STEP + 20) + 16;
+    return { draw: function (corner) {
+      var origin = textOrigin(eng, corner), keys = bag(), made = [], lines = 0;
       var x = function (name) { return origin.x + who.indexOf(name) * GAP; };
-      var y = function (i) { return origin.y + HEAD + 34 + i * STEP; };
+      var y = function (i) { return origin.y + down[i]; };
       // Blocks first, under what they hold: around who their messages
       // pass between, from its first message to its last.
-      blocks.forEach(function (b) {
+      blocks.forEach(function (b, k) {
         if (b.to === null || b.to <= b.from) return;
         var inside = steps.slice(b.from, b.to), cols = [];
         inside.forEach(function (s) { cols.push(who.indexOf(s.from), who.indexOf(s.to)); });
         var left = Math.min.apply(null, cols), right = Math.max.apply(null, cols);
+        // Its name on its corner, short of its first lifeline, whose dashes
+        // ran down through the words; and all that start there start level.
+        var before = Math.max.apply(null, blocks.map(function (o) {
+          return o.to > o.from && Math.min.apply(null, steps.slice(o.from, o.to).map(function (s) {
+            return Math.min(who.indexOf(s.from), who.indexOf(s.to)); })) === left ? titled(o).length * 6.5 + 34 : 0;
+        }).concat(70));
+        before = Math.min(GAP - 14, Math.round(before));
         // Wide enough for a message to itself on its last lifeline, whose
         // loop and words run out to the right of it.
         var reach = 140;
@@ -6699,9 +7427,9 @@
           var said = (numbered ? (b.from + k + 1) + ". " : "") + s.label;
           reach = Math.max(reach, 24 + 2 * Math.round(said.length * 3.3 + 8) + 22);
         });
-        var key = eng.add({ role: "frame", label: b.word + (b.label ? " [" + b.label + "]" : ""),
-          box: { x: Math.round(origin.x + left * GAP + W / 2 - 70), y: Math.round(y(b.from) - 30),
-            w: Math.round((right - left) * GAP + 70 + reach), h: Math.round((b.to - b.from) * STEP + 18) } });
+        var key = eng.add({ role: "frame", label: titled(b),
+          box: { x: Math.round(origin.x + left * GAP + W / 2 - before - 10 * holds[k]), y: Math.round(origin.y + tops[k]),
+            w: Math.round((right - left) * GAP + before + reach + 20 * holds[k]), h: Math.round(feet[k] - tops[k]) } });
         if (key) made.push(key);
       });
       who.forEach(function (name) {
@@ -6710,8 +7438,12 @@
       });
       done.forEach(function (bar) {
         if (bar.to <= bar.from) return;
+        // From the message that set it to work, where the one before it did,
+        // to its last.
+        var prior = steps[bar.from - 1], top = y(prior && prior.to === bar.who && prior.from !== bar.who ? bar.from - 1 : bar.from) - 6;
+        var ended = steps[bar.to - 1], bottom = y(bar.to - 1) + (ended.from === ended.to ? LOOP : 0) + 10;
         var key = eng.add({ role: "shape", shape: "activation", label: "",
-          box: { x: Math.round(x(bar.who) + W / 2 - 6), y: Math.round(y(bar.from) - 8), w: 12, h: Math.round((bar.to - bar.from) * STEP - 12) } });
+          box: { x: Math.round(x(bar.who) + W / 2 - 6), y: Math.round(top), w: 12, h: Math.round(bottom - top) } });
         if (key) made.push(key);
       });
       steps.forEach(function (s, i) {
@@ -6722,10 +7454,10 @@
           // points of the sheet, as far out as half its words and a little,
           // so they sit beside the lifeline at the loop's end and not over it. It was a line of text beside the
           // lifeline, which said the message and did not draw it.
-          var sheet = eng.origin(), out = x(s.from) + W / 2 + 24 + Math.round(words.length * 3.3 + 8) - sheet.x, down = (y(i) + 34 - origin.y) / tall;
+          var sheet = eng.origin(), out = x(s.from) + W / 2 + 24 + Math.round(words.length * 3.3 + 8) - sheet.x, back = (y(i) + LOOP - origin.y) / tall;
           var loop = { role: "line", from: keys[s.from], to: keys[s.from], from_at: [0.5, Math.round(share * 1000) / 1000],
-            to_at: [0.5, Math.round(down * 1000) / 1000], label: words,
-            via: [[Math.round(out), Math.round(y(i) - sheet.y)], [Math.round(out), Math.round(y(i) + 34 - sheet.y)]] };
+            to_at: [0.5, Math.round(back * 1000) / 1000], label: words,
+            via: [[Math.round(out), Math.round(y(i) - sheet.y)], [Math.round(out), Math.round(y(i) + LOOP - sheet.y)]] };
           if (s.dashed) loop.look = { line: "dashed" };
           if (s.color) loop.look = Object.assign(loop.look || {}, { fill: s.color });
           key = eng.add(loop);
@@ -6789,11 +7521,88 @@
     return near;
   }
 
-  //: Products asked for by their names in full, as each is better known.
-  var LONG_NAMES = { simplestorageservice: "s3", elasticcomputecloud: "ec2", relationaldatabaseservice: "rds",
-    elastickubernetesservice: "eks", elasticcontainerservice: "ecs", simplequeueservice: "sqs",
-    simplenotificationservice: "sns", elasticloadbalancing: "elb", virtualprivatecloud: "vpc",
-    kubernetesservice: "aks", kubernetesengine: "gke" };
+  //: A step aside this small, right by a line's end, is taken out of it.
+  var JOG = 7;
+
+  // The top left corner of a layout, of where each thing in it starts.
+  function leastOf(at) {
+    var all = Object.keys(at).map(function (k) { return at[k]; });
+    return { x: Math.min.apply(null, all.map(function (p) { return p.x; })), y: Math.min.apply(null, all.map(function (p) { return p.y; })) };
+  }
+
+  // How far along a run of points the one nearest `p` is, a share of it.
+  function shareAt(run, p) {
+    var walked = 0, best = [Infinity, 0];
+    for (var i = 0; i + 1 < run.length; i += 1) {
+      var a = run[i], b = run[i + 1], long = Math.abs(b.x - a.x) + Math.abs(b.y - a.y);
+      if (!long) continue;
+      var u = Math.min(1, Math.max(0, ((p.x - a.x) * (b.x - a.x) + (p.y - a.y) * (b.y - a.y))
+        / ((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y))));
+      var off = Math.abs(a.x + (b.x - a.x) * u - p.x) + Math.abs(a.y + (b.y - a.y) * u - p.y);
+      if (off < best[0]) best = [off, walked + u * long];
+      walked += long;
+    }
+    return walked ? Math.round(best[1] / walked * 1000) / 1000 : 0.5;
+  }
+
+  /* How ELK ran each line, by its id: where it turns (`turned` when it
+   * does), its two `ends`, and how far along it its words are (`at`), from
+   * the drawing's corner. `corner` is where each container stands, a point
+   * ELK gives being from its own. */
+  function elkRoutes(out, corner) {
+    var routes = bag();
+    // A small step just after an end is ELK meeting a point it had already
+    // given out: the end moves over by as much, and the line is straight.
+    function smooth(run) {
+      for (var left = JOG; run.length > 3;) {
+        left -= Math.abs(run[1].x - run[2].x) + Math.abs(run[1].y - run[2].y);
+        if (left < 0) return;
+        if (run[0].y === run[1].y) run[0].y = run[2].y; else run[0].x = run[2].x;
+        run.splice(1, 2);
+      }
+    }
+    (out.edges || []).forEach(function (e) {
+      var s = (e.sections || [])[0], from = (corner || {})[e.container] || { x: 0, y: 0 };
+      if (!s) return;
+      var on = function (p) { return { x: p.x + from.x, y: p.y + from.y }; };
+      var run = [s.startPoint].concat(s.bendPoints || [], s.endPoint).map(on);
+      smooth(run);
+      run.reverse();
+      smooth(run);
+      run.reverse();
+      // One with no turn is held where it runs by its middle, or it would be
+      // drawn from the middle of one box to the middle of the other.
+      var turns = run.length > 2 ? run.slice(1, -1) : [{ x: (run[0].x + run[1].x) / 2, y: (run[0].y + run[1].y) / 2 }];
+      var words = (e.labels || [])[0], route = routes[e.id] = { turns: turns, turned: run.length > 2, ends: [run[0], run[run.length - 1]] };
+      if (words && typeof words.x === "number") {
+        route.at = shareAt(run, on({ x: words.x + words.width / 2, y: words.y + words.height / 2 }));
+      }
+    });
+    return routes;
+  }
+
+  // The room a line's words take, for a layout that keeps them clear.
+  // On the line, which is said of the words themselves: said of the graph,
+  // ELK set them beside it, and two lines' words were drawn eleven apart.
+  function wordsRoom(label) {
+    return { text: label, width: Math.round(String(label).length * 6 + 12), height: 18,
+      layoutOptions: { "elk.edgeLabels.inline": "true" } };
+  }
+
+  /* A line drawn the way it was laid: its turns, from the sheet's corner,
+   * and where its words are when that is not its middle. */
+  function runAs(spec, route, origin, sheet) {
+    if (!route) return;
+    spec.via = route.turns.map(function (p) { return [Math.round(origin.x + p.x - sheet.x), Math.round(origin.y + p.y - sheet.y)]; });
+    wordsAt(spec, route);
+  }
+
+  // Where along a line its words were laid, when that is not its middle: a
+  // share between its ends and never one of them, which the file refuses.
+  function wordsAt(spec, route) {
+    var at = Math.round(route.at * 1000) / 1000;
+    if (spec.label && at > 0 && at < 1 && Math.abs(at - 0.5) > 0.01) spec.label_at = at;
+  }
 
   /* Where everything goes, by ELK's layered layout with the frames as its
    * compound nodes: a box a step past what leads to it, a frame around its
@@ -6801,14 +7610,27 @@
    * them be. The bands this had before gave each frame a strip of the
    * sheet's whole width, and Eraser's own sample came out three screens
    * tall at sixty in a hundred. Answers {at: box -> corner, boxes: frame ->
-   * rectangle}, from nought. */
+   * rectangle, routes: line -> how it runs}, from nought. ELK is told of
+   * the words on each line and under each box, and its own turns are kept:
+   * joined up afresh from middle to middle, two lines ran along each other,
+   * one line's words lay on another's, and a line crossed a tier it had
+   * been laid around. */
   function laidByElk(read, kids, size, tiles) {
     if (!window.ELK) return Promise.reject(new Error("no ELK"));
-    var words = tiles ? 30 : 0;
+    // What a line meets of a box: a tile in the middle of its room, an event
+    // over its words. Its words are ELK's to keep clear of, under it.
+    function drawn(n) {
+      var s = (read.sizes || {})[n] || { w: size.w, h: size.h, words: tiles ? 30 : 0, wide: size.w };
+      if (tiles) return { w: TILE, h: TILE, dx: (s.w - TILE) / 2, dy: (s.h - TILE) / 2, words: s.words, wide: s.wide };
+      return { w: s.w, h: s.h, dx: (Math.max(s.w, s.wide) - s.w) / 2, dy: 0, words: s.words, wide: s.wide };
+    }
     function leaf(n) {
-      var s = (read.sizes || {})[n];
-      return s ? { id: "n:" + n, width: Math.max(s.w, s.wide), height: s.h + s.words }
-        : { id: "n:" + n, width: size.w, height: size.h + words };
+      var s = drawn(n), out = { id: "n:" + n, width: s.w, height: s.h };
+      if (s.words) {
+        out.labels = [{ text: n, width: Math.max(s.w, s.wide), height: s.words + s.dy }];
+        out.layoutOptions = { "elk.nodeLabels.placement": "[OUTSIDE, H_CENTER, V_BOTTOM]", "elk.spacing.labelNode": "0" };
+      }
+      return out;
     }
     function frame(g) {
       return { id: "g:" + g,
@@ -6817,31 +7639,32 @@
           .concat(kids[g].map(frame)) };
     }
     var id = function (name) { return (read.nodes[name] ? "n:" : "g:") + name; };
-    // Room between one step and the next for the longest words a line
-    // carries: at one fixed gap, a line's words covered the line and both
-    // its ends.
-    var longest = read.lines.reduce(function (most, l) { return Math.max(most, String(l.label || "").length); }, 0);
-    var between = Math.max(76, Math.min(280, 70 + Math.round(longest * 6.4)));
+    // The words of a line stand in a step of their own between its two ends.
+    var worded = read.lines.some(function (l) { return l.label; });
     var graph = { id: "root",
       layoutOptions: { "elk.algorithm": "layered", "elk.direction": { down: "DOWN", up: "UP", left: "LEFT" }[read.direction] || (read.down ? "DOWN" : "RIGHT"),
-        "elk.hierarchyHandling": "INCLUDE_CHILDREN", "elk.layered.spacing.nodeNodeBetweenLayers": String(between),
+        "elk.hierarchyHandling": "INCLUDE_CHILDREN", "elk.layered.spacing.nodeNodeBetweenLayers": worded ? "40" : "76",
         "elk.spacing.nodeNode": "44", "elk.spacing.edgeNode": "24", "elk.layered.spacing.edgeNodeBetweenLayers": "24",
+        "elk.spacing.edgeEdge": "16", "elk.layered.spacing.edgeEdgeBetweenLayers": "16",
         "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES" },
       children: read.order.filter(function (n) { return !read.nodes[n].group; }).map(leaf)
         .concat(read.groups.filter(function (g) { return !read.tree[g].parent; }).map(frame)),
-      edges: read.lines.filter(function (l) { return l.from !== l.to; }).map(function (l, i) {
-        return { id: "e" + i, sources: [id(l.from)], targets: [id(l.to)] };
-      }) };
+      edges: read.lines.map(function (l, i) {
+        var edge = { id: "e" + i, sources: [id(l.from)], targets: [id(l.to)] };
+        if (l.label) edge.labels = [wordsRoom(l.label)];
+        return edge;
+      }).filter(function (edge) { return edge.sources[0] !== edge.targets[0]; }) };
     return new window.ELK().layout(graph).then(function (out) {
-      var at = bag(), boxes = bag();
+      var at = bag(), boxes = bag(), corner = bag();
       (function walk(node, ox, oy) {
         (node.children || []).forEach(function (c) {
           var x = ox + c.x, y = oy + c.y, name = c.id.slice(2);
-          if (c.id.indexOf("n:") === 0) at[name] = { x: x, y: y };
+          corner[c.id] = { x: x, y: y };
+          if (c.id.indexOf("n:") === 0) { var s = drawn(name); at[name] = { x: x - s.dx, y: y - s.dy }; }
           else { boxes[name] = { x1: x, y1: y, x2: x + c.width, y2: y + c.height }; walk(c, x, y); }
         });
       })(out, 0, 0);
-      return { at: at, boxes: boxes };
+      return { at: at, boxes: boxes, routes: elkRoutes(out, corner) };
     });
   }
 
@@ -6914,6 +7737,47 @@
     read.lines.forEach(function (l) {
       ends(l.to).forEach(function (to) { ends(l.from).forEach(function (from) { if (from !== to) inbound[to].push(from); }); });
     });
+    // A line back to an earlier step is no step onward. Counted as one, each
+    // round of a "no, do it again" pushed all it went through further along,
+    // to a column a step and a heap in the last.
+    var out = bag(), done = bag(), written = bag();
+    read.order.forEach(function (n) { out[n] = []; });
+    read.lines.forEach(function (l, i) {
+      ends(l.from).forEach(function (from) { ends(l.to).forEach(function (to) {
+        if (from === to) return;
+        out[from].push(to);
+        if (written[from + "\n" + to] === undefined) written[from + "\n" + to] = i;
+      }); });
+    });
+    // The lines that close a loop, followed from `start` depth first, past
+    // what `state` says has been followed already.
+    function closing(start, state) {
+      var path = [[start, 0]], shut = [];
+      if (state[start]) return shut;
+      state[start] = "open";
+      while (path.length) {
+        var top = path[path.length - 1], next = out[top[0]][top[1]];
+        if (next === undefined) { state[top[0]] = "done"; path.pop(); continue; }
+        top[1] += 1;
+        if (state[next] === "open") shut.push([top[0], next]);
+        else if (!state[next]) { state[next] = "open"; path.push([next, 0]); }
+      }
+      return shut;
+    }
+    // From the start that leads to the most. Between two that lead to as much,
+    // the one whose loops close by the lines written later, a way back being
+    // told after the way on: a timer that joins a round halfway, written
+    // first, had the line into the round taken for the one back.
+    var starts = read.order.filter(function (n) { return !inbound[n].length; }).map(function (n, i) {
+      var seen = bag(), shut = closing(n, seen);
+      return { name: n, i: i, reach: Object.keys(seen).length,
+        shut: Math.min.apply(null, shut.map(function (l) { return written[l[0] + "\n" + l[1]]; }).concat(read.lines.length)) };
+    }).sort(function (a, b) { return b.reach - a.reach || b.shut - a.shut || a.i - b.i; }).map(function (s) { return s.name; });
+    starts.concat(read.order).forEach(function (start) {
+      closing(start, done).forEach(function (l) {
+        inbound[l[1]] = inbound[l[1]].filter(function (from) { return from !== l[0]; });
+      });
+    });
     for (var pass = 0; pass < read.order.length; pass += 1) {
       var moved = false;
       read.order.forEach(function (n) {
@@ -6923,7 +7787,7 @@
       });
       if (!moved) break;
     }
-    var gap = 44, row = 96, y = 0, at = bag(), boxes = bag();
+    var gap = 44, y = 0, at = bag(), boxes = bag();
     var last = Math.max.apply(null, read.order.map(function (n) { return rank[n]; }).concat([0]));
     // A column as wide as the widest thing in it: an event's is narrow.
     var widths = [], left = [], wide = 0;
@@ -6931,17 +7795,24 @@
     for (var c = 0; c <= last; c += 1) { left[c] = wide; wide += (widths[c] || 0) + (c < last ? gap : 0); }
     var depth = function (g) { var d = 0; for (var up = read.tree[g].parent; up; up = read.tree[up].parent) d += 1; return d; };
     var margin = 24 + 14 * Math.max.apply(null, read.groups.map(depth).concat([0]));
+    // Where a line may run along: over each row, and between two lanes; and
+    // up and down: between two columns.
+    // `gutters` are by column, the one before the first with them.
+    var levels = [], gutters = [-12].concat(left.map(function (x, c) { return x + (widths[c] || 0) + (c < last ? gap / 2 : 12); }));
     function band(names) {
       var rows = bag(), most = 0;
+      // Words under an event take two lines, and stood on the lane's edge.
+      var row = names.some(function (n) { return read.sizes[n].words; }) ? 112 : 96;
       names.forEach(function (n) {
         var r = rows[rank[n]] = (rows[rank[n]] === undefined ? 0 : rows[rank[n]] + 1);
         var s = read.sizes[n], w = Math.max(s.w, s.wide), h = s.h + s.words;
         // Its box in the middle of its row, its words under it where it
         // has them: set by box and words together, an event stood higher
         // than the task beside it and every line between them had a kink.
-        at[n] = { x: left[rank[n]] + (widths[rank[n]] - w) / 2, y: y + r * row + (row - 8 - s.h) / 2 };
+        at[n] = { x: left[rank[n]] + (widths[rank[n]] - w) / 2, y: y + r * row + (88 - s.h) / 2 };
         most = Math.max(most, r + 1);
       });
+      for (var k = 0; k < most; k += 1) levels.push(y + k * row - 4);
       y += most * row;
     }
     var free = read.order.filter(function (n) { return !read.nodes[n].group; });
@@ -6952,21 +7823,161 @@
       var own = read.order.filter(function (n) { return read.nodes[n].group === g; });
       if (own.length) band(own);
       kids[g].forEach(function (k) { lane(k, d + 1); y += 10; });
-      if (!own.length && !kids[g].length) y += row / 2;
+      if (!own.length && !kids[g].length) y += 48;
       y += 8;
       boxes[g] = { x1: d * 14 - margin, y1: top, x2: wide + margin - d * 14, y2: y };
     }
-    read.groups.filter(function (g) { return !read.tree[g].parent; }).forEach(function (g) { lane(g, 0); y += 18; });
-    return { at: at, boxes: boxes };
+    read.groups.filter(function (g) { return !read.tree[g].parent; }).forEach(function (g) { lane(g, 0); y += 18; levels.push(y - 9); });
+    // Under the last lane is nothing to run between: inside its foot, not on its edge.
+    levels[levels.length - 1] = y - 26;
+    return { at: at, boxes: boxes, routes: ranInLanes(read, at, boxes, gutters, levels) };
+  }
+
+  /* How each line of a process runs between its boxes: of the ways it could,
+   * out of a side and into a side by the gutters between, the one that goes
+   * through nothing, lies along no other line and turns least. Drawn by the
+   * line's own router, which knows a box and not the words under it, a line
+   * left an event through its name and a branch ran under a gateway's. */
+  // It leaves by the gutter after its box and comes in by the one before the
+  // other, whatever lies between: with every pair of gutters tried, sixty
+  // steps took sixteen seconds, and a farther gutter is only a longer way.
+  function ranInLanes(read, at, frames, gutters, levels) {
+    var box = bag(), words = bag(), ran = [], said = [], routes = bag();
+    read.order.forEach(function (n) {
+      var s = read.sizes[n], x = at[n].x + (Math.max(s.w, s.wide) - s.w) / 2, mid = x + s.w / 2;
+      box[n] = { x1: x, y1: at[n].y, x2: x + s.w, y2: at[n].y + s.h };
+      if (s.words) words[n] = { x1: mid - s.wide / 2, y1: box[n].y2 + 2, x2: mid + s.wide / 2, y2: box[n].y2 + 6 + s.words };
+    });
+    var tabs = Object.keys(frames).map(function (g) {
+      return { x1: frames[g].x1 + 8, y1: frames[g].y1 - 10, x2: frames[g].x1 + 40 + g.length * 8, y2: frames[g].y1 + 10 };
+    });
+    var hits = function (a, b, o) {
+      return Math.min(a.x, b.x) < o.x2 && Math.max(a.x, b.x) > o.x1 && Math.min(a.y, b.y) < o.y2 && Math.max(a.y, b.y) > o.y1;
+    };
+    // How much of two pieces lies one on the other, and whether they cross.
+    var along = function (a, b, c, d) {
+      var up = a.x === b.x;
+      if (up !== (c.x === d.x)) return hits(a, b, { x1: Math.min(c.x, d.x) - 0.1, x2: Math.max(c.x, d.x) + 0.1, y1: Math.min(c.y, d.y) - 0.1, y2: Math.max(c.y, d.y) + 0.1 }) ? 10 : 0;
+      if (Math.abs(up ? a.x - c.x : a.y - c.y) > 5) return 0;
+      var k = up ? "y" : "x", shared = Math.min(Math.max(a[k], b[k]), Math.max(c[k], d[k])) - Math.max(Math.min(a[k], b[k]), Math.min(c[k], d[k]));
+      return shared > 4 ? 40 + shared : 0;
+    };
+    // What a way costs, or no more of it than is already too much: a long
+    // process has thousands of ways for a line, and most are out at once.
+    function cost(run, l, most) {
+      var total = run.length * 14;
+      for (var i = 0; i + 1 < run.length && total < most; i += 1) {
+        var a = run[i], b = run[i + 1];
+        // A gateway's branches leave it above and below, and what comes to
+        // it comes from the side.
+        if (words[l.to] && i === run.length - 2 && a.x === b.x) total += 60;
+        total += (Math.abs(a.x - b.x) + Math.abs(a.y - b.y)) * 0.08;
+        read.order.forEach(function (n) {
+          // The piece that leaves a box, or comes to one, touches it and
+          // goes no further into it.
+          if (hits(a, b, box[n])) total += 1000;
+          if (words[n] && hits(a, b, words[n])) total += 600;
+        });
+        tabs.forEach(function (o) { if (hits(a, b, o)) total += 300; });
+        ran.forEach(function (other) {
+          // Two into one box may come to it together.
+          if (other.to === l.to && i === run.length - 2) return;
+          for (var j = 0; j + 1 < other.run.length; j += 1) total += along(a, b, other.run[j], other.run[j + 1]);
+        });
+      }
+      return total;
+    }
+    // Each way a line could run, given to `out` as it is made.
+    function ways(l, out) {
+      var a = box[l.from], b = box[l.to];
+      var ac = { x: (a.x1 + a.x2) / 2, y: (a.y1 + a.y2) / 2 }, bc = { x: (b.x1 + b.x2) / 2, y: (b.y1 + b.y2) / 2 };
+      var leave = [{ x: a.x2, y: ac.y, flat: true }, { x: ac.x, y: a.y1 }, { x: ac.x, y: a.y2 }];
+      var enter = [{ x: b.x1, y: bc.y, flat: true }, { x: bc.x, y: b.y1 }, { x: bc.x, y: b.y2 }];
+      var spread = function (x) { return x === undefined ? [] : [x, x - 9, x + 9]; }, rows = [];
+      var after = spread(gutters.filter(function (x) { return x > a.x2; })[0]);
+      var before = spread(gutters.filter(function (x) { return x < b.x1; }).pop());
+      levels.forEach(function (y) { [0, -7].forEach(function (d) { rows.push(y + d); }); });
+      // Out of its own side: right of the box, above it or below it.
+      var out1 = function (p, x, y) { return p.flat ? x > a.x2 : p.y === a.y1 ? y < a.y1 : y > a.y2; };
+      var in1 = function (q, x, y) { return q.flat ? x < b.x1 : q.y === b.y1 ? y < b.y1 : y > b.y2; };
+      leave.forEach(function (p) { enter.forEach(function (q) {
+        if (p.flat && q.flat) {
+          if (p.y === q.y && q.x > p.x) out([p, q]);
+          after.concat(before).forEach(function (x) { if (out1(p, x) && in1(q, x)) out([p, { x: x, y: p.y }, { x: x, y: q.y }, q]); });
+          rows.forEach(function (y) { after.forEach(function (x) { if (out1(p, x)) before.forEach(function (z) {
+            if (in1(q, z) && z !== x) out([p, { x: x, y: p.y }, { x: x, y: y }, { x: z, y: y }, { x: z, y: q.y }, q]);
+          }); }); });
+        } else if (p.flat) {
+          if (q.x > p.x && in1(q, q.x, p.y)) out([p, { x: q.x, y: p.y }, q]);
+          rows.forEach(function (y) { if (in1(q, 0, y)) after.forEach(function (x) { if (out1(p, x)) out([p, { x: x, y: p.y }, { x: x, y: y }, { x: q.x, y: y }, q]); }); });
+        } else if (q.flat) {
+          if (in1(q, p.x) && out1(p, 0, q.y)) out([p, { x: p.x, y: q.y }, q]);
+          rows.forEach(function (y) { if (out1(p, 0, y)) before.forEach(function (x) { if (in1(q, x)) out([p, { x: p.x, y: y }, { x: x, y: y }, { x: x, y: q.y }, q]); }); });
+        } else {
+          rows.forEach(function (y) { if (out1(p, 0, y) && in1(q, 0, y)) out([p, { x: p.x, y: y }, { x: q.x, y: y }, q]); });
+        }
+      }); });
+    }
+    read.lines.forEach(function (l, i) {
+      // A line to a lane, or to itself, runs as any line does.
+      if (!box[l.from] || !box[l.to] || l.from === l.to) return;
+      var best = null, least = Infinity;
+      ways(l, function (run) { var c = cost(run, l, least); if (c < least) { least = c; best = run; } });
+      if (!best) return;
+      ran.push({ run: best, to: l.to });
+      routes["e" + i] = { turns: best.length > 2 ? best.slice(1, -1) : [{ x: (best[0].x + best[1].x) / 2, y: best[0].y }], run: best };
+    });
+    // The words once every line is down: as near the middle as is clear of
+    // the boxes, the other lines and the words already placed.
+    read.lines.forEach(function (l, i) {
+      var route = routes["e" + i];
+      if (!route || !l.label) return;
+      var room = wordsRoom(l.label), least = Infinity, spot = null;
+      var long = route.run.reduce(function (s, p, k) { return k ? s + Math.abs(p.x - route.run[k - 1].x) + Math.abs(p.y - route.run[k - 1].y) : 0; }, 0);
+      for (var k = 1; k < 20; k += 1) {
+        var goal = long * k / 20, p = null;
+        for (var j = 0; j + 1 < route.run.length; j += 1) {
+          var a = route.run[j], b = route.run[j + 1], piece = Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+          if (goal <= piece) { p = { x: a.x + (b.x - a.x) * goal / piece, y: a.y + (b.y - a.y) * goal / piece }; break; }
+          goal -= piece;
+        }
+        if (!p) continue;
+        var o = { x1: p.x - room.width / 2 - 2, y1: p.y - room.height / 2 - 1, x2: p.x + room.width / 2 + 2, y2: p.y + room.height / 2 + 1 };
+        var over = function (q) { return q && q.x1 < o.x2 && q.x2 > o.x1 && q.y1 < o.y2 && q.y2 > o.y1; };
+        var c = Math.abs(k - 10);
+        read.order.forEach(function (n) { if (over(box[n]) || over(words[n])) c += 100; });
+        said.concat(tabs).forEach(function (q) { if (over(q)) c += 100; });
+        Object.keys(frames).forEach(function (g) {
+          var f = frames[g];
+          [f.y1, f.y2].forEach(function (y) { if (y > o.y1 && y < o.y2) c += 6; });
+        });
+        ran.forEach(function (other) {
+          if (other.run === route.run) return;
+          for (var m = 0; m + 1 < other.run.length; m += 1) if (hits(other.run[m], other.run[m + 1], o)) c += 30;
+        });
+        if (c < least) { least = c; spot = { at: k / 20, box: o }; }
+      }
+      if (spot) { route.at = spot.at; said.push(spot.box); }
+    });
+    return routes;
   }
 
   // Drawn where it was laid: the boxes, then the frames, the outer first
   // so the inner lies on it, then the lines.
-  function drawLaid(read, eng, marks, laid, size) {
+  function drawLaid(read, eng, marks, laid, size, corner) {
     var seen = state.cy ? state.cy.extent() : { x1: 0, y1: 0 };
     var taken = ownShapes().map(function (a) { return eng.boxOf(a.key); }).filter(Boolean);
     var origin = { x: Math.round(seen.x1 + 60), y: Math.round(taken.length
       ? Math.max.apply(null, taken.map(function (b) { return b.y2; })) + 80 : seen.y1 + 90) };
+    if (corner) {
+      var starts = bag();
+      read.order.forEach(function (n) {
+        var s = (read.sizes || {})[n] || { w: size.w, wide: size.w };
+        starts["n:" + n] = { x: laid.at[n].x + (Math.max(s.w, s.wide) - s.w) / 2, y: laid.at[n].y };
+      });
+      Object.keys(laid.boxes).forEach(function (g) { if (laid.boxes[g]) starts["g:" + g] = { x: laid.boxes[g].x1, y: laid.boxes[g].y1 }; });
+      origin = textOrigin(eng, corner, leastOf(starts));
+    }
     var keys = bag(), made = [];
     read.order.forEach(function (n) {
       var p = read.nodes[n].props;
@@ -6994,8 +8005,8 @@
         box: { x: Math.round(origin.x + b.x1), y: Math.round(origin.y + b.y1), w: Math.round(b.x2 - b.x1), h: Math.round(b.y2 - b.y1) } });
       if (keys[g]) made.push(keys[g]);
     });
-    var drawn = 0;
-    read.lines.forEach(function (l) {
+    var drawn = 0, sheet = eng.origin();
+    read.lines.forEach(function (l, i) {
       if (l.from === l.to || !keys[l.from] || !keys[l.to]) return;
       // Square, as an architecture is drawn: straight, a line from a box
       // to one a row down cut across whatever lay between.
@@ -7005,6 +8016,7 @@
       if (way === undefined) way = "square";
       if (way) spec.route = way;
       if (l.label) spec.label = l.label;
+      if (way === "square") runAs(spec, (laid.routes || {})["e" + i], origin, sheet);
       var drawn0 = bag();
       if (l.dashed) drawn0.line = "dashed";
       if (fillFor(l.color) && fillFor(l.color) !== "white") drawn0.fill = fillFor(l.color);
@@ -7078,7 +8090,7 @@
     if (!product) return;
     var cloud = ["AWS", "Azure", "GCP"].indexOf(product.cloud) !== -1 ? product.cloud : "";
     setCanvasStatus("saving");
-    api("/api/canvas/record", { part: product.kind, name: firstLine(a.label) || product.name, product: product.name,
+    underWay(mine, api("/api/canvas/record", { part: product.kind, name: firstLine(a.label) || product.name, product: product.name,
       into: cloud ? [{ field: "cloud_provider", value: cloud, label: cloud }] : [] }).then(function (res) {
       if (cv !== mine) return null;
       eng.update(key, { stands_for: res.id });
@@ -7088,7 +8100,7 @@
         toast("ok", "Made " + res.name + " a record", "Saved in " + res.path + ". The shape stands for it on this diagram.");
         redo();
       });
-    }).catch(function (err) { if (cv === mine) setCanvasStatus("failed", err.message); });
+    }).catch(function (err) { if (cv === mine) setCanvasStatus("failed", err.message); }));
   }
 
   // What a shape says of the model: the record it stands for, or the way
@@ -7109,7 +8121,7 @@
       ]);
     }
     var product = productOf(a);
-    if (!product || !product.kind) return null;
+    if (!product || !product.kind || catalogKept()) return null;
     return section("In the model", null, [
       el("p", { class: "cv-small", text: "A sketch: on this diagram only. Made a record, it is a "
         + lowerFirst(product.name) + " in the estate, and this shape stands for it." }),
@@ -7244,7 +8256,7 @@
     }
     if (item.kind === "part") {
       setCanvasStatus("saving");
-      api("/api/canvas/record", { part: item.id, into: into || [], name: item.named, product: item.chosen || "" }).then(function (res) {
+      underWay(mine, api("/api/canvas/record", { part: item.id, into: into || [], name: item.named, product: item.chosen || "" }).then(function (res) {
         if (cv !== mine) return null;
         cv.made[res.id] = res.part;
         holdStill();
@@ -7258,7 +8270,7 @@
           var where = saidInto(into || []);
           toast("ok", "Placed " + res.name, (where ? "In " + where + ". " : "") + "Saved in " + res.path + ".");
         });
-      }).catch(function (err) { if (cv === mine) setCanvasStatus("failed", err.message); });
+      }).catch(function (err) { if (cv === mine) setCanvasStatus("failed", err.message); }));
       return;
     }
     // A system, or a data asset, an actor or a team (V19): pinned, with the
@@ -7354,6 +8366,7 @@
   Canvas.draw = canvasDraw;
   Canvas.drop = canvasDrop;
   Canvas.dropAt = canvasDropAt;
+  Canvas.finish = finish;
   Canvas.focus = canvasFocus;
   Canvas.guides = canvasGuides;
   Canvas.guidesOff = canvasGuidesOff;
@@ -7372,6 +8385,8 @@
   Canvas.setKind = setDiagramKind;
   Canvas.readText = readDiagramText;
   Canvas.drawText = drawFromText;
+  Canvas.drawTextAndSave = drawTextAndSave;
+  Canvas.textKind = textKind;
   Canvas.openShapes = openShapeMenu;
   Canvas.openClasses = openClassMenu;
   Canvas.openLines = openLineMenu;
@@ -7398,10 +8413,13 @@
   Canvas.pickAlso = canvasPickAlso;
   Canvas.picked = canvasPicked;
   Canvas.undo = canvasUndo;
+  Canvas.writing = writing;
+  Canvas.sameFile = sameFile;
   Canvas.save = canvasSave;
   Canvas.select = canvasSelect;
   Canvas.setTool = setCanvasTool;
   Canvas.settle = canvasSettle;
+  Canvas.takeIn = takeIn;
   Canvas.tap = canvasTap;
   Object.defineProperty(Canvas, "cv", { get: function () { return cv; } });
   Object.defineProperty(Canvas, "dragging", { get: function () { return cvDrag; } });

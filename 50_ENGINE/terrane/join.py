@@ -603,6 +603,14 @@ def _these(things: int, lines: int) -> str:
     return "the " + " and ".join(parts)
 
 
+#: What a line of each kind says on the picture of a change.
+_LINE_WORDS = {
+    "interfaces": {"label": "protocol"},
+    "system_reads_writes": {"label": "operation"},
+    "system_uses_tech_service": {"text": "runs on"},
+}
+
+
 def change_picture(doc: dict, root: Path, *, owner: Optional[str] = None, source_name: str = "a sketch",
                    date: str = "", correct: bool = False, sheet: bool = True, same: Optional[Dict[str, str]] = None):
     """What the sketch would add to the estate, as a picture: the new
@@ -744,9 +752,15 @@ def change_picture(doc: dict, root: Path, *, owner: Optional[str] = None, source
                                        ", and what is there already, faded" if adds or corrected_lines else ""),
             "node_label": "name", "renderers": ["mermaid"], "group_by": "company_domain",
             "scope": {"include": [{"type": t, "where": {"id_in": ids}} for t, ids in boxes.items()]},
-            "edges": [{"via": relation} for relation, _types in REACH],
+            # Each line says what it is, as the estate's own views do. With
+            # no words on them, a proposal that gave four connections their
+            # protocol, style and sign-in was a picture of four arrows, and
+            # the person who asked could not see what had been proposed.
+            "edges": [dict({"via": relation}, **_LINE_WORDS.get(relation, {})) for relation, _types in REACH],
             "style": {"color_by": "type"}, "limits": {"max_nodes": 200},
         }, Path("change"))
+        kinds = {str(i.get("interface_id") or ""): " \u00b7 ".join(
+            str(i.get(f)) for f in ("protocol", "integration_style") if i.get(f)) for i in model.all_of("interfaces")}
         graph = resolve(model, view)
         shipped = shipped_root()
         web = web_dir(root) or web_dir(shipped) or shipped / "web"
@@ -769,6 +783,10 @@ def change_picture(doc: dict, root: Path, *, owner: Optional[str] = None, source
                     data["strokeWidth"] = CHANGED_WIDTH
                 elif ref not in new_lines and key not in added_edges:
                     data["faded"] = True
+                # A connection the file adds or corrects says its style too,
+                # request or event or batch, which is half of what was asked.
+                if (ref in new_lines or ref in corrected_lines) and kinds.get(ref):
+                    data["label"] = kinds[ref]
                 continue
             if data["id"] in corrected_ids:
                 data["strokeWidth"] = CHANGED_WIDTH

@@ -161,6 +161,7 @@ EDGE_WORDS: Dict[str, str] = {
     "system_reads_writes": "reads / writes", "actor_uses_system": "uses",
     "policy_id": "gives effect to", "control_id": "governed by",
     "offers": "offers", "system_id": "part of",
+    "software_component_depends_on": "depends on", "software_component_uses_interface": "provides or consumes",
 }
 
 RELATION_PHRASES: Dict[str, str] = {

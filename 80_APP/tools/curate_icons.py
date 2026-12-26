@@ -443,6 +443,12 @@ def curated_files(out: pathlib.Path) -> list:
     return found
 
 
+#: Marks the collection has and this one leaves out: no organization draws
+#: its estate with them, and one seen in the list beside AWS and Postgres
+#: costs the rest their credit. The owner's call, 2026-12-22.
+NOT_OURS = ("4chan", "9gag", "onlyfans", "tinder", "rumble")
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--source", required=True, help="folder with aws/, azure/, gcp-core/, gcp-category/, brands/")
@@ -456,7 +462,7 @@ def main(argv=None) -> int:
     # withdrawn, even where the file still downloads; it is not shipped, and
     # the technology line names the vendor in words instead.
     withdrawn = [b for b in available if colors and b not in colors]
-    brands = [b for b in available if b not in withdrawn]
+    brands = [b for b in available if b not in withdrawn and b not in NOT_OURS]
 
     if OUT.exists():
         for path in curated_files(OUT):

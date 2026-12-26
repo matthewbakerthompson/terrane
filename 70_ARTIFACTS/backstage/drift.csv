@@ -188,6 +188,7 @@ MODEL_ONLY,offered_interfaces,OI-MERCHANT-API,,Merchant Portal API,,,,,none,No B
 MODEL_ONLY,offered_interfaces,OI-POSFIN-API,,Point-of-Sale Finance API,,,,,none,No Backstage entity is linked to it.
 MODEL_ONLY,offered_interfaces,OI-REWARDS-API,,Rewards Redemption API,,,,,none,No Backstage entity is linked to it.
 BACKSTAGE_ONLY,,,component:default/teller-cash-drawer,,Teller Cash Drawer,,,Component,none,"In Backstage, absent from the model; a pull holds it back: Its system, system:default/branch-teller, is linked to no system in the model, and a pull never creates one."
+CONNECTION_MISSING,interfaces,SYS-STATEMENTS;SYS-CARDSVC-API,component:default/statement-renderer,Statement Generation to Card Servicing Service,,,,statement-renderer depends on card-servicing-service; statement-renderer consumes oi-cardsvc-api,none,The teams' software joins these two systems and the model records no connection between them.
 LINKED_OK,software_components,SWC-CARD-SERVICING-CLIENT,component:default/card-servicing-client,Card Servicing API Client,Card Servicing API Client,,,,linked,
 LINKED_OK,software_components,SWC-CARD-SERVICING-EVENTS,component:default/card-servicing-events,Card Servicing Event Publisher,Card Servicing Event Publisher,,,,linked,
 LINKED_OK,software_components,SWC-CARD-SERVICING-SERVICE,component:default/card-servicing-service,Card Servicing Backend,Card Servicing Backend,,,,linked,

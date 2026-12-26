@@ -375,6 +375,12 @@
             },
             "description": "The points of the sheet a straight line bends at, in order; or a square or curved line's turns where its stretches were moved by hand."
           },
+          "label_at": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "exclusiveMaximum": 1,
+            "description": "How far along the line its label sits, a share of its length; halfway when left out."
+          },
           "ends": {
             "enum": [
               "end",
@@ -645,6 +651,51 @@
         "estate"
       ],
       "description": "What a diagram drawn on the canvas is a drawing of: a cloud architecture, an entity-relationship diagram, a UML class diagram, a sequence, a process, a flow chart, or the estate's own records."
+    },
+    "from_text": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The text a diagram was drawn from, for one drawn from words: the canvas reads it, and a change starts from it.",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "cloud",
+            "er",
+            "uml",
+            "sequence",
+            "process",
+            "flow",
+            ""
+          ]
+        },
+        "keys": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "drawn": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "A short hash of each drawn box, to tell which a person has changed since."
+        },
+        "pending": {
+          "type": "boolean"
+        },
+        "waiting": {
+          "type": "boolean"
+        }
+      }
+    },
+    "rev": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Raised by an assistant's write to a draft, never by a person's save."
     },
     "parameters": {
       "type": "array",
@@ -1223,6 +1274,8 @@
               "product_realizes_capability",
               "requestor_org_id",
               "roadmap_id",
+              "software_component_depends_on",
+              "software_component_uses_interface",
               "source_of_truth",
               "source_system_id",
               "stage_crosses_capability",
@@ -1285,6 +1338,8 @@
             "process_uses_system",
             "product_includes_system",
             "product_realizes_capability",
+            "software_component_depends_on",
+            "software_component_uses_interface",
             "stage_crosses_capability",
             "system_governed_by_control",
             "system_reads_writes",
@@ -1375,6 +1430,8 @@
                 "process_uses_system",
                 "product_includes_system",
                 "product_realizes_capability",
+                "software_component_depends_on",
+                "software_component_uses_interface",
                 "stage_crosses_capability",
                 "system_governed_by_control",
                 "system_reads_writes",
@@ -1408,6 +1465,8 @@
                 "process_uses_system",
                 "product_includes_system",
                 "product_realizes_capability",
+                "software_component_depends_on",
+                "software_component_uses_interface",
                 "stage_crosses_capability",
                 "system_governed_by_control",
                 "system_reads_writes",
@@ -1977,6 +2036,12 @@
                     "maxItems": 2
                   },
                   "description": "The points of the sheet a straight line bends at, in order; or a square or curved line's turns where its stretches were moved by hand."
+                },
+                "label_at": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "exclusiveMaximum": 1,
+                  "description": "How far along the line its label sits, a share of its length; halfway when left out."
                 },
                 "ends": {
                   "enum": [

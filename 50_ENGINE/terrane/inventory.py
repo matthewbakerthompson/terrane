@@ -206,6 +206,35 @@ def _scalar(value: object, where: str, problems: List[str]) -> Optional[str]:
     return str(value).strip()
 
 
+#: What a mapping's `file` says after this, in every refusal of one.
+_OWN_FOLDER = "a source's file sits in the source's own folder"
+
+
+def _leaves_the_folder(name: str) -> bool:
+    """Whether `name`, joined onto a source's folder, could be a file of
+    some other: a path from the root, a `..` on the way, a drive, or a
+    backslash, which is a separator to Windows and a letter anywhere else.
+
+    A mapping is often someone else's, kept beside an export they sent, and
+    `file: ../../x.csv` in one was joined onto the folder and opened. Read
+    off the text, so the same mapping is refused on every platform."""
+    return (name.startswith("/") or ":" in name or "\\" in name or "\x00" in name
+            or ".." in name.split("/"))
+
+
+def _file_in(source: Path, name: str) -> Optional[Path]:
+    """`name` in `source`, or nothing when that is no file of the folder:
+    as written, and resolved, so a link out of the folder is caught too."""
+    if _leaves_the_folder(name):
+        return None
+    path = source / name
+    try:
+        resolved, root = path.resolve(), source.resolve()
+    except (OSError, ValueError):
+        return None
+    return path if resolved == root or root in resolved.parents else None
+
+
 def _named_list(items: Sequence[str]) -> str:
     items = list(items)
     if len(items) <= 1:
@@ -352,6 +381,10 @@ def _type_map(entity_type: EntityType, spec: dict, problems: List[str]) -> Optio
                             % (name, key, ", ".join(TYPE_KEYS)))
 
     file_name = _scalar(spec.get("file", "%s.csv" % name), "%s file" % name, problems) or ""
+    if _leaves_the_folder(file_name):
+        # As it is used: `_scalar` has stripped it, so a space before the
+        # `..` hides nothing.
+        problems.append("%s file: %r is outside the source's folder; %s" % (name, file_name, _OWN_FOLDER))
     sheet = _scalar(spec.get("sheet"), "%s sheet" % name, problems) or None
     if sheet and not file_name.lower().endswith(".xlsx"):
         problems.append("%s: a sheet is named, and %s is not a workbook" % (name, file_name))
@@ -627,7 +660,12 @@ def apply(mapping: Dict[str, TypeMap], source: Path, model: Model,
     for type_name, type_map in wanted.items():
         key = (type_map.file, type_map.sheet)
         if key not in files:
-            path = source / type_map.file
+            path = _file_in(source, type_map.file)
+            if path is None:
+                # Here as well as where the mapping is read: a mapping made
+                # in code has not been read, and a link shows only on disk.
+                problems.append("%s: %r is outside %s; %s" % (type_name, type_map.file, source, _OWN_FOLDER))
+                continue
             if not path.is_file():
                 problems.append("%s: %s is not in %s" % (type_name, type_map.file, source))
                 continue

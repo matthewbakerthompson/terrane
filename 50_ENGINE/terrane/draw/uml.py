@@ -9,9 +9,9 @@ is the height the canvas makes it.
 from __future__ import annotations
 
 from typing import List, Mapping
-from xml.sax.saxutils import escape
 
 from .. import uml
+from ..markup import escape
 from .annotations import (BAND, CAPTION_INK, CAPTION_STEP, INK, LEADING, NAME_FACE, NAME_FAMILIES, Box, _baseline,
                           fmt, weight_of)
 from .metrics import Metrics

@@ -28,6 +28,9 @@ from .catalog import (ENTITIES_PATH, MAX_PAGE_BYTES, MAX_PAGES, Catalog, _base, 
                       fetch_catalog, left_out, read_catalog_file)
 from .drift import (INTERFACES_NOT_COMPARED, DriftResult, DriftRow, _ACTIONS, _cell, _kind_of_row,
                     _rows_for, reconcile, set_aside_sentence, write_drift_csv, write_drift_markdown)
+from .check import Said, check, read_entities
+from .docs import MADE_ANNOTATION, SITE_NAME, build as build_docs, with_docs, write_docs
+from .export import entities, entity_name, export_catalog, settings_of, write_catalog
 from .matching import (KINDS, Kind, Linked, Links, _compared, _Context, _Match, _links, _match_kind, _matches, _name_match,
                        _partition, _Reference, _resolve, entity_ref, field_owner, link, links)
 from .pull import (PRODUCT_NOT_PULLED, RETIRE_FRACTION, Add, Components, Held, Link, PullPlan, Retire, Update,

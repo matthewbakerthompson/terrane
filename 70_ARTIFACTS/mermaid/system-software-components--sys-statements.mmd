@@ -9,11 +9,25 @@ flowchart LR
     SWC_STATEMENT_RENDERER["Statement Renderer"]
   end
 
-  SWC_STATEMENT_RENDERER -->|"part of"| SYS_STATEMENTS
+  subgraph grp_Digital_Servicing["Digital Servicing"]
+    direction LR
+    OI_CARDSVC_API("Card Servicing API<br/>[HTTPS]")
+    SWC_CARD_SERVICING_SERVICE["Card Servicing Backend"]
+    SYS_CARDSVC_API["Card Servicing Service<br/>[AKS · Card Servicing Cache]"]
+  end
 
+  SWC_CARD_SERVICING_SERVICE -->|"part of"| SYS_CARDSVC_API
+  SWC_STATEMENT_RENDERER -->|"part of"| SYS_STATEMENTS
+  SWC_STATEMENT_RENDERER -->|"depends on"| SWC_CARD_SERVICING_SERVICE
+  SWC_CARD_SERVICING_SERVICE -->|"Provides"| OI_CARDSVC_API
+  SWC_STATEMENT_RENDERER -->|"Consumes"| OI_CARDSVC_API
+  OI_CARDSVC_API --- SYS_CARDSVC_API
+
+  classDef s_offered_interfaces__offered_interfaces fill:#e6ecff,stroke:#6366f1,color:#0f172a,stroke-width:1.4px;
   classDef s_software_components__software_components fill:#dbeafe,stroke:#1d4ed8,color:#0f172a,stroke-width:1.4px;
   classDef s_systems__systems fill:#c7d6ff,stroke:#4338ca,color:#0f172a,stroke-width:1.4px;
-  class SWC_STATEMENT_RENDERER s_software_components__software_components;
-  class SYS_STATEMENTS s_systems__systems;
+  class OI_CARDSVC_API s_offered_interfaces__offered_interfaces;
+  class SWC_CARD_SERVICING_SERVICE,SWC_STATEMENT_RENDERER s_software_components__software_components;
+  class SYS_CARDSVC_API,SYS_STATEMENTS s_systems__systems;
   classDef boundary1 fill:#f3f5fb,stroke:#8f9bb5,color:#3b4a6b;
-  class grp_Customer_Servicing boundary1;
+  class grp_Customer_Servicing,grp_Digital_Servicing boundary1;

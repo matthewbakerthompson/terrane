@@ -19,7 +19,21 @@ class TestDescribeAndSearch(unittest.TestCase):
         types = {t["type"]: t for t in said["types"]}
         self.assertEqual(types["systems"]["id_field"], "system_id")
         self.assertGreater(types["systems"]["count"], 0)
-        self.assertIn("name", [f["name"] for f in types["systems"]["fields"]])
+        # A field every type has is said once, and a type says only its own:
+        # said under each type, the fields were two thirds of the reply.
+        self.assertIn("name", said["every_type"]["required"])
+        self.assertEqual(said["every_type"]["values"]["status"][0], "Proposed")
+        self.assertNotIn("name", types["systems"]["required"] + types["systems"]["optional"])
+        self.assertIn("owner_org_id", types["systems"]["required"])
+        self.assertIn("hosting", types["systems"]["optional"])
+        self.assertIn("AWS", types["systems"]["values"]["hosting"])
+        from terrane.schema import ENTITY_TYPES
+        for name, entity_type in ENTITY_TYPES.items():
+            told = set(said["every_type"]["required"] + said["every_type"]["optional"]
+                       + types[name]["required"] + types[name]["optional"])
+            self.assertEqual(told, {f.name for f in entity_type.fields}, name)
+        import json
+        self.assertLess(len(json.dumps(said, separators=(",", ":"))), 30000)
         views = {v["view"]: v for v in said["views"]}
         self.assertEqual(views["product-architecture"]["subject"], "products")
         self.assertEqual(views["application-landscape"]["subject"], "")
@@ -325,12 +339,15 @@ class TestCall(unittest.TestCase):
 
     def test_every_tool_is_described_for_a_model(self) -> None:
         self.assertEqual(sorted(agent.TOOLS),
-                         ["change_diagram", "describe_catalog", "draw_view", "impact_of", "make_diagram",
-                          "promote_sketch", "propose_change", "read_diagram", "search_catalog", "submit_proposal"])
+                         ["change_diagram", "describe_catalog", "draw_diagram", "draw_view", "impact_of",
+                          "make_diagram", "promote_sketch", "propose_change", "read_diagram", "search_catalog", "submit_proposal"])
         self.assertIn("only drawing", agent.TOOLS["change_diagram"])    # a sketch box is said to be one
         self.assertIn("make_diagram", agent.TOOLS["draw_view"])         # where to go to change a picture
         self.assertIn("search_catalog", agent.TOOLS["draw_view"])       # where ids come from
         self.assertIn("pull request", agent.TOOLS["propose_change"])    # nothing is written
+        for kind in ("cloud", "er", "uml", "sequence", "process", "flow"):
+            self.assertIn("(%s)" % kind, agent.TOOLS["draw_diagram"])
+        self.assertIn("replace_edited", agent.TOOLS["change_diagram"])
         for name, words in agent.TOOLS.items():
             self.assertGreater(len(words), 80, name)
 

@@ -1276,7 +1276,7 @@ class TestFromText(unittest.TestCase):
 var made = [];
 function bag() { return Object.create(null); }
 function textOrigin() { return {x: 40, y: 40}; }
-var eng = {naturalWidth: function (c) { return U.naturalWidth(c, function (t, s) { return String(t).length * s * 0.6; }); },
+var eng = {origin: function () { return {x: 0, y: 0}; }, naturalWidth: function (c) { return U.naturalWidth(c, function (t, s) { return String(t).length * s * 0.6; }); },
   add: function (spec) { var k = (spec.role === 'line' ? 'line-' : 'class-') + (made.length + 1);
     made.push(Object.assign({key: k}, JSON.parse(JSON.stringify(spec)))); return k; }};
 window.ELK = function () {};
@@ -1285,6 +1285,8 @@ window.ELK.prototype.layout = function (g) {
   g.children.forEach(function (c, i) { c.x = (i % 3) * 320; c.y = Math.floor(i / 3) * 260; at[c.id] = c; });
   g.edges.forEach(function (e) {
     var s = at[e.sources[0]], t = at[e.targets[0]];
+    // Words ELK put at the very start of a line, or past its end.
+    (e.labels || []).forEach(function (l) { l.x = s.x + s.width * 0.25 - l.width / 2; l.y = s.y + s.height - l.height / 2; });
     e.sections = [{startPoint: {x: s.x + s.width * 0.25, y: s.y + s.height}, endPoint: {x: t.x + t.width * 0.75, y: t.y}}];
   });
   return Promise.resolve(g);
@@ -1302,7 +1304,8 @@ window.ELK.prototype.layout = function (g) {
         if not browser_path():
             self.skipTest("no browser on this machine")
         canvas = (self.WEB / "canvas.js").read_text(encoding="utf-8")
-        draw = canvas[canvas.index("  function drawClasses("):canvas.index("  /* A sequence from text")]
+        draw = canvas[canvas.index("  function drawClasses("):canvas.index("  /* A sequence from text")] \
+            + canvas[canvas.index("  //: A step aside this small"):canvas.index("  /* Where everything goes, by ELK's layered")]
         source = (self.WEB / "uml.js").read_text(encoding="utf-8")
         script = ("(function () {\n%s\nvar U = window.TerraneUml;\n%s\n%s\nvar texts = %s;\n"
                   "return texts.reduce(function (p, t) { return p.then(function (all) {\n"
@@ -1534,7 +1537,9 @@ window.ELK.prototype.layout = function (g) {
                 self.assertEqual(got[name][:2], [kind, kind])
         # On a UML diagram a sequence, a process and an entity text are still
         # theirs; boxes joined by an arrow Mermaid has are read as classes.
-        self.assertEqual({n: got[n][2] for n in before}, {"sample": "uml", "cloud": "", "er": "er", "entities": "er",
+        # But for entities told by their columns alone: a diagram that says it
+        # is of UML is not guessed to be of tables.
+        self.assertEqual({n: got[n][2] for n in before}, {"sample": "uml", "cloud": "", "er": "er", "entities": "",
                                                            "sequence": "sequence", "process": "process", "flow": ""})
         self.assertEqual(got["mermaid"], [["uml", "uml"], ["uml", "uml"], ["uml", "uml"], ["", "uml"], ["", "uml"]])
 

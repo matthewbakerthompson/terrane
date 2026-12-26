@@ -5,17 +5,33 @@
 
 title Card Servicing Web — Software Components
 
+AddElementTag("offered_interfaces", $bgColor="#e6ecff", $borderColor="#6366f1", $fontColor="#0f172a", $legendText="offered interface")
 AddElementTag("software_components", $bgColor="#dbeafe", $borderColor="#1d4ed8", $fontColor="#0f172a", $legendText="software component")
 AddElementTag("systems", $bgColor="#c7d6ff", $borderColor="#4338ca", $fontColor="#0f172a", $legendText="system")
 
 Boundary(b_Digital_Servicing, "Digital Servicing") {
+  System(OI_CARDSVC_API, "Card Servicing API", "The domain API Card Servicing offers its channels, its jobs and its partners. Built with HTTPS.", $tags="offered_interfaces")
+  ' aac OI_CARDSVC_API: company_domain="Servicing"; technology="HTTPS"
+  System(SWC_CARD_SERVICING_SERVICE, "Card Servicing Backend", "The service behind the Card Servicing API: balances, statements, limits and payments.", $tags="software_components")
+  ' aac SWC_CARD_SERVICING_SERVICE: company_domain=""
+  System(SYS_CARDSVC_API, "Card Servicing Service", "The service behind the Card Servicing API, backing the channel. Built with AKS · Card Servicing Cache.", $tags="systems")
+  ' aac SYS_CARDSVC_API: company_domain="Servicing"; hosting="Azure"; technology="AKS · Card Servicing Cache"
   System(SYS_CARDSVC_WEB, "Card Servicing Web", "Browser front end for Card Servicing. Built with AKS.", $tags="systems")
   ' aac SYS_CARDSVC_WEB: company_domain="Servicing"; hosting="Azure"; technology="AKS"
   System(SWC_CARD_SERVICING_WEB, "Card Servicing Web App", "The browser front end cardholders service their card in.", $tags="software_components")
   ' aac SWC_CARD_SERVICING_WEB: company_domain=""
 }
 
+Rel(SWC_CARD_SERVICING_SERVICE, SYS_CARDSVC_API, "part of")
 Rel(SWC_CARD_SERVICING_WEB, SYS_CARDSVC_WEB, "part of")
+Rel(SWC_CARD_SERVICING_WEB, SWC_CARD_SERVICING_SERVICE, "depends on")
+' aac rel: source="SWC_CARD_SERVICING_WEB"; target="SWC_CARD_SERVICING_SERVICE"; label="depends on"; relation="software_component_depends_on"
+Rel(SWC_CARD_SERVICING_SERVICE, OI_CARDSVC_API, "Provides")
+' aac rel: source="SWC_CARD_SERVICING_SERVICE"; target="OI_CARDSVC_API"; label="Provides"; relation="software_component_uses_interface"; part="Provides"
+Rel(SWC_CARD_SERVICING_WEB, OI_CARDSVC_API, "Consumes")
+' aac rel: source="SWC_CARD_SERVICING_WEB"; target="OI_CARDSVC_API"; label="Consumes"; relation="software_component_uses_interface"; part="Consumes"
+Rel(OI_CARDSVC_API, SYS_CARDSVC_API, "offered by")
+' aac rel: source="OI_CARDSVC_API"; target="SYS_CARDSVC_API"; label="offered by"; field="system_id"
 
 SHOW_LEGEND()
 @enduml

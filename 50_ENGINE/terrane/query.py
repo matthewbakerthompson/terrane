@@ -282,6 +282,16 @@ class View(NamedTuple):
     pages: tuple = ()
     page: str = ""
     page_of: str = ""
+    #: The text the diagram was drawn from, for one an assistant drew from
+    #: words (`terrane.diagram_kinds`): `{text, kind, keys, drawn, pending,
+    #: waiting}`,
+    #: or empty. The canvas is its only reader; the file just keeps it, so
+    #: the next change starts from what was said and not from a picture.
+    from_text: Dict[str, Any] = {}
+    #: A counter an assistant's write to a draft raises and a person's save
+    #: never does, so an open canvas can tell the file moved under it. 0
+    #: when the file has none.
+    rev: int = 0
 
 
 #: What each page of a diagram has of its own (V16's pages): the records it
@@ -604,6 +614,8 @@ def parse_view(data: dict, source: Optional[Path] = None) -> View:
         saved_styles=_saved_styles_of(data),
         groups=_diagram_groups_of(data),
         layers=_layers_of(data),
+        from_text=_from_text_of(data),
+        rev=_rev_of(data),
     )
     return _paged(view, data, source)
 
@@ -724,6 +736,47 @@ def _drawing_of(data: dict) -> str:
         return ""
     if raw not in VIEW_DRAWINGS:
         raise ViewError("view %s: drawing is one of %s" % (data.get("view_id"), ", ".join(VIEW_DRAWINGS)))
+    return raw
+
+
+def _from_text_of(data: dict) -> dict:
+    """The text a diagram was drawn from, or an empty mapping. Refused where
+    it is not a mapping of the right things: a text kept under the wrong
+    kind would be read by the canvas as another drawing than the one asked
+    for."""
+    raw = data.get("from_text")
+    if raw in (None, {}):
+        return {}
+    where = "view %s: from_text" % data.get("view_id")
+    if not isinstance(raw, dict):
+        raise ViewError("%s is a mapping of text, kind, keys, drawn, pending and waiting" % where)
+    extra = sorted(set(raw) - {"text", "kind", "keys", "drawn", "pending", "waiting"})
+    if extra:
+        raise ViewError("%s has no %s" % (where, ", ".join(extra)))
+    if not isinstance(raw.get("text", ""), str):
+        raise ViewError("%s: text is a string" % where)
+    kind = raw.get("kind", "")
+    if not isinstance(kind, str) or (kind and kind not in VIEW_DRAWINGS[:-1]):
+        raise ViewError("%s: kind is one of %s, or blank" % (where, ", ".join(VIEW_DRAWINGS[:-1])))
+    keys = raw.get("keys", [])
+    if not isinstance(keys, list) or not all(isinstance(k, str) for k in keys):
+        raise ViewError("%s: keys is a list of strings" % where)
+    drawn = raw.get("drawn", {})
+    if not isinstance(drawn, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in drawn.items()):
+        raise ViewError("%s: drawn is a mapping of a key to a short string" % where)
+    if not isinstance(raw.get("pending", False), bool):
+        raise ViewError("%s: pending is true or false" % where)
+    if not isinstance(raw.get("waiting", False), bool):
+        raise ViewError("%s: waiting is true or false" % where)
+    return dict(raw)
+
+
+def _rev_of(data: dict) -> int:
+    raw = data.get("rev")
+    if raw in (None, ""):
+        return 0
+    if isinstance(raw, bool) or not isinstance(raw, int) or raw < 0:
+        raise ViewError("view %s: rev is a whole number from 0" % data.get("view_id"))
     return raw
 
 
@@ -1575,6 +1628,11 @@ def _offered_on_owners(
     # one API draws one line to it, as two connections to one box always have.
     seen: Set[Tuple[str, str, str]] = set()
     out_edges: List[Edge] = []
+    # The `offers` line is the interface's own field drawn: a view that also
+    # draws `system_id`, for its software components, joined the two twice.
+    offered_by = {(id_, str((model.get("offered_interfaces", id_) or {}).get("system_id") or ""))
+                  for id_ in owner_end}
+    rerouted = [e for e in rerouted if e.kind != "system_id" or (e.source, e.target) not in offered_by]
     for edge in rerouted + joins:
         key = (edge.source, edge.target, edge.kind)
         if key in seen:

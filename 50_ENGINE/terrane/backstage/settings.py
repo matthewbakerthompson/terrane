@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any, Dict, NamedTuple, Optional, Tuple
 
@@ -10,6 +11,9 @@ from ..schema import STATUS
 
 #: The annotation that carries a record's Terrane id on a Backstage entity.
 ID_ANNOTATION = "architecture-as-code/id"
+#: Marks an entity the export made for itself (the Component that holds its
+#: pages), which is no software component of anyone's.
+MADE_ANNOTATION = "architecture-as-code/made-by-export"
 #: The environment variable the URL reader takes a bearer token from.
 TOKEN_ENV = "BACKSTAGE_TOKEN"
 
@@ -45,6 +49,8 @@ class Settings(NamedTuple):
     lifecycles: Dict[str, str]
     publish: Tuple[str, ...]
     app_url: str
+    #: The org unit or Group that owns the pages `--docs` writes.
+    docs_owner: str = ""
 
 
 def load_settings(folder: Path) -> Settings:
@@ -73,11 +79,18 @@ def load_settings(folder: Path) -> Settings:
                                     % (path, kind, ", ".join(_DEFAULT_PUBLISH)))
     else:
         publish = _DEFAULT_PUBLISH
+    app_url = str(data.get("app_url") or "").strip()
+    # A link that is no address has Backstage refuse the whole entity, for
+    # every entity the export writes.
+    if app_url and not re.match(r"https?://[^/\s]+\S*$", app_url):
+        raise SettingsError("%s: app_url \"%s\" is not an address; write it whole, as https://terrane.example.com/"
+                            % (path, app_url))
     return Settings(
         namespace=str(data.get("namespace") or "default"),
         lifecycles=lifecycles,
         publish=publish,
-        app_url=str(data.get("app_url") or ""),
+        app_url=app_url,
+        docs_owner=str(data.get("docs_owner") or "").strip(),
     )
 
 

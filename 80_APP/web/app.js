@@ -105,14 +105,111 @@
     var opts = body
       ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
       : {};
+    var route = path.split("?")[0];
     // Every request names the tone: what the server draws, it draws in it.
     if (path.indexOf("/api/") === 0) path += (path.indexOf("?") === -1 ? "?" : "&") + "tone=" + tone();
-    return fetch(path, opts).then(function (res) {
-      return res.json().then(function (data) {
-        if (!res.ok) throw new Error(data && data.error ? data.error : "request failed");
+    // Here and not in each form: whatever saves a record stands in for what
+    // the canvas still holds of it unsaved, and a form could forget to say so.
+    var wrote = body ? Canvas.writing(route, body) : null;
+    var answer = fetch(path, opts).then(function (res) {
+      return res.json().catch(function () {
+        // A page from something in front of the app, a gateway or a sign-in.
+        var err = new Error("the server's answer could not be read" + (res.ok ? "" : " (" + res.status + ")"));
+        err.status = res.status;
+        throw err;
+      }).then(function (data) {
+        if (!res.ok) {
+          var err = new Error(data && data.error ? data.error : "request failed");
+          err.status = res.status;
+          err.said = data || {};
+          // A team server's word that the change is nowhere but on this page.
+          if (data && data.saved === false) { err.saved = false; readTeam(); }
+          throw err;
+        }
+        if (body && TEAM_SAVES.indexOf(route.slice(5)) !== -1) teamSaved();
         return data;
       });
     });
+    if (!wrote) return answer;
+    return answer.then(function (data) { wrote(true); return data; }, function (err) { wrote(false); throw err; });
+  }
+
+  /* A diagram is saved whole, from what this page read earlier. So on a team
+   * server a save says which file that was (`held.mark`), and one made from an
+   * older file is refused: `held` is the open diagram or panel, its `id`, its
+   * `mark` and `lost`, the saves that got no word of what became of them.
+   *
+   * Refused, the file is read again and `known` says whether it holds only
+   * what this page already knew: one of its own saves whose answer was lost,
+   * or the same words put back. Nobody else wrote, then, and the save goes
+   * again on the file as it is. Otherwise the refusal stands for the caller to
+   * ask about, with the file read (`file`) and whether there is none (`gone`). */
+  function sendMarked(held, route, body, known) {
+    if (isTeam()) body.mark = held.mark;
+    return api(route, body).then(function (res) {
+      held.mark = res.mark;
+      held.lost = [];
+      return res;
+    }, function (err) {
+      if (!err.said || !err.said.moved) {
+        if (isTeam() && err.saved !== false) held.lost.push(JSON.parse(JSON.stringify(body)));
+        throw err;
+      }
+      if (!held.id) throw err;    // a new view, with no file read to go by
+      return api("/api/view?id=" + encodeURIComponent(held.id)).then(null, function (e) {
+        if (e.status === 404) return null;
+        throw e;
+      }).then(function (d) {
+        if (d && known(d)) {
+          held.mark = d.mark;
+          return sendMarked(held, route, body, known);
+        }
+        err.gone = !d;
+        err.file = d;
+        throw err;
+      });
+    });
+  }
+
+  // What a panel on a view's file holds for that, `d` being the file as read.
+  function heldFrom(d) { return { id: d.id, mark: d.mark, lost: [], read: d }; }
+
+  // By the text, not by what it says: a comment somebody wrote counts.
+  function sameHeld(held) {
+    return function (d) {
+      return !!held.read && d.text === held.read.text || held.lost.some(function (sent) {
+        return typeof sent.text === "string" ? sent.text.trim() === d.text.trim()
+          : !!sent.data && Canvas.sameFile(sent.data) === Canvas.sameFile(d.data);
+      });
+    };
+  }
+
+  /* The refusal said in the panel, which stays with all that was typed in it.
+   * `again` opens the panel on the file as it is now. The panel can be closed,
+   * or another opened, while the save is out: said there it was hidden, or it
+   * was about the wrong diagram, so `held.panel` is the one it belongs to. */
+  function saysMoved(err, again, held) {
+    if (!err.said || !err.said.moved) throw err;
+    var moved = "Someone else " + (err.gone ? "removed" : "changed") + " this diagram after you opened it.";
+    if (!state.drawer || state.drawer !== held.panel) {
+      toast("err", "Not saved", moved + " Its panel is closed.", err.gone ? null
+        : { label: "Open it as it is now", go: function () { if (!panelInHand()) again(); } });
+      return false;
+    }
+    drawerSays("Not saved. " + moved + " What you typed is still here.",
+      { label: err.gone ? "Leave it" : "Load it as it is now", title: "What you typed is dropped.",
+        go: function () { state.onDrawerClose = null; return err.gone ? leaveGone() : again(); } });
+    return false;
+  }
+
+  /* Away from a diagram that is not there any more, to where the app goes
+   * when the one in the address is not found. */
+  function leaveGone() {
+    if (state.drawer) closeDrawer();
+    Canvas.leave();
+    state.viewId = null;
+    window.history.replaceState(null, "", "#view=");
+    return refresh();
   }
 
   function toast(kind, title, detail, action) {
@@ -126,7 +223,236 @@
     setTimeout(function () { node.remove(); }, kind === "err" ? 9000 : action ? 9000 : 4500);
   }
 
-  function fail(err) { toast("err", "That did not work", err.message || String(err)); }
+  function fail(err) {
+    if (err.saved === false) toast("err", "Not saved", unsavedWhy(err.message));
+    else toast("err", "That did not work", err.message || String(err));
+  }
+
+  // ---- a team server ------------------------------------------------------
+
+  /* The app as `terrane serve` runs it for a few people: a save is on the
+   * repository's working branch, under the person's name, before it is
+   * answered. The page adds one bar for it, who is signed in, Get latest
+   * and Propose, and nothing of it is made in the app one person runs. */
+  function isTeam() { return !!(state.overview && state.overview.team); }
+
+  //: The routes a team server commits for, under /api/. A preview is a POST
+  //: too, and counts for nothing.
+  var TEAM_SAVES = [
+    "canvas/save", "canvas/styles", "canvas/record", "canvas/block", "assemble/create", "module/save",
+    "records/set", "records/undo", "sources/bring-in", "adopt/write", "view/save", "view/delete",
+    "view/membership", "view/compose", "archetype/save", "archetype/delete", "block/add",
+    "entity/source/save", "relate", "unrelate", "save", "delete", "instantiate",
+  ];
+  //: The server counts at most once a minute, and by then has counted a save.
+  var TEAM_COUNT_MS = 61000;
+  // What /api/team last said; the least `ahead` can be after this page's own
+  // saves, and until when to believe that over an older count. `owed`: what
+  // came in has still to be shown, once the panel in front is closed.
+  var team = { said: null, floor: 0, until: 0, timer: null, asked: 0, latest: false, owed: false };
+
+  function showTeamBar() {
+    if (!isTeam() || $("teamBar") || document.documentElement.classList.contains("embedded")) return;
+    var user = state.overview.user || "";
+    document.documentElement.classList.add("team");
+    document.body.insertBefore(el("header", { class: "team-bar", id: "teamBar", "aria-label": "Your team's copy" }, [
+      el("span", { class: "team-user", id: "teamUser", text: user, title: user }),
+      el("span", { class: "team-branch", id: "teamBranch" }),
+      el("span", { class: "team-acts" }, [
+        el("button", { type: "button", class: "btn small", id: "btnLatest", onclick: getLatest }, [
+          el("span", { text: "Get latest" }), el("span", { class: "team-n", id: "latestN" })]),
+        el("button", { type: "button", class: "btn small primary", id: "btnPropose", onclick: propose }, [
+          el("span", { text: "Propose" }), el("span", { class: "team-n", id: "proposeN" })]),
+      ]),
+    ]), document.querySelector(".shell"));
+    renderTeamBar();
+    readTeam();
+    // Read again once the server has had to count: a save made just before
+    // the page was loaded can be missing from the first answer.
+    team.timer = setTimeout(readTeam, TEAM_COUNT_MS);
+  }
+
+  function renderTeamBar() {
+    if (!$("teamBar")) return;
+    var said = team.said || {};
+    var waiting = (said.behind || 0) + (said.unseen || 0);
+    // Not counted yet is no count, not a count of this page's saves alone.
+    var ahead = team.said ? Math.max(said.ahead || 0, Date.now() < team.until ? team.floor : 0) : 0;
+    $("teamBranch").textContent = said.working ? "Working on " + said.working : "";
+    $("teamBranch").title = said.working ? "Every save goes to " + said.working + ". Propose takes it to " + said.base + "." : "";
+    $("latestN").textContent = waiting ? String(waiting) : "";
+    $("btnLatest").title = waiting ? waiting + " " + plural(waiting, "change") + " to get" : "Take in what others have changed";
+    $("btnLatest").disabled = team.latest;
+    $("btnLatest").setAttribute("aria-busy", team.latest ? "true" : "false");
+    $("btnLatest").firstChild.textContent = team.latest ? "Getting latest\u2026" : "Get latest";
+    $("proposeN").textContent = ahead ? String(ahead) : "";
+    $("btnPropose").title = ahead ? ahead + " " + plural(ahead, "change") + " not yet in " + said.base
+      : "Take what was saved here to review";
+  }
+
+  function readTeam() {
+    if (!isTeam()) return Promise.resolve();
+    var turn = ++team.asked;
+    return api("/api/team").then(function (said) {
+      if (turn !== team.asked) return;
+      team.said = said;
+      renderTeamBar();
+    }).catch(function () { /* the last counts stand */ });
+  }
+
+  /* One more at once, for a save the server answered: its own count can be
+   * a minute old, and would have shown the save as nothing to propose. */
+  function teamSaved() {
+    if (!isTeam()) return;
+    team.floor = Math.max((team.said && team.said.ahead) || 0, Date.now() < team.until ? team.floor : 0) + 1;
+    team.until = Date.now() + TEAM_COUNT_MS - 500;
+    renderTeamBar();
+    readTeam();
+    clearTimeout(team.timer);
+    team.timer = setTimeout(readTeam, TEAM_COUNT_MS);
+  }
+
+  // The server has just counted, so nothing is held over what it says. Not
+  // so when it could not reach the repository: its count is then the old one.
+  function teamCounted() {
+    team.until = 0;
+    return readTeam();
+  }
+
+  // The server's reason, under a title that already says it was not saved.
+  function unsavedWhy(text) { return capFirst(String(text || "").replace(/^not saved: /, "")); }
+
+  // Both buttons draw the page again or take the drawer, and either would
+  // drop what is typed in a panel that saves.
+  function panelInHand() {
+    if (!state.drawer) return false;
+    toast("warn", "A panel is open", "Save it or close it first.");
+    return true;
+  }
+
+  function getLatest() {
+    if (team.latest || panelInHand()) return;
+    var counted = false;
+    team.latest = true;
+    renderTeamBar();
+    // What is on the canvas goes first, what failed before included, so that
+    // as little as can be is left to choose between.
+    Canvas.finish().then(function () {
+      return api("/api/team/latest", {});
+    }).then(function (got) {
+      var n = got.taken || 0;
+      counted = true;
+      toast("ok", n ? n + " " + plural(n, "change") + " came in" : "You have the latest");
+      return loadEstateAgain().catch(fail);
+    }, function (err) {
+      var files = err.said && err.said.files;
+      if (files) { openConflict(files); return null; }
+      toast("err", "Get latest did not finish", capFirst(err.message));
+      // Refused for what came in, not for failing to: the server has it.
+      return err.status === 409 ? loadEstateAgain().catch(fail) : null;
+    }).then(function () {
+      team.latest = false;
+      renderTeamBar();
+      return counted ? teamCounted() : readTeam();
+    });
+  }
+
+  /* The estate read again where the person is. A diagram open on the canvas,
+   * a product being assembled and a panel that saves hold work of theirs, so
+   * those are not opened afresh: the canvas loads its file when that is safe,
+   * and the page behind a panel is drawn again once the panel is closed. */
+  function loadEstateAgain() {
+    MINIS = {};
+    Canvas.takeIn();
+    team.owed = !!state.drawer;
+    if (!Canvas.cv && !state.drawer && state.panel !== "assemble") return refresh();
+    return api("/api/overview").then(function (o) {
+      state.overview = o;
+      $("modelName").textContent = o.modelName;
+      renderFacts(o);
+      renderViewList(o);
+      loadIndex();
+    });
+  }
+
+  function openConflict(files) {
+    // A form opened since the press keeps its place, and what is typed in it.
+    if (state.drawer) {
+      toast("err", "Nothing was taken in", files.join(", ") + (files.length === 1 ? " was" : " were")
+        + " changed in two places. Settle " + (files.length === 1 ? "it" : "them") + " in git, then press Get latest again.");
+      return;
+    }
+    openDrawer("Get latest", "", function (body) {
+      body.appendChild(el("div", { class: "team-panel" }, [
+        el("p", { class: "team-line", text: "Nothing was taken in. "
+          + (files.length === 1 ? "This file was" : "These files were") + " changed in two places:" }),
+        el("ul", { class: "team-files" }, files.map(function (f) { return el("li", { text: f }); })),
+        el("p", { class: "team-line", text: "Settle " + (files.length === 1 ? "it" : "them") + " in git, then press Get latest again." }),
+      ]));
+    }, null);
+  }
+
+  function propose() {
+    if (panelInHand()) return;
+    var box = el("div", { class: "team-panel" }, [el("p", { class: "team-line", role: "status", text: "Looking at what changed\u2026" })]);
+    openDrawer("Propose", "", function (body) { body.appendChild(box); }, null);
+    $("drawer").classList.add("wide");
+    // Closed, or another drawer in its place, before the answer: it has
+    // nowhere to go.
+    var show = function (kids) {
+      if (!document.contains(box)) return;
+      box.textContent = "";
+      kids.forEach(function (kid) { if (kid) box.appendChild(kid); });
+    };
+    Canvas.finish().then(function (all) {
+      var open = all ? null : el("p", { class: "team-line is-bad",
+        text: "The diagram you have open is not saved, so your last changes to it are not included." });
+      return api("/api/team/propose", {}).then(function (got) {
+        show([open].concat(proposal(got)));
+        return teamCounted();
+      }, function (err) {
+        show([open].concat(notProposed(err)));
+        return err.status === 409 ? teamCounted() : readTeam();
+      });
+    });
+  }
+
+  function notProposed(err) {
+    var errors = (err.said && err.said.errors) || [];
+    if (!errors.length) return [el("p", { class: "team-line is-bad", role: "alert", text: capFirst(err.message) + "." })];
+    return [
+      el("p", { class: "team-line is-bad", role: "alert", text: "Not proposed: " + err.message + "." }),
+      el("ul", { class: "team-files" }, errors.map(function (e) { return el("li", { text: e }); })),
+    ];
+  }
+
+  /* What Propose shows: what would go to review, and the page to ask on.
+   * The person opens the request there, under their own account. */
+  function proposal(got) {
+    var changes = got.changes || [], n = changes.length;
+    if (!n) return [el("p", { class: "team-line", text: "Nothing to propose. " + got.working + " and " + got.base + " are the same." })];
+    // Only a web page: the address is worked out from the repository's own.
+    var link = /^https:\/\//.test(got.link || "") ? got.link : "";
+    var out = [el("p", { class: "team-line", text: n + " " + plural(n, "file") + " changed on " + got.working
+      + ", to be reviewed into " + got.base + "." })];
+    out.push(link
+      ? el("p", { class: "team-go" }, [el("a", { class: "btn primary", id: "btnOpenRequest", href: link, target: "_blank",
+          rel: "noopener noreferrer", text: "Open the pull request" })])
+      : el("p", { class: "team-line", text: "Open the pull request in the repository, from " + got.working
+          + " into " + got.base + "." }));
+    [["added", "Added"], ["changed", "Changed"], ["removed", "Removed"]].forEach(function (kind) {
+      var of = changes.filter(function (c) { return c.change === kind[0]; });
+      if (!of.length) return;
+      out.push(el("h3", { class: "team-h", text: kind[1] + " (" + of.length + ")" }));
+      out.push(el("ul", { class: "team-files" }, of.map(function (c) { return el("li", { text: c.path }); })));
+    });
+    if (got.picture) {
+      // An image, which runs nothing, and not markup in this page.
+      out.push(el("div", { class: "team-picture" }, [el("img", { alt: "What changed, drawn",
+        src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(got.picture) })]));
+    }
+    return out;
+  }
 
   // ---- title block ------------------------------------------------------
 
@@ -4968,8 +5294,8 @@
     var span = el("span", { class: "sw-shape" });
     var shape = SHAPE_SVG[SHAPES[entityType] || "round-rectangle"] || SHAPE_SVG["round-rectangle"];
     var dashAttr = dash === "dashed" ? ' stroke-dasharray="4 2"' : dash === "dotted" ? ' stroke-dasharray="1.5 2"' : "";
-    span.innerHTML = '<svg viewBox="0 0 20 14" width="20" height="14" fill="' + fill
-      + '" stroke="' + stroke + '" stroke-width="' + (width || 1.4) + '"' + dashAttr + '>' + shape + '</svg>';
+    span.innerHTML = '<svg viewBox="0 0 20 14" width="20" height="14" fill="' + esc(fill)
+      + '" stroke="' + esc(stroke) + '" stroke-width="' + (width || 1.4) + '"' + dashAttr + '>' + shape + '</svg>';
     return span;
   }
 
@@ -4977,7 +5303,7 @@
     var span = el("span", { class: "sw-shape" });
     var dashAttr = b.dash === "dashed" ? ' stroke-dasharray="4 2"' : b.dash === "dotted" ? ' stroke-dasharray="1.5 2"' : "";
     span.innerHTML = '<svg viewBox="0 0 20 14" width="20" height="14"><rect x="1" y="1" width="18" height="12" rx="2" fill="'
-      + b.fill + '" stroke="' + b.stroke + '" stroke-width="1.4"' + dashAttr + '/></svg>';
+      + esc(b.fill) + '" stroke="' + esc(b.stroke) + '" stroke-width="1.4"' + dashAttr + '/></svg>';
     return span;
   }
 
@@ -5025,6 +5351,8 @@
     capability_references_framework: ["is placed in", "places"],
     capability_aligns_to_framework: ["follows", "is followed by"],
     flow_step: ["has a step through", "is a step of"],
+    software_component_depends_on: ["depends on", "needed by"],
+    software_component_uses_interface: ["provides or consumes", "provided or consumed by"],
   };
 
   /* A reference field, as what the thing holding it says about the thing it
@@ -5053,6 +5381,7 @@
     system_reads_writes: "reads / writes", actor_uses_system: "uses",
     policy_id: "gives effect to", control_id: "governed by",
     offers: "offers", system_id: "part of",
+    software_component_depends_on: "depends on", software_component_uses_interface: "provides or consumes",
   };
 
   function edgeWord(kind) {
@@ -5290,10 +5619,17 @@
    * box sits is still not saved: that stays the layout's to decide, from the
    * model, which is what keeps the drawing and the model from drifting.
    */
+  /* Whether nothing of the estate's is changed from here: the published copy,
+   * or a server whose catalog changes by an approved proposal alone. What
+   * would be refused is not offered. */
+  function noChanges() {
+    return !!window.__AAC_STATIC__ || !!(state.overview && state.overview.readOnly);
+  }
+
   function viewEditable() {
     var g = state.lastGraph;
     return !!(g && g.membership && g.membership.editable && g.viewId && g.viewId === state.viewId
-      && !state.preview && !state.focus && !inSketchMode() && !window.__AAC_STATIC__);
+      && !state.preview && !state.focus && !inSketchMode() && !noChanges());
   }
 
   function drawnHere(id) {
@@ -5430,7 +5766,7 @@
       if (listedHere("pinned", id)) items.push(["Unpin from this view", function () { state.selectedId = id; changeMembership({ unpin: [id] }); }]);
       items.push(["Hide from this view", function () { state.selectedId = id; changeMembership({ hide: [id] }); }]);
     }
-    if (!window.__AAC_STATIC__) {
+    if (!noChanges()) {
       items.push(["Connect to…", function () { connectFrom(id); }]);
     }
     items.push(null);
@@ -5523,6 +5859,15 @@
     return { x: box.left + p.x, y: box.top + p.y };
   };
 
+  // Whether anything on a drawing is from the model: a view always is, and a
+  // diagram's own shapes only with a record among them or stood for by one
+  // (frame_sheet in terrane/draw/svg.py says it the same way).
+  function fromTheModel(graph) {
+    var own = (graph && graph.annotations) || [];
+    return !own.length || (graph.elements || []).some(function (e) { return !(e.data || {}).source; })
+      || own.some(function (a) { return !!a.stands_for; });
+  }
+
   function exportPng(cy, graph, filename) {
     var drawing = new Image();
     drawing.onload = function () {
@@ -5588,7 +5933,9 @@
       });
       ctx.font = (11 * S) + "px " + mono;
       ctx.fillStyle = "#495366";
-      ctx.fillText("Generated from the model by Terrane \u00b7 " + ((graph && graph.viewId) || "") + " \u00b7 edit the model, not the picture",
+      var id = (graph && graph.viewId) || "";
+      ctx.fillText(fromTheModel(graph) ? "Generated from the model by Terrane \u00b7 " + id + " \u00b7 edit the model, not the picture"
+        : "Drawn in Terrane \u00b7 " + id + " \u00b7 shapes of the diagram's own, nothing from the model",
         pad, canvas.height - pad + 6 * S);
       var a = document.createElement("a");
       a.href = canvas.toDataURL("image/png");
@@ -6047,7 +6394,8 @@
       var home = data.home || { kind: data.generated ? "generated" : "own" };
       var imported = home.kind === "imported";
       var acts = el("div", { class: "acts" });
-      if (!imported) {
+      var kept = !!(state.overview && state.overview.readOnly);
+      if (!imported && (!kept || data.generated)) {
         acts.appendChild(el("button", {
           class: "btn small", type: "button",
           text: data.generated ? "Open instance" : "Edit",
@@ -6076,7 +6424,7 @@
         title: "Draw everything around this",
         onclick: function () { showFocus(id, state.focus ? state.focus.depth : 1); },
       }));
-      acts.appendChild(el("button", {
+      if (!kept) acts.appendChild(el("button", {
         class: "btn small", type: "button", text: "Connect\u2026",
         title: "Connect this to something else in the model",
         onclick: function () { connectFrom(id); },
@@ -6122,7 +6470,7 @@
           offers.length ? offerList : el("p", { class: "brief-hint", text:
             "Nothing others connect to: an API, a topic or a file drop it offers is a record of its own, "
             + "and the connections through it say so." }),
-          window.__AAC_STATIC__ || imported ? null : el("button", { class: "btn small", type: "button",
+          noChanges() || imported ? null : el("button", { class: "btn small", type: "button",
             text: "Add what it offers\u2026",
             title: "An API, a topic or a file drop this system offers for others to connect to",
             onclick: function () { proposeOffered(id, r, data); } }),
@@ -6180,7 +6528,7 @@
       if (data.type === "capabilities") {
         body.appendChild(section("On the map", [
           onMap.length ? el("div", { class: "placement" }, onMap) : null,
-          window.__AAC_STATIC__ ? null : el("button", { class: "btn small", type: "button", text: "Map to a framework\u2026",
+          noChanges() ? null : el("button", { class: "btn small", type: "button", text: "Map to a framework\u2026",
             title: "Say where this capability sits in a framework" + (r.capability_level === "L0" ? ", and how firmly it follows it" : ""),
             onclick: function () { openFrameworkMapper(id, r); } }),
         ]));
@@ -6533,8 +6881,8 @@
         "Open a thing in the inspector and press Sketch, or add everything on screen.");
       return;
     }
-    if (window.__AAC_STATIC__) {
-      toast("warn", "Sketches draw through the local app", "The published copy is read-only.");
+    if (noChanges()) {
+      toast("warn", "Sketches draw through the local app", "This copy is read-only.");
       return;
     }
     if (state.panel) showPanel(false);
@@ -7059,12 +7407,18 @@
       if (edges.some(function (e) { return e.via === via; })) return null;
       edges.push({ via: via });
       data.edges = edges;
-      return api("/api/view/compose", { id: viewId, data: data });
+      var held = heldFrom(d);
+      return sendMarked(held, "/api/view/compose", { id: viewId, data: data }, sameHeld(held));
     }).then(function (res) {
       if (!res) return;
       toast("ok", "This view draws " + edgeWord(via) + " lines now", "Saved in " + res.path + ".");
       selectView(viewId);
-    }).catch(fail);
+    }).catch(function (err) {
+      if (!err.said || !err.said.moved || err.gone) { fail(err); return; }
+      // Changed in the moment between the read and the save.
+      toast("err", "Not saved", "Someone else changed this diagram.",
+        { label: "Try again", go: function () { drawLinesHere(via); } });
+    });
   }
 
   /* ---- moving a box into another boundary ----------------------------------
@@ -7232,8 +7586,8 @@
    * server writes the query; saving goes through the same door as a typed
    * view, so it is validated the same way. */
   function readOnlyCopy(what) {
-    if (!window.__AAC_STATIC__) return false;
-    toast("warn", what + " writes to the model on disk", "It runs in the local app; the published copy is read-only.");
+    if (!noChanges()) return false;
+    toast("warn", what + " writes to the model on disk", "It runs in the local app; this copy is read-only.");
     return true;
   }
 
@@ -7292,7 +7646,7 @@
         };
         if (!spec.id || !spec.title) { toast("err", "A view needs an id and a title"); return Promise.resolve(false); }
         return api("/api/sketch/view", spec).then(function (payload) {
-          return api("/api/view/save", { text: payload.text });
+          return sendMarked({ id: "", mark: "", lost: [] }, "/api/view/save", { text: payload.text });
         }).then(function (saved) {
           toast("ok", (saved.created ? "Created " : "Saved ") + saved.path,
             saved.counts.nodes + " nodes, " + saved.counts.edges + " edges");
@@ -7445,10 +7799,13 @@
     return box;
   }
 
-  function openViewEditor(viewId, initialText) {
+  /* `held`, from the parts: the text is of the file they were opened on, and
+   * goes on being held to that one's mark, not to the one read here. */
+  function openViewEditor(viewId, initialText, held) {
     var q = viewId ? "?id=" + encodeURIComponent(viewId) : "";
     api("/api/view" + q).then(function (d) {
-      var readOnly = !!window.__AAC_STATIC__;
+      held = held || heldFrom(d);
+      var readOnly = noChanges();
       var area, status;
 
       openDrawer(readOnly ? "View source" : d.isNew ? "New view" : "Edit view", d.path, function (body) {
@@ -7492,7 +7849,7 @@
             class: "btn small", type: "button", text: "Back to the parts",
             onclick: function () {
               api("/api/view/preview", { text: area.value }).then(function (payload) {
-                openViewComposer(d.isNew ? null : d.id, payload.data);
+                openViewComposer(d.isNew ? null : d.id, payload.data, held);
               }).catch(function (err) {
                 status.className = "editor-status is-bad";
                 status.textContent = err.message;
@@ -7550,7 +7907,13 @@
 
         function deleteView(id) {
           if (!window.confirm("Delete the view " + id + "? This removes its file from 30_VIEWS.")) return;
-          api("/api/view/delete", { id: id }).then(function (res) {
+          drawerSays("");
+          sendMarked(held, "/api/view/delete", { id: id }, sameHeld(held)).then(null, function (err) {
+            // Removed already, by them or by a press whose answer was lost.
+            if (err.gone) return { path: d.path };
+            return saysMoved(err, loadIt, held);
+          }).then(function (res) {
+            if (!res) return;
             toast("ok", "Deleted " + id, res.path);
             closeDrawer();
             state.viewId = null;
@@ -7558,7 +7921,7 @@
           }).catch(fail);
         }
       }, readOnly ? null : function () {
-        return api("/api/view/save", { id: d.isNew ? "" : d.id, text: area.value })
+        return sendMarked(held, "/api/view/save", { id: d.isNew ? "" : d.id, text: area.value }, sameHeld(held))
           .then(function (res) {
             if (res.problem) {
               toast("warn", "Saved, but it draws nothing", res.problem);
@@ -7571,8 +7934,11 @@
             state.preview = false;
             state.viewId = res.id;
             return refresh().then(function () { return true; });
-          });
+          }, function (err) { return saysMoved(err, loadIt, held); });
       });
+      held.panel = state.drawer;
+
+      function loadIt() { openViewEditor(d.id); }
     }).catch(fail);
   }
 
@@ -7672,8 +8038,8 @@
     return (words[c.key] || c.key.replace(/@/, " as said in ").replace(/_/g, " ")) + ": " + said;
   }
 
-  function openViewComposer(viewId, startData) {
-    if (window.__AAC_STATIC__) { openViewEditor(viewId); return; }
+  function openViewComposer(viewId, startData, held) {
+    if (noChanges()) { openViewEditor(viewId); return; }
     var q = viewId ? "?id=" + encodeURIComponent(viewId) : "";
     api("/api/view" + q).then(function (d) {
       var source = startData || d.data;
@@ -7682,6 +8048,7 @@
         openViewEditor(viewId);
         return;
       }
+      held = held || heldFrom(d);
       var data = JSON.parse(JSON.stringify(source));
       var vocab = d.vocab || { types: {}, relations: [] };
       var isNew = d.isNew;
@@ -7706,6 +8073,7 @@
         render(body);
         preview();
       }, function () { return save(); });
+      held.panel = state.drawer;
       $("scrim").hidden = true;
 
       function sync() {
@@ -7758,10 +8126,12 @@
           return refresh().then(function () { return true; });
         };
         if (!isNew) {
-          return api("/api/view/compose", { id: viewId, data: data }).then(function (res) { return done(res, false); });
+          return sendMarked(held, "/api/view/compose", { id: viewId, data: data }, sameHeld(held)).then(function (res) {
+            return done(res, false);
+          }, function (err) { return saysMoved(err, function () { openViewComposer(viewId); }, held); });
         }
         return api("/api/view/preview", { data: data }).then(function (payload) {
-          return api("/api/view/save", { id: "", text: payload.text });
+          return sendMarked(held, "/api/view/save", { id: "", text: payload.text }, sameHeld(held));
         }).then(function (res) { return done(res, true); });
       }
 
@@ -7819,7 +8189,7 @@
             + "diagram beside this panel changes as you go; nothing is saved until you press Save." }),
           el("button", { type: "button", class: "btn small ghost", text: "Edit the file instead",
             title: "The same view as YAML, for what the parts cannot say",
-            onclick: function () { state.onDrawerClose = null; openViewEditor(viewId, lastText); } }),
+            onclick: function () { state.onDrawerClose = null; openViewEditor(viewId, lastText, held); } }),
         ]));
 
         // Name and shelf.
@@ -8772,7 +9142,7 @@
 
   function openLibrary(openBlock, shelf) {
     api("/api/library").then(function (lib) {
-      var readOnly = !!window.__AAC_STATIC__;
+      var readOnly = noChanges();
       state.panel = "library";
       showPanel(true);
       var panel = $("dataPanel");
@@ -9956,7 +10326,7 @@
     var panel = $("dataPanel");
     panel.textContent = "";
     panel.classList.remove("is-table");
-    var readOnly = !!window.__AAC_STATIC__;
+    var readOnly = noChanges();
     var views = o.views || [];
 
     // The estates the hosted demo publishes, as tabs over the head: the one
@@ -10014,7 +10384,7 @@
         el("span", { class: "sample-acts" }, [
           tourPossible() ? el("button", { class: "btn small", type: "button", text: "Take the tour",
             onclick: function (e) { startTour(e.currentTarget.getBoundingClientRect()); } }) : null,
-          el("button", { class: "btn small", type: "button", text: "Start your own estate", onclick: function () { openProject("start"); } }),
+          isPinned() ? null : el("button", { class: "btn small", type: "button", text: "Start your own estate", onclick: function () { openProject("start"); } }),
         ]),
       ]));
     }
@@ -10089,7 +10459,7 @@
     var panel = $("dataPanel");
     panel.textContent = "";
     panel.classList.remove("is-table");
-    var readOnly = !!window.__AAC_STATIC__;
+    var readOnly = noChanges();
     var views = o.views || [];
     var words = {};
     CARD_WORDS.forEach(function (pair) { words[pair[0]] = pair[1]; });
@@ -10433,7 +10803,7 @@
    * says a line moved, this says a system was added or a status changed. The
    * hosted copy has whatever was baked; the local app asks git. */
   function openChanges(since, until) {
-    var readOnly = !!window.__AAC_STATIC__;
+    var readOnly = noChanges();
     state.panel = "changes";
     showPanel(true);
     state.changes = { since: since || "", until: until || "" };
@@ -10932,7 +11302,7 @@
           "Links are written to 10_MODEL/relations/app_edits.yaml. Relations written " +
           "by hand stay yours: the app will not edit a file it did not create." }));
 
-        var readOnly = !!window.__AAC_STATIC__;
+        var readOnly = noChanges();
 
         if (d.existing.length) {
           body.appendChild(el("p", { class: "group-title", text: "Existing · " + d.existing.length }));
@@ -11029,7 +11399,7 @@
         }
         relSelect.addEventListener("change", renderTarget);
         renderTarget();
-      }, window.__AAC_STATIC__ ? null : function () {
+      }, noChanges() ? null : function () {
         var body = $("drawerBody");
         var opt = d.options[Number(body.querySelector("#l__rel").value)];
         var target = body.querySelector("#l__target");
@@ -11071,6 +11441,10 @@
   // ---- drawer -----------------------------------------------------------
 
   function openDrawer(title, hint, build, onSave) {
+    drawerSays("");
+    // Every drawer's Save changes the estate, so where the server refuses
+    // that a drawer only shows.
+    if (state.overview && state.overview.readOnly) onSave = null;
     $("drawerTitle").textContent = title;
     $("drawerHint").textContent = hint || "";
     var body = $("drawerBody");
@@ -11092,6 +11466,19 @@
     (first || $("drawerClose")).focus();
   }
 
+  /* A reason said in the panel itself, over its buttons, until the next
+   * press: a toast is gone in seconds, and what was typed is still here. */
+  function drawerSays(text, action) {
+    var old = $("drawerSaid");
+    if (old) old.remove();
+    if (!text) return;
+    $("drawer").insertBefore(el("div", { class: "drawer-said", id: "drawerSaid", role: "alert" }, [
+      el("span", { text: text }),
+      action ? el("button", { type: "button", class: "btn small", text: action.label, title: action.title || null,
+        onclick: action.go }) : null,
+    ]), $("drawer").querySelector(".drawer-foot"));
+  }
+
   function closeDrawer() {
     // A panel that drew a preview behind itself puts the saved drawing back
     // when it is closed without saving.
@@ -11110,6 +11497,7 @@
     var back = state.drawerOpener;
     state.drawerOpener = null;
     if (back && typeof back.focus === "function" && document.contains(back)) back.focus();
+    if (team.owed) loadEstateAgain().catch(fail);
   }
 
   function fieldRow(field, value) {
@@ -11306,7 +11694,7 @@
         body.appendChild(el("p", { class: "group-title", text: "Optional" }));
         body.appendChild(more);
 
-        if (!isNew && !window.__AAC_STATIC__) {
+        if (!isNew && !noChanges()) {
           body.appendChild(el("p", { class: "group-title", text: "Or edit the file" }));
           body.appendChild(el("button", {
             class: "btn small", type: "button", text: "Edit YAML",
@@ -11583,7 +11971,7 @@
       var sw = swatches[node.type] || { fill: "#ffffff", stroke: "#8f9bb5" };
       var outsideNode = node.type === "outside";
       parts.push('<rect x="' + p.x + '" y="' + p.y + '" width="' + bw + '" height="' + bh + '" rx="3" fill="'
-        + (outsideNode ? "#ffffff" : sw.fill) + '" stroke="' + (outsideNode ? "#b4bdcc" : sw.stroke)
+        + (outsideNode ? "#ffffff" : esc(sw.fill)) + '" stroke="' + (outsideNode ? "#b4bdcc" : esc(sw.stroke))
         + '" stroke-width="1" ' + (outsideNode ? 'stroke-dasharray="3 2"' : "") + '/>');
       var label = node.name.length > 11 ? node.name.slice(0, 10) + "…" : node.name;
       parts.push('<text x="' + p.cx + '" y="' + (p.cy + 2.5) + '" text-anchor="middle" font-size="7" font-family="Geist, system-ui, sans-serif" fill="'
@@ -11604,7 +11992,7 @@
 
   function openAssemble(preset) {
     api("/api/chunks").then(function (data) {
-      var readOnly = !!window.__AAC_STATIC__;
+      var readOnly = noChanges();
       state.panel = "assemble";
       showPanel(true);
       var panel = $("dataPanel");
@@ -13013,8 +13401,8 @@
       el("div", {}, [
         el("h1", { text: "How to use this app" }),
         el("p", { class: "sub", text:
-          "Every diagram is generated from the model, so nothing here is drawn by hand. "
-          + "Change the model and every diagram follows; change one diagram and only that one does." }),
+          "Most diagrams here are drawn from the model: change a record and every diagram it is on follows. "
+          + "You can also draw your own, by hand or from a few lines of text." }),
       ]),
     ]));
 
@@ -13054,12 +13442,24 @@
      ["Change what one diagram shows", "Right-click a box and choose Hide from this view, or press Add to this view on the diagram's summary. Only that diagram changes, and each change can be undone."],
      ["Connect two things", "Drag one box onto the other, or right-click one and choose Connect to. Only connections the model allows between those two kinds of thing are offered."],
      ["Change what a diagram is about", "Press Edit over the drawing: what it shows, how it groups and shades, which lines it draws. The drawing updates as you change it."],
-     ["Change the colors", "Pick Stone or Graphite from the two swatches at the foot of the sidebar. The page and every drawing change together; your organization can change the drawing colors for everyone in model.yaml."]].forEach(function (c) {
+     ["Change the colors", "Open Settings, then Appearance, and pick Stone or Graphite. The page and every drawing change together; your organization can change the drawing colors for everyone in model.yaml."]].forEach(function (c) {
       changes.appendChild(el("p", { class: "gr-t" }, [el("b", { text: c[0] + ". " }), c[1]]));
     });
     g.appendChild(changes);
 
+    g.appendChild(el("h2", { class: "guide-h", text: "Drawing your own" }));
+    var draws = el("div", { class: "guide-rows guide-changes" });
+    [["Start one", "Press New, then Diagram, and pick what you are drawing: a cloud architecture, an entity relationship diagram, UML classes, a sequence, a process or a flow chart. It saves as you draw."],
+     ["Put things on it", "Press Add for icons and logos, library parts, and the systems, data and teams the model has. Shapes, text, notes and frames are on the toolbar."],
+     ["Type it", "Press From text on the toolbar, write a few lines such as Web > Orders > Database, and press Draw it. Then move and restyle anything."],
+     ["Bring one in", "Drop a Visio, draw.io or ArchiMate file on the empty sheet. You see what it would add before anything is written."],
+     ["Know what is recorded", "What you only draw stays on that diagram. A shape with a product's logo can be put in the model: select it and press Make it a record."]].forEach(function (c) {
+      draws.appendChild(el("p", { class: "gr-t" }, [el("b", { text: c[0] + ". " }), c[1]]));
+    });
+    g.appendChild(draws);
+
     g.appendChild(el("h2", { class: "guide-h", text: "Keyboard shortcuts" }));
+    g.appendChild(el("p", { class: "guide-p", text: "While drawing your own, press ? for the canvas's keys." }));
     var keys = el("div", { class: "guide-keys" });
     [["/", "Open the jump box: a view, a thing in the model or an action. Ctrl+K opens it too."], ["\u2190 \u2192 \u2191 \u2193", "Move between items on the diagram."],
      ["Enter", "Open the highlighted item."], ["Delete", "Hide the highlighted item from this diagram."],
@@ -13087,10 +13487,10 @@
 
     g.appendChild(el("h2", { class: "guide-h", text: "Where the data comes from" }));
     g.appendChild(el("p", { class: "guide-p", text:
-      "The business layer (capabilities, value streams, processes, policies and controls) is imported "
-      + "from the business architecture repository. The technology estate (systems, interfaces, data and "
-      + "technology services) is maintained here, as YAML files under 10_MODEL. The URL includes the "
-      + "current view and selection, so a link opens the same diagram for someone else." }));
+      "Every record is a YAML file under 10_MODEL, in the model's own folder. Records are added here, by "
+      + "hand in those files, or from another tool's export under Settings, Sources; a record's details name "
+      + "the file it is in. The page's address holds the diagram and the selection, so a link opens the same "
+      + "diagram for someone else." }));
     // The tour, whenever: Home offers it once.
     if (tourPossible()) {
       g.appendChild(el("p", { class: "guide-p" }, [
@@ -13187,7 +13587,7 @@
   function tourCard() {
     return document.querySelector('#dataPanel .gcard[data-view="' + TOUR_VIEW + '"]');
   }
-  function readOnlyCopy() { return !!window.__AAC_STATIC__; }
+  function readOnlyCopy() { return noChanges(); }
 
   // Each step: what the card says, the page it needs (`prepare`), where it
   // points, what the person does that moves it on, and what Show me does.
@@ -13335,7 +13735,7 @@
     var btns = el("span", { class: "tc-btns" });
     if (s.end) {
       btns.appendChild(el("button", { class: "btn small ghost", type: "button", text: "Keep exploring", onclick: function () { endTour(true); } }));
-      if (!readOnlyCopy()) {
+      if (!readOnlyCopy() && !isPinned()) {
         btns.appendChild(el("button", { class: "btn small primary", type: "button", text: "Start your own estate",
           onclick: function () { endTour(true); openProject("start"); } }));
       }
@@ -13614,7 +14014,7 @@
       var panel = $("dataPanel");
       panel.textContent = "";
       panel.classList.remove("is-table");
-      var readOnly = !!window.__AAC_STATIC__;
+      var readOnly = noChanges();
       var flows = d.flows || [];
       var current = flows.filter(function (f) { return f.id === flowId; })[0] || flows[0];
       state.flowId = current ? current.id : null;
@@ -13748,7 +14148,7 @@
   function toggleNewMenu() {
     var menu = $("newMenu"), btn = $("btnNew");
     if (!menu.hidden) { closeNewMenu(); return; }
-    var readOnly = !!window.__AAC_STATIC__;
+    var readOnly = noChanges();
     menu.textContent = "";
     NEW_ITEMS.forEach(function (item) {
       if (!item) { menu.appendChild(el("div", { class: "nm-rule", role: "separator" })); return; }
@@ -13823,7 +14223,7 @@
   function openArchetypeEditor(archetypeId, initialText) {
     var q = archetypeId ? "?id=" + encodeURIComponent(archetypeId) : "";
     api("/api/archetype" + q).then(function (d) {
-      var readOnly = !!window.__AAC_STATIC__;
+      var readOnly = noChanges();
       var area, status, result;
       if (initialText && d.isNew) {
         d.text = initialText;
@@ -13974,7 +14374,7 @@
   }
 
   function openArchetypePicker() {
-    var readOnly = !!window.__AAC_STATIC__;
+    var readOnly = noChanges();
     openDrawer(readOnly ? "Archetypes" : "New", "", function (body) {
       body.appendChild(el("p", { class: "explain", text: readOnly
         ? "An archetype builds a whole product from a handful of answers: the systems, "
@@ -14295,7 +14695,7 @@
   }
 
   function checksHead(active, sub) {
-    var readOnly = !!window.__AAC_STATIC__;
+    var readOnly = noChanges();
     var tabs = el("div", { class: "page-tabs", role: "tablist" });
     CHECK_TABS.forEach(function (t) {
       var on = t[0] === active;
@@ -14306,7 +14706,8 @@
       ]));
     });
     var acts = el("div", { class: "page-acts" });
-    if (!readOnly) {
+    // A team server commits no generated picture, and refuses to make one.
+    if (!readOnly && !isTeam()) {
       var render = el("button", { class: "btn", type: "button", text: "Regenerate the diagrams",
         title: "Render every view, flow and the library catalog into 70_ARTIFACTS" });
       render.addEventListener("click", function () { renderArtifacts(render); });
@@ -14568,6 +14969,8 @@
     system_reads_writes: "Data read and written", system_uses_tech_service: "Technology it runs on",
     tech_service_connects_to: "Network connections", work_package_affects_system: "Work packages",
     actor_uses_system: "People and channels", product_includes_system: "Products",
+    software_component_depends_on: "Software it depends on",
+    software_component_uses_interface: "Interfaces provided and consumed",
     capability_references_framework: "Placement in the framework",
     capability_aligns_to_framework: "Stance toward a framework",
     interface_transports_data_asset: "Data carried",
@@ -14658,7 +15061,7 @@
     var types = {};
     data.needs.forEach(function (n) { types[n.type] = true; });
     var several = Object.keys(types).length > 1;
-    var editable = !window.__AAC_STATIC__;
+    var editable = !noChanges();
     var box = el("div", { class: "nd-brief" }, [el("h3", { class: "brief-h", text: "What it needs" })]);
     shown.forEach(function (n) {
       box.appendChild(el("div", { class: "nd-need" }, [
@@ -14727,7 +15130,7 @@
     if ((state.stripClosed || {})[data.viewId]) return;
     strip.appendChild(svgIcon("i-circle-alert"));
     strip.appendChild(el("span", { class: "grow", text: text }));
-    if (pick && pick.settable && !window.__AAC_STATIC__) {
+    if (pick && pick.settable && !noChanges()) {
       strip.appendChild(el("button", { class: "btn small", type: "button", text: "Set " + fieldWord(pick.field),
         onclick: function () { openSetMany({ type: pick.type, field: pick.field, view: data.viewId, subject: data.subject }); } }));
     }
@@ -14750,7 +15153,7 @@
       if (state.viewId !== viewId) return;
       var host = $("emptyNeeds");
       host.textContent = "";
-      var readOnly = !!window.__AAC_STATIC__;
+      var readOnly = noChanges();
       var settable = data.needs.filter(function (n) { return n.settable && n.lacking; })
         .sort(function (a, b) { return ((b.byRole || {}).selects || 0) - ((a.byRole || {}).selects || 0) || b.lacking - a.lacking; });
       var missing = data.needs.filter(function (n) { return !n.asked && (n.byRole || {}).selects !== undefined; });
@@ -14847,7 +15250,7 @@
       var total = s.full + s.thin + s.empty + s.subject;
       main.appendChild(el("p", { class: "nd-sum", text: "Of " + total + " diagrams, " + s.full + " draw in full, " + s.thin
         + " draw thin, " + s.empty + " have nothing to draw yet, and " + s.subject + " are drawn for one thing at a time." }));
-      var readOnly = !!window.__AAC_STATIC__;
+      var readOnly = noChanges();
       // What kind each record probably is (V15), first, as the frame has
       // it; read apart, since it reads the library as well.
       var kindsBox = el("div", { class: "nd-kinds" });
@@ -15263,7 +15666,7 @@
     var bar = $("ndBar");
     if (!bar) return;
     bar.textContent = "";
-    var ready = sm.value && chosen.length && !window.__AAC_STATIC__;
+    var ready = sm.value && chosen.length && !noChanges();
     bar.appendChild(el("button", { class: "btn primary", type: "button", disabled: ready ? null : "disabled",
       text: sm.value ? (d.kind === "tag" ? "Tag " + chosen.length + " " + oneOr(chosen.length, one, many) + " " + sm.value
         : "Set " + (d.values.filter(function (v) { return v.value === sm.value; })[0] || { label: sm.value }).label
@@ -15308,6 +15711,10 @@
    * Starting one is terrane init and joining one terrane connect, the
    * engine's own; the browser remembers the ones it has opened. */
   var ESTATES_KEY = "aac.estates";
+
+  /* A pinned app serves one estate and reads no folder by name; the server
+   * refuses both, and the page leaves out the controls that would ask. */
+  function isPinned() { return !!(state.overview && state.overview.pinned); }
 
   function rememberedEstates() {
     try { return JSON.parse(localStorage.getItem(ESTATES_KEY) || "[]") || []; } catch (err) { return []; }
@@ -15356,7 +15763,7 @@
     api("/api/estates").then(function (d) {
       var seen = {}, rows = [];
       d.estates.forEach(function (e) { seen[e.path.toLowerCase()] = true; rows.push(e); });
-      rememberedEstates().forEach(function (e) {
+      (isPinned() ? [] : rememberedEstates()).forEach(function (e) {
         if (!seen[e.path.toLowerCase()]) { seen[e.path.toLowerCase()] = true; rows.push({ path: e.path, name: e.name }); }
       });
       rows.forEach(function (e) {
@@ -15365,7 +15772,7 @@
         }));
       });
     }).catch(function () { list.appendChild(el("p", { class: "st-hint pad", text: "Only this one, in the published copy." })); });
-    if (!window.__AAC_STATIC__) {
+    if (!noChanges() && !isPinned()) {
       menu.appendChild(el("div", { class: "em-rule" }));
       menu.appendChild(item("Start a new estate…", null, false, "i-plus", function () { openProject("start"); }));
       menu.appendChild(item("Join one your team keeps…", null, false, "i-link", function () { openProject("join"); }));
@@ -15454,7 +15861,7 @@
   function firstHour(panel, o) {
     var main = el("div", { class: "st-main fh" }), side = el("aside", { class: "st-side" });
     panel.appendChild(el("div", { class: "st-body" }, [main, side]));
-    var readOnly = !!window.__AAC_STATIC__;
+    var readOnly = noChanges();
     var step = function (n, title, text, now, extra) {
       main.appendChild(el("div", { class: "fh-step" + (now ? " is-now" : "") }, [
         el("span", { class: "fh-n", text: String(n) }),
@@ -15464,8 +15871,8 @@
     step(1, "Bring in your inventory", "A CSV or Excel export from the portfolio tool or the CMDB: names, owners, a "
       + "lifecycle. A drawing kept in Visio or draw.io comes in the same way, each page a diagram. You see every record "
       + "it would add before anything is written.", true,
-      readOnly ? [] : [dropZone("home"), el("button", { class: "linkish small", type: "button", text: "A folder of metamodel CSVs instead",
-        onclick: openImport })]);
+      readOnly ? [] : [dropZone("home"), isPinned() ? null : el("button", { class: "linkish small", type: "button",
+        text: "A folder of metamodel CSVs instead", onclick: openImport })]);
     step(2, "See what the diagrams need", "Each diagram reads a few fields: Tiered Architecture a network zone, the "
       + "landscape a business domain. Once the records are in, the list says which and how many lack each, and sets one "
       + "on many records at once.", false, [el("button", { class: "btn small", type: "button", text: "What the diagrams need",
@@ -15554,7 +15961,7 @@
 
   // ---- Sources ------------------------------------------------------------
   function renderSourcesTab(body) {
-    var readOnly = !!window.__AAC_STATIC__;
+    var readOnly = noChanges();
     var main = el("div", { class: "st-main" });
     var side = el("aside", { class: "st-side" });
     body.appendChild(main);
@@ -15581,7 +15988,7 @@
       svgIcon("i-terminal"),
       el("span", { text: "A mapping is a file beside its export, and the command line reads the same one: "
         + "terrane import csv --map." }),
-      readOnly ? null : el("button", { type: "button", class: "linkish", text: "A folder of metamodel CSVs instead",
+      readOnly || isPinned() ? null : el("button", { type: "button", class: "linkish", text: "A folder of metamodel CSVs instead",
         onclick: openImport }),
     ]));
     api("/api/sources").then(function (d) {
@@ -16418,8 +16825,8 @@
   /* A file dropped or chosen anywhere the app takes one: a drawing to its
    * page, an export to Sources' steps. */
   function takeFile(file, from) {
-    if (window.__AAC_STATIC__) {
-      toast("warn", "Bringing a file in needs the local app", "The published copy is read-only.");
+    if (noChanges()) {
+      toast("warn", "Bringing a file in needs the local app", "This copy is read-only.");
       return;
     }
     if (READERS.exports.indexOf(suffixOf(file.name)) !== -1) { readUpload(file); return; }
@@ -16429,7 +16836,7 @@
   }
 
   function chooseDrawing(from) {
-    if (window.__AAC_STATIC__) { takeFile({ name: "" }, from); return; }
+    if (noChanges()) { takeFile({ name: "" }, from); return; }
     var input = $("cvFile");
     input.onchange = function () {
       var file = input.files && input.files[0];
@@ -16826,13 +17233,16 @@
         p.description ? el("p", { class: "st-lede", text: p.description }) : null]));
       var facts = [
         ["Name", p.name],
-        ["Folder", p.path],
-        ["Repository", p.git && p.git.branch ? (p.git.remote || "a repository with no remote") + " · on " + p.git.branch : "not a git repository"],
+        // Pinned, the folder's whole path says where the server keeps it.
+        isPinned() ? null : ["Folder", p.path],
+        // Pinned, git is not asked: it walks up to the nearest repository,
+        // which may not be the estate's, remote and token included.
+        isPinned() ? null : ["Repository", p.git && p.git.branch ? (p.git.remote || "a repository with no remote") + " · on " + p.git.branch : "not a git repository"],
         ["Library and views", p.library === "package" ? "the installed terrane's" + (p.requires ? ", " + p.requires : "") : "this repository's own folders"],
         ["A library of its own", p.libraryPaths.length ? p.libraryPaths.join(", ") : "none"],
         ["Governance", p.governance ? p.governance.repository + " at " + p.governance.ref : "not pinned to a governance repository"],
       ];
-      main.appendChild(el("dl", { class: "facts" }, facts.reduce(function (out, f) {
+      main.appendChild(el("dl", { class: "facts" }, facts.filter(Boolean).reduce(function (out, f) {
         return out.concat([el("dt", { text: f[0] }), el("dd", { text: f[1] })]);
       }, [])));
       var guard = el("div", { class: "st-callout" + (p.secretsKeptOut ? " ok" : " warn") });
@@ -16843,7 +17253,8 @@
         guard.appendChild(el("p", { text: "The ignore file does not keep credentials out: "
           + p.secretsMissing.filter(function (x) { return x.charAt(0) !== "!"; }).join(", ")
           + " could be committed by mistake." }));
-        if (!window.__AAC_STATIC__) {
+        // A team server commits no change to it: that goes by a pull request.
+        if (!noChanges() && !isTeam()) {
           guard.appendChild(el("button", { type: "button", class: "btn small", text: "Add them to the ignore file",
             onclick: function () {
               api("/api/project/guard", {}).then(function () {
@@ -16854,7 +17265,7 @@
         }
       }
       main.appendChild(guard);
-      if (!window.__AAC_STATIC__) anotherEstate(main, p);
+      if (!noChanges() && !isPinned()) anotherEstate(main, p);
     }).catch(function (err) { main.textContent = ""; main.appendChild(el("p", { class: "st-hint", text: err.message })); });
     side.appendChild(el("h2", { text: "Once it has started" }));
     [["1", "Bring in your inventory", "A CSV or Excel export from the portfolio tool or the CMDB. You see every record it "
@@ -16973,6 +17384,9 @@
         return refresh();
       }
       state.overview = o;
+      // Before anything is drawn: the bar takes its height from the sheet.
+      showTeamBar();
+      $("btnNew").hidden = !!o.readOnly;
       $("modelName").textContent = o.modelName;
       renderFacts(o);
       var fromUrl = readUrl();
@@ -17115,7 +17529,7 @@
       var listed = ((state.overview && state.overview.views) || []).filter(function (v) {
         return v.viewId === state.viewId;
       })[0];
-      if (listed && listed.canvas && !window.__AAC_STATIC__) { Canvas.open(state.viewId); return; }
+      if (listed && listed.canvas && !noChanges()) { Canvas.open(state.viewId); return; }
       openViewComposer(state.viewId);
     });
     $("btnFocusExit").addEventListener("click", exitFocus);
@@ -17432,9 +17846,13 @@
       if (!state.drawer) return closeDrawer();
       var btn = $("drawerSave");
       btn.disabled = true;
+      drawerSays("");
       Promise.resolve(state.drawer()).then(function (done) {
         if (done) closeDrawer();
-      }).catch(fail).then(function () { btn.disabled = false; });
+      }).catch(function (err) {
+        if (err.saved === false && !$("drawer").hidden) drawerSays("Not saved. " + unsavedWhy(err.message) + ".");
+        else fail(err);
+      }).then(function () { btn.disabled = false; });
     });
 
     // rAF is suspended while the document is hidden, so a graph laid out in a
@@ -17528,6 +17946,7 @@
     keepAll: keepAll,
     keepGroupMove: keepGroupMove,
     keepLeaf: keepLeaf,
+    leaveGone: leaveGone,
     loadIndex: loadIndex,
     openConnectChooser: openConnectChooser,
     openDiagrams: openDiagrams,
@@ -17542,6 +17961,7 @@
     renderViewList: renderViewList,
     rerouteInPlace: rerouteInPlace,
     selectView: selectView,
+    sendMarked: sendMarked,
     showPanel: showPanel,
     state: state,
     svgIcon: svgIcon,
@@ -17549,6 +17969,7 @@
     TECH_FONT: TECH_FONT,
     toast: toast,
     typeWord: typeWord,
+    unsavedWhy: unsavedWhy,
     updateZoomPct: updateZoomPct,
     VIEW_CATEGORIES: VIEW_CATEGORIES,
     Canvas: Canvas,

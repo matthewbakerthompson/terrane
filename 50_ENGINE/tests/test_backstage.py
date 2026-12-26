@@ -654,6 +654,12 @@ class TestAFaithfulCatalog(unittest.TestCase):
         documents = [d for d in text.split("\n---\n") if d.strip()]
         entities = [parse_data_text(d, path.name) for d in documents]
         self.assertTrue(entities)
+        # What the export leaves out is what Backstage holds already, under
+        # the name the record is linked to; the catalog has it beside.
+        names = {e["metadata"]["name"] for e in entities}
+        self.assertFalse({"org-scheme-connectivity", "sys-statements"} & names)
+        entities += [{"kind": "Group", "metadata": {"name": "scheme-connectivity"}, "spec": {"children": []}},
+                     {"kind": "System", "metadata": {"name": "statement-generation"}, "spec": {}}]
         catalog = backstage.Catalog(entities=entities, skipped=0, source=str(path))
         result = backstage.reconcile(model, catalog, backstage.load_settings(self.scratch / "no-settings"))
         drift = [r for r in result.rows if r.category != "LINKED_OK"]
@@ -680,6 +686,7 @@ class TestASystemsOnlyCatalog(unittest.TestCase):
         documents = [d for d in path.read_text(encoding="utf-8").split("\n---\n") if d.strip()]
         entities = [e for e in (parse_data_text(d, path.name) for d in documents) if e.get("kind") == "System"]
         self.assertTrue(entities)
+        entities.append({"kind": "System", "metadata": {"name": "statement-generation"}, "spec": {}})
         catalog = backstage.Catalog(entities=entities, skipped=0, source=str(path))
         result = backstage.reconcile(model, catalog, backstage.load_settings(self.scratch / "no-settings"))
         self.assertEqual([r for r in result.rows if r.category == "ATTR_MISMATCH"

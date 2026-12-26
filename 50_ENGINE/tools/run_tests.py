@@ -84,6 +84,23 @@ SPLIT: Dict[str, Tuple[Tuple[str, ...], ...]] = {
          "TestJoin.test_with_correct_a_relation_rows_qualifier_takes_the_sketchs",
          "TestJoin.test_a_page_of_the_estates_own_view_on_a_subject_is_not_a_view_to_add"),
     ),
+    # Every hostile name through every write route, a reload of the model
+    # after each write a route takes: about 180 seconds alone on
+    # 2026-12-01, in one process, before the slow routes went apart. The
+    # rest took 7m31s in the suite, most of it a dozen overviews that
+    # validated the estate each time (now replaced where the overview's
+    # body is not what is tested), and the two upload tests 4m07s together,
+    # so they went apart too.
+    "test_app_served.py": (
+        ("TestWritesStayInside.test_a_hostile_name_writes_nothing_on_the_canvas",),
+        ("TestWritesStayInside.test_a_hostile_name_writes_nothing_from_an_upload",),
+        ("TestWritesStayInside.test_an_uploaded_name_cannot_steer_where_it_is_staged",),
+    ),
+    # Git, started several times a save on a clone of its own for each test:
+    # seconds alone on 2026-12-24, 89 against 111 for the first file, and
+    # 117, 86 and the rest 134 for the second.
+    "test_team.py": (("TestSave", "TestClone"),),
+    "test_team_served.py": (("TestTheTeamsOwnRoutes",), ("TestADiagramHasAMark",)),
 }
 
 #: Files that run after the pool, one at a time, with why.

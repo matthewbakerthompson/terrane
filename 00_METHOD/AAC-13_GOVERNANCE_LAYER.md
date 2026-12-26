@@ -123,14 +123,14 @@ so when the policy changes the subject has work to do. And a control gives
 effect to a policy, so it changes when the policy does.
 
 ```bash
-cd 50_ENGINE && python -m terrane impact CTL-PCI-EVIDENCE
+terrane impact CTL-PCI-EVIDENCE
 ```
 
 lists what the control depends on for its enforcement — the systems, the
 data, the capabilities, the policy — and
 
 ```bash
-cd 50_ENGINE && python -m terrane impact SYS-DISPUTES-SAAS --only controls
+terrane impact SYS-DISPUTES-SAAS --only controls
 ```
 
 lists the controls that lose something if the disputes platform goes.

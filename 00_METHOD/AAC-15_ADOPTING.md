@@ -15,17 +15,18 @@ is the part in between.
   application portfolio tool. The first model comes from there.
 - **The product teams,** for the five intake answers in AAC-05, once it runs.
 
-Nothing has to be installed for the first two weeks. Python 3.10 or later
-runs the engine and the app; the app binds to the machine it runs on.
+You need Python 3.10 or later and `pip install terrane`. There is no server or
+database to set up; the app can be reached only from the machine it runs on.
 
 ## The first day: an empty model that passes
 
-There are two ways to start. The one this chapter grew up with is a copy of
-this repository with the sample taken out, below. The one that suits an
-organization with many people on one estate is a repository of its own --
+There are two ways to start. Most organizations want the first: a repository
+of their own that holds only their model. The second, a copy of this
+repository with the sample taken out, is further below. The repository of
+your own is
 created in Azure DevOps, GitHub or wherever its code lives, and cloned by
-each person -- with terrane installed from pip and nothing of terrane's in
-the repository:
+each person, with terrane installed from pip and nothing of terrane's in the
+repository:
 
 ```bash
 pip install terrane
@@ -85,15 +86,17 @@ with no address does the second part alone, and a raised pin is one more
 for Windows ships already knows Azure DevOps and GitHub, and terrane holds
 no password or token.
 
-The rest of this chapter is written from a copy of the repository, and
-holds for either.
+**An estate made with `terrane init` is already empty: go to
+[the first week](#the-first-week-the-inventory).** The commands below are for a
+copy of this repository only. In an estate of your own, `terrane clear --yes`
+would remove your own records.
 
 ```bash
-cd 50_ENGINE && python -m terrane clear
+terrane clear
 ```
 
 ```bash
-python -m terrane clear --yes
+terrane clear --yes
 ```
 
 The first says what would go; the second takes the sample estate out: every
@@ -104,13 +107,10 @@ views, the method and the engine stay. `--keep org_units` (or any entity
 type) leaves that part in place as a starting shape to correct.
 
 ```bash
-python -m terrane validate
+terrane validate
 ```
 
-No errors. On the shipped repository this said twenty-five before this was
-written down: every product shape wanted a landing-zone service the empty model
-did not have, and each part of each shape said so as an error of its own. Now
-each shape says once that it is waiting for a landing zone, and what it will
+No errors. Each shape says once that it is waiting for a landing zone, and what it will
 need from one (`library.no_landing_zone`), and that is a warning.
 
 On an empty model the warnings list what the estate has not yet written
@@ -152,7 +152,7 @@ gate:
 ### As it was exported, with a mapping
 
 ```bash
-python -m terrane import csv --from path/to/the/export --map path/to/mapping.yaml
+terrane import csv --from path/to/the/export --map path/to/mapping.yaml
 ```
 
 [`60_SOURCES/inventory/`](../60_SOURCES/inventory/README.md) is a worked one: a
@@ -300,7 +300,7 @@ One file per entity type, named for the type: `org_units.csv`, `systems.csv`,
 each to copy the header from.
 
 ```bash
-python -m terrane import csv --from path/to/your/csvs
+terrane import csv --from path/to/your/csvs
 ```
 
 A column that is not a field is listed as left out -- an inventory always has
@@ -310,7 +310,7 @@ again after fixing the CSVs; nothing is written twice.
 ### Then the gate
 
 ```bash
-python -m terrane validate
+terrane validate
 ```
 
 Measured with three systems and an org unit, five errors are left, and they
@@ -345,8 +345,8 @@ says what it reads, worked out from its own query (`terrane/needs.py`), so a
 view the estate writes says it as the shipped ones do:
 
 ```bash
-python -m terrane needs
-python -m terrane needs tiered-architecture
+terrane needs
+terrane needs tiered-architecture
 ```
 
 The first is every diagram's state -- full, thin, nothing to draw yet, or
@@ -392,8 +392,8 @@ save, and the landscape gained its first boxes four business domains later.
 - **The capability map.** Import it, or write it, and say which systems realize
   which capability; the Coverage report then lists the capabilities nothing
   realizes.
-- **The kinds of thing you build.** `29_TYPES` names five kinds and the parts
-  each always has. They are a starting vocabulary, not a standard; change them
+- **The kinds of thing you build.** `29_TYPES` names seventeen, five kinds
+  of product and twelve of application, and the parts each always has. They are a starting vocabulary, not a standard; change them
   to how the organization builds.
 - **The patterns.** Who owns each one, the decision that approved it and
   which of your controls it is designed to meet are yours, under `patterns`
@@ -403,7 +403,8 @@ save, and the landscape gained its first boxes four business domains later.
   warning (`pattern.unknown_control`, `pattern.unknown_owner`).
 - **A library of your own.** To leave the shipped library as it came, so the
   method's next release is not a merge, name a folder of your own in
-  `model.yaml` (`library_paths: [our-library]`) and write your patterns,
+  `model.yaml` (`library_paths: [library]`; a team server saves only
+  to a folder of that name) and write your patterns,
   parts and shapes there, in the same layer folders. One of yours replaces a
   shipped one only when it says `replaces:` with its id; anything else that
   reuses an id is an error naming both files. The app writes new parts and
@@ -413,14 +414,21 @@ save, and the landscape gained its first boxes four business domains later.
   same commands run by hand or in another pipeline where it does not
   ([AAC-05](AAC-05_CHANGE_FLOW.md#ci)). A `CODEOWNERS` file over
   `10_MODEL/` folders is how an org unit reviews what it owns.
+- **Backstage.** If your engineering teams keep a catalog there, bring its
+  components in and put the diagrams on its pages
+  ([Terrane and Backstage](../docs/BACKSTAGE.md)).
+- **Sharing it.** Architects who would rather not use git can edit in the
+  browser on a team server ([how](../docs/TEAM-SERVER.md)), and everyone else
+  can ask an assistant ([in an editor](../plugins/terrane/README.md), or
+  [Microsoft 365 Copilot](../deploy/azure/README.md)).
 - **The CMDB.** `terrane cmdb drift` reads a ServiceNow CI export and lists what
   each side has that the other lacks ([AAC-06](AAC-06_CMDB_RECONCILIATION.md)).
   Quarterly is enough.
 
 ## Ready, and not yet
 
-Measured on 2026-10-16 by doing it: an empty model from the shipped repository,
-then three systems and an org unit of a made-up insurer's, imported as CSVs,
+Each row was tried, the first on 2026-10-16 and later ones when the feature was
+built. The first trial was an empty model from this repository, then three systems and an org unit of a made-up insurer's, imported as CSVs,
 and the same insurer's portfolio export and integration list through a mapping.
 
 | | State | What it rests on |
@@ -433,8 +441,11 @@ and the same insurer's portfolio export and integration list through a mapping.
 | A drawing of what is there | Ready, with a look first | `terrane adopt FILE --dry-run --picture change.svg` draws what a drawing adds against the estate before anything is written. A thing the drawing calls by an id the estate does not use is added as new; the dry run lists the estate's records it probably is, by name, and `--same NEW=OLD` takes one, so the drawing's ledger joins the estate's and no second ledger is written. Nothing is joined by name unless a person says so. [AAC-17](AAC-17_DRAWING_FROM_PYTHON.md). |
 | A raw CMDB or portfolio export | Ready, with a mapping | `terrane import csv --map`: which column is which field, which value is which of ours, how a code becomes an id, said once in a file beside the export. What it does not place is held back and named, never guessed; two rows making one id are a conflict. Relation tables still come as v2 CSVs. |
 | Views | Ready, with a list | Views of a layer not brought in yet wait as `view.nothing_yet`. Five name the sample or a field an inventory rarely has; the composer retargets each in a few choices, or they are deleted. |
-| Editing in the app | Ready for one person | Saves where each record lives; pins, hides and connections from the drawing; the composer for a view. |
-| Editing by many people | Partly | Everyone works in a clone of one estate repository on a pinned terrane, records one to a file, and changes go up as pull requests, which is the review. The app writes to the working tree and knows nothing of branches, and the relations it draws all go into one file, where two branches meet. |
+| Editing in the app | Ready | Saves where each record lives; pins, hides and connections from the drawing; the composer for a view. |
+| Editing by many people | Ready to try | Two ways. Everyone in a clone of one repository, on a pinned terrane, with changes going up as pull requests; the relations the app draws all go into one file, where two branches can meet. Or `terrane serve`, one copy in the browser behind your sign-in: each save is a commit on a shared working branch and **Propose** opens the pull request. Its container and its git were tried against a repository on one machine; it has not been run behind a real sign-in or against Azure DevOps yet. [TEAM-SERVER](../docs/TEAM-SERVER.md). |
+| An assistant in an editor | Ready in Claude Code; not yet run in Cursor or VS Code | `terrane mcp`: it answers from the records, draws, and proposes. The Cursor and VS Code settings follow their documentation. [The guide](../plugins/terrane/README.md). |
+| Microsoft 365 Copilot | Built, not yet tried in a tenant | A container and template for your own Azure, and the agent package. The image runs and the package passes Microsoft's schemas. [The guide](../deploy/azure/README.md). |
+| Backstage | Ready to try | Its components and teams come in, the diagrams go onto its pages, and a check runs in each service's pipeline. Tried on a stock Backstage, not on a large catalog. [The guide](../docs/BACKSTAGE.md). |
 | Sharing read-only | Ready, with a caution | The Pages build publishes every view and record to anyone with the link, private repository or not. An organization's estate wants that behind its single sign-on. |
 | The engine's tests and CI | Ready | Seeded from the sample whatever the model holds, once `sample_estate` is gone. |
 | The library | Ready | No shipped shape, part, pattern, block, build type or connection kind names a record of the sample's, and a test holds it. A shape or part names a kind, which your landing zone answers, or asks you, under `answers`; who owns a pattern and what it meets is yours, under `patterns`. Measured on 2026-10-18 on the health system in `90_EXAMPLE/thurman-health`: the eighteen records it held under the sample's ids are its own choices -- eleven kept as they were, seven renamed to what a hospital calls them, and its private egress given to a different team than the card issuer's -- and its warnings fell from 112 to 38. |
@@ -442,20 +453,11 @@ and the same insurer's portfolio export and integration list through a mapping.
 | The business layer import | Not yet, for anyone else | `import_business_layer.py` reads one sibling repository's layout. |
 | The license | Ready | `LICENSE` is PolyForm Shield 1.0.0. An organization uses it, changes it and shares it for its own work without asking anyone; what no one may do is offer it, or something built from it, as a product or hosted service that competes with Terrane. |
 
-## What would close the rest, in order
+## What is left
 
-1. **terrane working the estate's repository.** `terrane connect` clones it
-   and fetches the governance at the pinned revision, and is in; left are a
-   sync that pulls
-   what others merged and draws it as a change; every save a commit on the
-   person's own branch; and a propose that validates, pushes and opens the
-   pull request in Azure DevOps or GitHub. Every write the app makes is
-   already a file change with a reason, which is what each commit says.
-
-The three that stood first on this list are in, all above: the mapping
-(`terrane import csv --map`), a library of your own beside the shipped one
-(`library_paths`, [AAC-16](AAC-16_EXTENDING_THE_LIBRARY.md)), and the sample
-out of the library (`answers` and `patterns` in `model.yaml`, kinds the
-landing zone answers). The last was measured the way the rest were, by
-doing it: the health system was built on the shipped shapes first, and every
-sample record those shapes made it hold was then taken out of the library.
+- **A branch for each person** on a team server. Today everyone's unfinished
+  work travels in one pull request.
+- **The business layer import** reads one repository's layout. Another
+  organization brings its capabilities in as CSVs, or writes them.
+- **Trying it for real**: the team server behind a sign-in and on Azure DevOps,
+  Copilot in a tenant, and Backstage with a large catalog.

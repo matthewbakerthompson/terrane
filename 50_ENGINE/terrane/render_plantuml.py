@@ -137,7 +137,7 @@ def render_plantuml(graph: ViewGraph, model=None, *, title: Optional[str] = None
             lines.append('AddElementTag("%s", $bgColor="%s", $borderColor="%s", $fontColor="%s", $legendText="%s")'
                          % (type_name, swatch.fill, swatch.stroke, swatch.ink, legend))
     for tag in sorted(set(rel_tags.values())):
-        lines.append('AddRelTag("%s", $legendText="%s")' % (tag, connections[tag].name))
+        lines.append('AddRelTag(%s, $legendText=%s)' % (_quote(tag), _quote(connections[tag].name)))
     lines.append("")
 
     def element(node, indent: str) -> List[str]:

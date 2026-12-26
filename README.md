@@ -33,9 +33,12 @@ cd my-estate
 terrane app
 ```
 
-`terrane init` starts an estate of your own on the shipped library and views,
+An *estate* is the folder, usually a git repository, that holds your model: its
+records in `10_MODEL/` and its diagrams in `30_VIEWS/`. `terrane init` starts
+one of your own on the shipped library and views,
 and `terrane app` opens it in the browser. [AAC-15](00_METHOD/AAC-15_ADOPTING.md)
-is the first week of filling it.
+is the first week of filling it, and [the guides](docs/README.md) say what to
+read for anything else.
 
 The pictures on this page are of the sample estate, a card issuer, which lives
 in this repository and, read-only, on
@@ -60,7 +63,7 @@ landing zone, and **NICE Actimize Screening — Onboarding**, one bought as SaaS
 to see where it runs, what it connects to, and the controls and policies that
 apply to it.
 
-Everything the app does is also on the command line. `terrane` works on the
+Most of what the app does is also on the command line. `terrane` works on the
 estate in the current folder, or on the one `--root` names:
 
 ```bash
@@ -131,9 +134,9 @@ answers. The library, from the vocabulary up:
 | **Component types** (162) | `25_COMPONENTS/` | *A load balancer.* A category, a shape on the drawing, and what each cloud calls it |
 | **Building blocks** (24) | `26_BLOCKS/` | *A public web tier.* Components that always arrive together |
 | **Patterns** (24) | `27_PATTERNS/` | *Public web entry.* A block plus the decision: what it is for, what it costs, when not to use it, and its status |
-| **Parts** (45) | `28_MODULES/` | *An outbound API gateway. A return feed. SSO federation.* The systems, interfaces, data, people, controls and pattern that arrive together, with parameters. Nine are kits of other parts |
+| **Parts** (58) | `28_MODULES/` | *An outbound API gateway. A return feed. SSO federation.* The systems, interfaces, data, people, controls and pattern that arrive together, with parameters. Thirteen are kits of other parts |
 | **Connection kinds** (16) | `24_CONNECTIONS/` | *An event on the bus. A scheduled file.* The ways two systems connect, each with its style, protocols and pattern |
-| **Shapes** (9) | `20_ARCHETYPES/` | *A SaaS onboarding.* A whole product composed from parts on blocks, with slots where it varies |
+| **Shapes** (12) | `20_ARCHETYPES/` | *A SaaS onboarding.* A whole product composed from parts on blocks, with slots where it varies. Three of them are networks |
 
 No block or pattern names a vendor. Resolved against AWS, a public web tier is
 CloudFront, AWS WAF and an ALB; against Azure it is Front Door, Azure WAF and an
@@ -180,6 +183,45 @@ without recording its control.
 *One system's governance: the controls it enforces, the policies it is subject
 to, and the controls that apply through the capabilities it realizes. A control
 that reaches it only through a capability is one of the gaps Coverage lists.*
+
+## Draw your own
+
+Not every diagram starts from the model. **New**, **Diagram** in the app opens a
+canvas for a cloud architecture, an entity relationship diagram, UML classes, a
+sequence, a process or a flow chart. Draw it with the mouse, or type a few
+lines and have it laid out:
+
+```text
+Users > CloudFront: HTTPS
+AWS account {
+  Load Balancer, Orders [icon: aws-ecs], Orders database [icon: aws-rds]
+}
+CloudFront > Load Balancer > Orders > Orders database
+```
+
+A diagram drawn this way can hold real systems from the model beside shapes
+that are only drawing. [Drawing a diagram](docs/DIAGRAMS.md) covers each kind, with the
+text to write.
+
+![Order processing on AWS: users reach CloudFront, which serves static pages from S3 and sends API calls to a load balancer in the account's virtual network, in front of two services, a cache and a database](docs/screenshots/draw-cloud.png)
+
+*Drawn from twenty-five lines of text.*
+
+## Ask an assistant
+
+`terrane mcp` lets an AI assistant read the model and draw from it. Ask "What
+breaks if the card ledger goes down?" or "Draw an AWS architecture for a
+three-tier web app", and get an answer with a picture and a link that opens
+the diagram on the canvas. The assistant cannot change the model: a new record
+is a proposal, with a picture, for a person to approve.
+
+| Assistant | How to connect it |
+|---|---|
+| Claude Code, Cursor, GitHub Copilot in VS Code | [Terrane for an assistant](plugins/terrane/README.md): it runs on your machine. Tried in Claude Code; not yet in the other two |
+| Microsoft 365 Copilot | [Terrane in your own Azure](deploy/azure/README.md): one container behind your Entra ID sign-in, and an agent package for Copilot. Not yet tried in a real tenant |
+
+Terrane holds no language model and no key for one; the assistant brings its
+own. `pip install "terrane[mcp]"` adds what `terrane mcp` needs.
 
 ## Draw one file
 
@@ -228,7 +270,12 @@ Each format, how it is read, and what writes the estate out in it:
 | A spreadsheet of systems: CSV, TSV or Excel | `--from-inventory` | `terrane export csv`, `terrane export excel` |
 | A LeanIX inventory export, a workbook per fact sheet type | `terrane import csv --map` with [`60_SOURCES/leanix/mapping.yaml`](60_SOURCES/leanix/README.md) | |
 | PowerPoint | | `terrane pack` |
-| Backstage catalog | | `terrane export backstage` |
+| Backstage catalog | `terrane backstage pull` | `terrane export backstage`, with `--docs` for a page and diagram per system |
+
+**Backstage works both ways.** Its components, their teams and what they depend
+on come into the model; each system's diagram goes onto its page in Backstage,
+with no plugin; and a check in each service's pipeline keeps the two in
+agreement. [Terrane and Backstage](docs/BACKSTAGE.md) is the walk through it.
 
 The Mermaid, Structurizr, C4-PlantUML, ArchiMate, draw.io and Excel exports read
 back as the estate they came from, with nothing to add or correct, so an export
@@ -245,13 +292,14 @@ read by the engine and drawn as a view.*
 
 ## The app
 
-The app is a local web server over the same engine. Its main pages:
+The app is a local web server over the same engine. What you can do in it:
 
 - **Map.** Every view drawn, with pan, zoom, click-through and PNG export.
 - **Inspector and editor.** A record's fields, its file and everything it
   connects to; a form to add or change it, saved where it lives and validated.
-- **New diagram.** A canvas for placing library parts, existing systems and whole
-  views such as Network Topology, saved to `30_VIEWS/` as you draw.
+- **New diagram.** A canvas for drawing by hand or from text, and for placing
+  library parts, existing systems and whole views such as Network Topology.
+  Saved to `30_VIEWS/` as you draw.
 - **Edit view.** A view's query in parts beside the drawing, redrawn on every
   change and saved as ordinary YAML.
 - **Assemble.** A product built from library parts, its drawing updating as parts
@@ -261,18 +309,29 @@ The app is a local web server over the same engine. Its main pages:
 - **Import.** A CSV or Excel export mapped to the model's fields, with every
   record it would add and what the checks would say shown before anything is
   written.
-- **Checks.** Validation, coverage, drift against a ServiceNow export, and changes
-  between revisions.
+- **Checks.** Validation, coverage, what each diagram still needs, drift against a
+  ServiceNow export, and changes between revisions.
 - **Impact and Focus.** What a selected record affects, and its neighborhood up
   to four hops out.
 
 Every view and selection is in the address bar, so a link opens the same diagram
-with the same thing selected. The app binds to loopback, has no authentication
-and loads nothing from the internet: Cytoscape, dagre and ELK are committed
-under `80_APP/web/vendor/`. [80_APP/README.md](80_APP/README.md) describes every
-page.
+with the same thing selected. The app can be reached only from your own machine,
+has no sign-in, and loads nothing from the internet.
+[80_APP/README.md](80_APP/README.md) describes every page.
 
-## Starting from your own estate
+### For a team
+
+`terrane serve` runs one copy that a few people share. They open an address in
+the browser and install nothing. Each save is a commit in the person's name on
+a working branch, and **Propose** opens the pull request that takes it to your
+main branch. It runs as a container behind your own sign-in:
+[Running a team server](docs/TEAM-SERVER.md).
+
+## Taking the sample out of a clone
+
+If you started with `terrane init`, skip this section's `terrane clear`: your
+estate has no sample in it, and `clear --yes` would remove your own records.
+In a clone of this repository:
 
 ```bash
 terrane clear
@@ -352,7 +411,10 @@ messages through it, drawn by the shipped hub-and-spoke view.*
 | `60_SOURCES/` | External inputs: a ServiceNow CI export, a portfolio export and the mappings that import them |
 | `70_ARTIFACTS/` | Generated diagrams, docs, the library catalog and the exports. Committed, and still disposable |
 | `80_APP/` | The local web app |
-| `90_EXAMPLE/` | The sample estate as CSVs, the second estate in `thurman-health/`, and the sample files the readers are shown on |
+| `90_EXAMPLE/` | The sample estate as CSVs, two more estates in `thurman-health/` and `halbrook-flow/`, and the sample files the readers are shown on |
+| `deploy/azure/` | A container and template that put Terrane in your own Azure for Microsoft 365 Copilot |
+| `docs/` | [The guides](docs/README.md) and [the command reference](docs/COMMANDS.md) |
+| `plugins/` | The Claude Code plugin, and the settings for Cursor and VS Code |
 
 ## Design decisions
 
@@ -372,7 +434,8 @@ a CI export with the model and reports the drift. It writes nothing to
 ServiceNow and nothing to the model
 ([AAC-06](00_METHOD/AAC-06_CMDB_RECONCILIATION.md)).
 
-**Generated output is committed.** `70_ARTIFACTS/` is checked in so diagrams can
+**This repository's generated output is committed** (an estate made with
+`terrane init` leaves it out of git). `70_ARTIFACTS/` is checked in so diagrams can
 be reviewed in a pull request without running anything. It is still generated:
 never edit it or resolve a conflict in it by hand; run `terrane refresh`.
 
@@ -406,9 +469,9 @@ exclusions, and every shape expands.
 
 ## Status
 
-Everything in both estates is placeholder content built to demonstrate the
+Everything in the three estates is placeholder content built to demonstrate the
 mechanism. No owner, criticality rating, capability mapping, control or
-enforcement point in either describes a real organization, and none of it should
+enforcement point in any of them describes a real organization, and none of it should
 be quoted as one. Thurman Health is a made-up name; the regulations its controls
 cite are real, and nothing about how it meets them is anybody's.
 

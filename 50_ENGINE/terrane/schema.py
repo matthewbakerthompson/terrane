@@ -1086,6 +1086,28 @@ for _rel in (
         qualifier="effect",
         extension=True,
     ),
+    # What the teams say their own software needs, as Backstage's
+    # `dependsOn`, `providesApis` and `consumesApis` record it. Kept apart
+    # from `interfaces`, which join systems: a dependency says two things
+    # talk and never how, so it is evidence of a connection and not one.
+    RelationType(
+        "software_component_depends_on",
+        "software_components",
+        "software_components",
+        "from_software_component_id",
+        "to_software_component_id",
+        extension=True,
+    ),
+    RelationType(
+        "software_component_uses_interface",
+        "software_components",
+        "offered_interfaces",
+        "software_component_id",
+        "offered_interface_id",
+        qualifier="part",
+        qualifier_enum=("Provides", "Consumes"),
+        extension=True,
+    ),
     RelationType(
         "change_request_affects_system",
         "architecture_change_requests",

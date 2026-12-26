@@ -8,9 +8,9 @@ hands to them. This chapter is the manual for that engine as a diagramming
 tool on its own: one file drawn with no repository, what a team already has
 read in, the presets drawn from a notebook, a sketch adopted into the
 estate, the estate written out for the tools other teams use, the review
-pack, and what a commit changed, as a picture. The commands are run from
-`50_ENGINE/`; from Python it is `import terrane` after `pip install .`
-in the repository's root, which works from any folder.
+pack, and what a commit changed, as a picture. The commands are run in the model's
+folder; from Python it is `import terrane`, from anywhere. To draw by hand or
+from text in the app, see [Drawing a diagram](../docs/DIAGRAMS.md).
 
 ## One file, drawn
 
@@ -142,9 +142,9 @@ kits and the parts, with what each proposes. A drawing read for an estate,
 by `terrane adopt` or `terrane.adopt(source, root)`, is read with the estate's own
 connection kinds after the shipped ones, so a health system's HL7 feed is
 its own kind there; drawn alone, a drawing goes by the shipped kinds. The
-listings follow: `terrane draw --library --root estate` and `terrane.presets(root)`
+listings follow: `terrane --root estate draw --library` and `terrane.presets(root)`
 list the estate's library after the shipped one, its own kinds and parts
-included, and `terrane draw --views --root estate` and `terrane.views(root)` its
+included, and `terrane --root estate draw --views` and `terrane.views(root)` its
 own views.
 
 The library's own pages carry the same pictures: every shape as the product
@@ -153,6 +153,46 @@ every block as the small diagram it is, and the library mapped twice, kits
 to parts and parts to blocks. The estate's side of that linkage is the
 Parts in Use view: every system a part made, grouped by the part, across
 the products.
+
+## By an assistant, from a description
+
+An assistant with the server's tools (`terrane mcp`) draws a diagram from
+text it writes, so "draw an AWS architecture for a three-tier web app" gives
+a drawing and not a page of boxes named by hand. There are six kinds: a cloud
+architecture, an entity relationship diagram, UML classes, a sequence, a
+business process in lanes and a flow chart. `draw_diagram` takes a title,
+the kind and the text, and answers with a picture and a link that opens the
+diagram on the canvas:
+
+```text
+Users > CloudFront: HTTPS
+AWS account {
+  VPC { Load Balancer, Web server [icon: aws-ec2], Orders database [icon: aws-rds] }
+  S3
+}
+CloudFront > S3: static files
+CloudFront > Load Balancer > Web server > Orders database
+```
+
+It is the text From text takes on the canvas ([each kind's text, with an
+example](../docs/DIAGRAMS.md#from-text)), read and laid out by the
+canvas itself in the machine's browser, so there is one reader and one
+layout, and what the assistant drew is what a person who typed the same
+would have. A product is known by the name people call it (S3, Postgres,
+Blob Storage), and a load balancer or a database named plainly has the mark
+of the one cloud the rest of the diagram is of, or a plain icon.
+
+The diagram's file keeps its text, under `from_text`, so a change is the
+whole text again: `change_diagram` replaces what the old text drew and
+leaves what a person drew beside it, `read_diagram` gives the text back,
+and a canvas open on the diagram draws the change within a few seconds.
+Where a person has moved or changed what the text drew, new text is refused
+until the assistant has asked them. With no browser on the server's machine
+the text is kept, and drawn when someone opens the link.
+
+Nothing of this is the catalog. Every reply says that the shapes are the
+diagram's own, and so does the foot of the picture; what ought to be
+recorded is proposed, one record at a time, and approved by a person.
 
 ## Into the estate, and the change before it lands
 
@@ -241,11 +281,13 @@ id, a key of the list or a point, and its route, straight, square or
 curved. A straight line may bend on its way at points of the sheet,
 `via`, in order; a square or a curved one turns by itself, around the
 boxes in its way, the estate's and the diagram's own, when its plain
-turns would run through one, until its stretches are moved by hand: then
-its `via` holds the turns it has, and it runs through them and around
-nothing, each end leaving its box square toward the nearest. An end on a box may be held at a point of
+turns would run through one, until its stretches are moved by hand or
+a layout has run it: then its `via` holds the turns it has, and it runs
+through them and around nothing, each end leaving its box square toward the
+nearest. An end on a box may be held at a point of
 its outline, `from_at` or `to_at`, shares of the box from its top left
-corner. A line's `label` is its words at its middle, and `labels` its
+corner. A line's `label` is its words at its middle, or `label_at` a share
+of the way along it, where a layout found them room, and `labels` its
 words at its start and its end, `{start: ..., end: ...}`; its look may be
 dotted as well as dashed and say how heavy it is (`weight`, s, m or l),
 and a square line's turns may be rounded (`turns: rounded`). Each end may
@@ -614,6 +656,9 @@ alone is whole.
 
 ## Where it is thin
 
+- A diagram from text laid out down the sheet runs a line into a frame
+  through the frame's name; left to right it does not. A line moved off a
+  box by hand keeps the turns the layout gave it.
 - ELK and Cytoscape run in a browser on the machine; without one, the small
   unlaned diagrams the app hands to ELK are placed by dagre and say so, and
   a flat drawing past what ELK takes is refused with the reason.

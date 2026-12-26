@@ -5,7 +5,7 @@ so the two agree; keeping the CSVs alongside means you can rebuild the model fro
 scratch, or exercise the import path without inventing a fixture.
 
 ```bash
-cd 50_ENGINE && python -m terrane import csv --from ../90_EXAMPLE/csv
+terrane import csv --from 90_EXAMPLE/csv
 ```
 
 Or **Import CSVs** in the app. Importing over a populated model reports every record
@@ -52,11 +52,11 @@ being a feature nobody tries until the day it matters.
 Take the sample out of the model and import your own:
 
 ```bash
-cd 50_ENGINE && python -m terrane clear --yes
+terrane clear --yes
 ```
 
 ```bash
-python -m terrane import csv --from /path/to/your/csvs
+terrane import csv --from /path/to/your/csvs
 ```
 
 Keep this folder. It is the engine's test seed, not your model: the tests build their

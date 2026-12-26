@@ -20,9 +20,10 @@ from ..model import Model
 from ..schema import ENTITY_TYPES
 from ..validate import ID_PATTERN
 from .catalog import Catalog
-from .matching import (Links, _compared, _Context, _flat, _meta, _reference_key, _retirable, _shown_name, _spec,
-                       _text, entity_ref, field_owner, kind_word, links)
-from .settings import Settings
+from .matching import (Links, _annotation, _compared, _Context, _flat, _meta, _reference_key, _retirable, _shown_name,
+                       _spec, _text, entity_ref, field_owner, kind_word, links)
+from .dependencies import plan_relations
+from .settings import MADE_ANNOTATION, Settings
 
 #: A pull that would retire more than this share of the software components
 #: the model holds writes nothing unless told to: a catalog that is a slice
@@ -83,6 +84,9 @@ class PullPlan(NamedTuple):
     notes: List[str]            # e.g. "The catalog holds no Component, so nothing is retired."
     retire_of: Tuple[int, int]  # (would retire, software components the model holds)
     needs_confirm: bool         # retire_of[0] > RETIRE_FRACTION * retire_of[1]
+    #: What the software components depend on, relation name to rows: the
+    #: whole of the pull's own relations file. None leaves the file alone.
+    relations: Optional[Dict[str, List[Dict[str, str]]]] = None
 
 
 #: The fields of a software component a pull keeps equal to its Component.
@@ -114,11 +118,6 @@ def org_unit_id(name: str) -> str:
     return "ORG-" + _id_part(name)
 
 
-def _annotation(entity: dict, key: str) -> str:
-    annotations = _meta(entity).get("annotations")
-    return _text(annotations.get(key)) if isinstance(annotations, dict) else ""
-
-
 def repository_url(entity: dict) -> str:
     """Where the Component's code is: its source location without the
     `url:` Backstage puts before it, else its GitHub project, else empty."""
@@ -148,9 +147,13 @@ def _read(model: Model, catalog: Catalog, settings: Settings, found: Optional[Li
     namespace = settings.namespace.strip().lower()
     here = {entity_ref(e): e for e in catalog.entities
             if str(_meta(e).get("namespace") or "default").strip().lower() == namespace}
-    components = [here[ref] for ref in sorted(here) if here[ref]["kind"] == "Component"]
+    # Not the Component the export made to hold its own pages, which is no
+    # team's software: matching passes over it, and so does the plan.
+    components = [here[ref] for ref in sorted(here) if here[ref]["kind"] == "Component"
+                  and not _annotation(here[ref], MADE_ANNOTATION)]
     return _Reading(found if found is not None else links(model, catalog, settings), here, frozenset(entity_ref(e) for e in catalog.entities),
-                    components, any(e["kind"] == "Component" for e in catalog.entities))
+                    components, any(e["kind"] == "Component" and not _annotation(e, MADE_ANNOTATION)
+                                    for e in catalog.entities))
 
 
 class _Owner(NamedTuple):
@@ -449,7 +452,11 @@ def _plan_retirements(model: Model, reading: _Reading, settings: Settings
     """A software component a pull brought in whose Component is gone. Only
     against a catalog that holds Components of the namespace read: one with
     none is a catalog of other kinds, not proof that every one went."""
-    live = [r for r in model.all_of("software_components") if _text(r.get("status")) != "Retired"]
+    # Those of another namespace are beyond what this catalog can say, and
+    # counted here they hid a whole namespace going behind a larger one.
+    here = "component:%s/" % settings.namespace.strip().lower()
+    live = [r for r in model.all_of("software_components") if _text(r.get("status")) != "Retired"
+            and (not _text(r.get("backstage_ref")) or _text(r.get("backstage_ref")).lower().startswith(here))]
     if not reading.components:
         if reading.any_component:
             note = ("The catalog holds no Component in the namespace %s, so nothing is retired."
@@ -474,6 +481,15 @@ def plan_pull(model: Model, catalog: Catalog, settings: Settings,
     retires, notes, retire_of = _plan_retirements(model, reading, settings)
     if field_owner(field_sot, "systems", "product") == "backstage":
         notes = notes + [PRODUCT_NOT_PULLED]
+    relations = None
+    if reading.components:
+        # A catalog with no Component says nothing of what they need: read
+        # as "nothing", it would empty the file.
+        planned = plan_relations(model, reading.components, reading.found,
+                                 {a.entity_ref: a.record_id for a in adds if a.record_type == "software_components"},
+                                 {h.entity_ref for h in held}, settings.namespace,
+                                 any(e["kind"] == "API" for e in catalog.entities))
+        relations, notes = planned.rows, notes + planned.notes
     return PullPlan(
         adds=sorted(adds, key=lambda a: (a.record_id, a.record_type)),
         links=sorted(plan_links, key=lambda l: (l.record_id, l.record_type)),
@@ -483,4 +499,5 @@ def plan_pull(model: Model, catalog: Catalog, settings: Settings,
         notes=notes,
         retire_of=retire_of,
         needs_confirm=retire_of[0] > RETIRE_FRACTION * retire_of[1],
+        relations=relations,
     )

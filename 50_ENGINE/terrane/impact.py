@@ -38,6 +38,7 @@ DEPENDENCY_DIRECTION = {
     "system_uses_tech_service": "forward",
     "product_includes_system": "forward",
     "tech_service_connects_to": "forward",
+    "software_component_depends_on": "forward",
     "interface_transports_data_asset": "forward",
     # A store keeps what it holds: retire the store and the business object
     # has lost a place it is kept. A system that uses a business object
@@ -135,6 +136,13 @@ def _edges(model: Model) -> List[Tuple[str, str, str]]:
                 if operation in ("Write", "ReadWrite"):
                     add(left, right, "%s (write)" % name, "reverse")
                 continue
+            if name == "software_component_uses_interface":
+                # A consumer needs the interface; the interface needs the
+                # software component that provides it.
+                provides = str(row.get("part") or "") == "Provides"
+                add(left, right, "%s (%s)" % (name, "provides" if provides else "consumes"),
+                    "reverse" if provides else "forward")
+                continue
             if direction is None:
                 continue
             add(left, right, name, direction)
@@ -169,6 +177,13 @@ def _edges(model: Model) -> List[Tuple[str, str, str]]:
         owner = record.get("source_of_truth")
         if owner:
             add(record["data_asset_id"], owner, "source of truth", "forward")
+
+    # A system is made of its software components: one failing is the system
+    # failing in part. The other way is left out, since it would name every
+    # sibling of a component as touched by it.
+    for record in model.all_of("software_components"):
+        if record.get("system_id"):
+            add(record["system_id"], record["software_component_id"], "made of", "forward")
 
     # A control gives effect to a policy, so it changes when the policy does.
     for record in model.all_of("controls"):
